@@ -229,6 +229,54 @@
         "sha256": "350605d53f3e60e5af0ae23eb677d9a924c7d503a348741b9148086a4f219a98"
       },
       "url": "https://youtu.be/HkFULkG2sRk"
+    },
+    "night_auto_202647_r23": {
+      "parts": [
+        {
+          "id": "01_open.txt",
+          "sha256": "89c4c57d701628f6562486d84ebf1a7826d78268c109534084b77f0c64e19de5",
+          "words": 35
+        },
+        {
+          "id": "02_body.txt",
+          "sha256": "1378dae9a3dd2c6b8af81a6c31369115ef347e767e760b555c80d01a3dd9c9ea",
+          "words": 34
+        },
+        {
+          "id": "03_breath.txt",
+          "sha256": "766416acd7613a0ede6ebde9a10d5d65ec3460900218b779ada850e3daac1647",
+          "words": 36
+        },
+        {
+          "id": "04_letgo.txt",
+          "sha256": "6a24397b669384b1339a0b6522b32cb20e7401a2f5d543b8744b34a630a50705",
+          "words": 33
+        },
+        {
+          "id": "05_forgive.txt",
+          "sha256": "acd350f16f90eb6586e6c8d0346c7fbb3acbd7b38b906a980b133833c4c7ab7e",
+          "words": 32
+        },
+        {
+          "id": "06_gratitude.txt",
+          "sha256": "2d2b5ca237a853a58be54cb8588f4dfa8240ba1d8f61b76390686bdc05083aa0",
+          "words": 27
+        },
+        {
+          "id": "07_impermanence.txt",
+          "sha256": "d89170a0e077019c7c71c588a75c2392c998c2ef063bf79b62b0d957d0e12d9b",
+          "words": 29
+        },
+        {
+          "id": "08_metta.txt",
+          "sha256": "d2f55c7b8207ec3a2006e7a0167073e328f09cb2726fdbaf1139e0455bc30472",
+          "words": 31
+        }
+      ],
+      "channel": "dharma",
+      "kind": "narration",
+      "stamped": "2026-11-28T12:25:22+0000",
+      "title": "หลับถึงเช้า"
     }
   },
   "unverified": {
