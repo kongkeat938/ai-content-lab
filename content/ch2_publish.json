@@ -622,7 +622,7 @@
     },
     {
       "key": "night_dharma_30_20261128",
-      "state": "ready",
+      "state": "published",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-ca301a5a7758-a74f6e/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-ca301a5a7758-a74f6e/compilation.mp3",
       "thumbnail": "assets/branding/farmmer/thumbs/night_dharma_30_20261128.jpg",
@@ -656,7 +656,9 @@
           "hook_sec": 20.9,
           "true_peak_dbfs": -3.1
         }
-      }
+      },
+      "video_id": "DBYTydmFdI0",
+      "url": "https://youtu.be/DBYTydmFdI0"
     }
   ]
 }
