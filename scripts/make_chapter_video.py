@@ -52,6 +52,11 @@ XFADE = 1.5
 # ~130 one-per-piece cards; grouping them keeps a picture change every few minutes
 # (the panel's guidance) without an unbounded filter chain on CI.
 MAX_CARDS = 30
+# Streams per xfade filtergraph. Measured 2026-11-28 on a 16 GB runner: 2 inputs
+# peak at 2.1 GB, 8 at 4.6 GB (+0.41 GB per 4K input), so a single 30-input chain
+# needs ~14 GB -- the 30-min build reached 15.9 GB, 83 MB available, then exited
+# 143 at the runner's shutdown. Above this many inputs the merge runs in passes.
+MAX_XFADE_INPUTS = 6
 
 
 def run(cmd: list) -> None:
@@ -156,6 +161,74 @@ def ensure_image(images: str, name: str, style: str, prompt: str) -> str:
     return dst
 
 
+def xfade_levels(n: int, max_inputs: int = MAX_XFADE_INPUTS) -> list[list[int]]:
+    """Group sizes per merge pass, so no filtergraph ever carries `n` streams.
+
+    Level 0 is the leaf (one clip each); every later level consumes the previous
+    level's outputs, at most `max_inputs` at a time, until one file is left.
+    """
+    if n <= 0:
+        return []
+    if max_inputs < 2:
+        raise ValueError("an xfade needs at least two inputs")
+    levels = [[1] * n]
+    while len(levels[-1]) > 1:
+        left, sizes = len(levels[-1]), []
+        while left:
+            k = min(max_inputs, left)
+            sizes.append(k)
+            left -= k
+        levels.append(sizes)
+    return levels
+
+
+def _xfade_pass(clips: list, durs: list, fade: float, dst: str) -> None:
+    inputs = []
+    for c in clips:
+        inputs += ["-i", c]
+    parts = []
+    prev = "[0:v]"
+    offset = 0.0
+    for i in range(1, len(clips)):
+        offset += float(durs[i - 1])
+        tag = f"[v{i}]"
+        parts.append(f"{prev}[{i}:v]xfade=transition=fade:duration={fade}:"
+                     f"offset={offset:.3f}{tag}")
+        prev = tag
+    run(["ffmpeg", "-y", "-loglevel", "error", *inputs,
+         "-filter_complex", ";".join(parts), "-map", prev,
+         "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+         "-pix_fmt", "yuv420p", dst])
+
+
+def merge_clips(clips: list, durs: list, fade: float, tmp: str,
+                max_inputs: int = MAX_XFADE_INPUTS) -> str:
+    """xfade every clip in order, in passes of at most `max_inputs` streams.
+
+    `durs` are content durations: each clip is `dur + fade` long except the last,
+    the extra room paying for the dissolve. A merge output lasts `sum(durs)` and
+    keeps the trailing room of its own last clip, so the next pass has frames to
+    fade into.
+    """
+    cur_c, cur_d = list(clips), [float(d) for d in durs]
+    for depth, sizes in enumerate(xfade_levels(len(clips), max_inputs)[1:], start=1):
+        nxt_c, nxt_d = [], []
+        i = 0
+        for k in sizes:
+            grp_c, grp_d = cur_c[i:i + k], cur_d[i:i + k]
+            i += k
+            if k == 1:
+                nxt_c.append(grp_c[0])
+                nxt_d.append(grp_d[0])
+                continue
+            dst = os.path.join(tmp, f"mix_{depth}_{len(nxt_c):03d}.mp4")
+            _xfade_pass(grp_c, grp_d, fade, dst)
+            nxt_c.append(dst)
+            nxt_d.append(sum(grp_d))
+        cur_c, cur_d = nxt_c, nxt_d
+    return cur_c[0]
+
+
 def build(audio: str, info: dict, images: str, out: str, title: str,
           subtitle: str = "", fade: float = XFADE, style: str = "dharma",
           prompt: str = "", max_cards: int = MAX_CARDS) -> dict:
@@ -199,28 +272,17 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
             clips.append(clip)
 
         # xfade chains the cards; the audio is muxed in a second pass so a long
-        # chain never re-encodes the narration.
+        # chain never re-encodes the narration. Long chains go through
+        # merge_clips, which keeps each filtergraph to MAX_XFADE_INPUTS streams.
         pic = os.path.join(tmp, "picture.mp4")
         if len(clips) == 1:
             run(["ffmpeg", "-y", "-loglevel", "error", "-i", clips[0],
                  "-c:v", "copy", "-an", pic])
         else:
-            inputs = []
-            for c in clips:
-                inputs += ["-i", c]
-            parts = []
-            prev = "[0:v]"
-            offset = 0.0
-            for i in range(1, len(clips)):
-                offset += float(segs[i - 1][1])
-                tag = f"[v{i}]"
-                parts.append(f"{prev}[{i}:v]xfade=transition=fade:duration={fade}:"
-                             f"offset={offset:.3f}{tag}")
-                prev = tag
-            run(["ffmpeg", "-y", "-loglevel", "error", *inputs,
-                 "-filter_complex", ";".join(parts), "-map", prev,
-                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
-                 "-pix_fmt", "yuv420p", pic])
+            print(f"  xfade {len(clips)} card(s) in "
+                  f"{len(xfade_levels(len(clips))) - 1} pass(es) of at most "
+                  f"{MAX_XFADE_INPUTS}", file=sys.stderr)
+            pic = merge_clips(clips, [d for _, d in segs], fade, tmp)
 
         adur = duration(audio)
 

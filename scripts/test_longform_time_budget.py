@@ -5,23 +5,35 @@ Measured 2026-11-28: `night-compilation` defaulted to a 120-minute video and its
 had a 120-minute limit. The dispatched run started rendering at 07:48Z and was
 cancelled by the limit at 09:47Z, still inside "Build and verify" -- so the default
 length could never publish, and every long-form attempt looked like a failure for a
-reason nobody could see in the log. The render needs roughly `minutes` of runner time
-plus setup, so the job budget must sit well above the longest allowed input.
+reason nobody could see in the log.
+
+Measured again the same day on run 46150905881: a 30-minute build rendered its 30
+minutes of cards in 19 min (0.62 min of runner per content minute), and the xfade
+merge then needs one further pass over the whole timeline because it is bounded to
+six 4K streams at a time (each extra stream costs ~0.41 GB; a single 30-input chain
+died at 15.9 GB). So the job budget must cover about 2x the video length, plus setup.
+
+Every length the workflow can ask for is swept -- the input default and any
+`inputs.minutes || '<n>'` fallback -- because the fallback is what runs when the
+dispatching caller leaves the field blank.
 """
 import os
 import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-NEEDS_HEADROOM = 1.25   # a 4-vCPU runner renders a 4K minute in ~1.1-1.2 min
+RENDER_PER_MINUTE = 2.0   # clips pass + bounded xfade pass, measured 2026-11-28
 SETUP_MINUTES = 15
 
 
-def read_minutes(wf: str) -> int:
+def read_lengths(wf: str) -> list:
+    vals = [int(v) for v in re.findall(r"inputs\.minutes\s*\|\|\s*['\"](\d+)['\"]", wf)]
     m = re.search(r'minutes:\n(?:\s+description:.*\n)?\s+default:\s*"(\d+)"', wf)
-    if not m:
-        raise SystemExit("FAIL: no minutes input default found")
-    return int(m.group(1))
+    if m:
+        vals.append(int(m.group(1)))
+    if not vals:
+        raise SystemExit("FAIL: no minutes length found in the workflow")
+    return sorted(set(vals))
 
 
 def read_timeout(wf: str) -> int:
@@ -31,28 +43,28 @@ def read_timeout(wf: str) -> int:
     return int(m.group(1))
 
 
+def fits(minutes: int, budget: int) -> bool:
+    return budget >= minutes * RENDER_PER_MINUTE + SETUP_MINUTES
+
+
 def check(name: str) -> str:
     wf = open(os.path.join(ROOT, ".github", "workflows", name), encoding="utf-8").read()
-    minutes, budget = read_minutes(wf), read_timeout(wf)
-    need = minutes * NEEDS_HEADROOM + SETUP_MINUTES
-    if budget < need:
+    lengths, budget = read_lengths(wf), read_timeout(wf)
+    over = [n for n in lengths if not fits(n, budget)]
+    if over:
+        need = max(over) * RENDER_PER_MINUTE + SETUP_MINUTES
         raise SystemExit(
-            f"FAIL: {name} defaults to a {minutes}-min video but the job only has "
-            f"{budget} min; it needs >= {need:.0f} min (measured: a 120-min render "
-            f"exceeded a 120-min limit)")
-    return f"ok   {name}: {minutes}-min video inside a {budget}-min job (needs >= {need:.0f})"
+            f"FAIL: {name} can build a {max(over)}-min video but the job only has "
+            f"{budget} min; it needs >= {need:.0f} min (measured 2.0 min of runner "
+            f"per content minute)")
+    return (f"ok   {name}: lengths {lengths} inside a {budget}-min job "
+            f"(needs >= {max(lengths) * RENDER_PER_MINUTE + SETUP_MINUTES:.0f})")
 
 
 def main() -> int:
     # the guard must be able to fail: a job that cannot finish its own default is a bug
-    fake = 'minutes:\n        default: "120"\ntimeout-minutes: 120'
-    try:
-        mins = int(re.search(r'default:\s*"(\d+)"', fake).group(1))
-        budget = int(re.search(r"timeout-minutes:\s*(\d+)", fake).group(1))
-        if budget >= mins * NEEDS_HEADROOM + SETUP_MINUTES:
-            raise SystemExit("FAIL: the reversed case would pass; the guard checks nothing")
-    except AttributeError:
-        raise SystemExit("FAIL: could not parse the reversed case")
+    if fits(120, 120):
+        raise SystemExit("FAIL: the reversed case would pass; the guard checks nothing")
     print("ok   the reversed case (120-min video, 120-min job) is rejected")
     for name in ("night-compilation.yml", "genx-longform.yml"):
         print(check(name))

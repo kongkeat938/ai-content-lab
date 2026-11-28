@@ -43,8 +43,8 @@
   GENERATED `docs/` report needs ONE writer. **One duration parser** `yt_duration.py`.
   `fetch-depth:1` → `pull --rebase` **128**=id lost after upload; deepen first (`git_push_retry.sh`).
 - **Long-form rails** (`topics/05`): `skip` ≠ `skip_pub`; gate before queue; ห้าม downgrade LIVE;
-  **pod render ตาย ~19 นาที → `longform-standard.yml`**.
-- **GitHub cron** fires late; rails can be `disabled_manually` → measure `actions/workflows` first.
+  **pod render ตาย ~19 นาที → `longform-standard.yml`**; **xfade ≤6/pass**.
+- **Cron ช้า; rails `disabled_manually` → วัด `actions/workflows` ก่อน.**
 - **TTS:** `PremwadeeNeural` refuses some texts → `speak()` uses VOICE.
 - **Reference look = MINIMUM bar**: long **3840x2160**, Shorts **2160x3840**, tv/bt709, -14 LUFS;
   **ONE grade `video_grade.py`**.
@@ -65,7 +65,7 @@
 - **Animated still ต้องตรงเรื่อง**: `make_motion_short.py` แยกตาม `genre` → `publish_motion.py`.
 
 - **Client rail:** `verify_short(profile="client")` = 1080x1920; `-ss` ก่อน `-i`; `alimiter=...:level=0`.
-- **release = tag push** → ทุก `push:` ต้องมี `branches: [main]` (`test_workflow_tag_safe.py`).
+- **release = tag push** → ทุก `push:` ต้องมี `branches: [main]` (YAML guard).
 - **เงิน = สถานะ ไม่ใช่ยอด**: created→paid→delivered→approved; cooldown ครอบ declined.
   **CI `tests.yml`** + `restore_verify.py`; `input=`+`stdin=` ชนกัน.
 

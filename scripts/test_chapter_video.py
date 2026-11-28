@@ -107,11 +107,94 @@ def main() -> int:
             fail(f"chapters look near-identical (min luma diff {min(diffs):.2f}); "
                  "the one-card loop is back")
         print(f"chapter luma diffs: {[round(d, 1) for d in diffs]}")
+        check_bounded_xfade(tmp, segs)
         print(f"OK: {len(segs)} chapter cards, picture changes each beat, "
-              f"tv range, true peak {peak:.1f} dBFS")
+              f"tv range, true peak {peak:.1f} dBFS, xfade bounded")
         return 0
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def check_bounded_xfade(tmp: str, segs: list) -> None:
+    """No filtergraph may carry more than MAX_XFADE_INPUTS 4K streams.
+
+    Measured 2026-11-28 (runner, 16 GB): 2 inputs peak at 2.1 GB, 8 at 4.6 GB --
+    ~0.41 GB per extra 4K input. The 30-input single chain reached 15.9 GB, 83 MB
+    available, and the job died with exit 143. This test counts the inputs of the
+    actual ffmpeg command and fails on the one-chain shape.
+    """
+    n = 8
+    if n <= mcv.MAX_XFADE_INPUTS:
+        fail("fixture is too small to exercise more than one pass")
+    plan = mcv.xfade_levels(n, mcv.MAX_XFADE_INPUTS)
+    if max(max(g) for g in plan[1:]) > mcv.MAX_XFADE_INPUTS:
+        fail(f"xfade plan puts {max(max(g) for g in plan[1:])} streams in one "
+             f"graph, over the {mcv.MAX_XFADE_INPUTS} cap")
+    if plan[-1] != [len(plan[-2])]:
+        fail(f"the last xfade pass does not fold all {len(plan[-2])} streams into "
+             f"one file: {plan[-1]}")
+    if len(plan) < 3:
+        fail(f"{n} clips under a {mcv.MAX_XFADE_INPUTS}-input cap needs two "
+             f"merge passes, plan has {len(plan) - 1}")
+    long_plan = mcv.xfade_levels(130, mcv.MAX_XFADE_INPUTS)
+    if max(max(g) for g in long_plan[1:]) > mcv.MAX_XFADE_INPUTS:
+        fail("a 130-card file would still build one unbounded xfade chain")
+
+    fade = 0.4
+    clips, durs = [], []
+    imgs = sorted(
+        os.path.join(tmp, "images", f) for f in os.listdir(os.path.join(tmp, "images"))
+        if f.lower().endswith((".jpg", ".jpeg", ".png")))
+    if not imgs:
+        fail("the build left no card images to cut the fixture from")
+    for i in range(n):
+        clip = os.path.join(tmp, f"m{i:02d}.mp4")
+        # Same contract as build(): every clip but the last carries the fade room.
+        length = 1.0 + (fade if i < n - 1 else 0.0)
+        run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i",
+             imgs[i % len(imgs)],
+             "-vf", f"scale={mcv.W // 4}:{mcv.H // 4},format=yuv420p",
+             "-t", f"{length:.2f}", "-r", "5", "-c:v", "libx264",
+             "-preset", "veryfast", clip])
+        clips.append(clip)
+        durs.append(1.0)
+
+    seen = []
+    orig = mcv.run
+
+    def record(cmd: list) -> None:
+        seen.append(list(cmd))
+        orig(cmd)
+
+    mcv.run = record
+    try:
+        merged = mcv.merge_clips(clips, durs, fade, tmp)
+    finally:
+        mcv.run = orig
+    counts = [c.count("-i") for c in seen if "-filter_complex" in c]
+    if not counts:
+        fail("merge_clips ran no xfade pass at all")
+    if max(counts) > mcv.MAX_XFADE_INPUTS:
+        fail(f"an xfade pass used {max(counts)} inputs, over the "
+             f"{mcv.MAX_XFADE_INPUTS} cap")
+    got = mcv.duration(merged)
+    want = sum(durs)
+    if abs(got - want) > 1.5:
+        fail(f"merged picture is {got:.2f}s, expected about {want:.2f}s -- a pass "
+             "lost or duplicated time")
+
+    # Prove the counter can FAIL: an explicit over-cap call must show up as such.
+    seen.clear()
+    mcv.run = record
+    try:
+        mcv.merge_clips(clips, durs, fade, tmp, max_inputs=n)
+    finally:
+        mcv.run = orig
+    neg = [c.count("-i") for c in seen if "-filter_complex" in c]
+    if max(neg) <= mcv.MAX_XFADE_INPUTS:
+        fail("the input counter did not see the over-cap graph it was given")
+    print(f"xfade passes: {counts} inputs (cap {mcv.MAX_XFADE_INPUTS}), "
+          f"merged {got:.1f}s; over-cap control saw {max(neg)}")
 
 
 if __name__ == "__main__":
