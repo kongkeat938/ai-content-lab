@@ -853,6 +853,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "150": {
+      "video_id": "dsOLCDhPDU0",
+      "url": "https://youtu.be/dsOLCDhPDU0",
+      "title": "คุณมีสิทธิ์เลือกความสุขของตัวเองก่อนจะแบกโลกไว้ #Shorts",
+      "posted_at": "2026-11-28T17:43:09+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/150/thumb_150.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
