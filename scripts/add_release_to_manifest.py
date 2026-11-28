@@ -203,6 +203,23 @@ def apply_qa_gate(entry: dict, receipt: dict, fix=None) -> None:
     print(f"  QA grade {qa['grade']} -- publishable")
 
 
+def unique_title(title: str, vids: list) -> str:
+    """One live title = one video: never queue a title the manifest already uses.
+
+    Measured 2026-11-28: the rail's default title was a constant, so every build
+    queued the same words however different its scripts were, and YouTube got
+    duplicates. A rebuild of a content dir also keeps its key, so this suffix is
+    the only thing that can tell two uploads of one set apart.
+    """
+    taken = {v.get("title", "") for v in vids}
+    if title not in taken:
+        return title
+    n = 2
+    while f"{title} \u00b7 \u0e09\u0e1a\u0e31\u0e1a\u0e17\u0e35\u0e48 {n}" in taken:
+        n += 1
+    return f"{title} \u00b7 \u0e09\u0e1a\u0e31\u0e1a\u0e17\u0e35\u0e48 {n}"
+
+
 def queue_entry(vids: list, entry: dict, receipt: dict) -> str:
     """Merge the freshly built entry into the manifest; return added|updated.
 
@@ -255,15 +272,18 @@ def main() -> int:
     vids = man.setdefault("videos", [])
 
     receipt = read_receipt(args.receipt)
+    title = unique_title(args.title, vids)
+    if title != args.title:
+        print(f"title already used, queued as {title!r}")
     entry = {
         "key": args.key,
         "state": "ready",
         "video_url": release_url(args.tag, "video.mp4"),
         "audio_url": release_url(args.tag, "compilation.mp3"),
-        "thumbnail": make_cover(args.key, args.title, args.image, cfg["cover_dir"]),
+        "thumbnail": make_cover(args.key, title, args.image, cfg["cover_dir"]),
         "duration_sec": round(duration_of(receipt, args.content, args.minutes), 1),
-        "title": args.title,
-        "description": cfg["desc"](args.title, args.minutes, args.content),
+        "title": title,
+        "description": cfg["desc"](title, args.minutes, args.content),
         "tags": cfg["tags"],
         "category_id": cfg["category_id"],
         "privacy": args.privacy,

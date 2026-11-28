@@ -70,6 +70,17 @@ jobs:
           sudo apt-get install -y ffmpeg fonts-tlwg-garuda fonts-tlwg-kinnari fonts-tlwg-norasi
           pip install --quiet -r requirements.txt
 
+      - name: Refuse a length the runner cannot finish
+        # same measured rate as the dharma rail (2026-11-28): 2.9 min of runner per
+        # content minute, and a hosted job cannot exceed 360. Refuse before the render.
+        run: |
+          MIN="${{ inputs.minutes || '30' }}"
+          if [ "$MIN" -gt 90 ]; then
+            echo "::error::${MIN} min of long-form needs ~$((MIN*3)) min of runner; the hosted job maxes at 360. Cap is 90."
+            exit 1
+          fi
+          echo "ok: ${MIN} min of content (~$((MIN*3)) min of runner) inside the 120-min job"
+
       - name: Resolve the content directory (and generate one on schedule)
         id: pick
         env:

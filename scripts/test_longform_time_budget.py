@@ -22,8 +22,9 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RENDER_PER_MINUTE = 2.0   # clips pass + bounded xfade pass, measured 2026-11-28
+RENDER_PER_MINUTE = 3.0   # measured 2026-11-28: a 30-min build took 86 min end to end
 SETUP_MINUTES = 15
+HOSTED_JOB_CEILING = 360  # a GitHub-hosted job cannot run longer than six hours
 
 
 def read_lengths(wf: str) -> list:
@@ -34,6 +35,15 @@ def read_lengths(wf: str) -> list:
     if not vals:
         raise SystemExit("FAIL: no minutes length found in the workflow")
     return sorted(set(vals))
+
+
+def read_cap(wf: str) -> int:
+    """The longest length the workflow itself refuses to run."""
+    m = re.search(r'"\$MIN"\s*-gt\s*(\d+)', wf)
+    if not m:
+        raise SystemExit("FAIL: no length cap in the workflow; a rail that takes a "
+                         "free length can be cancelled mid render")
+    return int(m.group(1))
 
 
 def read_timeout(wf: str) -> int:
@@ -50,15 +60,25 @@ def fits(minutes: int, budget: int) -> bool:
 def check(name: str) -> str:
     wf = open(os.path.join(ROOT, ".github", "workflows", name), encoding="utf-8").read()
     lengths, budget = read_lengths(wf), read_timeout(wf)
+    cap = read_cap(wf)
+    over = [n for n in lengths if n > cap]
+    if over:
+        raise SystemExit(
+            f"FAIL: {name} can request {max(over)} min but only refuses above {cap}")
     over = [n for n in lengths if not fits(n, budget)]
     if over:
         need = max(over) * RENDER_PER_MINUTE + SETUP_MINUTES
         raise SystemExit(
             f"FAIL: {name} can build a {max(over)}-min video but the job only has "
-            f"{budget} min; it needs >= {need:.0f} min (measured 2.0 min of runner "
-            f"per content minute)")
-    return (f"ok   {name}: lengths {lengths} inside a {budget}-min job "
-            f"(needs >= {max(lengths) * RENDER_PER_MINUTE + SETUP_MINUTES:.0f})")
+            f"{budget} min; it needs >= {need:.0f} min (measured "
+            f"{RENDER_PER_MINUTE:.1f} min of runner per content minute)")
+    longest = cap * RENDER_PER_MINUTE + SETUP_MINUTES
+    if longest > HOSTED_JOB_CEILING:
+        raise SystemExit(
+            f"FAIL: {name} accepts up to {cap} min, which needs ~{longest:.0f} min of "
+            f"runner -- past the {HOSTED_JOB_CEILING}-min ceiling of a hosted job")
+    return (f"ok   {name}: lengths {lengths} (cap {cap} ~ {longest:.0f} min of runner) "
+            f"inside a {budget}-min job")
 
 
 def main() -> int:

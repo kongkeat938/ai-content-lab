@@ -171,6 +171,19 @@ def main() -> int:
     check("optimize_seo covers every channel add_release writes",
           set(O.PLAYLISTS) == set(A.CHANNELS), str(set(O.PLAYLISTS) ^ set(A.CHANNELS)))
 
+    # 11. One live title = one video. Measured 2026-11-28: the rail's blank-title
+    #     default was a constant, so a 30-min build was queued as "... 120 นาที",
+    #     and every build of that length would repeat the same words on YouTube.
+    vids = [{"key": "a", "title": "ธรรมะก่อนนอน 90 นาที"},
+            {"key": "b", "title": "ธรรมะก่อนนอน 90 นาที · ฉบับที่ 2"}]
+    got = A.unique_title("ธรรมะก่อนนอน 90 นาที", vids)
+    check("a repeated title is queued as the next edition",
+          got == "ธรรมะก่อนนอน 90 นาที · ฉบับที่ 3", got)
+    check("a fresh title is left alone", A.unique_title("ใหม่", vids) == "ใหม่")
+    # The guard must be able to FAIL: a title already in the manifest is a duplicate.
+    check("the uniqueness rule can fail",
+          all(A.unique_title("ธรรมะก่อนนอน 90 นาที", vids) != v["title"] for v in vids))
+
     if FAILS:
         print(f"\nFAILED: {FAILS}")
         return 1

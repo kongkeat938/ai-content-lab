@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       minutes:
-        description: "Target length in minutes (measured 0.62 min of runner per minute of 4K content per pass, 3 passes ~ 2x: 30 min needs ~60, 120 min ~230)"
+        description: "Target length in minutes, max 90 (measured 2.9 min of runner per content minute: 30 min = 86, 90 min ~ 260)"
         default: "90"
       content:
         description: "Content directory (blank = pick/generate)"
@@ -83,6 +83,19 @@ jobs:
 
       - name: Guard the rail
         run: python3 scripts/test_night.py
+
+      - name: Refuse a length the runner cannot finish
+        # Measured 2026-11-28: a 30-min build took 86 min end to end (2.9 min of
+        # runner per content minute, clip stage dominant), so 90 min is ~260 and a
+        # hosted job's hard ceiling is 360. Anything longer would be cancelled mid
+        # render again -- refuse it before the render, not after it.
+        run: |
+          MIN="${{ inputs.minutes || '90' }}"
+          if [ "$MIN" -gt 90 ]; then
+            echo "::error::${MIN} min of 4K content needs ~$((MIN*3)) min of runner; the hosted job maxes at 360. Cap is 90."
+            exit 1
+          fi
+          echo "ok: ${MIN} min of content (~$((MIN*3)) min of runner) inside the 330-min job"
 
       - name: Resolve the content directory (and generate one on schedule)
         id: pick
@@ -220,7 +233,7 @@ jobs:
             --content "${{ steps.pick.outputs.content }}" \
             --work work/night \
             --out work/night \
-            --minutes "${{ inputs.minutes || '120' }}" \
+            --minutes "${{ inputs.minutes || '90' }}" \
             --image-style dharma \
             --hook-file content/hooks/dharma.md \
             ${{ inputs.bed_file != '' && format('--bed-file {0}', inputs.bed_file) || '' }} \
@@ -275,8 +288,11 @@ jobs:
           CONTENT="${{ steps.pick.outputs.content }}"
           KEY="${{ inputs.key }}"; KEY="${KEY:-$(basename "$CONTENT")}"
           TITLE="${{ inputs.title }}"
-          TITLE="${TITLE:-ธรรมะก่อนนอน 120 นาที หลับลึกถึงเช้า ปล่อยวางความเครียดทั้งวัน จิตสงบ}"
-          MIN="${{ inputs.minutes || '120' }}"
+          MIN="${{ inputs.minutes || '90' }}"
+          # The length in the title must be the length of the file: measured
+          # 2026-11-28, a 30-min build was queued as "ธรรมะก่อนนอน 120 นาที" and is
+          # live with that claim. The manifest also refuses a repeated title now.
+          TITLE="${TITLE:-ธรรมะก่อนนอน ${MIN} นาที หลับลึกถึงเช้า ปล่อยวางความเครียดทั้งวัน จิตสงบ}"
           git config user.name "openhands"
           git config user.email "openhands@all-hands.dev"
           # This job runs ~90 min, so main has moved by the time it writes. Pull
