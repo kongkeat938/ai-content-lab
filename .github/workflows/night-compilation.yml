@@ -205,6 +205,16 @@ jobs:
           # budget before and after so the next attempt has numbers, not a guess.
           df -h / | tail -1
           free -m | head -2
+          # Sample the budget DURING the render, not only before it: two builds were
+          # killed (exit 143 = SIGTERM) mid-"== video ==" with no other output, and one
+          # line before the build cannot tell a full disk from a preempted runner.
+          # The last sample printed is the evidence.
+          ( while true; do
+              sleep 120
+              echo "== $(date -u +%H:%M) budget"; df -h / | tail -1; free -m | head -2
+              du -sh work/night 2>/dev/null || true
+            done ) &
+          MON=$!
           python3 scripts/build_night.py \
             --content "${{ steps.pick.outputs.content }}" \
             --work work/night \
@@ -216,9 +226,12 @@ jobs:
             --bed-ledger content/bed_ledger_dharma.json \
             --chapters \
             --image-prompt "serene Thai Buddhist night, soft moonlight, mist, calm"
+          rc=$?
+          kill "$MON" 2>/dev/null || true
           echo "== after build =="
           df -h / | tail -1
           du -sh work/night 2>/dev/null || true
+          exit $rc
 
       - name: Show the receipt
         if: always() && steps.fp.outputs.skip != 'true'
