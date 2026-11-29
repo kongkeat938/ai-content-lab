@@ -41,7 +41,7 @@ is retired (its 4 long-forms are published and the queue is closed).
 | `foreman.yml` | `*/30` | dispatches every due rail | the driver |
 | `watchdog.yml` | `45 */4` | self-chaining keeper | keeps rails alive |
 | `publish-batch.yml` | `17 */3` | uploads ready long-form | the long-form pipeline |
-| `night-compilation.yml` | Mon 02:17 | builds 120-min dharma compilations | **watch-hours engine** |
+| `night-compilation.yml` | Mon/Wed/Fri 02:17 | builds dharma compilations, **≤ 90 min** (measured 2.9 min of runner per content min; the xfade merges in ≤ 6 streams a pass) | **watch-hours engine** |
 | `publish-shorts.yml` | 01/09/17:30 | uploads Shorts | reach + subs |
 | `studio-ai.yml` | 21:45 | Analytics → insights from the measured winners | the learning loop |
 | `counter-ledger.yml` | 04:43 | invariant counter | **the proof meter** |
