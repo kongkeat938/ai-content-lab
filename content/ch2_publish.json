@@ -664,7 +664,7 @@
     },
     {
       "key": "night_auto_202648_r30",
-      "state": "ready",
+      "state": "published",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-15147a7df202-a74f6e/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-15147a7df202-a74f6e/compilation.mp3",
       "thumbnail": "assets/branding/farmmer/thumbs/night_auto_202648_r30.jpg",
@@ -700,7 +700,9 @@
           "hook_sec": 20.9,
           "true_peak_dbfs": -3.2
         }
-      }
+      },
+      "video_id": "DPQmtBTmCQQ",
+      "url": "https://youtu.be/DPQmtBTmCQQ"
     }
   ]
 }
