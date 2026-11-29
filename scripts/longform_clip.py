@@ -34,6 +34,7 @@ FADE = 1.0
 
 
 def build(scene_paths, narr, music_wav, title, subtitle, out, tmp):
+    """Two 4K encodes, not three: the crossfades and the title share one graph."""
     total = sc.duration(narr)
     n = len(scene_paths)
     shot = (total + (n - 1) * FADE) / n
@@ -48,7 +49,8 @@ def build(scene_paths, narr, music_wav, title, subtitle, out, tmp):
               "unsharp=5:5:0.5:5:5:0.0,setparams=range=tv,format=yuv420p")
         sc.ff(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-loop", "1",
                "-i", p, "-t", f"{shot}", "-r", str(sc.FPS), "-vf", vf,
-               "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-profile:v", "high",
+               "-c:v", "libx264", "-preset", sc.SHOT_PRESET, "-crf", "16",
+               "-profile:v", "high",
                "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
                "-color_range", "tv", sp])
         shots.append(sp)
@@ -61,10 +63,12 @@ def build(scene_paths, narr, music_wav, title, subtitle, out, tmp):
         off = i * (shot - FADE)
         fc.append(f"[{prev}][{i}:v]xfade=transition=fade:duration={FADE}:offset={off:.3f}[{lab}]")
         prev = lab
+    fc.append(f"[{prev}]{sc.text_filter(title, subtitle)}[vout]")
     pic = os.path.join(tmp, "picture.mp4")
     sc.ff(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", *inputs,
-           "-filter_complex", ";".join(fc), "-map", f"[{prev}]",
-           "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-profile:v", "high",
+           "-filter_complex", ";".join(fc), "-map", "[vout]",
+           "-c:v", "libx264", "-preset", sc.MASTER_PRESET, "-crf", "18",
+           "-profile:v", "high",
            "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
            "-color_range", "tv", "-pix_fmt", "yuv420p", pic])
     mfull = os.path.join(tmp, "music_full.wav")
@@ -72,7 +76,7 @@ def build(scene_paths, narr, music_wav, title, subtitle, out, tmp):
            "-i", music_wav, "-t", f"{total}", "-ar", "48000", "-ac", "2",
            "-c:a", "pcm_f32le", mfull])
     norm = sc.mix(narr, mfull, total, tmp)
-    sc.finish(pic, norm, title, subtitle, out, tmp)
+    sc.mux_audio(pic, norm, out)
 
 
 def main() -> int:

@@ -155,6 +155,11 @@ All rails are GitHub Actions only (the pod is recycled when idle). Kill switch =
   channel's own number (guard `test_publish_shorts_cap.py`). Decision rule and baseline inside.
 - **The system audit (2026-11-28):** `docs/AUDIT-2026-11-28-system.md` — what exists, what the
   advisor layer was and that it is deleted, and which files still call an outside model.
+- **Encode cost of the 4K master (2026-11-29):** `docs/ENCODE-2026-11-29.md` — measured 20 s of
+  real 4K at each preset (medium 80 s / faster 49 s / veryfast 34 s, VMAF 96.4 / 95.4). The
+  title pass is folded into the crossfade graph, so a master costs one encode instead of two;
+  `standard_clip.SHOT_PRESET/MASTER_PRESET` are the single place the presets live, and
+  `scripts/test_longform_encode.py` fails on an extra pass or a `medium` preset.
 - The living index: `.openhands/memory/MEMORY.md` (<6,000 chars) → `topics/` → daily logs.
 - **What already exists:** `docs/INVENTORY-2026-11-22.md` (repo/workflows/releases/issues,
   OpenHands conversations, and the capability map that names the owner of every job). Read it

@@ -10,6 +10,12 @@ name: longform-standard
 # ~19 min in (sandbox MISSING) during scene generation, so a 40-60 min render
 # cannot live on a sandbox that is recycled. A GitHub runner has 4 vCPU / 16 GB
 # and a 150 min job limit.
+#
+# Encode cost (measured 2026-11-29, docs/ENCODE-2026-11-29.md): the title overlay
+# used to be its own 4K pass, so a master was encoded three times at `medium`.
+# It now shares the crossfade graph and runs `faster`/`veryfast` (VMAF 96.4 /
+# 95.4 against medium): ~2.5x less encode time, which is what keeps a 90-minute
+# master inside the 150-minute job limit.
 on:
   workflow_dispatch:
     inputs:

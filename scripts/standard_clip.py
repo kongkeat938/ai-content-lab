@@ -40,6 +40,12 @@ FPS = 25
 # the 640 default they were tuned on.
 SCENE_PX = int(os.environ.get("CLIP_SCENE_PX", "640"))
 SHOT, FADE = 4.6, 1.0
+# Measured 2026-11-29 on a real 4K scene (20 s, crf 16, pod 4 vCPU): medium 80 s,
+# faster 49 s (VMAF 96.4 vs medium), veryfast 34 s (VMAF 95.4). The shots are an
+# intermediate that gets encoded again, so they keep the higher-quality preset;
+# the delivery pass takes the fast one.
+SHOT_PRESET = "faster"
+MASTER_PRESET = "veryfast"
 WEIGHTS = "/tmp/RealESRGAN_x4plus.pth"
 WEIGHTS_URL = ("https://github.com/xinntao/Real-ESRGAN/releases/download/"
                "v0.1.0/RealESRGAN_x4plus.pth")
@@ -122,7 +128,7 @@ def shots(paths: list[str], tmp: str) -> list[str]:
               "unsharp=5:5:0.5:5:5:0.0,setparams=range=tv,format=yuv420p")
         ff(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-loop", "1",
             "-i", p, "-t", str(SHOT), "-r", str(FPS), "-vf", vf,
-            "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-profile:v", "high",
+            "-c:v", "libx264", "-preset", SHOT_PRESET, "-crf", "16", "-profile:v", "high",
             "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
             "-color_range", "tv", sp])
         outs.append(sp)
@@ -141,7 +147,7 @@ def xfade(shots_list: list[str], out: str) -> None:
         prev = lab
     ff(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", *inputs,
         "-filter_complex", ";".join(fc), "-map", f"[{prev}]",
-        "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-profile:v", "high",
+        "-c:v", "libx264", "-preset", MASTER_PRESET, "-crf", "18", "-profile:v", "high",
         "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
         "-color_range", "tv", "-pix_fmt", "yuv420p", out])
 
@@ -174,27 +180,38 @@ def _esc(t: str) -> str:
     return t.replace("\\", "\\\\").replace("'", "\\'").replace(":", "\\:")
 
 
-def finish(picture: str, norm: str, title: str, subtitle: str, out: str, tmp: str) -> None:
+def text_filter(title: str, subtitle: str) -> str:
+    """The title/subtitle chain, scaled to the frame.
+
+    Returned as a filter string so a builder can fold it into its own graph and
+    save a whole 4K encode (the long-form path did: three passes at 4K, now two).
+    """
     font = os.path.join(ROOT, "assets", "fonts", "Kanit-SemiBold.ttf")
-    # Text scales with the frame: a 4K master with 720p-sized type reads as a caption
-    # for ants.
     k = H / 720
     fs1, fs2 = round(68 * k), round(40 * k)
-    vf = (f"drawtext=fontfile={font}:text='{_esc(title)}':fontcolor=white@0.94:"
-          f"fontsize={fs1}:x=(w-text_w)/2:y=h-{round(200 * k)}:"
-          "alpha='if(lt(t,0.8),0,min(1,(t-0.8)/1.2))',"
-          f"drawtext=fontfile={font}:text='{_esc(subtitle)}':fontcolor=white@0.80:"
-          f"fontsize={fs2}:x=(w-text_w)/2:y=h-{round(112 * k)}:"
-          "alpha='if(lt(t,1.8),0,min(1,(t-1.8)/1.2))',"
-          "setparams=range=tv,format=yuv420p")
-    pt = os.path.join(tmp, "picture_text.mp4")
-    ff(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", picture, "-vf", vf,
-        "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-profile:v", "high",
-        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-        "-color_range", "tv", pt])
-    ff(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", pt, "-i", norm,
+    return (f"drawtext=fontfile={font}:text='{_esc(title)}':fontcolor=white@0.94:"
+            f"fontsize={fs1}:x=(w-text_w)/2:y=h-{round(200 * k)}:"
+            "alpha='if(lt(t,0.8),0,min(1,(t-0.8)/1.2))',"
+            f"drawtext=fontfile={font}:text='{_esc(subtitle)}':fontcolor=white@0.80:"
+            f"fontsize={fs2}:x=(w-text_w)/2:y=h-{round(112 * k)}:"
+            "alpha='if(lt(t,1.8),0,min(1,(t-1.8)/1.2))',"
+            "setparams=range=tv,format=yuv420p")
+
+
+def mux_audio(video: str, audio: str, out: str) -> None:
+    ff(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", video, "-i", audio,
         "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
         "-ar", "48000", "-shortest", "-movflags", "+faststart", out])
+
+
+def finish(picture: str, norm: str, title: str, subtitle: str, out: str, tmp: str) -> None:
+    pt = os.path.join(tmp, "picture_text.mp4")
+    ff(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", picture,
+        "-vf", text_filter(title, subtitle),
+        "-c:v", "libx264", "-preset", MASTER_PRESET, "-crf", "18", "-profile:v", "high",
+        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+        "-color_range", "tv", pt])
+    mux_audio(pt, norm, out)
 
 
 def main() -> int:
