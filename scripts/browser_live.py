@@ -53,8 +53,11 @@ PAGE = """<!doctype html><meta charset=utf-8><title>Browser Live View</title>
  canvas{display:block;width:100%;height:auto;background:#000;cursor:default;outline:none}
 </style>
 <div id=bar><span id=s></span><span id=st>connecting…</span>
- <span style="opacity:.6">click / type here to control the tab</span></div>
+ <span style="opacity:.6">click / type here to control the tab</span>
+ <button id=kb>⌨ พิมพ์</button><button id=bs>⌫</button><button id=en>Enter</button></div>
 <div id=wrap><canvas id=c tabindex=0></canvas></div>
+<textarea id=t rows=1 autocomplete=off autocorrect=off autocapitalize=off spellcheck=false
+ style="position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:.01;border:0;padding:0"></textarea>
 <script>
 const c=document.getElementById('c'), x=c.getContext('2d');
 const st=document.getElementById('st'), dot=document.getElementById('s');
@@ -85,6 +88,20 @@ c.addEventListener('keydown',e=>{
   send({t:'k',down:true,key:e.key,mod});
 });
 c.addEventListener('keyup',e=>{const mod=(e.altKey?1:0)|(e.ctrlKey?2:0)|(e.metaKey?4:0)|(e.shiftKey?8:0);send({t:'k',down:false,key:e.key,mod});});
+// Phone keyboards only appear for a real focused field, so a hidden textarea holds
+// the text and each keystroke is forwarded as inserted text.
+const ta=document.getElementById('t');
+document.getElementById('kb').onclick=()=>{ta.focus();};
+document.getElementById('bs').onclick=()=>{ta.focus();send({t:'k',down:true,key:'Backspace'});send({t:'k',down:false,key:'Backspace'});};
+document.getElementById('en').onclick=()=>{ta.focus();send({t:'k',down:true,key:'Enter'});send({t:'k',down:false,key:'Enter'});};
+ta.addEventListener('input',()=>{
+  const v=ta.value; ta.value='';
+  if(v) send({t:'i',text:v});
+  else {send({t:'k',down:true,key:'Backspace'});send({t:'k',down:false,key:'Backspace'});}
+});
+ta.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();send({t:'k',down:true,key:'Enter'});send({t:'k',down:false,key:'Enter'});}
+});
 connect();
 </script>"""
 
@@ -179,6 +196,9 @@ async def ws_handler(request: web.Request) -> web.WebSocketResponse:
                 await session.call("Input.dispatchMouseEvent", {
                     "type": "mouseWheel", "x": d["x"], "y": d["y"],
                     "deltaX": d.get("dx", 0), "deltaY": d.get("dy", 0)})
+            elif t == "i":
+                if d.get("text"):
+                    await session.call("Input.insertText", {"text": d["text"]})
             elif t == "k":
                 key = d.get("key", "")
                 mod = d.get("mod", 0)

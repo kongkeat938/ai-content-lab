@@ -9,7 +9,9 @@ same two methods, points the live view at it, and checks:
 
   1. a binary frame reaches the client (the out leg), and
   2. a click the client sends lands on the CDP as `Input.dispatchMouseEvent` with the
-     SAME coordinates (the in leg) -- not dropped, not shifted.
+     SAME coordinates (the in leg) -- not dropped, not shifted, and
+  3. text typed into the hidden field (how a phone keyboard types) arrives as
+     `Input.insertText` with the same characters.
 
 Then it breaks the input leg on purpose and requires the check to FAIL, so a passing
 run cannot be a coincidence.
@@ -41,6 +43,7 @@ TINY_JPEG = base64.b64decode(
     "AAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==")
 
 MOUSE = []
+TEXT = []
 
 
 def free_port() -> int:
@@ -51,7 +54,7 @@ def free_port() -> int:
     return p
 
 
-async def fake_cdp(port: int, drop_input: bool) -> web.AppRunner:
+async def fake_cdp(port: int, drop_input: bool, drop_text: bool = False) -> web.AppRunner:
     async def json_list(_):
         return web.json_response([{
             "type": "page", "id": "T1", "url": "about:blank",
@@ -74,6 +77,8 @@ async def fake_cdp(port: int, drop_input: bool) -> web.AppRunner:
                     "metadata": {"deviceWidth": 800, "deviceHeight": 600}}})
             elif m.get("method") == "Input.dispatchMouseEvent" and not drop_input:
                 MOUSE.append(m["params"])
+            elif m.get("method") == "Input.insertText" and not drop_text:
+                TEXT.append(m["params"].get("text"))
             if "id" in m:
                 await ws.send_json({"id": m["id"], "result": {}})
         return ws
@@ -99,11 +104,11 @@ def wait_port(port: int, timeout: float = 15) -> bool:
     return False
 
 
-async def run_case(drop_input: bool) -> tuple[bool, str]:
+async def run_case(drop_input: bool, drop_text: bool = False) -> tuple[bool, str]:
     """Returns (relay_ok, detail). relay_ok is False when a leg is broken."""
-    del MOUSE[:]
+    del MOUSE[:], TEXT[:]
     cdp_port, view_port = free_port(), free_port()
-    runner = await fake_cdp(cdp_port, drop_input)
+    runner = await fake_cdp(cdp_port, drop_input, drop_text)
     env = dict(os.environ, LIVE_CDP=f"http://127.0.0.1:{cdp_port}")
     proc = subprocess.Popen([sys.executable, BIN, "--port", str(view_port)],
                             env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -112,6 +117,7 @@ async def run_case(drop_input: bool) -> tuple[bool, str]:
             return False, "live view did not start"
         got_frame = False
         got_click = False
+        got_text = False
         async with aiohttp.ClientSession() as s:
             ws = await s.ws_connect(f"http://127.0.0.1:{view_port}/ws")
             # out leg: expect a binary frame within a few seconds (meta JSON comes first)
@@ -134,12 +140,22 @@ async def run_case(drop_input: bool) -> tuple[bool, str]:
                        for e in evs if e.get("type") == "mousePressed"):
                     got_click = True
                     break
+            # phone leg: text typed on a phone keyboard must arrive as Input.insertText
+            typed = "สวัสดี ai pass"
+            await ws.send_str(json.dumps({"t": "i", "text": typed}))
+            for _ in range(40):
+                await asyncio.sleep(0.1)
+                if typed in TEXT:
+                    got_text = True
+                    break
             await ws.close()
         if not got_frame:
             return False, "no frame reached the client (out leg broken)"
         if not got_click:
             return False, "click did not reach CDP at the same coordinates (in leg broken)"
-        return True, "frame relayed + click landed at 321,123"
+        if not got_text:
+            return False, "phone-typed text did not reach CDP as Input.insertText"
+        return True, "frame relayed + click at 321,123 + text inserted"
     finally:
         proc.send_signal(signal.SIGINT)
         try:
@@ -163,6 +179,12 @@ def main() -> int:
     print(f"  {'ok  ' if not ok else 'FAIL'} {detail}")
     if ok:
         fails.append("broken input leg not detected")
+
+    print("broken text leg: the guard can FAIL (phone typing that never arrives)")
+    ok, detail = asyncio.run(run_case(drop_input=False, drop_text=True))
+    print(f"  {'ok  ' if not ok else 'FAIL'} {detail}")
+    if ok:
+        fails.append("broken text leg not detected")
 
     print()
     if fails:
