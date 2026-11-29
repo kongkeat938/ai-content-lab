@@ -1011,6 +1011,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "192": {
+      "video_id": "lBaP085Yl-M",
+      "url": "https://youtu.be/lBaP085Yl-M",
+      "title": "คืนนี้ลองแบมือวางบนหมอนแล้วปล่อยความโกรธ #Shorts",
+      "posted_at": "2026-11-29T08:58:29+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/192/thumb_192.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
