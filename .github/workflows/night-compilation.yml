@@ -32,6 +32,9 @@ on:
       bed_file:
         description: "Real music bed to loop under the voice (e.g. assets/music/bed-middleway.mp3); blank = synthesised fallback"
         default: ""
+      long_bed_minutes:
+        description: "Join assets/music/bed-flow-*.mp3 into one bed of this many minutes first (blank = off). Flow Music tops out at ~3 min per song, so a 2-hour build loops one song ~40x without this"
+        default: ""
   schedule:
     # Three times a week, evenly spaced: Monday, Wednesday and Friday 02:17 UTC.
     # Measured 2026-11-13: dharma earns 61 YPP-qualifying watch-hours / 28 days but
@@ -205,6 +208,15 @@ jobs:
           # helper rebases and retries.
           bash scripts/git_push_retry.sh
 
+      - name: Long bed from the Flow Music songs
+        id: longbed
+        if: inputs.long_bed_minutes != ''
+        run: |
+          mkdir -p work
+          python3 scripts/long_bed.py --minutes "${{ inputs.long_bed_minutes }}" \
+            --out work/long-bed.mp3
+          echo "bed=work/long-bed.mp3" >> "$GITHUB_OUTPUT"
+
       - name: Build and verify
         if: steps.fp.outputs.skip != 'true'
         env:
@@ -236,7 +248,7 @@ jobs:
             --minutes "${{ inputs.minutes || '90' }}" \
             --image-style dharma \
             --hook-file content/hooks/dharma.md \
-            ${{ inputs.bed_file != '' && format('--bed-file {0}', inputs.bed_file) || '' }} \
+            ${{ steps.longbed.outputs.bed != '' && format('--bed-file {0}', steps.longbed.outputs.bed) || (inputs.bed_file != '' && format('--bed-file {0}', inputs.bed_file) || '') }} \
             --bed-ledger content/bed_ledger_dharma.json \
             --chapters \
             --image-prompt "serene Thai Buddhist night, soft moonlight, mist, calm"
