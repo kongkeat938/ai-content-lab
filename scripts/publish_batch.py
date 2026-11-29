@@ -34,6 +34,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+import kill_switch  # noqa: E402 -- the one STOP switch
 
 MANIFEST = os.path.join(ROOT, "content", "ch2_publish.json")
 TOKEN_ENV = {
@@ -188,6 +189,7 @@ def existing_titles(yt, channel_id: str) -> dict:
 
 
 def main() -> int:
+    kill_switch.require_running("publish_batch")
     ap = argparse.ArgumentParser()
     ap.add_argument("--manifest", default=MANIFEST)
     ap.add_argument("--only", action="append")

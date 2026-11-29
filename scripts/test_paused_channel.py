@@ -102,8 +102,13 @@ def main() -> int:
             check("health reads the same PAUSED list",
                   {"kongkeat", "kongkeat-story"} <= H.paused_channels(),
                   str(H.paused_channels()))
-            check("health knows publish-ch4 + ch4-longform are the ch4 rails",
-                  {"publish-ch4", "ch4-longform"} <= pr, str(pr))
+            # Every mapped rail must still exist as a workflow file: a mapping to a
+            # retired rail is how health died with FileNotFoundError on 2026-11-29.
+            for ch, rails in H.PAUSED_RAILS.items():
+                for r in rails:
+                    check(f"mapped rail {r} still exists",
+                          os.path.exists(os.path.join(ROOT, ".github", "workflows", r + ".yml")),
+                          r)
             # A mapping to a rail health does not watch would be silently dead.
             check("every paused rail is a watched rail", pr <= set(H.EXPECTED),
                   str(pr - set(H.EXPECTED)))

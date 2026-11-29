@@ -35,7 +35,7 @@
 - **MV/เนื้อเรื่อง:** `art_ledger_mv.json`, `content_ledger.json` (sha/บทซ้ำ = FAIL); gen ล่ม → procedural.
 
 ## 🧭 Traps still true (detail in `topics/` + daily logs)
-- **"Rogue" = OURS** (`ax-workspace` auto-shorts): hide only on RSS-confirm/24 h (`keep_clips_live.py`).
+- **"Rogue" = OURS** (`ax-workspace` auto-shorts) — rogue-guard ตัดทิ้ง 11-29 เพราะมันซ่อน long-form 15 นาทีของเรา; unrecorded live = orphan private → ลบ, ห้าม hide.
   **`videos.update` REPLACES the whole `snippet`/`status`** (`topics/05`).
 - **Repo is PUBLIC** (private halts the rails): never commit a credential/address.
 - **Quota:** `videos.insert`; reset 08:00 UTC; Shorts: **ชื่อซ้ำ = refuse** (live read).
@@ -69,15 +69,13 @@
 - **เงิน = สถานะ ไม่ใช่ยอด**: created→paid→delivered→approved; cooldown ครอบ declined.
   **CI `tests.yml`** + `restore_verify.py`; `input=`+`stdin=` ชนกัน.
 
-- **ขายตัดต่อ (2026-11-25):** `prospect_discover.py` (robots ก่อนยิง, URL/status, 404=expired)
-  → `prospects_external.json`; `proposal_draft.py` (**ไม่มี send path**, ย่อขนาดแทนลดราคา);
-  ราคา canonical `content/packages.json` (A490/B750/C1590); พอร์ต live /portfolio/;
-  rail `prospect-daily.yml` 09:00 ไทย. **คอขวด = คนกดส่ง offer** (asset ครบ, ไม่เคยส่ง) →
-  `docs/FASTWORK-LISTING-2026-11-27.md`. **edge-tts: คำขอถี่ = NoAudioReceived** → 1/คลิป + backoff.
+- **ขายตัดต่อ:** `prospect_discover.py`/`proposal_draft.py` (ไม่มี send path), ราคา
+  `content/packages.json`; rail ตัดทิ้ง 11-29 — **คอขวด = คนกดส่ง offer**; **edge-tts: คำขอถี่
+  = NoAudioReceived** → 1/คลิป + backoff.
 
 ## 🗺️ Topic map (read on demand)
 - `topics/*.md` · `docs/DECISION-*`/`PANEL-*`/`HEALTH.md`.
-- **Automation:** GH Actions (watchdog → foreman → rails); kill switch `content/STOP` (= ak ทำมือ).
+- **Rails = 10** (ตัด 30 ตัว 11-29: foreman/watchdog/rogue/packaging/ch4); cron ของ rail เองขับ. `STOP` หยุด publisher ด้วย.
   **Publishing:** `content/<ch>_{publish,shorts}.json`; `DAILY_CAP=3` ทุก ledger key (id+slug).
 - **Accounts:** 1 ช่อง = 1 Google account.
 - **Delegation:** genx+dharma → Manager `ch3@example.invalid`; ch4 = Coverr b-roll.

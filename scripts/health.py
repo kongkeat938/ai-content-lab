@@ -33,10 +33,15 @@ REPO = os.environ.get("GITHUB_REPOSITORY", "kongkeat938/ai-content-lab")
 TOKEN = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or os.environ.get("KONGKEAT_GH_TOKEN")
 sys.path.insert(0, HERE)
 
-import foreman  # noqa: E402 -- the long-form cadence constants live there
+BUILDS_PER_WEEK = {"night-compilation": 3}   # Mon/Wed/Fri (its own cron)
 
 CHAIN_TICK_MIN = 120     # watchdog.yml ticks the foreman every 2 h
 WORKFLOW_DIR = os.path.join(ROOT, ".github", "workflows")
+
+
+def backfill_window_days(per_week: int) -> float:
+    """One full inter-build gap plus a day of slack."""
+    return 7.0 / per_week + 1.0
 
 
 def longform_expected(per_week: int, workflow: str) -> int:
@@ -54,7 +59,7 @@ def longform_expected(per_week: int, workflow: str) -> int:
     the same margin `EXPECTED["foreman"]=240` takes over the 120-min tick) plus
     the rail's own run time.
     """
-    window = foreman.backfill_window_days(per_week) * 24 * 60
+    window = backfill_window_days(per_week) * 24 * 60
     src = open(os.path.join(WORKFLOW_DIR, workflow + ".yml"), encoding="utf-8").read()
     m = re.search(r"timeout-minutes:\s*(\d+)", src)
     runtime = int(m.group(1)) if m else 0
@@ -69,52 +74,28 @@ def longform_expected(per_week: int, workflow: str) -> int:
 # never succeeded is stale, not fine. The long-form rails are computed from the
 # foreman's own cadence (see `longform_expected`), never typed as a literal.
 EXPECTED = {
-    "foreman": 240,              # the driver; the chain ticks it every 2 h, so allow one dropped tick
-    "set-thumbnails": 360,       # foreman gate 180 + one 120-min chain tick
-    "publish-shorts": 420,       # 01:30 + 13:30 + the chain
-    "publish-batch": 400,        # */3h, but only counts when a long video is due
-    "link-shorts": 540,          # foreman gate 360 + one 120-min chain tick
-    "grow-shorts-pool": 1700,    # daily 22:00 + the chain
-    "prospect-daily": 1700,      # daily 09:00 Thai + the foreman gate (reads public pages only)
-    "ch4-realign": 1700,         # daily 08:05 + the chain
-    "polish-all": 1700,          # daily 08-11 + the chain
-    "restore-metadata": 1700,    # daily 08-11 + the chain (restores erased desc/tags)
-    "progress": 1700,            # daily 07:12
-    "account-watch": 1700,       # daily 08:42
-    "publish-ch1": 1700,
-    "publish-ch4": 1700,
-    "watch-hours": 11520,        # weekly
-    "check-duplicates": 11520,   # weekly Monday
-    "night-compilation": longform_expected(foreman.NIGHT_BUILDS_PER_WEEK,
+    # Only rails that still exist and drive themselves. Measured 2026-11-29: 30
+    # rails had been retired and this table still watched four of them, so a
+    # deleted rail threw FileNotFoundError instead of a report.
+    "publish-shorts": 420,
+    "publish-batch": 400,
+    "grow-shorts-pool": 1700,
+    "progress": 1700,
+    "watch-hours": 11520,
+    "night-compilation": longform_expected(BUILDS_PER_WEEK["night-compilation"],
                                            "night-compilation"),
-    "genx-longform": longform_expected(foreman.GENX_BUILDS_PER_WEEK, "genx-longform"),
-    "ch4-longform": longform_expected(foreman.CH4_BUILDS_PER_WEEK, "ch4-longform"),
-    # Driven only by the chain (no reliable cron). They were invisible to this
-    # report until 2026-11-09, which is how "fetch music" failed for a day with
-    # nobody told: an unwatched rail looks exactly like a working one. The
-    # thresholds are the foreman's own gate plus ~1.5x, since the chain can drop
-    # a tick. "remake shorts" is deliberately absent: it is condition-gated (it
-    # runs only while a Short still needs remaking), so a fixed age would be a
-    # false alarm once every Short is remade.
-    "studio-ai": 2880,           # foreman gate 20 h (the learning brain)
-    "selftest": 2880,            # foreman gate 20 h
-    "counter-ledger": 2880,      # foreman gate 20 h
-    "ch2-playlists": 2880,       # foreman gate 24 h
-    "channel-branding": 2880,    # foreman gate 24 h (branding is a standing invariant)
-    "private-delete": 2880,      # foreman gate 20 h (clears the parked private clips)
-    "rogue-guard": 300,          # */30 cron + chain; pause a rogue clip within the hour
-    "fetch music": 11520,        # foreman gate 6 d
-    "short doors": 11520,        # foreman gate 6 d
+    "selftest": 2880,
+    "counter-ledger": 2880,
 }
 
 # A paused channel (content/PAUSED) stops its own rails on purpose, so those rails
 # go quiet and must not read as a fault -- a paused rail reported as "never
 # succeeded" is the same class of false alarm this file keeps learning about. The
 # short-pool check for the channel is suppressed the same way.
-PAUSED_RAILS = {
-    "kongkeat": ["publish-ch4", "ch4-longform"],
-    "kongkeat-story": ["publish-ch4", "ch4-longform"],
-}
+# kongkeat's own rails were retired with the pause, so nothing is mapped today.
+# The mechanism stays: a paused channel that does have a dedicated rail must be
+# listed here, or health reports its silence as a fault.
+PAUSED_RAILS: dict[str, list[str]] = {}
 
 
 def paused_channels() -> set:

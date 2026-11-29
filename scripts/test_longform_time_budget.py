@@ -86,7 +86,7 @@ def main() -> int:
     if fits(120, 120):
         raise SystemExit("FAIL: the reversed case would pass; the guard checks nothing")
     print("ok   the reversed case (120-min video, 120-min job) is rejected")
-    for name in ("night-compilation.yml", "genx-longform.yml"):
+    for name in ("night-compilation.yml",):
         print(check(name))
     return 0
 

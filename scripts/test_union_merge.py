@@ -65,16 +65,12 @@ def main() -> int:
         if f"{pat} " not in ga or "merge=unionjson" not in ga:
             fails.append(f".gitattributes missing unionjson for {pat}")
 
-    # 4. publish and remake share one concurrency group per channel, so the race
-    #    that lost the id cannot start.
+    # 4. publish-shorts serialises per channel, so the race that lost an id
+    #    cannot start.
     pub = open(os.path.join(ROOT, ".github/workflows/publish-shorts.yml"),
-               encoding="utf-8").read()
-    rem = open(os.path.join(ROOT, ".github/workflows/remake-shorts.yml"),
                encoding="utf-8").read()
     if "group: shorts-upload-${{ matrix.channel }}" not in pub:
         fails.append("publish-shorts: concurrency group not shared per channel")
-    if "group: shorts-upload-${{ matrix.slug }}" not in rem:
-        fails.append("remake-shorts: concurrency group not shared per channel")
 
     if fails:
         for f in fails:

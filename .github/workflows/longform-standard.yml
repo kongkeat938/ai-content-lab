@@ -59,8 +59,9 @@ jobs:
 
       - name: Build the clip (gated by clip_standard)
         env:
-          # a manual dispatch IS the deliberate run the kill switch allows
-          CONTENT_STOP_PATH: /tmp/nostop
+          # No STOP exemption (2026-11-29): the switch means stop, and a manual
+          # dispatch is not a licence to build while K believes everything is off.
+          # To build on purpose, remove content/STOP first -- deliberately.
           HF_HOME: /tmp/hf
           TMPDIR: /tmp
           # K (2026-11-23): the master is 4K. 960 x4 (RealESRGAN) = 3840 source,

@@ -2,7 +2,7 @@
 """A channel that is not paused must be in every rail that produces for it.
 
 Measured 2026-11-13: pausing kongkeat removed it from the `matrix.include` of
-publish-shorts / grow-shorts-pool / remake-shorts (a correct move at the time).
+publish-shorts / grow-shorts-pool (a correct move at the time).
 UNPAUSING it cleared content/PAUSED and restored the ch4 schedules -- but nobody
 put kongkeat back into those three matrices, so the team's new Shorts would never
 have reached the feed. The rail looked healthy and produced nothing.
@@ -32,7 +32,6 @@ sys.path.insert(0, HERE)
 # never hardcodes the list of channels (a hardcoded set cannot notice a new one).
 RAILS = {
     "publish-shorts.yml": ("channel", "publish_shorts", "CHANNELS"),
-    "remake-shorts.yml": ("slug", "publish_shorts", "CHANNELS"),
     "grow-shorts-pool.yml": ("channel", "gen_short_scripts", "CHANNELS"),
 }
 

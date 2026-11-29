@@ -34,6 +34,7 @@ from datetime import datetime, timedelta, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+import kill_switch  # noqa: E402 -- the one STOP switch
 
 import short_standard  # noqa: E402  -- the one place that decides pass/fail
 import upload_gate  # noqa: E402  -- K's 4K / no-repeat rules
@@ -819,6 +820,7 @@ def pick_bed(music_dir: str | None, sid: str, mood: str | None = None,
 
 
 def main() -> int:
+    kill_switch.require_running("publish_shorts")
     ap = argparse.ArgumentParser()
     ap.add_argument("--channel", default="dharma", choices=list(CHANNELS))
     ap.add_argument("--dry-run", action="store_true")

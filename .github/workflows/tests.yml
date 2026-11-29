@@ -2,12 +2,24 @@ name: tests
 
 # The repo had no test workflow, so "the tests pass" was a chat claim that
 # nothing re-checked (measured 2026-11-25: 39 workflows, none ran the suite on
-# push). This runs every scripts/test_*.py on each push to main and each PR.
+# push). This runs every scripts/test_*.py on each code push and each PR.
 # No secrets are passed: a workflow triggered by any push must not hold them.
+#
+# Narrowed 2026-11-29: it ran on EVERY push, so the rails' own manifest/counter
+# commits triggered the whole suite ~6 times a day (measured 60 runs in 10 days,
+# each holding a runner for ~15 min) for a tree the code did not change. It now
+# runs on code, on PRs, and once a day regardless -- the daily run is the net that
+# would catch a manifest the rails broke.
 on:
   push:
     branches: [main]
+    paths:
+      - "scripts/**"
+      - ".github/workflows/**"
+      - "requirements.txt"
   pull_request:
+  schedule:
+    - cron: "20 18 * * *"   # 01:20 Thai -- the full suite once a day, whatever changed
   workflow_dispatch:
 
 permissions:

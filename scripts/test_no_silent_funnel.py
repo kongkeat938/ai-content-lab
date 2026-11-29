@@ -98,12 +98,19 @@ def main() -> int:
     finally:
         st.urllib.request.urlopen = orig_urlopen
 
-    # 3. The workflow must not swallow the exit code again.
-    wf = open(os.path.join(ROOT, ".github", "workflows", "link-shorts.yml"), encoding="utf-8").read()
-    check("link-shorts.yml does NOT run the funnel with `|| true`",
-          not re.search(r"link_shorts\.py[^\n]*\|\|\s*true", wf))
-    check("link-shorts.yml propagates the funnel exit code",
-          "exit \"$rc\"" in wf or "exit $rc" in wf)
+    # 3. The funnel itself: link-shorts.yml was retired (2026-11-29) because
+    #    publish_shorts writes the link at upload time. Sweep the config -- the
+    #    guard must not hardcode the channel set -- so a channel with no playlist
+    #    link FAILS here instead of silently breaking the reach -> watch-hours path.
+    import publish_shorts as ps
+    for slug, cfg in ps.CHANNELS.items():
+        check(f"{slug}: the Shorts tail links the playlist",
+              "playlist?list=" in cfg.get("tail", ""))
+        check(f"{slug}: the pinned CTA links the playlist",
+              "playlist?list=" in cfg.get("pin_cta", ""))
+    wf = open(os.path.join(ROOT, ".github", "workflows", "publish-shorts.yml"), encoding="utf-8").read()
+    check("publish-shorts.yml does NOT swallow the upload with `|| true`",
+          not re.search(r"publish_shorts\.py[^\n]*\|\|\s*true", wf))
 
     print(f"\n{'all checks passed' if not fails else f'{fails} check(s) FAILED'}")
     return 1 if fails else 0

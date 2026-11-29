@@ -34,22 +34,29 @@ is retired (its 4 long-forms are published and the queue is closed).
 
 ---
 
-## 1) The rails that matter (34 workflows; the ones driving the goal)
+## 1) The rails that matter (10 workflows; 30 were retired 2026-11-29)
+
+The cut rule: a rail earns its place only if it **uploads a video, moves a counter,
+or writes a document someone reads** -- and its own cron can do the job. The
+foreman/watchdog dispatcher pair, the rogue-guard, the packaging rails
+(branding/playlists/thumbnails), the ch4 set, the one-shot recovery rails and the
+prospect rail were all deleted with their guards (git history keeps them:
+`git log --diff-filter=D -- .github/workflows/<name>.yml`).
 
 | Workflow | When (UTC) | Does | Goal link |
 |---|---|---|---|
-| `foreman.yml` | `*/30` | dispatches every due rail | the driver |
-| `watchdog.yml` | `45 */4` | self-chaining keeper | keeps rails alive |
+| `publish-shorts.yml` | 01/09/17:30 | uploads Shorts (writes the playlist link itself) | reach + subs |
 | `publish-batch.yml` | `17 */3` | uploads ready long-form | the long-form pipeline |
-| `night-compilation.yml` | Mon/Wed/Fri 02:17 | builds dharma compilations, **≤ 90 min** (measured 2.9 min of runner per content min; the xfade merges in ≤ 6 streams a pass) | **watch-hours engine** |
-| `publish-shorts.yml` | 01/09/17:30 | uploads Shorts | reach + subs |
-| `studio-ai.yml` | 21:45 | Analytics → insights from the measured winners | the learning loop |
+| `night-compilation.yml` | Mon/Wed/Fri 02:17 | builds dharma compilations, **≤ 90 min** (measured 2.9 min of runner per content min; xfade merges ≤ 6 streams a pass) | **watch-hours engine** |
+| `longform-standard.yml` | manual dispatch | approved `longform_clip.py` on a runner, gated by `clip_standard`; **never uploads** | long-form lever |
+| `grow-shorts-pool.yml` | daily 22:00 | writes the next Shorts scripts | feeds publish-shorts |
 | `counter-ledger.yml` | 04:43 | invariant counter | **the proof meter** |
-| `account-watch.yml` | 08:42 | delegated-credential probe | guard (delegate publish) |
-| `rogue-guard.yml` | `*/30` | hides live rogue uploads | containment |
-| `progress.yml` / `watch-hours.yml` | 07:12 / Mon 06:17 | YPP progress | the scoreboard |
-| `channel-branding.yml` / `ch2-playlists.yml` / `set-thumbnails.yml` | after 08:00 | packaging | search + conversion |
-| `link-shorts.yml` | driven by the foreman | appends the long-form playlist link to every Short's description (the reach → watch-hours funnel) | **the funnel** |
+| `progress.yml` | 07:12 | distance to YPP | scoreboard |
+| `watch-hours.yml` | Mon 06:17 | long-form hours split | scoreboard |
+| `selftest.yml` | daily | drives the real paths headless | the machine can fail |
+| `tests.yml` | code push + daily 18:20 | the suite (narrowed from every push) | the net |
+| `content/STOP` | honoured by every builder **and the two publishers** (`test_kill_switch.py`) | kill switch | stop means stop |
+
 | `publish-motion.yml` (`publish_motion.py`) | on demand (workflow_dispatch) | ships an animated-still Short through the SAME gates as publish-shorts: cap, gap, `short_standard` gate, bed ledger, `record_key` namespacing | a livelier Shorts shape (reach) that cannot dodge the Shorts rules |
 | `make_motion_short.py` (the builder behind that rail) | called by the rail | layers match the story's `genre` -- dharma/genx = calm (twinkle + petals, no mascot, no glow disc), knowledge = a mascot dancing to the beat | the visual itself |
 | `longform-standard.yml` (new 2026-11-21) | **manual dispatch only** (`spec`, `out`) | runs the approved `longform_clip.py` on a GitHub runner (not the pod: two pod runs died ~19 min in), gates it with `clip_standard.py`, and puts the MP4 on a Release + artifact for K. **Never uploads.** | the long-form watch-hours lever |

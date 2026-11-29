@@ -69,7 +69,7 @@ def main() -> int:
 
     print("a transient empty read is a gap, not a dead rail (no false 'never succeeded')")
     gap = dict(fresh)
-    gap["set-thumbnails"] = {"unreadable": True}
+    gap["publish-shorts"] = {"unreadable": True}
     rc3, out3 = run_main(gap)
     check("exit code stays zero", rc3 == 0, f"rc={rc3}")
     check("does NOT say 'never succeeded'", "never succeeded" not in out3, out3[-300:])
