@@ -161,7 +161,11 @@ def render(d: dict) -> str:
     return "\n".join(L) + "\n"
 
 
+ISSUE_DISCLOSURE = "> สร้างโดย AI agent (OpenHands / ak) แทน K — ตัวเลขมาจาก counter ledger\n\n"
+
+
 def upsert_issue(body: str) -> None:
+    body = ISSUE_DISCLOSURE + body
     repo = os.environ.get("GITHUB_REPOSITORY", "kongkeat938/ai-content-lab")
     try:
         listed = subprocess.run(["gh", "issue", "list", "--repo", repo,
