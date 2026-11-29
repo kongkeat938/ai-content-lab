@@ -168,8 +168,15 @@ def main() -> int:
     if not a.out and not a.bed:
         ap.error("give an output path or --bed")
 
-    import static_ffmpeg
-    static_ffmpeg.add_paths()   # measure() shells out to ffmpeg; the pod has none on PATH
+    # scripts/progress.py shadows the `progress` package static_ffmpeg imports, so the
+    # script's own directory has to be off sys.path for this import to resolve.
+    saved = list(sys.path)
+    sys.path[:] = [q for q in sys.path if os.path.abspath(q or ".") != HERE]
+    try:
+        import static_ffmpeg
+        static_ffmpeg.add_paths()   # measure() shells out to ffmpeg; the pod has none on PATH
+    finally:
+        sys.path[:] = saved
     c = conn()
     before, files = takes(c), downloads()
     if not send(c, a.prompt):
@@ -183,7 +190,7 @@ def main() -> int:
         print(f"FAIL: {raw} is only {size} bytes -- not a song")
         return 3
     if a.out:
-        os.replace(raw, a.out)
+        shutil.move(raw, a.out)
         raw = a.out
 
     if a.bed:
