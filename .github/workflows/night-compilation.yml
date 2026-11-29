@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       minutes:
-        description: "Target length in minutes, max 90 (measured 2.9 min of runner per content minute: 30 min = 86, 90 min ~ 260)"
+        description: "Target length in minutes, max 120 (measured 2026-11-29: the 90-min 4K build took 196 min of runner = 2.2 min per content minute, so 120 min ~ 264 inside the 330-min job)"
         default: "90"
       content:
         description: "Content directory (blank = pick/generate)"
@@ -94,11 +94,19 @@ jobs:
         # render again -- refuse it before the render, not after it.
         run: |
           MIN="${{ inputs.minutes || '90' }}"
-          if [ "$MIN" -gt 90 ]; then
-            echo "::error::${MIN} min of 4K content needs ~$((MIN*3)) min of runner; the hosted job maxes at 360. Cap is 90."
+          # Measured 2026-11-29 on the 90-minute 4K build: dispatched 16:40, finished
+          # 19:56 = 196 min of runner, i.e. 2.2 min per content minute. The earlier
+          # 2.9 came from a 30-minute build where the fixed cost (checkout, deps, HF
+          # model download) dominates. 120 min at 2.2 is ~264 min, inside the 330-min
+          # job -- and the 2-hour format is the best long-form earner measured
+          # (F4qFHoVpEyI: 384 views -> 18.1 watch-hours at 6% retention).
+          RATE=2.2
+          NEED=$(python3 -c "print(int($MIN*$RATE))")
+          if [ "$MIN" -gt 120 ] || [ "$NEED" -gt 300 ]; then
+            echo "::error::${MIN} min needs ~${NEED} min of runner at the measured 2.2 min/content-min; cap is 120 (300 min)."
             exit 1
           fi
-          echo "ok: ${MIN} min of content (~$((MIN*3)) min of runner) inside the 330-min job"
+          echo "ok: ${MIN} min of content (~${NEED} min of runner) inside the 330-min job"
 
       - name: Resolve the content directory (and generate one on schedule)
         id: pick
