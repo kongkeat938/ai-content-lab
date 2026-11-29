@@ -54,7 +54,8 @@ def free_port() -> int:
     return p
 
 
-async def fake_cdp(port: int, drop_input: bool, drop_text: bool = False) -> web.AppRunner:
+async def fake_cdp(port: int, drop_input: bool, drop_text: bool = False,
+                   silent: bool = False, no_still: bool = False) -> web.AppRunner:
     async def json_list(_):
         return web.json_response([{
             "type": "page", "id": "T1", "url": "about:blank",
@@ -70,17 +71,22 @@ async def fake_cdp(port: int, drop_input: bool, drop_text: bool = False) -> web.
             if msg.type != aiohttp.WSMsgType.TEXT:
                 continue
             m = json.loads(msg.data)
-            if m.get("method") == "Page.startScreencast":
+            res: dict = {}
+            if m.get("method") == "Page.startScreencast" and not silent:
                 await ws.send_json({"method": "Page.screencastFrame", "params": {
                     "data": base64.b64encode(TINY_JPEG).decode(),
                     "sessionId": 1,
                     "metadata": {"deviceWidth": 800, "deviceHeight": 600}}})
+            elif m.get("method") == "Page.captureScreenshot" and not no_still:
+                res = {"data": base64.b64encode(TINY_JPEG).decode()}
+            elif m.get("method") == "Runtime.evaluate":
+                res = {"result": {"type": "object", "value": [800, 600]}}
             elif m.get("method") == "Input.dispatchMouseEvent" and not drop_input:
                 MOUSE.append(m["params"])
             elif m.get("method") == "Input.insertText" and not drop_text:
                 TEXT.append(m["params"].get("text"))
             if "id" in m:
-                await ws.send_json({"id": m["id"], "result": {}})
+                await ws.send_json({"id": m["id"], "result": res})
         return ws
 
     app = web.Application()
@@ -104,12 +110,14 @@ def wait_port(port: int, timeout: float = 15) -> bool:
     return False
 
 
-async def run_case(drop_input: bool, drop_text: bool = False) -> tuple[bool, str]:
+async def run_case(drop_input: bool, drop_text: bool = False, silent: bool = False,
+                   no_still: bool = False) -> tuple[bool, str]:
     """Returns (relay_ok, detail). relay_ok is False when a leg is broken."""
     del MOUSE[:], TEXT[:]
     cdp_port, view_port = free_port(), free_port()
-    runner = await fake_cdp(cdp_port, drop_input, drop_text)
-    env = dict(os.environ, LIVE_CDP=f"http://127.0.0.1:{cdp_port}")
+    runner = await fake_cdp(cdp_port, drop_input, drop_text, silent, no_still)
+    env = dict(os.environ, LIVE_CDP=f"http://127.0.0.1:{cdp_port}",
+               LIVE_STILL_GRACE="0.5")
     proc = subprocess.Popen([sys.executable, BIN, "--port", str(view_port)],
                             env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
@@ -173,6 +181,18 @@ def main() -> int:
     print(f"  {'ok  ' if ok else 'FAIL'} {detail}")
     if not ok:
         fails.append("healthy relay")
+
+    print("silent screencast: the stills fallback must still deliver a frame")
+    ok, detail = asyncio.run(run_case(drop_input=False, silent=True))
+    print(f"  {'ok  ' if ok else 'FAIL'} {detail}")
+    if not ok:
+        fails.append("stills fallback did not deliver a frame")
+
+    print("silent screencast + no stills: the guard can FAIL (a black view must be reported)")
+    ok, detail = asyncio.run(run_case(drop_input=False, silent=True, no_still=True))
+    print(f"  {'ok  ' if not ok else 'FAIL'} {detail}")
+    if ok:
+        fails.append("black view not detected")
 
     print("broken input leg: the guard can FAIL (a dropped click must be reported)")
     ok, detail = asyncio.run(run_case(drop_input=True))

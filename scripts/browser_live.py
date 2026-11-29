@@ -33,6 +33,9 @@ import aiohttp
 from aiohttp import web
 
 CDP = os.environ.get("LIVE_CDP", "http://127.0.0.1:9222")
+STILL_GRACE_S = float(os.environ.get("LIVE_STILL_GRACE", "2.0"))
+STILL_SILENT_S = 1.0
+STILL_INTERVAL_S = 0.25
 
 # Virtual key codes for the keys a sign-in form actually needs; printable characters
 # go through Input.insertText instead, which is what a keyboard would produce anyway.
@@ -165,6 +168,14 @@ async def ws_handler(request: web.Request) -> web.WebSocketResponse:
     ws = web.WebSocketResponse(max_msg_size=0, heartbeat=None)
     await ws.prepare(request)
 
+    live = {"frames": 0, "last": 0.0}
+
+    async def send_frame(data: bytes, w, h) -> None:
+        live["frames"] += 1
+        live["last"] = asyncio.get_event_loop().time()
+        await ws.send_str(json.dumps({"w": w, "h": h}))
+        await ws.send_bytes(data)
+
     async def pump_frames() -> None:
         while not ws.closed:
             ev = await session.events.get()
@@ -172,9 +183,34 @@ async def ws_handler(request: web.Request) -> web.WebSocketResponse:
                 continue
             p = ev["params"]
             md = p.get("metadata", {})
-            await ws.send_str(json.dumps({"w": md.get("deviceWidth"), "h": md.get("deviceHeight")}))
-            await ws.send_bytes(__import__("base64").b64decode(p["data"]))
+            await send_frame(__import__("base64").b64decode(p["data"]),
+                             md.get("deviceWidth"), md.get("deviceHeight"))
             await session.call("Page.screencastFrameAck", {"sessionId": p["sessionId"]})
+
+    async def pump_stills() -> None:
+        # A window Chromium never repaints (occluded, or a profile that does not
+        # screencast) emits no Page.screencastFrame at all: the view stays black
+        # while the tab is plainly loaded (measured 2026-11-29 on the pod browser,
+        # 0 frames in 10 s, captureScreenshot answering in 0.12 s). Poll stills
+        # instead, but only while the screencast is silent.
+        await asyncio.sleep(STILL_GRACE_S)
+        while not ws.closed:
+            silent = asyncio.get_event_loop().time() - live["last"] > STILL_SILENT_S
+            if not silent:
+                await asyncio.sleep(0.1)
+                continue
+            try:
+                r = await session.call("Page.captureScreenshot",
+                                       {"format": "jpeg", "quality": 70})
+                data = r.get("result", {}).get("data")
+                if data:
+                    size = await session.call("Runtime.evaluate", {
+                        "expression": "[innerWidth, innerHeight]", "returnByValue": True})
+                    w, h = (size.get("result", {}).get("result", {}).get("value") or [0, 0])
+                    await send_frame(__import__("base64").b64decode(data), w, h)
+            except Exception:
+                pass
+            await asyncio.sleep(STILL_INTERVAL_S)
 
     async def pump_input() -> None:
         async for msg in ws:
@@ -211,7 +247,7 @@ async def ws_handler(request: web.Request) -> web.WebSocketResponse:
                         "windowsVirtualKeyCode": VK[key], "nativeVirtualKeyCode": VK[key]})
 
     try:
-        await asyncio.gather(pump_frames(), pump_input())
+        await asyncio.gather(pump_frames(), pump_stills(), pump_input())
     except Exception:
         pass
     finally:
