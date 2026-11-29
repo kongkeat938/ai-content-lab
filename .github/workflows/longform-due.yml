@@ -1,0 +1,30 @@
+name: longform-due
+
+# GitHub's cron dropped three Mon/Wed/Fri long-form builds between 2026-11-21 and
+# 2026-11-27 and nothing noticed, because the only other driver (watchdog ->
+# foreman) was retired the same week. Long-form is the rail that earns YPP watch
+# hours, so it gets one thing that notices: every 6 h, dispatch a build if the
+# last success is older than the cadence window. Never two at once.
+on:
+  schedule:
+    - cron: "40 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: longform-due
+  cancel-in-progress: false
+
+jobs:
+  due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dispatch a build only when the rail is late
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/longform_due.py --dispatch

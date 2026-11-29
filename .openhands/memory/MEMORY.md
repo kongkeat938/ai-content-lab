@@ -21,9 +21,10 @@
   best = **counter with an invariant** (`counter_ledger.py`).
 - **เวลาให้ K = Thai `HH:MM`** (UTC+7); `PROGRESS.md` ← `watch_hours.json`.
 - **"แยกไม่ได้" ≠ "ผิด":** quota-dead check → **per-channel secret = identity**.
-- **An LLM is not a primary source** — read the vendor's rule or measure live. **PC1 = ak's
-  hands** (`winremote`, `topics/03`).
-- **K ใช้มือถือ — ห้ามขอให้ล็อกอินผ่าน noVNC/PC1**; ล็อกอินที่ต้องมี K = `yt_auth_device.py`.
+- **An LLM is not a primary source** — read the vendor's rule or measure live.
+- **ak เลือกวิธีเอง (2026-11-29):** K ยกเลิกกฎที่กั้นอำนาจทั้งหมด; **PC1 ปลดระวาง** (ไม่มี NVENC/CPU เก่า);
+  ยังผูกแค่ gate ที่ FAIL ได้ + โควตา YouTube + ห้าม secret → `docs/DECISION-2026-11-29-autonomy.md`.
+- **K ใช้มือถือ — ห้ามขอ login ผ่านจอรีโมต**; ที่ต้องมี K = `yt_auth_device.py`.
 - **ak อัพเองได้เมื่อ gate ผ่าน** (2026-11-21) — ไม่มี ledger/รออนุมัติ; gate/cap/cadence ยังผูก.
 - **A gate whose floor came from the same demo it approved cannot detect drift** — a test must
   feed it a file that fails.

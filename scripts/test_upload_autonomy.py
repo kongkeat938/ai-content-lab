@@ -35,6 +35,17 @@ FORBIDDEN = [
 ]
 AUTONOMY = ["ak publishes on its own", "อัพได้ตลอดเวลา"]
 
+# K (2026-11-29): "PC1 ไม่ต้องใช้แล้ว ... ak มีอิสระ". A doc may *record* what PC1 was;
+# it may not make PC1 a route again.
+PC1_REQUIRED = [
+    r"ต้องมี\s*PC1",
+    r"ต้องใช้\s*PC1",
+    r"bring PC1 up",
+    r"run (?:this |it )?on PC1\b",
+    r"PC1\s*=\s*ak'?s hands",
+]
+PC1_RETIRED = ["PC1 is retired", "PC1 ปลดระวาง"]
+
 
 def doc_problems(docs: dict[str, str]) -> list[str]:
     out = []
@@ -42,9 +53,14 @@ def doc_problems(docs: dict[str, str]) -> list[str]:
         for pat in FORBIDDEN:
             if re.search(pat, text):
                 out.append(f"{name}: still carries the retired approval rule ({pat})")
+        for pat in PC1_REQUIRED:
+            if re.search(pat, text):
+                out.append(f"{name}: still routes work through PC1 ({pat})")
     joined = "\n".join(docs.values())
     if not any(p in joined for p in AUTONOMY):
         out.append("no document states the autonomy rule -- it was dropped, not retired")
+    if not any(p in joined for p in PC1_RETIRED):
+        out.append("no document states that PC1 is retired -- the dependency can creep back")
     return out
 
 
@@ -154,8 +170,15 @@ def main() -> int:
     if len(caught) < 2:
         print(f"FAIL: the guard let a stale approval rule through ({caught})")
         return 1
+    pc1 = {"AGENTS.md": "Render on PC1. PC1 is retired only in name.\n"
+                        "bring PC1 up before you build a long-form master"}
+    caught_pc1 = [c for c in doc_problems(pc1) if "PC1" in c]
+    if not caught_pc1:
+        print("FAIL: the guard let a PC1 dependency through")
+        return 1
     print(f"OK: ak publishes on its own in {len(docs)} doc(s) and {len(scripts)} publish "
-          f"path(s); the guard rejects a stale rule in {len(caught)} ways")
+          f"path(s); the guard rejects a stale rule in {len(caught)} ways and a PC1 "
+          f"dependency in {len(caught_pc1)}")
     return 0
 
 

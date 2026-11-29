@@ -86,6 +86,9 @@ EXPECTED = {
                                            "night-compilation"),
     "selftest": 2880,
     "counter-ledger": 2880,
+    # Every 6 h; it is the only thing that notices a dropped long-form build now
+    # that the watchdog/foreman pair is gone (2026-11-29).
+    "longform-due": 720,
 }
 
 # A paused channel (content/PAUSED) stops its own rails on purpose, so those rails
@@ -177,9 +180,20 @@ def last_runs() -> dict:
                 continue
         last = items[0]
         success = next((r for r in items if r["conclusion"] == "success"), None)
+        sched = next((r for r in items if r.get("event") == "schedule"), None)
         out[name] = {"last": last["created_at"], "last_status": last["conclusion"],
-                     "last_success": success["created_at"] if success else None}
+                     "last_success": success["created_at"] if success else None,
+                     "last_scheduled": sched["created_at"] if sched else None}
     return out
+
+
+def has_cron(workflow: str) -> bool:
+    """Does this rail still own a `cron:` trigger? Then its own clock is the driver."""
+    path = os.path.join(WORKFLOW_DIR, workflow + ".yml")
+    if not os.path.exists(path):
+        return False
+    with open(path, encoding="utf-8") as fh:
+        return re.search(r"^\s*- cron:", fh.read(), re.M) is not None
 
 
 def age_min(iso: str | None) -> float | None:
@@ -296,6 +310,17 @@ def main() -> int:
             a = age_min(e["last_success"])
             if a is not None and a > every:
                 stale.append(f"{name}: last success {a/60:.1f} h ago (expected <= {every/60:.1f} h)")
+            # A manual dispatch is not the clock. Measured 2026-11-29: night-compilation's
+            # cron stopped firing after 2026-11-20 and three Mon/Wed/Fri builds were
+            # skipped, while a hand-dispatched success on 11-28 kept this report green.
+            if has_cron(name):
+                s = age_min(e.get("last_scheduled"))
+                if s is None:
+                    stale.append(f"{name}: cron has never fired -- only manual runs, "
+                                 f"so nothing produces this on its own")
+                elif s > every:
+                    stale.append(f"{name}: cron last fired {s/60:.1f} h ago "
+                                 f"(expected <= {every/60:.1f} h); manual runs do not count")
         for slug, s in shorts.items():
             if s["waiting"] == 0 and not s["capped_until"]:
                 stale.append(f"{slug}: pool empty and not capped -- the rail has nothing to ship")

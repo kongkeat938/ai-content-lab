@@ -3,6 +3,10 @@
 **Project:** `yt938-2` — run 3 Thai YouTube channels toward monetisation (YPP).
 **Goal:** YPP = **1,000 subscribers + 4,000 long-form watch-hours / 12 months**.
 **Steer by:** long-form watch-hours/week + `retention@2min` (Shorts do NOT count toward YPP).
+**Decided by ak alone (2026-11-29):** K lifted every rule that only constrained permission and
+retired PC1; what binds is only what protects the goal -> `docs/DECISION-2026-11-29-autonomy.md`.
+**Where the hours actually come from (live 28-day measurement + the arithmetic to 4,000 h):**
+`docs/PLAN-YPP-2026-11-29.md` -- RELATED_VIDEO 5.0 min/view, PLAYLIST 9.7, YT_SEARCH 0.23, Shorts 0.20.
 **Focus:** **dharma** (96% of long-form watch time). **genx** = Shorts engine + subs.
 **PCSEV** = ch4 (internal slug `kongkeat-story`), **LIVE** (@PCSEV). Paused 2026-11-12,
 **UNPAUSED 2026-11-13** on K's order — `content/PAUSED` has no active line.
@@ -48,6 +52,7 @@ prospect rail were all deleted with their guards (git history keeps them:
 | `publish-shorts.yml` | 01/09/17:30 | uploads Shorts (writes the playlist link itself) | reach + subs |
 | `publish-batch.yml` | `17 */3` | uploads ready long-form | the long-form pipeline |
 | `night-compilation.yml` | Mon/Wed/Fri 02:17 | builds dharma compilations, **≤ 90 min** (measured 2.9 min of runner per content min; xfade merges ≤ 6 streams a pass) | **watch-hours engine** |
+| `longform-due.yml` (new 2026-11-29) | every 6 h | dispatches one `night-compilation` build when its last success is > 84 h old (never two at once) -- the cron dropped 3 builds on 2026-11-21..27 and nothing noticed | keeps the watch-hours engine fed; `scripts/longform_due.py`, guard `test_longform_due.py` |
 | `longform-standard.yml` | manual dispatch | approved `longform_clip.py` on a runner, gated by `clip_standard`; **never uploads** | long-form lever |
 | `grow-shorts-pool.yml` | daily 22:00 | writes the next Shorts scripts | feeds publish-shorts |
 | `counter-ledger.yml` | 04:43 | invariant counter | **the proof meter** |
@@ -138,7 +143,7 @@ All rails are GitHub Actions only (the pod is recycled when idle). Kill switch =
   system — search here first, do NOT rebuild it under a new name).**
   - **A (render):** `python3 scripts/parallel_pipeline.py art --pool work/pool --count N` →
     `scripts/generative_art.py` (SD-Turbo 640→RealESRGAN×4 via `spandrel`) writes PNGs into the pool.
-    Runs on PC1 **or** this pod (needs `torch`/`diffusers`/`spandrel`).
+    Runs in this pod or in CI (needs `torch`/`diffusers`/`spandrel`).
   - **B (build):** `python3 scripts/parallel_pipeline.py clips --pool work/pool --stories content/motion/*.json`
     → claims a picture (never twice; `make_short.ledger_lock`) and builds a clip via `make_short` **with
     music**, gated through `short_standard.verify_short` (the same gate as upload). Reads `library_art`
@@ -146,9 +151,11 @@ All rails are GitHub Actions only (the pod is recycled when idle). Kill switch =
   - **Upload:** `publish-motion.yml` (`publish_motion.py`) ships an animated-still Short through the same
     gates (cap, gap, `short_standard`, bed ledger, `motion-<id>` namespacing).
   - **Proof it is decoupled:** `test_parallel_pipeline.py` blocks the renderer import → clips still build 4/4.
-  - **Live state (2026-11-21):** pool empty; `torch`/`diffusers`/`spandrel` NOT installed in this pod;
-    PC1 not drivable from the pod (tailnet NXDOMAIN, no `PC1_MCP_TOKEN`); `ART_LIBRARY_URL` unset.
-    → to build clips now: install the renderer deps here, bring PC1 up, or supply `ART_LIBRARY_URL`.
+  - **Live state:** pool empty; the renderer deps are installed per run (`requirements.txt`, and
+    `longform-standard.yml` installs torch CPU + diffusers + spandrel); `ART_LIBRARY_URL` unset.
+    → to build clips now: render in CI (that is what the long-form rail does) or in this pod.
+    **PC1 is retired (2026-11-29)** — it has no NVENC and an i5-2400, so it never was a throughput
+    answer: `docs/DECISION-2026-11-29-autonomy.md`.
     Stories ready: `content/motion/01-04.json` (dharma×2, genx, knowledge).
 - **The cap experiment (2026-11-28):** `docs/DECISION-2026-11-28-cap-experiment.md` — dharma runs
   2 posts/24 h while genx keeps 3 as the control; `daily_cap()` in `publish_shorts.py` reads the

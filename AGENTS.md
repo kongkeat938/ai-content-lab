@@ -84,8 +84,19 @@ daily cap, the cadence rule (step up, don't jump), and "meet the standard or do 
 Guard `scripts/test_upload_autonomy.py` fails if an approval rule creeps back into the docs
 or into a publish path.
 
+## ak chooses the method (K, 2026-11-29)
+**"PC1 ไม่ต้องใช้แล้ว ak อยากใช้วิธีไหนทำตามอิสระเลยนะ แนวทางเราก็ทำช่องให้ผ่านเกณฑ์รายได้นั่นละ
+... ถ้ามีกฎเกณฑ์อะไรที่ k เคยตั้งไว้ให้ยกเลิกออกให้หมดได้เลยนะ"** — the goal is unchanged (YPP:
+1,000 subs + 4,000 long-form watch-hours); everything else is ak's call. **PC1 is retired as a
+route** (measured: i5-2400, 8 GB, GT 640 with no NVENC — it cannot render faster than the cloud).
+Rules that only constrained permission are gone: no approval, no panel, no advisor, no "ask K
+first". What still binds is what protects the goal — a gate that can FAIL (`clip_standard`,
+`short_standard`, `qa_gate`, `upload_gate`), the daily cap and cadence, YouTube's own quota and
+rules, and "no secret in this public repo". See `docs/DECISION-2026-11-29-autonomy.md`.
+Guard `scripts/test_upload_autonomy.py` fails if a permission rule or a PC1 dependency creeps back.
+
 ## K works from a phone (K, 2026-11-22)
-**Never** ask K to log in through noVNC or PC1 — on a phone the remote screen cannot be scrolled or
+**Never** ask K to log in through a remote desktop — on a phone the remote screen cannot be scrolled or
 zoomed, and reaching the password field is a fight that makes K unhappy. When a login needs K, use
 `scripts/yt_auth_device.py` (Google device flow: ak prints a code, K opens
 `https://www.google.com/device` on the phone and taps Allow). Guard

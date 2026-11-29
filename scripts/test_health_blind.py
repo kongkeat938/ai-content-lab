@@ -61,7 +61,8 @@ def main() -> int:
     print("a readable, all-fresh history is still reported fresh")
     from datetime import datetime, timezone
     now = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
-    fresh = {name: {"last": now, "last_status": "success", "last_success": now}
+    fresh = {name: {"last": now, "last_status": "success", "last_success": now,
+                    "last_scheduled": now}
              for name in health.EXPECTED}
     rc2, out2 = run_main(fresh)
     check("exit code is zero", rc2 == 0, f"rc={rc2}")
@@ -75,6 +76,16 @@ def main() -> int:
     check("does NOT say 'never succeeded'", "never succeeded" not in out3, out3[-300:])
     check("names the transient read gap", "unreadable" in out3, out3[-300:])
     check("still reports fresh", "fresh" in out3, out3[-300:])
+
+    print("a manual success is not the clock (measured 2026-11-29: a dead cron read as fresh)")
+    from datetime import timedelta
+    old = (datetime.now(timezone.utc) - timedelta(hours=218)).isoformat(
+        timespec="seconds").replace("+00:00", "Z")
+    dead_cron = {name: dict(rec) for name, rec in fresh.items()}
+    dead_cron["night-compilation"]["last_scheduled"] = old
+    rc4, out4 = run_main(dead_cron)
+    check("a dead cron is not fresh", rc4 != 0, f"rc={rc4}")
+    check("names the cron, not the manual run", "cron last fired" in out4, out4[-300:])
 
     print()
     if FAILS:
