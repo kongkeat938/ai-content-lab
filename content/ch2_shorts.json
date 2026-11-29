@@ -1022,6 +1022,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "197": {
+      "video_id": "jPgOFb2euY8",
+      "url": "https://youtu.be/jPgOFb2euY8",
+      "title": "คืนนี้ลองระลึกความดีแล้วยิ้ม #Shorts",
+      "posted_at": "2026-11-29T18:04:15+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/197/thumb_197.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
