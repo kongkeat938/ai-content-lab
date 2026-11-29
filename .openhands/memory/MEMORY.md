@@ -22,8 +22,10 @@
 - **เวลาให้ K = Thai `HH:MM`** (UTC+7); `PROGRESS.md` ← `watch_hours.json`.
 - **"แยกไม่ได้" ≠ "ผิด":** quota-dead check → **per-channel secret = identity**.
 - **An LLM is not a primary source** — read the vendor's rule or measure live.
-- **ak เลือกวิธีเอง (2026-11-29):** K ยกเลิกกฎที่กั้นอำนาจทั้งหมด; **PC1 ปลดระวาง** (ไม่มี NVENC/CPU เก่า);
-  ยังผูกแค่ gate ที่ FAIL ได้ + โควตา YouTube + ห้าม secret → `docs/DECISION-2026-11-29-autonomy.md`.
+- **ak เลือกวิธีเอง (2026-11-29):** K ยกเลิกกฎที่กั้นอำนาจ; **PC1 ปลดระวาง** (ไม่มี NVENC); ผูกแค่
+  gate ที่ FAIL ได้ + โควตา + ห้าม secret → `docs/DECISION-2026-11-29-autonomy.md`.
+- **ท่อจริง/วิว = RELATED 5.0 นาที · PLAYLIST 9.7 · SUBSCRIBER 0.9 · SEARCH 0.23 · Shorts 0.20**
+  (28 วัน 11-29) → 4,000 h ต้องยกทั้ง retention และวิว/คลิป: `docs/PLAN-YPP-2026-11-29.md`.
 - **K ใช้มือถือ — ห้ามขอ login ผ่านจอรีโมต**; ที่ต้องมี K = `yt_auth_device.py`.
 - **ak อัพเองได้เมื่อ gate ผ่าน** (2026-11-21) — ไม่มี ledger/รออนุมัติ; gate/cap/cadence ยังผูก.
 - **A gate whose floor came from the same demo it approved cannot detect drift** — a test must
@@ -46,7 +48,8 @@
   `fetch-depth:1` → `pull --rebase` **128**=id lost after upload; deepen first (`git_push_retry.sh`).
 - **Long-form rails** (`topics/05`): `skip` ≠ `skip_pub`; gate before queue; ห้าม downgrade LIVE;
   **pod render ตาย ~19 นาที → `longform-standard.yml`**; **xfade ≤6/pass**.
-- **Cron ช้า; rails `disabled_manually` → วัด `actions/workflows` ก่อน.**
+- **cron ขาดได้จริง** (11-21..27 หยุด 3 build) → `health.py` นับ **run `schedule` เท่านั้น**
+  (manual ไม่ใช่ clock) + `longform-due.yml` เติมเองเมื่อ >84 h; `disabled_manually` ก็มี.
 - **TTS:** `PremwadeeNeural` refuses some texts → `speak()` uses VOICE.
 - **Reference look = MINIMUM bar**: long **3840x2160**, Shorts **2160x3840**, tv/bt709, -14 LUFS;
   **ONE grade `video_grade.py`**.
@@ -62,18 +65,14 @@
   Studio; **paused 2026-11-27** (0 วิว/6 จาก 8) — PAUSED ต้องมีทั้ง `kongkeat` + `kongkeat-story`.
 - **Angle de-dup floor = 8** (`test_angle_pool.py`).
   **One live title = one video**.
-- **Thumb ผิดแนว → `--gen-art`**
-- **Thumb URL ≠ ของเรา** → เช็ค 8×8 diff (`matches_live()`).
+- **Thumb ผิดแนว → `--gen-art`**; **Thumb URL ≠ ของเรา** → เช็ค 8×8 diff (`matches_live()`).
 - **Animated still ต้องตรงเรื่อง**: `make_motion_short.py` แยกตาม `genre` → `publish_motion.py`.
 
-- **Client rail:** `verify_short(profile="client")` = 1080x1920; `-ss` ก่อน `-i`; `alimiter=...:level=0`.
 - **release = tag push** → ทุก `push:` ต้องมี `branches: [main]` (YAML guard).
-- **เงิน = สถานะ ไม่ใช่ยอด**: created→paid→delivered→approved; cooldown ครอบ declined.
-  **CI `tests.yml`** + `restore_verify.py`; `input=`+`stdin=` ชนกัน.
+- **เงิน = สถานะ**: created→paid→delivered→approved; **CI `tests.yml`** + `restore_verify.py`.
 
-- **ขายตัดต่อ:** `prospect_discover.py`/`proposal_draft.py` (ไม่มี send path), ราคา
-  `content/packages.json`; rail ตัดทิ้ง 11-29 — **คอขวด = คนกดส่ง offer**; **edge-tts: คำขอถี่
-  = NoAudioReceived** → 1/คลิป + backoff.
+- **ขายตัดต่อ:** `proposal_draft.py` ไม่มี send path, ราคา `content/packages.json`; **edge-tts
+  คำขอถี่ = NoAudioReceived** → 1/คลิป + backoff.
 
 ## 🗺️ Topic map (read on demand)
 - `topics/*.md` · `docs/DECISION-*`/`PANEL-*`/`HEALTH.md`.
