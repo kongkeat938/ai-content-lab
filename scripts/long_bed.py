@@ -52,11 +52,15 @@ def load_measure():
 
 
 def ffbin():
+    # static_ffmpeg is a pod convenience; CI installs ffmpeg with apt and has no
+    # static_ffmpeg package, so a missing import must fall through to PATH ffmpeg.
     saved = list(sys.path)
     sys.path[:] = [q for q in sys.path if os.path.abspath(q or ".") != HERE]
     try:
         import static_ffmpeg
         static_ffmpeg.add_paths()
+    except ImportError:
+        pass
     finally:
         sys.path[:] = saved
 
