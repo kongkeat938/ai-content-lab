@@ -123,17 +123,28 @@ def press_generate(c) -> bool:
       if(!b) return false; b.click(); return true;})()"""))
 
 
+def press_no_preference(c) -> bool:
+    """The producer sometimes answers with a choice card ("Harmonium & Temple Bell |
+    No Preference") instead of a take, and waits. Measured 2026-11-29: one run sat on
+    that card for 300 s and produced nothing until No Preference was clicked."""
+    return bool(ev(c, """(()=>{const els=[...document.querySelectorAll('button,[role=button],div')]
+      .filter(e=>e.offsetParent!==null && e.innerText.trim()==='No Preference');
+      if(!els.length) return false; els[els.length-1].click(); return true;})()"""))
+
+
 def wait_take(c, before: set[str], timeout: float = 300.0) -> str:
     end = time.time() + timeout
-    clicked = False
+    clicked = asked = False
     while time.time() < end:
         new = takes(c) - before
         if new:
             return sorted(new)[0]
         if not clicked and press_generate(c):
             clicked = True
+        elif not asked and press_no_preference(c):
+            asked = True
         time.sleep(3)
-    raise SystemExit(f"no new take in {timeout:.0f}s (generate={clicked})")
+    raise SystemExit(f"no new take in {timeout:.0f}s (generate={clicked} answered={asked})")
 
 
 def to_mp3(src: str, dst: str) -> None:
