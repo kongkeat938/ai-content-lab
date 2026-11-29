@@ -29,8 +29,9 @@
   feed it a file that fails.
 - **A guard must be able to FAIL;** never hardcode what it sweeps (`topics/05`);
   `403 gate + || echo 0` = **false pass**.
-- **Pod env:** reset → `pip -r requirements.txt` + static-ffmpeg; **secret injects เฉพาะเมื่อชื่ออยู่ใน
-  คำสั่ง**; **push:** `gh_auth.py push` (plain = 403); งานต้องออกจาก pod = `durability_guard.py`.
+- **Pod env:** reset → `pip -r requirements.txt` + static-ffmpeg; **secret injects เฉพาะเมื่อชื่ออยู่ในคำสั่ง**;
+  **push:** `x-access-token:$GITHUB_TOKEN` (วันนี้ผ่าน; gh_auth vault ว่าง, KONGKEAT_GH_TOKEN ตาย);
+  **pull --rebase ก่อนเสมอ**; งานต้องออกจาก pod = `durability_guard.py`.
 
 - **MV/เนื้อเรื่อง:** `art_ledger_mv.json`, `content_ledger.json` (sha/บทซ้ำ = FAIL); gen ล่ม → procedural.
 
