@@ -886,6 +886,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "172": {
+      "video_id": "3lB8UD4WhZc",
+      "url": "https://youtu.be/3lB8UD4WhZc",
+      "title": "คุณอนุญาตให้ตัวเองได้หยุดพักโดยไม่ต้องรู้สึกผิด #Shorts",
+      "posted_at": "2026-11-29T18:05:11+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/172/thumb_172.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
