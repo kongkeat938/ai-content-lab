@@ -151,7 +151,8 @@ def to_mp3(src: str, dst: str) -> None:
     import static_ffmpeg
     static_ffmpeg.add_paths()
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src,
-                    "-c:a", "libmp3lame", "-b:a", "192k", dst], check=True)
+                    "-c:a", "libmp3lame", "-b:a", "192k", dst], check=True,
+                   stdin=subprocess.DEVNULL)
 
 
 def measure(path: str) -> dict:

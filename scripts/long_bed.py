@@ -67,7 +67,8 @@ def ffbin():
 
 def duration(path: str) -> float:
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
-                        "-of", "csv=p=0", path], capture_output=True, text=True, check=True)
+                        "-of", "csv=p=0", path], capture_output=True, text=True, check=True,
+                       stdin=subprocess.DEVNULL)
     return float(r.stdout.strip())
 
 
@@ -85,7 +86,8 @@ def generate(n: int) -> bool:
         return True
     prompt = PROMPTS[(n - 1) % len(PROMPTS)]
     r = subprocess.run([sys.executable, os.path.join(HERE, "flow_music.py"),
-                        "--bed", "--name", name, prompt], capture_output=True, text=True)
+                        "--bed", "--name", name, prompt], capture_output=True, text=True,
+                       stdin=subprocess.DEVNULL)
     print(f"  gen{n:02d}: rc={r.returncode} {r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr.strip()[-120:]}",
           flush=True)
     return r.returncode == 0 and os.path.exists(dst)
@@ -102,7 +104,7 @@ def chain(files: list[str], out_wav: str, fade: float) -> None:
         prev = label
     graph = ";".join(parts) + f";[{prev}]aresample=48000[out]"
     cmd += ["-filter_complex", graph, "-map", "[out]", "-ac", "2", "-ar", "48000", out_wav]
-    subprocess.run(cmd, check=True)
+    subprocess.run(cmd, check=True, stdin=subprocess.DEVNULL)
 
 
 def main() -> int:
@@ -154,7 +156,8 @@ def main() -> int:
     ma.loudnorm2(os.path.join(work, "chain.wav"), os.path.join(work, "norm.wav"))
     os.makedirs(os.path.dirname(os.path.abspath(a.out)) or ".", exist_ok=True)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", os.path.join(work, "norm.wav"),
-                    "-c:a", "libmp3lame", "-b:a", "192k", a.out], check=True)
+                    "-c:a", "libmp3lame", "-b:a", "192k", a.out], check=True,
+                   stdin=subprocess.DEVNULL)
 
     got = duration(a.out)
     lufs, tp = ma.measure(a.out)
