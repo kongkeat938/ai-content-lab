@@ -1000,6 +1000,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "193": {
+      "video_id": "lDNHVDTEyRE",
+      "url": "https://youtu.be/lDNHVDTEyRE",
+      "title": "คืนนี้ลองพลิกตะแคงขวาแล้วนับลมหายใจ #Shorts",
+      "posted_at": "2026-11-29T06:04:09+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/193/thumb_193.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
