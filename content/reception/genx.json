@@ -798,26 +798,46 @@
       "baseline_per_hour": 0.9,
       "baseline_clips": 49,
       "at": "2026-11-28T17:41:37+00:00"
+    },
+    {
+      "allowed": true,
+      "verdict": "good",
+      "last_shape": null,
+      "last_video_id": "dsOLCDhPDU0",
+      "reason": "last post 280 views in 12.3h (22.7/h vs channel top-quarter 0.9/h), likes 1 comments 0 (3.6/1k) -> good",
+      "hours_since_last": 12.32,
+      "stall": {
+        "stalled": false,
+        "flat": 0
+      },
+      "views": 280,
+      "likes": 1,
+      "comments": 0,
+      "engagement_per_1k": 3.6,
+      "per_hour": 22.73,
+      "baseline_per_hour": 0.88,
+      "baseline_clips": 49,
+      "at": "2026-11-29T06:02:21+00:00"
     }
   ],
   "latest": {
     "allowed": true,
     "verdict": "good",
     "last_shape": null,
-    "last_video_id": "aico7aFt06k",
-    "reason": "last post 96 views in 8.6h (11.1/h vs channel top-quarter 0.9/h), likes 1 comments 0 (10.4/1k) -> good",
-    "hours_since_last": 8.64,
+    "last_video_id": "dsOLCDhPDU0",
+    "reason": "last post 280 views in 12.3h (22.7/h vs channel top-quarter 0.9/h), likes 1 comments 0 (3.6/1k) -> good",
+    "hours_since_last": 12.32,
     "stall": {
       "stalled": false,
       "flat": 0
     },
-    "views": 96,
+    "views": 280,
     "likes": 1,
     "comments": 0,
-    "engagement_per_1k": 10.4,
-    "per_hour": 11.12,
-    "baseline_per_hour": 0.9,
+    "engagement_per_1k": 3.6,
+    "per_hour": 22.73,
+    "baseline_per_hour": 0.88,
     "baseline_clips": 49,
-    "at": "2026-11-28T17:41:37+00:00"
+    "at": "2026-11-29T06:02:21+00:00"
   }
 }

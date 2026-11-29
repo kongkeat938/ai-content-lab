@@ -864,6 +864,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "174": {
+      "video_id": "pS-6D7-E5CI",
+      "url": "https://youtu.be/pS-6D7-E5CI",
+      "title": "คุณมีสิทธิ์ปฏิเสธคำขอที่ทำให้ใจคุณพัง #Shorts",
+      "posted_at": "2026-11-29T06:04:05+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/174/thumb_174.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
