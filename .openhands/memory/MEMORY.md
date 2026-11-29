@@ -1,7 +1,7 @@
 # Project Memory — ak (ai-content-lab)
 
 **ak** · owner **K** (Thai) · measured, not claims · keep <6,000 (`test_memory_budget.py`).
-**Project `yt938-2`; read `docs/PROJECT-MAP.md` first**; detail in `topics/`.
+**`yt938-2`: read `docs/PROJECT-MAP.md` first**; detail in `topics/`.
 
 ## 🪪 ak's identity
 **Every tool uses its OWN mailbox, never K's** (`test_agent_own_email.py`); `ak_mail.py`.
@@ -25,7 +25,7 @@
 - **ak เลือกวิธีเอง (2026-11-29):** K ยกเลิกกฎที่กั้นอำนาจ; **PC1 ปลดระวาง** (ไม่มี NVENC); ผูกแค่
   gate ที่ FAIL ได้ + โควตา + ห้าม secret → `docs/DECISION-2026-11-29-autonomy.md`.
 - **ท่อจริง/วิว = RELATED 5.0 นาที · PLAYLIST 9.7 · SUBSCRIBER 0.9 · SEARCH 0.23 · Shorts 0.20**
-  (28 วัน 11-29) → 4,000 h ต้องยกทั้ง retention และวิว/คลิป: `docs/PLAN-YPP-2026-11-29.md`.
+  (28 วัน) → 4,000 h ต้องยก retention + วิว/คลิป: `docs/PLAN-YPP-2026-11-29.md`.
 - **K ใช้มือถือ — ห้ามขอ login ผ่านจอรีโมต**; ที่ต้องมี K = `yt_auth_device.py`.
 - **ak อัพเองได้เมื่อ gate ผ่าน** (2026-11-21) — ไม่มี ledger/รออนุมัติ; gate/cap/cadence ยังผูก.
 - **A gate whose floor came from the same demo it approved cannot detect drift** — a test must
@@ -63,8 +63,7 @@
 - **Pausing drops a channel from a rail `matrix`; unpausing must PUT IT BACK** .
 - **ch4 = เกร็ดความรู้ "ทำไม"** (P/C/S/E/V, hook `_CURIOSITY`); slug `kongkeat-story`; title ตั้งใน
   Studio; **paused 2026-11-27** (0 วิว/6 จาก 8) — PAUSED ต้องมีทั้ง `kongkeat` + `kongkeat-story`.
-- **Angle de-dup floor = 8** (`test_angle_pool.py`).
-  **One live title = one video**.
+- **Angle de-dup floor = 8** (`test_angle_pool.py`); **one live title = one video**.
 - **Thumb ผิดแนว → `--gen-art`**; **Thumb URL ≠ ของเรา** → เช็ค 8×8 diff (`matches_live()`).
 - **Animated still ต้องตรงเรื่อง**: `make_motion_short.py` แยกตาม `genre` → `publish_motion.py`.
 
@@ -78,6 +77,5 @@
 - `topics/*.md` · `docs/DECISION-*`/`PANEL-*`/`HEALTH.md`.
 - **Rails = 10** (ตัด 30 ตัว 11-29: foreman/watchdog/rogue/packaging/ch4); cron ของ rail เองขับ. `STOP` หยุด publisher ด้วย.
   **Publishing:** `content/<ch>_{publish,shorts}.json`; `DAILY_CAP=3` ทุก ledger key (id+slug).
-- **Accounts:** 1 ช่อง = 1 Google account.
-- **Delegation:** genx+dharma → Manager `ch3@example.invalid`; ch4 = Coverr b-roll.
+- **Accounts:** 1 ช่อง = 1 Google account; **delegation:** genx+dharma → `ch3@example.invalid`.
 - **Comment writes need `force-ssl`** (pinned Short CTA 403s).
