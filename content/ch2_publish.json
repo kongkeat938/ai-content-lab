@@ -702,7 +702,9 @@
         }
       },
       "video_id": "DPQmtBTmCQQ",
-      "url": "https://youtu.be/DPQmtBTmCQQ"
+      "url": "https://youtu.be/DPQmtBTmCQQ",
+      "thumbnail_set": true,
+      "playlist_added": true
     }
   ]
 }
