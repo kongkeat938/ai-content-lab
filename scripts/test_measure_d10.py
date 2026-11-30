@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""measure_d10 must survive both baseline shapes and never guess a window.
+"""measure_d10 must not read an empty dataset as a verdict.
 
-Two bugs shipped in the first cut:
-  * `shorts_feed_views` is sometimes an int and sometimes the whole
-    {source: views} dict (the probe that wrote the baseline stored both), so
-    `now - before` raised TypeError on F4qFHoVpEyI and RJPCYx_DUqU.
-  * A window whose start is after its end queried nothing and then printed
-    "ALL ZERO", which reads as a verdict. It must be BLIND instead.
+Each case below is a way the first version lied:
+  * no analytics rows after the posting day -> it printed ALL ZERO (exit 3)
+    when the truth was "the data does not exist yet";
+  * only SHORTS counted, so a comment click could never register;
+  * a query failure had to be BLIND, not a crash.
 
     python3 scripts/test_measure_d10.py
 """
@@ -24,10 +23,15 @@ sys.path.insert(0, HERE)
 
 import measure_d10 as m  # noqa: E402
 
+POSTED = "2026-11-27"
+
 
 class FakeYta:
-    def __init__(self, rows=None, error=None):
-        self.rows, self.error, self.calls = rows, error, []
+    """Answers the two query shapes measure_d10 uses."""
+
+    def __init__(self, days=None, sources=None, error=None):
+        self.days, self.sources, self.error = days, sources, error
+        self.calls = []
 
     def reports(self):
         return self
@@ -39,100 +43,96 @@ class FakeYta:
     def execute(self):
         if self.error:
             raise self.error
-        return {"rows": self.rows or []}
+        dims = self.calls[-1].get("dimensions", "")
+        if dims == "day":
+            return {"rows": [[d, 10] for d in (self.days or [])]}
+        return {"rows": [[k, v] for k, v in (self.sources or {}).items()]}
 
 
 def http_error(status=500):
-    from googleapiclient.errors import HttpError
     import httplib2
+    from googleapiclient.errors import HttpError
     resp = httplib2.Response({"status": status})
     resp.reason = "boom"
     return HttpError(resp, b'{"error":{"code":%d,"message":"boom"}}' % status)
 
 
-def baseline(path, posted="2026-11-26"):
-    doc = {
-        "test_comment": {"posted_utc": posted + "T04:52Z"},
-        "d10_top5_longforms": [
-            {"video_id": "AAAAAAAAAAA", "title": "int shape", "views": 100,
-             "shorts_feed_views": 0},
-            {"video_id": "BBBBBBBBBBB", "title": "dict shape", "views": 200,
-             "shorts_feed_views": {"SUBSCRIBER": 272, "RELATED_VIDEO": 92}},
-        ],
-    }
+def baseline(path, posted=POSTED):
+    doc = {"test_comment": {"posted_utc": posted + "T04:52Z"},
+           "d10_top5_longforms": [
+               {"video_id": "AAAAAAAAAAA", "title": "int shape", "views": 100,
+                "shorts_feed_views": 0},
+               {"video_id": "BBBBBBBBBBB", "title": "dict shape", "views": 200,
+                "shorts_feed_views": {"SUBSCRIBER": 272, "RELATED_VIDEO": 92}}]}
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(doc, fh)
     return path
 
 
-def run(path, yta):
+def run(path, yta, extra=()):
     import yt_auth
     import googleapiclient.discovery as discovery
-    orig = (yt_auth.load_credentials, discovery.build)
+    orig = (yt_auth.load_credentials, discovery.build, yt_auth.TOKEN_PATH)
     yt_auth.load_credentials = lambda *a, **k: object()
     discovery.build = lambda *a, **k: yta
-    argv, out = sys.argv, io.StringIO()
-    sys.argv = ["measure_d10.py", "--baseline", path, "--json"]
+    argv, out, err = sys.argv, io.StringIO(), io.StringIO()
+    sys.argv = ["measure_d10.py", "--baseline", path, *extra]
     try:
-        with contextlib.redirect_stdout(out):
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             try:
                 code = m.main()
             except SystemExit as exc:
                 code = exc.code
-            except Exception as exc:                      # noqa: BLE001
+            except Exception as exc:                       # noqa: BLE001
                 code = f"CRASH {type(exc).__name__}: {exc}"
     finally:
-        yt_auth.load_credentials, discovery.build = orig
+        yt_auth.load_credentials, discovery.build, yt_auth.TOKEN_PATH = orig
         sys.argv = argv
-    return code, out.getvalue()
+    return code, out.getvalue() + err.getvalue()
 
 
 CHECKS = []
 
 
 def check(name, ok, detail=""):
-    CHECKS.append((name, ok, detail))
+    CHECKS.append(ok)
     print(f"{'PASS' if ok else 'FAIL'} {name}" + (f" -- {detail}" if detail and not ok else ""))
 
 
 def main() -> int:
     tmp = tempfile.mkdtemp()
+    p = baseline(os.path.join(tmp, "b.json"))
 
-    p = baseline(os.path.join(tmp, "b1.json"))
-    code, out = run(p, FakeYta(rows=[["SHORTS", 5]]))
-    check("gained>0 -> exit 0", code == 0, str(code))
-    rows = {}
-    with contextlib.suppress(Exception):
-        rows = {r["video_id"]: r for r in json.loads(out)["rows"]}
-    check("dict shape gives before=0", rows.get("BBBBBBBBBBB", {}).get("shorts_before") == 0,
-          str(rows.get("BBBBBBBBBBB")))
-    check("dict shape does not crash the run", "CRASH" not in str(code), str(code))
-    check("delta counted against 0", rows.get("BBBBBBBBBBB", {}).get("delta") == 5,
-          str(rows.get("BBBBBBBBBBB")))
+    code, out = run(p, FakeYta(days=["2026-11-27"], sources={}))
+    check("data stops on the posting day -> exit 2", code == 2, str(code))
+    check("says BLIND, not ALL ZERO", "BLIND" in out and "ALL ZERO" not in out, out[-90:])
 
-    p = baseline(os.path.join(tmp, "b2.json"))
-    code, _ = run(p, FakeYta(error=http_error()))
+    code, out = run(p, FakeYta(days=[], sources={}))
+    check("no rows at all -> exit 2", code == 2, str(code))
+
+    code, out = run(p, FakeYta(days=["2026-11-27", "2026-11-28"], sources={}))
+    check("data present and zero -> exit 3", code == 3, str(code))
+    check("names the last day with data", "2026-11-28" in out, out[:90])
+
+    code, out = run(p, FakeYta(days=["2026-11-27", "2026-11-28"],
+                               sources={"EXT_URL": 3}))
+    check("a comment-link click counts -> exit 0", code == 0, str(code))
+    check("names the source that delivered", "EXT_URL=3" in out, out[-90:])
+
+    code, out = run(p, FakeYta(error=http_error()))
     check("query failure -> exit 2 (BLIND)", code == 2, str(code))
 
-    p = baseline(os.path.join(tmp, "b4.json"))
-    code, _ = run(p, FakeYta(rows=[["SHORTS", 0]]))
-    check("no gain at all -> exit 3 (ALL ZERO)", code == 3, str(code))
+    code, out = run(p, FakeYta(days=["2026-11-27", "2026-11-28"], sources={}),
+                    extra=["--json"])
+    ok = False
+    with contextlib.suppress(Exception):
+        rows = {r["video_id"]: r for r in json.loads(out)["rows"]}
+        ok = rows["BBBBBBBBBBB"]["shorts_before"] == 0
+    check("dict-shaped baseline still parses (before=0)", ok, out[-90:])
 
-    p = baseline(os.path.join(tmp, "b5.json"))
-    code, _ = run(p, FakeYta(rows=[]))
-    check("empty report is a zero gain, not a crash -> exit 3", code == 3, str(code))
-
-    p = baseline(os.path.join(tmp, "b3.json"), posted="2099-01-01")
-    fake = FakeYta(rows=[["SHORTS", 0]])
-    code, out = run(p, fake)
-    check("window with start>end -> exit 2", code == 2, str(code))
-    check("that window never queried", not fake.calls, f"{len(fake.calls)} call(s)")
-    check("no ALL ZERO verdict from a dead window", "ALL ZERO" not in out, out[:80])
-
-    bad = [n for n, ok, _ in CHECKS if not ok]
+    bad = CHECKS.count(False)
     print()
-    print(f"{len(CHECKS) - len(bad)}/{len(CHECKS)} checks passed" if not bad
-          else f"FAIL: {len(bad)} check(s): {bad}")
+    print(f"{len(CHECKS) - bad}/{len(CHECKS)} checks passed" if not bad else f"FAIL: {bad} check(s)")
     return 1 if bad else 0
 
 

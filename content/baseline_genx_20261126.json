@@ -156,5 +156,46 @@
   }
  },
  "captured_utc": "2026-11-27T04:05Z",
- "note": "Funnel target for both test comments (jlf_DfgAX3c, fgfn8ggJ2Hw) is this playlist, not a single long-form. Captured before the analytics-scope flows were minted."
+ "note": "Funnel target for both test comments (jlf_DfgAX3c, fgfn8ggJ2Hw) is this playlist, not a single long-form. Captured before the analytics-scope flows were minted.",
+ "d10_top5_longforms": [
+  {
+   "video_id": "qO-126oYTnc",
+   "title": "ฝากชีวิตไว้กับความสบายใจ ข้อคิดชีวิตวัยกลางคน #Shorts",
+   "views": 108,
+   "shorts_feed_views": 0
+  },
+  {
+   "video_id": "E1gxiblSUo0",
+   "title": "ชีวิตไม่ได้ดั่งใจ ข้อคิดชีวิตวัยกลางคนเพื่อความสุข",
+   "views": 93,
+   "shorts_feed_views": 0
+  },
+  {
+   "video_id": "1g3EfesQ9BY",
+   "title": "ข้อคิดชีวิต: อยู่คนเดียวอย่างสงบ ให้กำลังใจใจเบา",
+   "views": 61,
+   "shorts_feed_views": 0
+  },
+  {
+   "video_id": "Q5Nbw1sLrCk",
+   "title": "กลับมาอยู่กับปัจจุบัน ข้อคิดชีวิตให้ใจเบาลง",
+   "views": 55,
+   "shorts_feed_views": 0
+  },
+  {
+   "video_id": "c-bM6YwnBtI",
+   "title": "วิธีอยู่กับปัจจุบัน ข้อคิดชีวิตวัยกลางคนให้ใจเบาลง",
+   "views": 52,
+   "shorts_feed_views": 0
+  }
+ ],
+ "test_comment": {
+  "posted_utc": "2026-11-27T04:05Z",
+  "cta_playlist": "PLXEV3B3DcgsU",
+  "clips": [
+   "jlf_DfgAX3c",
+   "fgfn8ggJ2Hw"
+  ],
+  "note": "two comments on genx clips; ids not recorded, presence not the question here"
+ }
 }
