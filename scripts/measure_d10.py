@@ -73,6 +73,29 @@ def sources_for(yta, video_id: str, start: str, end: str) -> dict | None:
     return {row[0]: row[1] for row in r.get("rows", [])}
 
 
+def playlist_series(yta, playlist_id: str, start: str, end: str) -> dict | None:
+    """Views and minutes on the playlist itself, per day.
+
+    This is the leading indicator: the CTA links the playlist, so a click shows
+    up here even when nobody presses play on a long-form.
+    """
+    from googleapiclient.errors import HttpError
+    try:
+        r = yta.reports().query(ids="channel==MINE", startDate=start, endDate=end,
+                                metrics="views,estimatedMinutesWatched", dimensions="day",
+                                filters=f"playlist=={playlist_id}").execute()
+    except HttpError as exc:
+        print(f"playlist series unavailable HTTP {exc.resp.status}", file=sys.stderr)
+        return None
+    return {row[0]: {"views": row[1], "minutes": row[2]} for row in r.get("rows", [])}
+
+
+def per_day(series):
+    if not series:
+        return None
+    return round(sum(v["views"] for v in series.values()) / len(series), 1)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -91,11 +114,18 @@ def main() -> int:
         print(f"refusing: {path} has no d10_top5_longforms", file=sys.stderr)
         return 2
 
+    playlist_id, pl_after, pl_before = "", None, None
+
     def record_and_exit(window, rows, verdict, code, note=""):
         """Every run lands in the ledger, BLIND included: a gap is not evidence."""
         rec = {"utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                "slug": args.slug, "window": window, "rows": rows,
                "verdict": verdict, "exit": code}
+        if playlist_id:
+            rec["playlist"] = {"id": playlist_id, "after_days": pl_after,
+                               "before_days": pl_before,
+                               "views_per_day_after": per_day(pl_after),
+                               "views_per_day_before": per_day(pl_before)}
         if note:
             rec["note"] = note
         if args.append:
@@ -145,6 +175,15 @@ def main() -> int:
                      "shorts_before": shorts_before(item.get("shorts_feed_views")),
                      "views": sum(src.values()), "sources": src})
 
+    playlist_id = ((doc.get("test_comment") or {}).get("cta_playlist")
+                   or (doc.get("playlist") if isinstance(doc.get("playlist"), str) else ""))
+    pl_after = playlist_series(yta, playlist_id, start, last) if playlist_id else None
+    if playlist_id and pl_after is not None:
+        span = (dt.date.fromisoformat(last) - dt.date.fromisoformat(start)).days + 1
+        pre_end = dt.date.fromisoformat(start) - dt.timedelta(days=1)
+        pre_start = pre_end - dt.timedelta(days=span - 1)
+        pl_before = playlist_series(yta, playlist_id, pre_start.isoformat(), pre_end.isoformat())
+
     gained = [r for r in rows if r["views"] > 0]
     verdict = ("BLIND" if blind else
                (f"PIPE WORKS: {len(gained)} of {len(rows)} long-forms gained views"
@@ -162,6 +201,9 @@ def main() -> int:
         srcs = " · ".join(f"{k}={v}" for k, v in
                           sorted(r["sources"].items(), key=lambda kv: -kv[1])) or "-"
         print(f"{r['video_id']:14} {r['lifetime_views']:>9} {r['views']:>7}  {srcs}")
+    if playlist_id:
+        print(f"playlist {playlist_id}: {per_day(pl_before)} views/day before, "
+              f"{per_day(pl_after)} views/day after (the leading indicator)")
     print()
     print(verdict)
     return code
