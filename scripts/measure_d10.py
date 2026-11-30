@@ -80,6 +80,7 @@ def main() -> int:
     ap.add_argument("--baseline")
     ap.add_argument("--end", help="last day to ask for (default: yesterday)")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--append", help="append one JSON line to this ledger (never rewrites)")
     args = ap.parse_args()
 
     path = args.baseline or os.path.join(ROOT, BASELINE[args.slug])
@@ -90,11 +91,27 @@ def main() -> int:
         print(f"refusing: {path} has no d10_top5_longforms", file=sys.stderr)
         return 2
 
+    def record_and_exit(window, rows, verdict, code, note=""):
+        """Every run lands in the ledger, BLIND included: a gap is not evidence."""
+        rec = {"utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+               "slug": args.slug, "window": window, "rows": rows,
+               "verdict": verdict, "exit": code}
+        if note:
+            rec["note"] = note
+        if args.append:
+            out_path = args.append if os.path.isabs(args.append) else os.path.join(ROOT, args.append)
+            with open(out_path, "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        if args.json:
+            print(json.dumps(rec, ensure_ascii=False, indent=1))
+        return code
+
     start = (doc.get("test_comment") or {}).get("posted_utc", "")[:10] or "2026-11-01"
     end = args.end or (dt.date.today() - dt.timedelta(days=1)).isoformat()
     if start > end:
-        print(f"BLIND: window {start}..{end} is empty (start is after end)", file=sys.stderr)
-        return 2
+        msg = f"BLIND: window {start}..{end} is empty (start is after end)"
+        print(msg, file=sys.stderr)
+        return record_and_exit([start, end], [], msg, 2)
 
     import yt_auth
     from googleapiclient.discovery import build
@@ -104,16 +121,17 @@ def main() -> int:
 
     days = data_days(yta, start, end)
     if days is None:
-        return 2
+        return record_and_exit([start, end], [], "BLIND: the day query failed", 2)
     if not days:
-        print(f"BLIND: no analytics rows at all in {start}..{end} -- not a zero, no data",
-              file=sys.stderr)
-        return 2
+        msg = f"BLIND: no analytics rows at all in {start}..{end} -- not a zero, no data"
+        print(msg, file=sys.stderr)
+        return record_and_exit([start, end], [], msg, 2)
     last = max(days)
     if last <= start:
-        print(f"BLIND: data stops on {last}, the day the comment was posted ({start}); "
-              "no day after it exists yet", file=sys.stderr)
-        return 2
+        msg = (f"BLIND: data stops on {last}, the day the comment was posted ({start}); "
+               "no day after it exists yet")
+        print(msg, file=sys.stderr)
+        return record_and_exit([start, last], [], msg, 2)
 
     rows, blind = [], False
     for item in top:
@@ -135,9 +153,8 @@ def main() -> int:
     code = 2 if blind else (0 if gained else 3)
 
     if args.json:
-        print(json.dumps({"slug": args.slug, "window": [start, last], "rows": rows,
-                          "verdict": verdict, "exit": code}, ensure_ascii=False, indent=1))
-        return code
+        return record_and_exit([start, last], rows, verdict, code)
+    record_and_exit([start, last], rows, verdict, code)
 
     print(f"D10 {args.slug} · window {start}..{last} (last day with data)")
     print(f"{'video':14} {'lifetime':>9} {'window':>7}  sources")

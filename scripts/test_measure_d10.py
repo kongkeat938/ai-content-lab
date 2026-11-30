@@ -130,6 +130,15 @@ def main() -> int:
         ok = rows["BBBBBBBBBBB"]["shorts_before"] == 0
     check("dict-shaped baseline still parses (before=0)", ok, out[-90:])
 
+    ledger = os.path.join(tmp, "readings.jsonl")
+    for _ in range(2):
+        run(p, FakeYta(days=["2026-11-27", "2026-11-28"], sources={}), extra=["--append", ledger])
+    lines = [json.loads(x) for x in open(ledger, encoding="utf-8").read().splitlines()]
+    check("ledger appends a line per run", len(lines) == 2, str(len(lines)))
+    check("ledger keeps the verdict and the window",
+          lines[0]["verdict"].startswith("ALL ZERO") and lines[0]["window"] == ["2026-11-27", "2026-11-28"],
+          str(lines[0])[:90])
+
     bad = CHECKS.count(False)
     print()
     print(f"{len(CHECKS) - bad}/{len(CHECKS)} checks passed" if not bad else f"FAIL: {bad} check(s)")
