@@ -277,11 +277,31 @@
   }
  ],
  "test_comment": {
-  "video_id": "STfed3Kb4Z8",
-  "comment_id": "UgzRD13qTn8lhuI0IA54AaABAg",
+  "video_id": "eppYJjezYaw",
+  "comment_id": "UgyCqvB6opj-WIXnddV4AaABAg",
   "author": "@Farmmer-n9t",
-  "posted_utc": "2026-11-27T04:52Z",
+  "posted_utc": "2026-11-30T15:46:51Z",
   "cta_playlist": "PLBpZCGnd7Q5Y",
-  "short_views_at_post": 1029
- }
+  "recent_views_7d": 1014,
+  "why": "the first test clip drew 1 view in the measured window; this one drew 1014 in seven days"
+ },
+ "test_comments": [
+  {
+   "video_id": "STfed3Kb4Z8",
+   "comment_id": "UgzRD13qTn8lhuI0IA54AaABAg",
+   "author": "@Farmmer-n9t",
+   "posted_utc": "2026-11-27T04:52Z",
+   "cta_playlist": "PLBpZCGnd7Q5Y",
+   "short_views_at_post": 1029
+  },
+  {
+   "video_id": "eppYJjezYaw",
+   "comment_id": "UgyCqvB6opj-WIXnddV4AaABAg",
+   "author": "@Farmmer-n9t",
+   "posted_utc": "2026-11-30T15:46:51Z",
+   "cta_playlist": "PLBpZCGnd7Q5Y",
+   "recent_views_7d": 1014,
+   "why": "the first test clip drew 1 view in the measured window; this one drew 1014 in seven days"
+  }
+ ]
 }

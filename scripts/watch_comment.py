@@ -26,7 +26,7 @@ sys.path.insert(0, HERE)
 CHANNEL_ID = {"dharma": "UCM3QO5L_pmj34n1JVlbhh-w",
               "genx": "UCI6EfsgM1HNjrYarvigxyrQ",
               "kongkeat-story": "UC7gCIu4G_7QCEJ8hJ-34zoQ"}
-DEFAULT = {"dharma": {"comment_id": "UgzRD13qTn8lhuI0IA54AaABAg",
+DEFAULT = {"dharma": {"comment_id": "UgyCqvB6opj-WIXnddV4AaABAg",
                       "expect": "PLBpZCGnd7Q5Y"}}
 LEDGER = "content/comment_watch_{slug}.json"
 
