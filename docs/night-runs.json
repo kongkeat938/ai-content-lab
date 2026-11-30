@@ -1,0 +1,8 @@
+{
+  "_comment": "Measured night-compilation builds (GitHub run id, content minutes, job runner minutes). Written from the live Actions API, never estimated. test_longform_time_budget.py derives the runner-minute cost from the runs of >= 60 content minutes, so a 30-min build's fixed overhead cannot set the budget for a 2-hour build.",
+  "runs": [
+    {"run_id": 46164570298, "minutes": 30, "runner_min": 86.0, "conclusion": "success", "measured_at": "2026-11-28"},
+    {"run_id": 46284052276, "minutes": 90, "runner_min": 209.4, "conclusion": "success", "measured_at": "2026-11-29"},
+    {"run_id": 46325714092, "minutes": 120, "runner_min": 238.6, "conclusion": "success", "measured_at": "2026-11-29"}
+  ]
+}

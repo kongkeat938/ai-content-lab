@@ -14,7 +14,11 @@ name: watch-hours
 on:
   workflow_dispatch:
   schedule:
-    - cron: "17 6 * * 1"   # Mondays 06:17 UTC, before the night build
+    # Daily 06:17 UTC (13:17 Thai), before the night build. Measured 2026-11-30: the
+    # weekly Monday cron did not fire at all (last schedule run 2026-11-23 18:11), so
+    # the one number YPP is judged by sat 7 days old. A daily cron that misses a day
+    # costs one day, not a week.
+    - cron: "17 6 * * *"
 
 permissions:
   contents: write

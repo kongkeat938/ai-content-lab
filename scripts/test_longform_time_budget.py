@@ -17,14 +17,43 @@ Every length the workflow can ask for is swept -- the input default and any
 `inputs.minutes || '<n>'` fallback -- because the fallback is what runs when the
 dispatching caller leaves the field blank.
 """
+import json
 import os
 import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RENDER_PER_MINUTE = 3.0   # measured 2026-11-28: a 30-min build took 86 min end to end
 SETUP_MINUTES = 15
 HOSTED_JOB_CEILING = 360  # a GitHub-hosted job cannot run longer than six hours
+LEDGER = os.path.join(ROOT, "docs", "night-runs.json")
+LONG_RUN_MINUTES = 60  # below this, fixed cost (checkout/deps/model download) dominates
+
+
+def measured_rate() -> float:
+    """Worst observed runner-minutes per content-minute, over real long builds.
+
+    A 30-min build costs 86 min mostly because of fixed setup, so using it to budget a
+    120-min build over-estimates by ~50% and blocks a build that fits. The rate comes
+    from `docs/night-runs.json`, which records live run durations.
+    """
+    try:
+        runs = json.load(open(LEDGER, encoding="utf-8"))["runs"]
+    except (OSError, KeyError, ValueError) as exc:
+        raise SystemExit(f"FAIL: no measured build ledger at {LEDGER} ({exc})")
+    long = [r for r in runs if r.get("conclusion") == "success"
+            and r.get("minutes", 0) >= LONG_RUN_MINUTES]
+    if not long:
+        raise SystemExit(f"FAIL: no successful build of >= {LONG_RUN_MINUTES} min in "
+                         f"{LEDGER}; the budget would be a guess")
+    for r in long:
+        if r["runner_min"] > HOSTED_JOB_CEILING:
+            raise SystemExit(f"FAIL: run {r['run_id']} took {r['runner_min']} min, past "
+                             f"the {HOSTED_JOB_CEILING}-min hosted ceiling")
+    rate = max(r["runner_min"] / r["minutes"] for r in long)
+    if rate < 1.0:
+        raise SystemExit(f"FAIL: measured {rate:.2f} runner-min per content-min is "
+                         f"unbelievable for a 4K build; the ledger is wrong")
+    return rate
 
 
 def read_lengths(wf: str) -> list:
@@ -53,26 +82,34 @@ def read_timeout(wf: str) -> int:
     return int(m.group(1))
 
 
-def fits(minutes: int, budget: int) -> bool:
-    return budget >= minutes * RENDER_PER_MINUTE + SETUP_MINUTES
+def fits(minutes: int, budget: int, rate: float) -> bool:
+    return budget >= minutes * rate + SETUP_MINUTES
 
 
-def check(name: str) -> str:
+def check(name: str, rate: float) -> str:
     wf = open(os.path.join(ROOT, ".github", "workflows", name), encoding="utf-8").read()
     lengths, budget = read_lengths(wf), read_timeout(wf)
     cap = read_cap(wf)
+    measured = [r["minutes"] for r in
+                json.load(open(LEDGER, encoding="utf-8"))["runs"]
+                if r.get("conclusion") == "success"]
+    if cap > max(measured):
+        raise SystemExit(
+            f"FAIL: {name} accepts up to {cap} min but no build that long has been "
+            f"measured (longest success: {max(measured)} min); measure one before "
+            f"raising the cap")
     over = [n for n in lengths if n > cap]
     if over:
         raise SystemExit(
             f"FAIL: {name} can request {max(over)} min but only refuses above {cap}")
-    over = [n for n in lengths if not fits(n, budget)]
+    over = [n for n in lengths if not fits(n, budget, rate)]
     if over:
-        need = max(over) * RENDER_PER_MINUTE + SETUP_MINUTES
+        need = max(over) * rate + SETUP_MINUTES
         raise SystemExit(
             f"FAIL: {name} can build a {max(over)}-min video but the job only has "
             f"{budget} min; it needs >= {need:.0f} min (measured "
-            f"{RENDER_PER_MINUTE:.1f} min of runner per content minute)")
-    longest = cap * RENDER_PER_MINUTE + SETUP_MINUTES
+            f"{rate:.2f} min of runner per content minute)")
+    longest = cap * rate + SETUP_MINUTES
     if longest > HOSTED_JOB_CEILING:
         raise SystemExit(
             f"FAIL: {name} accepts up to {cap} min, which needs ~{longest:.0f} min of "
@@ -82,12 +119,14 @@ def check(name: str) -> str:
 
 
 def main() -> int:
+    rate = measured_rate()
     # the guard must be able to fail: a job that cannot finish its own default is a bug
-    if fits(120, 120):
+    if fits(120, 120, rate):
         raise SystemExit("FAIL: the reversed case would pass; the guard checks nothing")
-    print("ok   the reversed case (120-min video, 120-min job) is rejected")
+    print(f"ok   the reversed case (120-min video, 120-min job) is rejected at "
+          f"{rate:.2f} runner-min per content-min")
     for name in ("night-compilation.yml",):
-        print(check(name))
+        print(check(name, rate))
     return 0
 
 

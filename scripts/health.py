@@ -81,7 +81,7 @@ EXPECTED = {
     "publish-batch": 400,
     "grow-shorts-pool": 1700,
     "progress": 1700,
-    "watch-hours": 11520,
+    "watch-hours": 2880,  # daily cron (2026-11-30); 2 days tolerates one missed fire
     "night-compilation": longform_expected(BUILDS_PER_WEEK["night-compilation"],
                                            "night-compilation"),
     "selftest": 2880,
