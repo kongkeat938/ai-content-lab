@@ -142,7 +142,7 @@ def main() -> int:
         PS.uploads_in_last_24h = lambda c, m: 0
         PS.hours_since_last_upload = lambda c, m: None
         orig_build = PM.build
-        PM.build = lambda path, out: (bad_v, bad_t, d)
+        PM.build = lambda path, out, claim=True: (bad_v, bad_t, d)
         try:
             rc = run_main(["--story", story, "--dry-run"])
         finally:
@@ -154,7 +154,7 @@ def main() -> int:
         print("\n3. the cap and the gap block before a build")
         built = {"n": 0}
 
-        def counted(path, out):
+        def counted(path, out, claim=True):
             built["n"] += 1
             return (good_v, good_t, d)
 
@@ -185,7 +185,7 @@ def main() -> int:
         print("\n4. a compliant clip reaches a complete upload body")
         PS.uploads_in_last_24h = lambda c, m: 0
         PS.hours_since_last_upload = lambda c, m: None
-        PM.build = lambda path, out: (good_v, good_t, d)
+        PM.build = lambda path, out, claim=True: (good_v, good_t, d)
         try:
             rc = run_main(["--story", story, "--dry-run"])
         finally:

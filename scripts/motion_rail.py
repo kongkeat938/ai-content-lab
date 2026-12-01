@@ -32,34 +32,86 @@ import publish_shorts as PS  # noqa: E402
 
 MOTION_DIR = os.path.join(ROOT, "content", "motion")
 
-REFUSALS = ("spacing the posts out", "cap", "refus", "already live", "paused")
+REFUSALS = ("spacing the posts out", "cap", "refus", "already live", "paused",
+            "no unused bed", "holding")
+
+MIN_HOOK = 10  # shorter than this and a substring match means nothing
 
 
 def key_of(story_id: str) -> str:
     return f"motion-{story_id}"
 
 
-def pick_due(stories: list[str], manifest: dict) -> list[str]:
-    """The story ids the manifest does not already hold, in a stable order."""
+def _norm(text: str) -> str:
+    return re.sub(r"\s+", "", str(text or "")).lower()
+
+
+def pick_due(stories: list[str], manifest: dict, live_titles: tuple[str, ...] = ()) -> list[str]:
+    """The stories neither the manifest nor the live channel already holds.
+
+    The manifest alone is not enough: measured 2026-12-01 it ended at 2026-11-26
+    while the channel had four newer uploads, and the four motion stories posted
+    by hand were never in it -- so a manifest-only check would have posted 01-04
+    a second time. The live title carries the story's own hook, so a story whose
+    hook is already spoken on the channel is not due, whoever uploaded it.
+    """
     held = manifest.get("shorts", manifest) if isinstance(manifest, dict) else {}
     keys = set(held) if isinstance(held, dict) else {e.get("video_id") for e in held}
+    titles = [_norm(t) for t in live_titles]
     out = []
     for path in sorted(stories):
         sid = os.path.splitext(os.path.basename(path))[0]
         if key_of(sid) in keys:
             continue
+        try:
+            with open(path, encoding="utf-8") as fh:
+                hook = _norm(json.load(fh).get("hook", ""))
+        except (OSError, ValueError):
+            continue
+        if len(hook) >= MIN_HOOK and any(hook in t for t in titles):
+            continue
         out.append(path)
     return out
 
 
+def live_titles(slug: str, fetch=None) -> tuple[str, ...]:
+    """Every title the channel currently holds. Raises when it cannot tell."""
+    fetch = fetch or _fetch_titles
+    return tuple(fetch(slug))
+
+
+def _fetch_titles(slug: str) -> list[str]:
+    import yt_auth
+    from googleapiclient.discovery import build
+    import sync_upload_log as S
+
+    cfg = PS.CHANNELS[slug]
+    yt_auth.TOKEN_PATH = os.path.expanduser(f"~/.config/content-lab/yt_token_{slug}.json")
+    creds = yt_auth.load_credentials(cfg["channel_id"])
+    yt = build("youtube", "v3", credentials=creds, cache_discovery=False)
+    S.check_identity(yt, cfg["channel_id"])
+    return [item["title"] for item in S.live_items(yt, cfg["channel_id"])]
+
+
 def classify(stdout: str) -> str:
-    """live / refused / error -- read from what publish_motion printed."""
+    """live / dry / refused / error -- read from what publish_motion printed."""
     low = stdout.lower()
     if re.search(r"live: https://", low):
         return "live"
+    if "dry run" in low:
+        return "dry"
     if any(word in low for word in REFUSALS):
         return "refused"
     return "error"
+
+
+def verdict_for(stdout: str, dry_run: bool = False) -> str:
+    """What a run did. publish_motion prints no marker in a dry run, so the mode
+    the driver asked for is the only evidence that nothing was uploaded."""
+    verdict = classify(stdout)
+    if dry_run and verdict == "error":
+        return "dry"
+    return verdict
 
 
 def main() -> int:
@@ -73,8 +125,15 @@ def main() -> int:
     with open(cfg["manifest"], encoding="utf-8") as fh:
         manifest = json.load(fh)
     stories = glob.glob(os.path.join(MOTION_DIR, "*.json"))
-    due = pick_due(stories, manifest)
-    print(f"{args.channel}: {len(stories)} stories on disk, {len(due)} not in the manifest")
+    try:
+        titles = live_titles(args.channel)
+    except Exception as exc:  # noqa: BLE001 - a blind check must not publish
+        print(f"BLIND: cannot read the channel's own titles ({type(exc).__name__}: "
+              f"{str(exc)[:90]}) -- holding every story", file=sys.stderr)
+        return 2
+    due = pick_due(stories, manifest, titles)
+    print(f"{args.channel}: {len(stories)} stories on disk, {len(titles)} titles live, "
+          f"{len(due)} not on the channel")
     if not due:
         return 0
 
@@ -87,10 +146,10 @@ def main() -> int:
         print(f"--- {sid}: {' '.join(cmd[1:])}")
         r = subprocess.run(cmd, capture_output=True, text=True, stdin=subprocess.DEVNULL)
         out = (r.stdout or "") + (r.stderr or "")
-        verdict = classify(out)
+        verdict = verdict_for(out, args.dry_run)
         print(out.strip()[-500:])
         print(f"--- {sid}: {verdict}")
-        if verdict != "live" and not args.dry_run:
+        if verdict not in ("live", "dry") and not args.dry_run:
             if verdict == "refused":
                 print("the gate said wait; the next slot picks it up")
                 return 0

@@ -57,7 +57,7 @@ def record_key(sid: str) -> str:
     return f"motion-{sid}"
 
 
-def build(story_path: str, out_dir: str) -> tuple[str, str, str]:
+def build(story_path: str, out_dir: str, claim: bool = True) -> tuple[str, str, str]:
     """Build the clip and its 9:16 thumbnail; return (video, thumb, work_dir)."""
     with open(story_path, encoding="utf-8") as fh:
         story = json.load(fh)
@@ -72,7 +72,7 @@ def build(story_path: str, out_dir: str) -> tuple[str, str, str]:
                "--story", story_path, "--out-dir", out_dir]
         bed = PS.pick_bed(PS.CHANNELS[GENRE_CHANNEL[story["genre"]]]["music_dir"],
                           sid, story.get("mood"), PS.bed_ledger_path(
-                              GENRE_CHANNEL[story["genre"]]))
+                              GENRE_CHANNEL[story["genre"]]), claim=claim)
         if bed:
             cmd += ["--music", bed]
         r = subprocess.run(cmd, capture_output=True, text=True,
@@ -167,7 +167,7 @@ def main() -> int:
               "-- spacing the posts out")
         return 0
 
-    video, thumb, work = build(args.story, args.out_dir)
+    video, thumb, work = build(args.story, args.out_dir, claim=not args.dry_run)
     ok, reasons, metrics = short_standard.verify_short(video, thumb)
     print(f"  standard: {'PASS' if ok else 'HELD'} {metrics}")
     if not ok:

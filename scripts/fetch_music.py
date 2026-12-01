@@ -44,6 +44,16 @@ MOODS = [
     ("mystic", "meditative flute music"),
     ("epic", "epic cinematic music"),
     ("epic", "orchestral strings instrumental"),
+    # Measured 2026-12-01: all 54 provenance beds were claimed, so the "no two
+    # clips share a bed" rule blocked every new Short. The dharma channel sleeps,
+    # so the calm searches are the ones that matter most.
+    ("calm", "singing bowl meditation instrumental"),
+    ("calm", "rain sounds for sleep instrumental"),
+    ("calm", "soft ambient pads sleep music"),
+    ("calm", "hang drum meditation instrumental"),
+    ("calm", "lofi sleep instrumental"),
+    ("mystic", "thai classical instrumental"),
+    ("warm", "warm piano nocturne instrumental"),
 ]
 
 
@@ -57,9 +67,13 @@ def _validator():
     return mod.measure
 
 
-def search(query: str, min_sec: int = 60, page: int = 8) -> list:
-    q = urllib.parse.urlencode({"q": query, "license": "cc0", "page_size": page,
-                                "duration_min": min_sec, "duration_max": 600})
+def search(query: str, min_sec: int = 60, page_size: int = 8, page: int = 1) -> list:
+    """One page of Openverse results. `page` walks deeper than the first screen:
+    measured 2026-12-01, every query returned the same eight tracks, so a top-up
+    that never paged could not add a bed once the first screen was claimed."""
+    q = urllib.parse.urlencode({"q": query, "license": "cc0", "page_size": page_size,
+                                "page": page, "duration_min": min_sec,
+                                "duration_max": 600})
     req = urllib.request.Request(f"{API}?{q}", headers=UA)
     return json.load(urllib.request.urlopen(req, timeout=25)).get("results", [])
 
@@ -113,7 +127,12 @@ def main() -> int:
     for mood, query in MOODS:
         print(f"== {mood}: {query}")
         kept = 0
-        for r in search(query, page=max(args.per_query * 2, 8)):
+        results = []
+        for page in (1, 2, 3):
+            results.extend(search(query, page_size=max(args.per_query * 2, 8), page=page))
+            if len(results) > args.per_query * 6:
+                break
+        for r in results:
             if kept >= args.per_query:
                 break
             url = r.get("url")

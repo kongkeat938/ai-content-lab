@@ -82,6 +82,22 @@ def main() -> int:
         os.unlink(tmp.name)
     check("the cap counts the union across keys, not the sum", n == 2, f"counted {n}")
 
+    # The manifest is the rail's only memory of what went up; measured 2026-12-01 it
+    # ended at 2026-11-26 while the channel had four newer uploads, and the four
+    # motion stories posted by hand were never in it.
+    manifest = {"shorts": {"01": {"video_id": "keepme", "title": "old"}}}
+    added = S.reconcile_manifest(manifest, [
+        {"video_id": "keepme", "title": "old", "published_at": "2026-11-03T00:00:00Z"},
+        {"video_id": "newone", "title": "คืนนี้ลองดื่มน้ำอุ่น #Shorts",
+         "published_at": "2026-12-01T07:52:08Z"}])
+    check("a live upload the manifest never recorded is added", added == ["newone"], str(added))
+    check("the known upload is not added twice", len(manifest["shorts"]) == 2,
+          str(list(manifest["shorts"])))
+    check("the added entry carries the title the channel shows",
+          manifest["shorts"]["live-newone"]["title"] == "คืนนี้ลองดื่มน้ำอุ่น #Shorts")
+    check("the entry is marked as reconciled, not as ours",
+          manifest["shorts"]["live-newone"]["source"] == "live-reconcile")
+
     bad = CHECKS.count(False)
     print(f"\n{len(CHECKS) - bad}/{len(CHECKS)} checks passed")
     return 1 if bad else 0
