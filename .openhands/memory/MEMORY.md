@@ -29,7 +29,7 @@
 - **A gate whose floor came from the same demo it approved cannot detect drift**; a guard must be
   able to FAIL, never hardcode what it sweeps, `403 gate + || echo 0` = **false pass** (`topics/05`).
 - **Pod env:** reset (idle ~2 h เป็นหลัก, mid-session ก็มี) → `pip -r requirements.txt` + static-ffmpeg;
-  **secret injects only if its NAME is in the command**; git identity resets. **OAuth token:** `yt_vault.py put` ทุกครั้ง (home ไม่รอด reset, vault รอด). **push:** `GH_PUSH_TOKEN=$GITHUB_TOKEN scripts/gh_auth.py push` (HEAD→main);
+  **secret injects only if its NAME is in the command**; git identity resets. **token:** `yt_vault.py put` (home หายทุก reset; `scripts/pod_boot.sh` กู้จบ 1 คำสั่ง). **push:** `GH_PUSH_TOKEN=$GITHUB_TOKEN scripts/gh_auth.py push` (HEAD→main); **workflow push = `git_push_retry.sh`**;
   **งานต้องออกจาก pod** = `durability_guard.py` + `restore_verify.py` (`topics/05`).
 
 - **MV/เรื่อง:** `art_ledger_mv.json`, `content_ledger.json` (ซ้ำ = FAIL); AI gen ล่ม → procedural
@@ -78,5 +78,5 @@
 - **Delegation:** genx+dharma → `ch3@…`; ch4 = Coverr
 - **Comment writes need `force-ssl`**: 11-26 insert = **403 ทั้ง 4 ช่อง**; `cta_note`=skipped → **SHORTS→long = 0**; commentCount หน่วง ~20s; `scopes` ในไฟล์ไม่ครบ → probe insert(ปลอม)=404
   secrets**; `GITHUB_TOKEN` แตะไม่ได้ → **secret = K เท่านั้น** (gh expiry=?; push=HEAD→main)
-- **Audit log ไม่มีคนอ่าน = ตาย:** `content/upload_audit.jsonl` ต้องมี summarize รายสัปดาห์ถ้าจะใช้จริง;
+- **Audit log ไม่มีคนอ่าน = ตาย:** `content/upload_audit.jsonl` ต้องมี summarize รายสัปดาห์;
   gh token = fine-grained PAT 90 วัน + จดวันหมดอายุ (vault ว่าง = push ไม่ได้).
