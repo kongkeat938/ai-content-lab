@@ -1,5 +1,6 @@
 # Pipeline dependencies. Everything here is free and open source.
 edge-tts>=6.1          # Thai text-to-speech (the only free Thai voices)
+gTTS>=2.5              # keyless fallback when edge-tts refuses the runner IP (tts_gtts.py)
 Pillow>=10             # poster cards
 numpy>=1.26            # the ambient bed synthesiser and the rail verifier
 # ffmpeg is a system package, not pip: sudo apt-get update && sudo apt-get install -y ffmpeg

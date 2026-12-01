@@ -254,14 +254,28 @@ def synth_auto(text: str, voice: str, rate: str, pitch: str, out: str,
             return tts_fish.synth(text, out)
         return None
 
+    def _gtts():
+        try:
+            import tts_gtts
+        except ImportError:
+            return None
+        if tts_gtts.available():
+            return tts_gtts.synth(text, out)
+        return None
+
     if want == "edge":
         picked = None
     elif want == "openvoice":
         picked = _ktone()
     elif want == "fish":
         picked = _fish()
+    elif want == "gtts":
+        picked = _gtts()
     else:
-        picked = _ktone() or _fish()
+        # edge-tts last: it is refused from GitHub runner IPs (measured 2026-12-01,
+        # three runs), so a keyless provider that answers is better than a good one
+        # that does not.
+        picked = _ktone() or _fish() or _gtts()
     if picked:
         return picked
 

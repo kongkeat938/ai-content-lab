@@ -76,10 +76,10 @@ jobs:
 
       - name: Build the compilation
         env:
-          # edge-tts is blocked from the runners (measured 2026-12-01: two 3-minute builds
-          # died at synthesis after 5 attempts each), which is why the agent's rails pass the
-          # cloned voice too. NARRATOR=fish uses scripts/tts_fish.py and falls back to edge.
-          NARRATOR: fish
+          # auto = cloned voice (if the key exists) -> gTTS -> edge-tts. edge-tts is refused
+          # from runner IPs (measured 2026-12-01: three 3-minute builds died at synthesis
+          # after 5 attempts each) and this repo has no FISH_API_KEY, so gTTS is what runs.
+          NARRATOR: auto
           FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
           FISH_REFERENCE_ID: ${{ secrets.FISH_REFERENCE_ID }}
         run: |
