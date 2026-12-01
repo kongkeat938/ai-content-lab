@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""The upload log must learn about uploads it did not make.
+
+Measured 2026-12-01: `content/upload_log.json` said dharma had one upload in 24 h
+while the channel had four, three of them from another rail. The cap counts this
+log, so it could not see a flood. These cases pin the repair.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import sync_upload_log as S  # noqa: E402
+import publish_shorts as PS  # noqa: E402
+
+CHECKS: list[bool] = []
+NOW = dt.datetime(2026, 12, 1, 12, 0, tzinfo=dt.timezone.utc)
+
+
+def check(name: str, ok: bool, detail: str = "") -> None:
+    CHECKS.append(ok)
+    print(("PASS " if ok else "FAIL ") + name + (f" -- {detail}" if detail and not ok else ""))
+
+
+def main() -> int:
+    kept, added = S.merge_stamps(
+        ["2026-12-01T02:00:00Z"],
+        ["2026-12-01T02:00:00Z", "2026-12-01T09:30:00Z"], now=NOW)
+    check("a live upload the log never saw is added", added == ["2026-12-01T09:30:00Z"], str(added))
+    check("a stamp already in the log is not duplicated", len(kept) == 2, str(kept))
+
+    kept, added = S.merge_stamps(
+        ["2026-12-01T02:00:00Z"], ["2026-12-01T03:00:00Z"], now=NOW)
+    check("a live gap never deletes a stamp the log holds",
+          "2026-12-01T02:00:00Z" in kept, str(kept))
+
+    kept, _ = S.merge_stamps(["2026-11-20T00:00:00Z"], [], now=NOW)
+    check("stamps older than the window are pruned", kept == [], str(kept))
+
+    kept, added = S.merge_stamps([], ["2026-12-01T0g:00:00Z"], now=NOW)
+    check("a malformed stamp is ignored, not crashed on", added == [] and kept == [], str(kept))
+
+    class FakeYt:
+        def __init__(self, mine): self.mine = mine
+        def channels(self):
+            return self
+        def list(self, **kw):
+            return self
+        def execute(self):
+            return {"items": [{"id": self.mine}]}
+
+    try:
+        S.check_identity(FakeYt("UCxxxx"), "UCyyyy")
+        check("a token for another channel is refused", False, "no refusal raised")
+    except SystemExit:
+        check("a token for another channel is refused", True)
+
+    S.check_identity(FakeYt("UCyyyy"), "UCyyyy")
+    check("the right token passes", True)
+
+    # The cap counts what the log holds; the same stamp under the id and the slug
+    # is one upload, and summing two keys counted it twice.
+    import json, tempfile
+    tmp = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8")
+    cid = PS.CHANNELS["dharma"]["channel_id"]
+    json.dump({"channels": {cid: ["2026-12-01T11:00:00Z"],
+                            "dharma": ["2026-12-01T11:00:00Z", "2026-12-01T11:30:00Z"]}}, tmp)
+    tmp.close()
+    real = PS.UPLOAD_LOG
+    real_seed = PS._seed_ledger
+    try:
+        PS.UPLOAD_LOG = tmp.name
+        PS._seed_ledger = lambda *a, **k: None
+        n = PS.uploads_in_last_24h(cid, "content/ch2_shorts.json")
+    finally:
+        PS.UPLOAD_LOG = real
+        PS._seed_ledger = real_seed
+        os.unlink(tmp.name)
+    check("the cap counts the union across keys, not the sum", n == 2, f"counted {n}")
+
+    bad = CHECKS.count(False)
+    print(f"\n{len(CHECKS) - bad}/{len(CHECKS)} checks passed")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

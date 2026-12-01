@@ -912,6 +912,18 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "motion-201": {
+      "video_id": "VeIdGBEQrcc",
+      "url": "https://youtu.be/VeIdGBEQrcc",
+      "title": "คืนนี้ลองดึงผ้าห่มให้คลุมถึงไหล่ #Shorts",
+      "posted_at": "2026-12-01T16:34:09+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/motion_publish/201/thumb_201.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public",
+      "kind": "motion"
     }
   }
 }

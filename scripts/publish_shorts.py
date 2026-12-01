@@ -341,7 +341,13 @@ def uploads_in_last_24h(channel_id: str, manifest_path: str) -> int:
     """
     _seed_ledger(channel_id, manifest_path)
     log = _load_upload_log()["channels"]
-    return sum(len(_prune(log.get(k, []))) for k in _ledger_keys(channel_id))
+    # The union, not the sum: the same upload can be stamped under both the id and
+    # the slug, and summing counted one post twice -- which is how a rail talks
+    # itself past the cap.
+    stamps = set()
+    for key in _ledger_keys(channel_id):
+        stamps.update(_prune(log.get(key, [])))
+    return len(stamps)
 
 
 def hours_since_last_upload(channel_id: str, manifest_path: str) -> float | None:
