@@ -263,25 +263,36 @@ def synth_auto(text: str, voice: str, rate: str, pitch: str, out: str,
             return tts_gtts.synth(text, out)
         return None
 
+    # The provider is printed, not inferred: a build log that only says "auto" cannot
+    # tell a cloned voice from a robotic fallback, and that difference is the product.
     if want == "edge":
-        picked = None
+        picked, used = None, "edge"
     elif want == "openvoice":
-        picked = _ktone()
+        picked, used = _ktone(), "openvoice"
     elif want == "fish":
-        picked = _fish()
+        picked, used = _fish(), "fish"
+        if not picked:
+            raise RuntimeError(
+                "NARRATOR=fish was asked for but FISH_API_KEY / FISH_REFERENCE_ID are "
+                "missing or the service refused; refusing to ship a fallback voice")
     elif want == "gtts":
-        picked = _gtts()
+        picked, used = _gtts(), "gtts"
     else:
         # edge-tts last: it is refused from GitHub runner IPs (measured 2026-12-01,
         # three runs), so a keyless provider that answers is better than a good one
         # that does not.
-        picked = _ktone() or _fish() or _gtts()
+        picked, used = _ktone(), "openvoice"
+        if not picked:
+            picked, used = _fish(), "fish"
+        if not picked:
+            picked, used = _gtts(), "gtts"
+        if not picked:
+            used = "edge"
     if picked:
+        print(f"  voice: {used}", file=sys.stderr)
         return picked
 
-    if want in ("openvoice", "fish"):
-        print(f"  NARRATOR={want} not ready, falling back to edge-tts",
-              file=sys.stderr)
+    print(f"  voice: edge (NARRATOR={want or 'auto'} had no provider ready)", file=sys.stderr)
     asyncio.run(synth(text, voice, rate, pitch, out))
     return out
 

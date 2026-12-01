@@ -30,6 +30,9 @@ on:
       key:
         description: "Publish an entry that already has a release file (blank = build a new one)"
         default: ""
+      narrator:
+        description: "auto | fish (K's cloned voice) | gtts | edge — fish fails loud if unwired"
+        default: "auto"
   schedule:
     # Monday 09:17 Thai (02:17 UTC), one long-form a week. One file at a time on purpose:
     # the 2026-11-10 stall came from volume, not from too few uploads.
@@ -51,6 +54,7 @@ jobs:
       MINUTES: ${{ inputs.minutes || '90' }}
       TITLE: ${{ inputs.title || 'เกร็ดความรู้รอบตัว 90 นาที ฟังก่อนนอน' }}
       KEY: ${{ inputs.key || format('pcsev_{0}', github.run_id) }}
+      NARRATOR: ${{ inputs.narrator || 'auto' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -67,6 +71,14 @@ jobs:
       - name: Guard the ownership split
         run: python3 scripts/test_channel_ownership.py
 
+      # 20 seconds here instead of 8 minutes into a 200-minute render, and it prints the
+      # provider so the log proves a cloned voice was used rather than a fallback.
+      - name: Check the voice
+        env:
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+          FISH_REFERENCE_ID: ${{ secrets.FISH_REFERENCE_ID }}
+        run: python3 scripts/voice_preflight.py
+
       - name: Refuse a length the runner cannot finish
         run: |
           RATE=2.33
@@ -82,8 +94,7 @@ jobs:
         env:
           # auto = cloned voice (if the key exists) -> gTTS -> edge-tts. edge-tts is refused
           # from runner IPs (measured 2026-12-01: three 3-minute builds died at synthesis
-          # after 5 attempts each) and this repo has no FISH_API_KEY, so gTTS is what runs.
-          NARRATOR: auto
+          # after 5 attempts each).
           FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
           FISH_REFERENCE_ID: ${{ secrets.FISH_REFERENCE_ID }}
         run: |
