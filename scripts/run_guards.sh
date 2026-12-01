@@ -13,7 +13,7 @@ FFBIN=$(python3 -c "import os,static_ffmpeg;print(os.path.join(os.path.dirname(s
 [ -d "$FFBIN" ] && export PATH="$FFBIN:$PATH"
 
 GUARDS="test_measure_d10 test_watch_comment test_yt_health test_yt_auth_state
-test_workflow_deps test_memory_budget test_publish_shorts_cap test_angle_pool
+test_workflow_deps test_repo_hygiene test_memory_budget test_publish_shorts_cap test_angle_pool
 test_all_builders_4k test_content_no_repeat"
 
 fail=0
