@@ -158,4 +158,4 @@ jobs:
           python3 scripts/publish_batch.py --manifest content/ch4_publish.json --owner af --only "$KEY"
           git add content/ch4_publish.json
           git -c user.name=openhands -c user.email=openhands@all-hands.dev commit -m "pcsev: record $KEY as published"
-          git push
+          bash scripts/git_push_retry.sh

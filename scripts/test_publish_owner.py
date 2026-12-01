@@ -29,7 +29,8 @@ def run(manifest: str, owner: str) -> tuple[int, str]:
     proc = subprocess.run([sys.executable, os.path.join(HERE, "publish_batch.py"),
                            "--manifest", manifest, "--owner", owner,
                            "--only", "nothing_here", "--dry-run"],
-                          capture_output=True, text=True, cwd=ROOT)
+                          capture_output=True, text=True, cwd=ROOT,
+                          stdin=subprocess.DEVNULL)
     return proc.returncode, (proc.stdout + proc.stderr).strip()
 
 
