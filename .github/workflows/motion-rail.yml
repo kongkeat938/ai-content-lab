@@ -1,0 +1,93 @@
+name: motion-rail
+
+# The animated-still Shorts had a builder and a publisher but nothing that ran
+# them on a schedule, so the stories sat unposted until someone remembered.
+# Measured 2026-12-01: dharma's motion stories were five days old while the
+# channel had four uploads in 24 h from another rail.
+#
+# The rail holds no rule of its own: `motion_rail.py` hands one story to
+# `publish_motion.py`, which applies the cap, the 2 h gap, the standard gate and
+# the repeat ledgers. A refusal (cap full, too soon) exits 0 and the next slot
+# picks the story up -- that is the rail working, not failing.
+on:
+  workflow_dispatch:
+    inputs:
+      per_run:
+        description: "how many stories this run (blank = 1)"
+        default: "1"
+      dry_run:
+        description: "true to only list what would be posted"
+        default: "false"
+  schedule:
+    # Two slots a day, six hours off the publish-shorts slots (01:30/09:30/17:30)
+    # so a channel never sees two rails post at once.
+    - cron: "30 3,15 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  # Shared with publish-shorts and remake-shorts for the same channel: two rails
+  # pushing the same manifest at once is how a live id was lost on 2026-11-09.
+  group: shorts-upload-dharma
+  cancel-in-progress: false
+
+jobs:
+  motion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Refuse to publish a paused channel
+        run: |
+          if grep -qx "dharma" content/PAUSED; then
+            echo "::error::dharma is paused (content/PAUSED)"
+            exit 1
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg + Thai fonts + Python deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-tlwg-garuda fonts-tlwg-kinnari fonts-tlwg-norasi
+          pip install --quiet -r requirements.txt
+
+      - name: Guard the driver
+        run: python3 scripts/test_motion_rail.py
+
+      - name: Learn about the uploads the log never saw
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH2_REFRESH_TOKEN: ${{ secrets.YT_CH2_REFRESH_TOKEN }}
+        run: python3 scripts/sync_upload_log.py --slug dharma --apply
+
+      - name: Publish one story, if the gates allow it
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH2_REFRESH_TOKEN: ${{ secrets.YT_CH2_REFRESH_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          ARGS="--channel dharma"
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          if [ -n "${{ github.event.inputs.per_run }}" ]; then ARGS="$ARGS --per-run ${{ github.event.inputs.per_run }}"; fi
+          python3 scripts/motion_rail.py $ARGS
+
+      - name: Record what went up
+        if: always()
+        run: |
+          git config user.name "openhands"
+          git config user.email "openhands@all-hands.dev"
+          git add content/ch2_shorts.json content/upload_log.json \
+                  content/art_ledger_dharma.json content/bed_ledger_dharma.json \
+                  content/script_ledger_dharma.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "nothing recorded"; exit 0
+          fi
+          git commit -m "motion: record the stories this slot posted [skip ci]"
+          bash scripts/git_push_retry.sh
