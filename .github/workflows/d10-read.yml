@@ -54,4 +54,4 @@ jobs:
             echo "no change"; exit 0
           fi
           git commit -m "d10: append the daily funnel reading [skip ci]"
-          git push
+          bash scripts/git_push_retry.sh
