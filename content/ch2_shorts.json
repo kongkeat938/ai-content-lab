@@ -1044,6 +1044,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "168": {
+      "video_id": "MBcC0ufpXrc",
+      "url": "https://youtu.be/MBcC0ufpXrc",
+      "title": "คืนนี้ลองหรี่ไฟให้สลัวแล้วนอนลงช้าๆ #Shorts",
+      "posted_at": "2026-12-01T07:51:41+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/168/thumb_168.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
