@@ -1,0 +1,121 @@
+name: pcsev-af
+
+# AF's rail for PCSEV (ch4). K, 2026-12-01: the agent keeps dharma + genx; AF owns this
+# channel and runs it on its own schedule.
+#
+# This rail deliberately does not read content/PAUSED. That file is the AGENT's refusal
+# switch -- PCSEV is named there so no agent rail can produce for it -- and AF is not the
+# agent. scripts/test_channel_ownership.py enforces that split from both sides.
+#
+# Direction (AF, 2026-12-01). The channel died from 118 uploads at 0-2 views each. YPP
+# counts long-form watch hours, and watch hours are views x time-watched, so a 90-minute
+# "ฟังก่อนนอน" file is the only shape that turns a few thousand monthly views into hours:
+# 45 minutes watched on a 90-minute file = 0.75 h per view, against 0.033 h for a 10-minute
+# clip. The Shorts that used to be the product become the funnel pointing at this file.
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Target length in minutes (cap 120; the runner does ~2.33 min per content minute)"
+        default: "90"
+      content:
+        description: "Directory of numbered .txt pieces (blank = the knowledge set already in the repo)"
+        default: ""
+      title:
+        description: "Video title (blank = the knowledge-compilation title below)"
+        default: ""
+      publish:
+        description: "true to upload to PCSEV as well as build"
+        default: "false"
+  schedule:
+    # Monday 09:17 Thai (02:17 UTC), one long-form a week. One file at a time on purpose:
+    # the 2026-11-10 stall came from volume, not from too few uploads.
+    - cron: "17 2 * * 1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pcsev-af
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      CONTENT: ${{ inputs.content || 'content/ch4_know_202647_r54' }}
+      MINUTES: ${{ inputs.minutes || '90' }}
+      TITLE: ${{ inputs.title || 'เกร็ดความรู้รอบตัว 90 นาที ฟังก่อนนอน' }}
+      KEY: pcsev_${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg + Thai fonts + Python deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-tlwg-garuda fonts-tlwg-kinnari fonts-tlwg-norasi
+          pip install --quiet -r requirements.txt
+
+      - name: Guard the ownership split
+        run: python3 scripts/test_channel_ownership.py
+
+      - name: Refuse a length the runner cannot finish
+        run: |
+          RATE=2.33
+          NEED=$(python3 -c "print(int($MINUTES*$RATE))")
+          if [ "$MINUTES" -gt 120 ] || [ "$NEED" -gt 315 ]; then
+            echo "::error::${MINUTES} min needs ~${NEED} min of runner at the measured 2.33 min/content-min; cap is 120."
+            exit 1
+          fi
+          echo "ok: ${MINUTES} min of content (~${NEED} min of runner)"
+
+      - name: Build the compilation
+        run: |
+          python3 scripts/build_night.py \
+            --content "$CONTENT" \
+            --work work/pcsev \
+            --out work/pcsev \
+            --minutes "$MINUTES" \
+            --image-style knowledge \
+            --title "$TITLE" \
+            --subtitle "เกร็ดความรู้รอบตัว วิทยาศาสตร์ในชีวิตประจำวัน" \
+            --voice th-TH-PremwadeeNeural \
+            --hook "ทำไมเรื่องง่าย ๆ รอบตัวถึงมีคำตอบที่เราไม่เคยรู้ เกร็ดความรู้รอบตัว ฟังก่อนนอน"
+
+      - name: Keep the file
+        uses: actions/upload-artifact@v4
+        with:
+          name: pcsev-${{ env.KEY }}
+          path: work/pcsev/*.mp4
+          retention-days: 14
+
+      # The upload half has not been exercised yet: it needs a finished file on a Release
+      # before publish_batch can see it, and no AF build has reached that point. It stays
+      # behind an explicit `publish: true` dispatch so a build cannot post by accident.
+      - name: Upload to PCSEV
+        if: ${{ inputs.publish == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release create "pcsev-$KEY" work/pcsev/*.mp4 --title "$TITLE" --notes "AF build $KEY"
+          python3 scripts/add_release_to_manifest.py \
+            --manifest content/ch4_publish.json \
+            --channel kongkeat \
+            --tag "pcsev-$KEY" \
+            --key "$KEY" \
+            --content "$CONTENT" \
+            --minutes "$MINUTES" \
+            --title "$TITLE"
+          python3 scripts/publish_batch.py --manifest content/ch4_publish.json --only "$KEY"
+          git add content/ch4_publish.json
+          git -c user.name=openhands -c user.email=openhands@all-hands.dev commit -m "pcsev: record $KEY as published"
+          git push

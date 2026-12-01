@@ -18,3 +18,8 @@
 # grow-shorts-pool value. One without the other leaves a rail producing.
 kongkeat
 kongkeat-story
+# 2026-12-01 (K): the meaning of this file is now narrower. It is the AGENT's refusal
+# switch, not a statement that the channel is dead. PCSEV was handed to AF, so the agent
+# keeps "kongkeat"/"kongkeat-story" here forever; AF produces for it from
+# .github/workflows/pcsev-af.yml, which does not read this file. The split is enforced by
+# scripts/test_channel_ownership.py + content/OWNERS.json (agent = dharma, genx).

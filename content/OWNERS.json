@@ -1,0 +1,13 @@
+{
+ "_comment": "Who may produce for which channel. K, 2026-12-01: the agent keeps two channels, AF takes PCSEV and runs it on its own rail. The agent's rails read this file and content/PAUSED; scripts/test_channel_ownership.py fails the build if the two disagree, so a channel cannot drift back to the agent by accident.",
+ "agent": {
+  "dharma": "ch2 — agent owns production, publishing and Shorts",
+  "genx": "ch1 — agent owns production, publishing and Shorts"
+ },
+ "af": {
+  "kongkeat-story": "ch4 / PCSEV (@PCSEV, UC7gCIu4G_7QCEJ8hJ-34zoQ) — handed to AF 2026-12-01. The agent must not build, upload, cut Shorts or relink anything here. AF's rail is .github/workflows/pcsev-af.yml; it is the only producer."
+ },
+ "cancelled": {
+  "aeris-music": "CANCELLED 2026-10-30 — owner handed the channel to another AI"
+ }
+}
