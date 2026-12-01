@@ -1,0 +1,57 @@
+name: d10-read
+
+# Reads the dharma funnel measurement once a day and appends it to a ledger.
+#
+# The measurement only becomes readable 2-3 days after the comment, because
+# Analytics has no rows for the last ~3 days; until then measure_d10 exits 2
+# (BLIND) and this job records that too, so the ledger shows when data actually
+# arrived instead of a gap nobody can explain later.
+#
+# Append-only: the script writes one line per run and never rewrites the file.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 9 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: d10-read
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: python -m pip install -q google-api-python-client google-auth-oauthlib httplib2
+
+      - name: Prove the reader can still say no
+        run: python3 scripts/test_measure_d10.py
+
+      - name: Read the funnel
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH2_REFRESH_TOKEN: ${{ secrets.YT_CH2_REFRESH_TOKEN }}
+        run: |
+          python3 scripts/measure_d10.py --slug dharma --append content/d10_readings.jsonl || true
+
+      - name: Commit the appended reading
+        run: |
+          git config user.name "openhands"
+          git config user.email "openhands@all-hands.dev"
+          git add content/d10_readings.jsonl
+          if git diff --cached --quiet; then
+            echo "no change"; exit 0
+          fi
+          git commit -m "d10: append the daily funnel reading [skip ci]"
+          bash scripts/git_push_retry.sh
