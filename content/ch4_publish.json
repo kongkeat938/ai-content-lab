@@ -160,7 +160,7 @@
     },
     {
       "key": "pcsev_46671392810",
-      "state": "ready",
+      "state": "published",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_46671392810/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_46671392810/compilation.mp3",
       "thumbnail": "assets/branding/thumbs/pcsev_46671392810.jpg",
@@ -181,7 +181,9 @@
       ],
       "category_id": 27,
       "privacy": "public",
-      "playlist": "PLU4aztRNvt28"
+      "playlist": "PLU4aztRNvt28",
+      "video_id": "kUhvzsrg66I",
+      "url": "https://youtu.be/kUhvzsrg66I"
     }
   ]
 }
