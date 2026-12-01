@@ -98,6 +98,19 @@ jobs:
             --voice th-TH-PremwadeeNeural \
             --hook "ทำไมเรื่องง่าย ๆ รอบตัวถึงมีคำตอบที่เราไม่เคยรู้ เกร็ดความรู้รอบตัว ฟังก่อนนอน"
 
+      # publish_batch reads the thumbnail from the path the manifest records, which is
+      # assets/branding/thumbs/<key>.jpg -- not work/. Without this the upload succeeds and
+      # the run then dies on a missing file (measured 2026-12-01, first publish run).
+      - name: Keep the thumbnail where the manifest looks for it
+        if: ${{ inputs.key == '' }}
+        run: |
+          mkdir -p assets/branding/thumbs
+          cp work/pcsev/cover.jpg "assets/branding/thumbs/$KEY.jpg"
+          git add "assets/branding/thumbs/$KEY.jpg"
+          git -c user.name=openhands -c user.email=openhands@all-hands.dev \
+            commit -m "pcsev: thumbnail for $KEY" || true
+          bash scripts/git_push_retry.sh
+
       - name: Keep the file
         if: ${{ inputs.key == '' }}
         uses: actions/upload-artifact@v4
