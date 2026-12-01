@@ -63,7 +63,8 @@ def synth(text: str, out: str, lang: str = "th") -> str:
             for f in files:
                 fh.write(f"file '{f}'\n")
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat",
-                        "-safe", "0", "-i", listing, "-c", "copy", out], check=True)
+                        "-safe", "0", "-i", listing, "-c", "copy", out], check=True,
+                       stdin=subprocess.DEVNULL)
     return out
 
 
