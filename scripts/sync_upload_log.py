@@ -76,19 +76,57 @@ def check_identity(yt, expected_id: str) -> str:
     return mine
 
 
-def live_stamps(yt, channel_id: str, limit: int = 50) -> list[str]:
+def live_items(yt, channel_id: str, limit: int = 200) -> list[dict]:
+    """The channel's uploads, newest first: id, title, publishedAt.
+
+    The title matters as much as the id: a Short the manifest never recorded can
+    still be recognised by the line it speaks, which is what stops a rail from
+    posting the same story twice.
+    """
     ch = yt.channels().list(part="contentDetails", id=channel_id).execute()["items"][0]
     uploads = ch["contentDetails"]["relatedPlaylists"]["uploads"]
-    out, token = [], None
-    while len(out) < limit:
-        r = yt.playlistItems().list(part="contentDetails", playlistId=uploads,
+    found, token = [], None
+    while len(found) < limit:
+        r = yt.playlistItems().list(part="snippet,contentDetails", playlistId=uploads,
                                     maxResults=50, pageToken=token).execute()
         for item in r["items"]:
-            out.append(item["contentDetails"].get("videoPublishedAt"))
+            found.append({"video_id": item["contentDetails"].get("videoId"),
+                          "title": item["snippet"].get("title", ""),
+                          "published_at": item["contentDetails"].get("videoPublishedAt")})
         token = r.get("nextPageToken")
         if not token:
             break
-    return [t for t in out if t]
+    return [f for f in found if f["video_id"] and f["published_at"]][:limit]
+
+
+def live_stamps(yt, channel_id: str, limit: int = 200) -> list[str]:
+    return [item["published_at"] for item in live_items(yt, channel_id, limit)]
+
+
+def reconcile_manifest(manifest: dict, live: list[dict]) -> list[str]:
+    """Add the live uploads the manifest never recorded, under a `live-` key.
+
+    Measured 2026-12-01: `content/ch2_shorts.json` ended at 2026-11-26 while the
+    channel had four newer uploads, three of them from another rail, and the four
+    motion stories uploaded by hand were never in it at all -- so a rail that
+    dedupes on the manifest would have posted them again.
+    """
+    shorts = manifest.setdefault("shorts", {})
+    known = {v.get("video_id") for v in shorts.values() if isinstance(v, dict)}
+    added = []
+    for item in live:
+        if item["video_id"] in known:
+            continue
+        shorts[f"live-{item['video_id']}"] = {
+            "video_id": item["video_id"],
+            "url": f"https://youtu.be/{item['video_id']}",
+            "title": item["title"],
+            "posted_at": item["published_at"],
+            "source": "live-reconcile",
+        }
+        known.add(item["video_id"])
+        added.append(item["video_id"])
+    return added
 
 
 def main() -> int:
@@ -96,6 +134,8 @@ def main() -> int:
     ap.add_argument("--slug", default=None, help="one channel (default: all with a token)")
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--window-hours", type=int, default=WINDOW_H)
+    ap.add_argument("--no-manifest", action="store_true",
+                    help="only touch the upload log, not the channel manifest")
     args = ap.parse_args()
 
     import yt_auth
@@ -106,6 +146,7 @@ def main() -> int:
                                            if os.path.exists(os.path.expanduser(
                                                f"~/.config/content-lab/yt_token_{s}.json"))]
     total_added = 0
+    manifests: list[tuple[str, dict]] = []
     for slug in slugs:
         cfg = PS.CHANNELS[slug]
         channel_id = cfg["channel_id"]
@@ -114,7 +155,7 @@ def main() -> int:
             creds = yt_auth.load_credentials(channel_id)
             yt = build("youtube", "v3", credentials=creds, cache_discovery=False)
             check_identity(yt, channel_id)
-            live = live_stamps(yt, channel_id)
+            live = live_items(yt, channel_id)
         except SystemExit as exc:
             print(f"{slug}: {exc}", file=sys.stderr)
             continue
@@ -129,7 +170,8 @@ def main() -> int:
         before = len(union)
         # Write the union under the canonical key only: the same stamp under two
         # keys is one upload, and the cap now counts the union.
-        kept, added = merge_stamps(sorted(union), live, args.window_hours)
+        kept, added = merge_stamps(sorted(union), [i["published_at"] for i in live],
+                                   args.window_hours)
         log["channels"][channel_id] = kept
         if added:
             print(f"{slug}: +{len(added)} live uploads -> {sorted(added)[-3:]}")
@@ -138,11 +180,24 @@ def main() -> int:
                      if _parse(t) > dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=24)])
         print(f"{slug}: {before} -> {len(kept)} stamps in {args.window_hours}h, "
               f"cap counts {cap24}/24h")
+        if not args.no_manifest:
+            with open(cfg["manifest"], encoding="utf-8") as fh:
+                manifest = json.load(fh)
+            new_ids = reconcile_manifest(manifest, live)
+            if new_ids:
+                manifests.append((cfg["manifest"], manifest))
+                print(f"{slug}: manifest +{len(new_ids)} live uploads it never recorded")
 
-    if args.apply and total_added:
-        PS._write_upload_log(log)
-        print(f"wrote {os.path.relpath(UPLOAD_LOG, ROOT)} (+{total_added})")
-    elif total_added:
+    if args.apply:
+        if total_added:
+            PS._write_upload_log(log)
+            print(f"wrote {os.path.relpath(UPLOAD_LOG, ROOT)} (+{total_added})")
+        for path, manifest in manifests:
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump(manifest, fh, ensure_ascii=False, indent=1)
+                fh.write("\n")
+            print(f"wrote {os.path.relpath(path, ROOT)}")
+    elif total_added or manifests:
         print("dry run -- pass --apply to write")
     return 0
 

@@ -76,6 +76,17 @@ def main() -> int:
     if ps.pick_bed(md, "51", "warm", led) != picks[0]:
         fails.append("pick_bed is not stable for one id")
 
+    # 3b. a dry run must not consume a bed. Measured 2026-12-01: two --dry-run
+    #     builds claimed the last two calm beds for stories that never went up.
+    dry_led = os.path.join(tempfile.mkdtemp(), "dry_bed_ledger.json")
+    ps.pick_bed(md, "90", "warm", dry_led, claim=False)
+    if os.path.exists(dry_led):
+        fails.append("a dry-run bed pick wrote the ledger")
+    first = ps.pick_bed(md, "91", "warm", dry_led, claim=False)
+    again = ps.pick_bed(md, "92", "warm", dry_led, claim=False)
+    if first != again:
+        fails.append("an unclaimed pick moved on, so a dry run can starve the pool")
+
     # 4. no synthesised drone: make_compilation must not import make_bed, and a
     #    bed-for with no real music must come back empty, never a hum.
     src = open(os.path.join(HERE, "make_compilation.py"), encoding="utf-8").read()

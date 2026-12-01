@@ -769,7 +769,7 @@ def hook_shape(script: dict, cues) -> str:
 
 
 def pick_bed(music_dir: str | None, sid: str, mood: str | None = None,
-             ledger_path: str | None = None) -> str | None:
+             ledger_path: str | None = None, claim: bool = True) -> str | None:
     """Choose a bed for a short, preferring one that matches the channel's mood.
 
     The owner's rule (2026-11-09) is that no two clips share a bed. The old form
@@ -816,7 +816,10 @@ def pick_bed(music_dir: str | None, sid: str, mood: str | None = None,
         print(f"  no unused bed left in {music_dir} -- holding {sid}", file=sys.stderr)
         return None
     pick = free[0]
-    if ledger_path:
+    # A dry run must not consume a bed: measured 2026-12-01, two `--dry-run` builds
+    # claimed the last two calm beds for stories that never went up, which is the
+    # no-repeat pool shrinking for nothing.
+    if ledger_path and claim:
         used[pick] = sid
         tmp = ledger_path + ".part"
         os.makedirs(os.path.dirname(os.path.abspath(ledger_path)), exist_ok=True)
