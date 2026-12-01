@@ -83,11 +83,15 @@ jobs:
         run: |
           git config user.name "openhands"
           git config user.email "openhands@all-hands.dev"
-          git add content/ch2_shorts.json content/upload_log.json \
-                  content/art_ledger_dharma.json content/bed_ledger_dharma.json \
-                  content/script_ledger_dharma.json 2>/dev/null || true
-          if git diff --cached --quiet; then
+          # One bad pathspec used to kill the whole `git add` (a `|| true` hid it),
+          # and publish_motion had already committed the record, so the step saw a
+          # clean index, said "nothing recorded" and the commit was never pushed.
+          # Stage the directory, and push whenever HEAD is ahead of origin/main.
+          git add -A content/
+          if ! git diff --cached --quiet; then
+            git commit -m "motion: record the stories this slot posted [skip ci]"
+          fi
+          if [ -z "$(git log origin/main..HEAD --oneline)" ]; then
             echo "nothing recorded"; exit 0
           fi
-          git commit -m "motion: record the stories this slot posted [skip ci]"
           bash scripts/git_push_retry.sh
