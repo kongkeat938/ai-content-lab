@@ -27,6 +27,9 @@ on:
       publish:
         description: "true to upload to PCSEV as well as build"
         default: "false"
+      key:
+        description: "Publish an entry that already has a release file (blank = build a new one)"
+        default: ""
   schedule:
     # Monday 09:17 Thai (02:17 UTC), one long-form a week. One file at a time on purpose:
     # the 2026-11-10 stall came from volume, not from too few uploads.
@@ -47,7 +50,7 @@ jobs:
       CONTENT: ${{ inputs.content || 'content/ch4_know_202647_r54' }}
       MINUTES: ${{ inputs.minutes || '90' }}
       TITLE: ${{ inputs.title || 'เกร็ดความรู้รอบตัว 90 นาที ฟังก่อนนอน' }}
-      KEY: pcsev_${{ github.run_id }}
+      KEY: ${{ inputs.key || format('pcsev_{0}', github.run_id) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -75,6 +78,7 @@ jobs:
           echo "ok: ${MINUTES} min of content (~${NEED} min of runner)"
 
       - name: Build the compilation
+        if: ${{ inputs.key == '' }}
         env:
           # auto = cloned voice (if the key exists) -> gTTS -> edge-tts. edge-tts is refused
           # from runner IPs (measured 2026-12-01: three 3-minute builds died at synthesis
@@ -95,6 +99,7 @@ jobs:
             --hook "ทำไมเรื่องง่าย ๆ รอบตัวถึงมีคำตอบที่เราไม่เคยรู้ เกร็ดความรู้รอบตัว ฟังก่อนนอน"
 
       - name: Keep the file
+        if: ${{ inputs.key == '' }}
         uses: actions/upload-artifact@v4
         with:
           name: pcsev-${{ env.KEY }}
@@ -113,16 +118,20 @@ jobs:
           YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
         run: |
           set -euo pipefail
-          gh release create "pcsev-$KEY" work/pcsev/*.mp4 --title "$TITLE" --notes "AF build $KEY"
-          python3 scripts/add_release_to_manifest.py \
-            --manifest content/ch4_publish.json \
-            --channel kongkeat \
-            --tag "pcsev-$KEY" \
-            --key "$KEY" \
-            --content "$CONTENT" \
-            --minutes "$MINUTES" \
-            --title "$TITLE"
-          python3 scripts/publish_batch.py --manifest content/ch4_publish.json --only "$KEY"
+          # A rebuild of an already-recorded key would add a second entry for one file, so
+          # the manifest decides: absent = this run built it and must publish the release.
+          if ! grep -q "\"$KEY\"" content/ch4_publish.json; then
+            gh release create "pcsev-$KEY" work/pcsev/*.mp4 --title "$TITLE" --notes "AF build $KEY"
+            python3 scripts/add_release_to_manifest.py \
+              --manifest content/ch4_publish.json \
+              --channel kongkeat \
+              --tag "pcsev-$KEY" \
+              --key "$KEY" \
+              --content "$CONTENT" \
+              --minutes "$MINUTES" \
+              --title "$TITLE"
+          fi
+          python3 scripts/publish_batch.py --manifest content/ch4_publish.json --owner af --only "$KEY"
           git add content/ch4_publish.json
           git -c user.name=openhands -c user.email=openhands@all-hands.dev commit -m "pcsev: record $KEY as published"
           git push

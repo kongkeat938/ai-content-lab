@@ -198,6 +198,10 @@ def main() -> int:
     ap.add_argument("--forget", metavar="KEY",
                     help="clear a recorded video_id (for a known duplicate that was deleted)")
     ap.add_argument("--cache", default=os.path.join(ROOT, "work", "publish_cache"))
+    ap.add_argument("--owner", choices=["agent", "af"], default="agent",
+                    help="who is publishing: 'af' bypasses content/PAUSED, which is the "
+                         "AGENT's refusal switch, but only for a channel content/OWNERS.json "
+                         "gives to AF")
     ap.add_argument("--publish-at", metavar="ISO8601", default=None,
                     help="schedule release (e.g. 2026-11-09T12:30:00Z): uploads "
                          "private with status.publishAt, so the slot fires even if "
@@ -213,7 +217,16 @@ def main() -> int:
             paused = {ln.strip() for ln in fh if ln.strip() and not ln.startswith("#")}
     except OSError:
         paused = set()
-    if slug in paused:
+    if args.owner == "af":
+        # PAUSED means "the agent may not produce here", not "nobody may" (K, 2026-12-01).
+        # The bypass is narrow on purpose: it needs the channel named in OWNERS.json as AF's.
+        owners_path = os.path.join(ROOT, "content", "OWNERS.json")
+        with open(owners_path, encoding="utf-8") as fh:
+            af_owned = set(json.load(fh).get("af") or {})
+        if slug not in af_owned:
+            print(f"{slug} is not AF-owned (content/OWNERS.json); refusing --owner af")
+            return 2
+    elif slug in paused:
         print(f"{slug} is paused (content/PAUSED); nothing to publish")
         return 0
     vids = man["videos"]
