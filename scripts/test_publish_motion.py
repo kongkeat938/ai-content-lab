@@ -111,8 +111,8 @@ def main() -> int:
     check(not __import__("re").search(r"^\s*(DAILY_CAP|MIN_GAP_HOURS)\s*=", code,
                                      __import__("re").M),
           "declares no cap/gap literal of its own")
-    check("PS.DAILY_CAP" in code and "PS.MIN_GAP_HOURS" in code,
-          "reads the cap and the gap from publish_shorts")
+    check("PS.daily_cap(" in code and "PS.MIN_GAP_HOURS" in code,
+          "reads the channel's cap and the gap from publish_shorts")
     check("short_standard.verify_short(" in code, "uses the shared standard gate")
     # Order matters: a standard check after the insert is decoration.
     i_std = code.find("verify_short(")
@@ -167,6 +167,22 @@ def main() -> int:
             PS.uploads_in_last_24h = o_cap
         check(rc == 0 and built["n"] == 0,
               "cap reached -> stops without building", f"rc={rc} builds={built['n']}")
+
+        # The channel's OWN cap, not the shared ceiling. dharma states 2 while
+        # the 2026-11-28 experiment runs; reading DAILY_CAP (3) let this rail post
+        # the third -- measured 2026-12-01, dharma 3/day on four days running.
+        own = PS.daily_cap(PS.CHANNELS["dharma"])
+        check(own < PS.DAILY_CAP,
+              "dharma states a cap below the shared ceiling", f"cap={own}")
+        PS.uploads_in_last_24h = lambda c, m: own
+        PM.build = counted
+        try:
+            rc = run_main(["--story", story, "--dry-run"])
+        finally:
+            PS.uploads_in_last_24h = o_cap
+            PM.build = orig_build
+        check(rc == 0 and built["n"] == 0,
+              "the channel's own cap stops the third post", f"rc={rc} builds={built['n']}")
 
         o_gap = PS.hours_since_last_upload
         PS.hours_since_last_upload = lambda c, m: PS.MIN_GAP_HOURS / 2

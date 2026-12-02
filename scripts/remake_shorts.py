@@ -153,21 +153,24 @@ def main() -> int:
     todo = ps.winning_first(todo, spec.get("cues"))
 
     already = ps.uploads_in_last_24h(args.channel, spec["manifest"])
-    room = max(ps.DAILY_CAP - already, 0)
+    # The channel's own cap: dharma states 2 while the 2026-11-28 experiment runs,
+    # and the shared ceiling let a rail post past it (measured 2026-12-01).
+    cap = ps.daily_cap(spec)
+    room = max(cap - already, 0)
     since = ps.hours_since_last_upload(args.channel, spec["manifest"])
     if args.force:
         # A deliberate one-off the owner asked for: this run publishes, and the
         # ledger still records it, so the cap counts it from here on.
         room = max(room, args.per_run)
         since = None
-        print(f"--force: ignoring the cap ({already}/{ps.DAILY_CAP}) for this one run")
+        print(f"--force: ignoring the cap ({already}/{cap}) for this one run")
 
     # A dry run is a look at the plan, so it shows the queue even on a day the cap
     # would park a real run -- otherwise the only day the owner wants to check the
     # list is the day it prints nothing.
     if args.dry_run:
         print(f"{len(todo)} to remake, {len(rem['shorts'])} already remade, "
-              f"{already}/{ps.DAILY_CAP} published in the last 24h")
+              f"{already}/{cap} published in the last 24h")
         if room == 0:
             print(f"  (a real run would wait: cap reached; {args.per_run} per run when it frees)")
         elif since is not None and since < ps.MIN_GAP_HOURS:
@@ -205,7 +208,7 @@ def main() -> int:
     pending = [v for v in rem["shorts"].values() if v.get("old_privacy_pending")]
     if not planned and not pending:
         if room == 0:
-            print(f"daily cap reached ({already}/{ps.DAILY_CAP} in the last 24h) -- waiting")
+            print(f"daily cap reached ({already}/{cap} in the last 24h) -- waiting")
         elif since is not None and since < ps.MIN_GAP_HOURS:
             print(f"last upload {since:.1f}h ago, under the {ps.MIN_GAP_HOURS}h gap -- waiting")
         else:
@@ -240,7 +243,7 @@ def main() -> int:
         print("nothing to upload this run; swept the old clips")
         return 0
     print(f"{len(planned)} to remake, {len(rem['shorts'])} already remade, "
-          f"{already}/{ps.DAILY_CAP} published in the last 24h")
+          f"{already}/{cap} published in the last 24h")
 
     rc = 0
     for s in planned:
