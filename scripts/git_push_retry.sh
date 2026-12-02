@@ -12,6 +12,14 @@
 #     bash scripts/git_push_retry.sh --best-effort  # exit 0; a later tick refreshes
 set -u
 
+# `git pull --rebase` needs a committer identity, and a runner has none: without this
+# the rebase dies with "fatal: empty ident name ... not allowed" and the step fails
+# after the work is already done (measured 2026-12-01, a 62-minute build stranded).
+if [ -z "$(git config user.email || true)" ]; then
+  git config user.name "${GIT_AUTHOR_NAME:-openhands}"
+  git config user.email "${GIT_AUTHOR_EMAIL:-openhands@all-hands.dev}"
+fi
+
 best_effort=0
 [ "${1:-}" = "--best-effort" ] && best_effort=1
 
