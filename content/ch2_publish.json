@@ -179,12 +179,12 @@
     {
       "key": "night_dharma_01",
       "state": "published",
-      "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-ca301a5a7758-a74f6e/video.mp4",
-      "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-ca301a5a7758-a74f6e/compilation.mp3",
+      "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-45105b9809c9-a74f6e/video.mp4",
+      "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-45105b9809c9-a74f6e/compilation.mp3",
       "thumbnail": "assets/branding/farmmer/thumbs/night_dharma_01.jpg",
-      "duration_sec": 1832.6,
-      "title": "ธรรมะก่อนนอน 120 นาที หลับลึกถึงเช้า ปล่อยวางความเครียดทั้งวัน จิตสงบ",
-      "description": "ฟังเสียงบรรยายธรรมะก่อนนอน 30 นาที ช่วยกล่อมจิตใจให้สงบ ปล่อยวางเรื่องกังวลและความเครียดสะสมทั้งวัน เหมาะกับคนที่นอนไม่หลับและคิดมากตอนกลางคืน\n\nเปิดทิ้งไว้ได้ทั้งคืน ไม่ต้องเพ่ง ไม่ต้องตั้งใจ แค่หลับตาฟังเสียงเบา ๆ ไปพร้อมลมหายใจ\n\nฟังต่อเป็นชุด หลับยาวทั้งคืน: https://www.youtube.com/playlist?list=PLBpZCGnd7Q5Y\n\nบทที่ผ่านมา: open · body · breath · letgo · forgive_self · forgive_others · gratitude · impermanence · metta · wisdom\n\nฝากกดติดตามช่อง Farmmer — ธรรมะก่อนนอน เพื่อรับคลิปกล่อมใจทุกคืน ขอให้คืนนี้เป็นคืนที่ใจได้พัก\n\n— ช่องพี่น้อง —\nPCSEV — เกร็ดน่ารู้และวิทยาศาสตร์ในชีวิตประจำวัน\nhttps://www.youtube.com/channel/UC7gCIu4G_7QCEJ8hJ-34zoQ",
+      "duration_sec": 5934.9,
+      "title": "ธรรมะก่อนนอน 90 นาที หลับลึกถึงเช้า ปล่อยวางความเครียดทั้งวัน จิตสงบ · ฉบับที่ 2",
+      "description": "ฟังเสียงบรรยายธรรมะก่อนนอน 90 นาที ช่วยกล่อมจิตใจให้สงบ ปล่อยวางเรื่องกังวลและความเครียดสะสมทั้งวัน เหมาะกับคนที่นอนไม่หลับและคิดมากตอนกลางคืน\n\nเปิดทิ้งไว้ได้ทั้งคืน ไม่ต้องเพ่ง ไม่ต้องตั้งใจ แค่หลับตาฟังเสียงเบา ๆ ไปพร้อมลมหายใจ\n\nฟังต่อเป็นชุด หลับยาวทั้งคืน: https://www.youtube.com/playlist?list=PLBpZCGnd7Q5Y\n\nบทที่ผ่านมา: open · body · breath · letgo · forgive_self · forgive_others · gratitude · impermanence · metta · wisdom\n\nฝากกดติดตามช่อง Farmmer — ธรรมะก่อนนอน เพื่อรับคลิปกล่อมใจทุกคืน ขอให้คืนนี้เป็นคืนที่ใจได้พัก\n\n— ช่องพี่น้อง —\nPCSEV — เกร็ดน่ารู้และวิทยาศาสตร์ในชีวิตประจำวัน\nhttps://www.youtube.com/channel/UC7gCIu4G_7QCEJ8hJ-34zoQ",
       "tags": [
         "ธรรมะก่อนนอน",
         "ฟังธรรมะก่อนนอน",
@@ -205,15 +205,17 @@
       "playlist_added": true,
       "thumbnail_set": true,
       "qa": {
-        "grade": "A",
+        "grade": "B",
         "blocked": false,
         "reasons": [],
-        "warnings": [],
+        "warnings": [
+          "length 98.9 min is outside the 15-40 min or 110-130 min bands where a listener stays"
+        ],
         "metrics": {
-          "duration_min": 30.5,
+          "duration_min": 98.9,
           "chapters": 29,
-          "longest_card_min": 1.5,
-          "hook_sec": 20.9,
+          "longest_card_min": 3.9,
+          "hook_sec": 24.2,
           "true_peak_dbfs": -3.1
         }
       }
