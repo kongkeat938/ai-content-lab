@@ -108,8 +108,8 @@ jobs:
           RATE=2.75
           CAP=300            # the 330-min job minus setup and upload margin
           NEED=$(python3 -c "print(int($MIN*$RATE))")
-          if [ "$NEED" -gt "$CAP" ]; then
-            echo "::error::${MIN} min needs ~${NEED} min of runner at the measured 2.75 min/content-min; cap is $((CAP*10/275/10)) min of content. Use 90."
+          if [ "$MIN" -gt 90 ] || [ "$NEED" -gt "$CAP" ]; then
+            echo "::error::${MIN} min needs ~${NEED} min of runner at the measured 2.75 min/content-min; the cap is 90 min of content (measured 2026-12-02: 120 was cancelled at the 330-min wall)."
             exit 1
           fi
           echo "ok: ${MIN} min of content (~${NEED} min of runner) inside the 330-min job"
