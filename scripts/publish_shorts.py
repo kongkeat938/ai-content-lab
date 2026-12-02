@@ -103,6 +103,7 @@ CHANNELS = {
         "token": TOKEN_ENV, "work": os.path.join(ROOT, "work", "ch2_shorts"),
         "art": os.path.join(ROOT, "assets", "art", "ch2"),
         "art_style": "dharma",
+        "longform_manifest": "content/ch2_publish.json",
         "music_dir": os.path.join(ROOT, "assets", "music"),
         "mood": "calm",
         "tags": ["ธรรมะก่อนนอน", "นอนไม่หลับ", "ปล่อยวาง", "ธรรมะ", "สมาธิ",
@@ -122,7 +123,7 @@ CHANNELS = {
         # The funnel points at the *playlist*, not only the single 120-min file:
         # the playlist is durable (it survives a deleted video) and it autoplays
         # into the next long file, so one tap earns more watch-hours than one video.
-        "tail": (f"\n\nฟังเวอร์ชันเต็ม 120 นาทีได้ที่นี่ → {LONG_URL}\n"
+        "tail": ("\n\nฟังเวอร์ชันเต็ม 120 นาทีได้ที่นี่ → {long}\n"
                  f"ฟังยาว ๆ ทั้งคืน (รวมทุกตอน) → "
                  f"https://www.youtube.com/playlist?list={LONG_PLAYLIST}\n\n"
                  "#ธรรมะก่อนนอน #นอนไม่หลับ #ปล่อยวาง"),
@@ -137,6 +138,7 @@ CHANNELS = {
         "scripts": os.path.join(ROOT, "content", "ch1_shorts", "scripts.json"),
         "manifest": os.path.join(ROOT, "content", "ch1_shorts.json"),
         "channel_id": "UCI6EfsgM1HNjrYarvigxyrQ",
+        "longform_manifest": "content/ch1_publish.json",
         "token": "YT_CH1_REFRESH_TOKEN",
         "work": os.path.join(ROOT, "work", "ch1_shorts"),
         "art": os.path.join(ROOT, "assets", "art", "ch1"),
@@ -150,7 +152,11 @@ CHANNELS = {
         # table. These hooks measured 310-373 views/day.
         "cues": ("มีสิทธิ์", "ไม่ต้อง", "อนุญาต"),
         "prefer_short": True,
-        "tail": ("\n\nรวมข้อคิดปรัชญาชีวิตไว้ให้แล้ว → "
+        # genx only started producing long-form on 2026-12-02 (genx-longform.yml),
+        # so the newest one goes first: the channel's 900-1,100-view Shorts are its
+        # only traffic source and the long files need the first views most.
+        "tail": ("\n\nฟังเวอร์ชันเต็มได้ที่นี่ → {long}\n"
+                 "รวมข้อคิดปรัชญาชีวิตไว้ให้แล้ว → "
                  "https://www.youtube.com/playlist?list=PLXEV3B3DcgsU\n"
                  "ทุกตอนอยู่ในช่องเดียว → https://www.youtube.com/@tatagenxgeny\n\n"
                  "#ปรัชญาชีวิต #ข้อคิด #แง่คิด"),
@@ -472,6 +478,32 @@ def note_upload(channel_id: str) -> None:
 
 
 
+def newest_longform(spec: dict) -> str:
+    """URL of this channel's newest published long-form, or the fixed fallback.
+
+    The tail pointed at one file (LONG_URL) since 2026-11-12, so every new
+    long-form started cold: measured 2026-12-02, the freshest files had 25-70
+    views while the Shorts carrying the link get 900-1,100 -- the door was
+    opening onto a stale room. The playlist stays in the pinned comment, so the
+    funnel still has a durable surface if a video is ever removed.
+    """
+    path = spec.get("longform_manifest")
+    if path:
+        try:
+            vids = [v for v in _read_json(os.path.join(ROOT, path)).get("videos", [])
+                    if v.get("video_id") and v.get("state", "published") == "published"]
+            if vids:
+                return f"https://youtu.be/{vids[-1]['video_id']}"
+        except (OSError, ValueError, KeyError):
+            pass
+    return LONG_URL
+
+
+def tail_text(spec: dict) -> str:
+    """The description's link block with {long} resolved to the newest long-form."""
+    return spec.get("tail", "").replace("{long}", newest_longform(spec))
+
+
 def build_description(s: dict, spec: dict) -> str:
     """The long-form link goes on the FIRST line, not after the transcript.
 
@@ -479,7 +511,7 @@ def build_description(s: dict, spec: dict) -> str:
     has to be that line. The tail carries the link block followed by hashtags;
     the hashtags stay at the bottom where they read as tags, not as the ask.
     """
-    links, sep, tags = spec.get("tail", "").partition("\n\n#")
+    links, sep, tags = tail_text(spec).partition("\n\n#")
     body = f"{s['hook']}\n\n" + "\n".join(s["lines"]) + f"\n\n{s['cta']}"
     parts = [links.strip(), body,
              MUSIC_CREDIT if spec.get("music_dir") else "",
