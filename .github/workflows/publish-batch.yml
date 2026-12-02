@@ -29,6 +29,7 @@ on:
   push:
     branches: [main]   # a tag push (release) must not run this rail
     paths:
+      - "content/ch1_publish.json"
       - "content/ch2_publish.json"
       - "scripts/publish_batch.py"
 
@@ -41,6 +42,20 @@ concurrency:
 
 jobs:
   publish:
+    # One job per channel. Measured 2026-12-02: this rail only ever read and
+    # committed content/ch2_publish.json and only had dharma's token, so the
+    # genx long-form built by genx-longform.yml (state "ready" in
+    # content/ch1_publish.json) had nothing that could ever publish it.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - channel: dharma
+            manifest: content/ch2_publish.json
+            token_secret: YT_CH2_REFRESH_TOKEN
+          - channel: genx
+            manifest: content/ch1_publish.json
+            token_secret: YT_CH1_REFRESH_TOKEN
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -75,22 +90,26 @@ jobs:
             fi
           fi
           if [ -n "$PUB" ]; then ARGS="$ARGS --publish-at $PUB"; fi
-          python3 scripts/publish_batch.py $ARGS
+          python3 scripts/publish_batch.py --manifest "${{ matrix.manifest }}" $ARGS
 
       - name: Record the new video ids
         if: ${{ github.event.inputs.dry_run != 'true' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if git diff --quiet content/ch2_publish.json; then
+          if git diff --quiet "${{ matrix.manifest }}"; then
             echo "no change to the manifest"
             exit 0
           fi
           git config user.name "openhands"
           git config user.email "openhands@all-hands.dev"
-          git add content/ch2_publish.json
-          git commit -m "publish(ch2): record new live video ids"
+          git add "${{ matrix.manifest }}"
+          git commit -m "publish(${{ matrix.channel }}): record new live video ids"
           # Losing this push loses the video_id, and the next run would upload
           # the same video again. Rebase onto whatever landed while we ran.
-          git pull --rebase --autostash origin main
+          # Two channels commit at once, so rebase until it lands.
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && break
+            sleep $((i * 5))
+          done
           bash scripts/git_push_retry.sh
