@@ -52,9 +52,15 @@ on:
     # both a longer file (120 min default) and one a day on weekdays (3 -> 5/week).
     # Not 2 a day: on 2026-11-30 two long-forms went up within an hour and the
     # second took 1 view, the same flood effect measured on Shorts.
-    # Mon-Fri keeps the longest gap at 72 h (Fri -> Mon), so longform-due's 84-hour
-    # backfill window still matches the cadence; `test_longform_due.py` asserts it.
-    - cron: "17 2 * * 1-5"
+    # Daily, not Mon-Fri: the tail is the product. Measured on the best file
+    # (124 min, 11.85 watch-h), 78% of viewers leave by the 2.5-minute mark and the
+    # remaining 4.5% stay almost to the end -- so each file's hours come from its
+    # own long tail, and one more file a day adds a whole tail rather than
+    # competing with the last one (the flood effect only appeared when two went up
+    # within an hour, not on consecutive days).
+    # longform-due reads this cron itself (2026-12-02), so a dropped fire is
+    # backfilled 6 h later instead of being measured against a fixed window.
+    - cron: "17 2 * * *"
 
 permissions:
   contents: write
