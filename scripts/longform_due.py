@@ -20,25 +20,96 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 REPO = os.environ.get("GITHUB_REPOSITORY", "kongkeat938/ai-content-lab")
 TOKEN = (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
          or os.environ.get("KONGKEAT_GH_TOKEN"))
 TARGET = "night-compilation"
-# Fri 02:17 -> Mon 02:17 is the longest real gap (72 h) plus a build that may take
-# its full 330-minute timeout; 84 h clears that and still catches one lost build.
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WORKFLOW = os.path.join(ROOT, ".github", "workflows", "night-compilation.yml")
+# Fallback only: used when the workflow's cron cannot be read. The real rule is
+# the calendar -- a build is due when a scheduled fire came and went without one.
 WINDOW_H = 84.0
+# A fire that produces no run within this long is treated as lost. Covers cron
+# lateness plus queue time; a build that started is `running`, so it cannot be
+# dispatched twice.
+GRACE_MIN = 90
+
+
+def _field(spec: str, lo: int, hi: int) -> set[int]:
+    """One cron field as the set of values it fires on ("*", "1-5", "1,3,5")."""
+    out: set[int] = set()
+    for part in spec.split(","):
+        if part == "*":
+            out |= set(range(lo, hi + 1))
+        elif "-" in part:
+            a, b = part.split("-", 1)
+            out |= set(range(int(a), int(b) + 1))
+        else:
+            out.add(int(part))
+    return out
+
+
+def crons(path: str = WORKFLOW) -> list[tuple[set[int], set[int], set[int]]]:
+    """(days of week, hours, minutes) for every `- cron:` line in the workflow.
+
+    Read from the rail itself, so changing the cadence cannot leave a stale
+    window behind: measured 2026-12-02, the rail went to Mon-Fri and a fixed
+    84-hour window would only have noticed a lost weekday build two days later.
+    """
+    try:
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+    except OSError:
+        return []
+    out = []
+    for m in re.finditer(r'-\s*cron:\s*"([^"]+)"', text):
+        parts = m.group(1).split()
+        if len(parts) != 5:
+            continue
+        minute, hour, _dom, _mon, dow = parts
+        if dow == "*":
+            days = set(range(7))
+        elif dow == "7":
+            days = {0}
+        else:
+            days = {d % 7 for d in _field(dow, 0, 7)}
+        out.append((days, _field(hour, 0, 23), _field(minute, 0, 59)))
+    return out
+
+
+def next_fire(after: datetime, table: list[tuple[set[int], set[int], set[int]]]
+              ) -> datetime | None:
+    """The first scheduled fire strictly after `after` (UTC), or None."""
+    if not table:
+        return None
+    start = after.replace(second=0, microsecond=0) + timedelta(minutes=1)
+    for step in range(0, 8 * 24 * 60):
+        t = start + timedelta(minutes=step)
+        for days, hours, minutes in table:
+            if t.isoweekday() % 7 in days and t.hour in hours and t.minute in minutes:
+                return t
+    return None
 
 
 def should_dispatch(last_success: datetime | None, now: datetime,
-                    running: bool, window_h: float = WINDOW_H) -> tuple[bool, str]:
+                    running: bool, table: list | None = None,
+                    window_h: float = WINDOW_H, grace_min: float = GRACE_MIN
+                    ) -> tuple[bool, str]:
     if running:
         return False, "a build is already running or queued"
     if last_success is None:
         return True, "no successful build on record"
+    nxt = next_fire(last_success, table if table is not None else crons())
+    if nxt is not None:
+        if now > nxt + timedelta(minutes=grace_min):
+            return True, (f"the fire at {nxt:%Y-%m-%d %H:%M}Z produced no build "
+                          f"({grace_min:.0f} min grace)")
+        return False, f"next fire {nxt:%Y-%m-%d %H:%M}Z is not due yet"
     age_h = (now - last_success).total_seconds() / 3600
     if age_h > window_h:
         return True, f"last success {age_h:.1f} h ago (window {window_h:.0f} h)"

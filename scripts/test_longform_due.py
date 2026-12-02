@@ -24,30 +24,68 @@ import longform_due as D  # noqa: E402
 NOW = datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc)
 
 
+# A synthetic Mon-Fri 02:17 rail, so these cases do not change when the real
+# cadence does; the real file is checked separately below.
+MON_FRI = [({1, 2, 3, 4, 5}, {2}, {17})]
+
+
 def cases() -> list[str]:
     out = []
-    due, why = D.should_dispatch(NOW - timedelta(hours=90), NOW, running=False)
+    monday = datetime(2026, 11, 30, 2, 17, tzinfo=timezone.utc)
+    # A Tuesday fire came and went with no build: due once the grace is over.
+    due, why = D.should_dispatch(monday, datetime(2026, 12, 1, 4, 0, tzinfo=timezone.utc),
+                                 running=False, table=MON_FRI)
     if not due:
-        out.append(f"a 90 h gap did not dispatch ({why})")
-    due, why = D.should_dispatch(NOW - timedelta(hours=10), NOW, running=False)
+        out.append(f"a missed weekday fire did not dispatch ({why})")
+    # The same fire, still inside the grace: quiet.
+    due, why = D.should_dispatch(monday, datetime(2026, 12, 1, 3, 0, tzinfo=timezone.utc),
+                                 running=False, table=MON_FRI)
     if due:
-        out.append(f"a 10 h gap dispatched ({why})")
-    # The normal Fri -> Mon weekend is 72 h plus a build that may run to its
-    # 330-minute timeout; that must never look late.
-    due, why = D.should_dispatch(NOW - timedelta(hours=72 + 5.5), NOW, running=False)
-    if due:
-        out.append(f"the weekend gap plus a full build dispatched ({why})")
-    due, why = D.should_dispatch(NOW - timedelta(hours=200), NOW, running=True)
+        out.append(f"dispatched inside the grace after a fire ({why})")
+    # The normal Fri -> Mon weekend must never look late.
+    friday = datetime(2026, 11, 27, 2, 17, tzinfo=timezone.utc)
+    for when in (datetime(2026, 11, 28, 12, 0, tzinfo=timezone.utc),
+                 datetime(2026, 11, 30, 2, 17, tzinfo=timezone.utc)):
+        due, why = D.should_dispatch(friday, when, running=False, table=MON_FRI)
+        if due:
+            out.append(f"the weekend gap dispatched at {when:%a %H:%M} ({why})")
+    # A build that already started is never doubled.
+    due, why = D.should_dispatch(monday, datetime(2026, 12, 1, 6, 0, tzinfo=timezone.utc),
+                                 running=True, table=MON_FRI)
     if due:
         out.append(f"dispatched while a build was already running ({why})")
-    due, why = D.should_dispatch(None, NOW, running=False)
+    due, why = D.should_dispatch(None, NOW, running=False, table=MON_FRI)
     if not due:
         out.append(f"a rail with no successful build did not dispatch ({why})")
-    # The window itself must sit above the real 72 h weekend gap and below a
-    # four-day silence; widening it to "never" is the failure this catches.
+    # With no readable cron the fixed window is the fallback, and it must still
+    # sit above the 72 h weekend gap plus a full build and below a four-day silence.
+    due, why = D.should_dispatch(NOW - timedelta(hours=90), NOW, running=False, table=[])
+    if not due:
+        out.append(f"the fallback window did not dispatch a 90 h gap ({why})")
+    due, why = D.should_dispatch(NOW - timedelta(hours=10), NOW, running=False, table=[])
+    if due:
+        out.append(f"the fallback window dispatched a 10 h gap ({why})")
     if not (72 + 5.5 < D.WINDOW_H <= 96):
-        out.append(f"WINDOW_H={D.WINDOW_H} h does not match the Mon/Wed/Fri cadence "
-                   f"(must clear 77.5 h and stay <= 96 h)")
+        out.append(f"WINDOW_H={D.WINDOW_H} h cannot cover the 72 h weekend gap plus a "
+                   f"full build while still catching a lost day")
+    return out
+
+
+def real_cadence_problems() -> list[str]:
+    """The dispatcher must read the rail's OWN cron, not a remembered window."""
+    out = []
+    table = D.crons()
+    if not table:
+        out.append(f"no cron could be read from {D.WORKFLOW}; the dispatcher would "
+                   f"fall back to a fixed window and miss a lost weekday build")
+        return out
+    src = open(D.WORKFLOW, encoding="utf-8").read()
+    n = len(re.findall(r'-\s*cron:', src))
+    if len(table) != n:
+        out.append(f"parsed {len(table)} cron lines but the workflow has {n}")
+    nxt = D.next_fire(datetime(2026, 12, 2, 2, 17, tzinfo=timezone.utc), table)
+    if nxt is None:
+        out.append("the parsed cron never fires inside 8 days")
     return out
 
 
@@ -69,7 +107,7 @@ def workflow_problems() -> list[str]:
 
 
 def main() -> int:
-    bad = cases() + workflow_problems()
+    bad = cases() + real_cadence_problems() + workflow_problems()
     for b in bad:
         print(f"FAIL: {b}")
     if bad:
