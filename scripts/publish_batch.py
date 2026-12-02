@@ -97,7 +97,10 @@ def duration_mismatches(man: dict, live_secs: dict, tol: float = 5.0) -> list:
     for v in man.get("videos", []):
         vid, want = v.get("video_id"), v.get("duration_sec")
         got = live_secs.get(vid) if vid else None
-        if want and got is not None and abs(got - want) > tol:
+        # Relative floor: a re-encode can move a long video by a few seconds
+        # without being a different file (measured 28 s on 32 min). Anything over
+        # 1% of the entry's own length is a different video.
+        if want and got is not None and abs(got - want) > max(tol, 0.01 * want):
             out.append((v.get("key"), vid, float(want), float(got)))
     return out
 
