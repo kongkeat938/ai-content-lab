@@ -40,8 +40,13 @@ def problems() -> list[str]:
         if man.get("channel_slug") != channel:
             out.append(f"{manifest} says channel_slug={man.get('channel_slug')!r}, expected {channel!r}")
         ready = [v for v in man.get("videos", []) if v.get("state") == "ready" and not v.get("video_id")]
+        # The token must be wired into an env block, not merely named in the
+        # matrix: measured 2026-12-02, the matrix said YT_CH1_REFRESH_TOKEN while
+        # the Publish step only exported the ch2 one, and the genx job died with
+        # "Missing credentials" on its first real run.
+        wired = f"{TOKEN_FOR[channel]}: ${{{{ secrets.{TOKEN_FOR[channel]} }}}}"
         publishers = [n for n, src in wfs.items()
-                      if manifest in src and TOKEN_FOR[channel] in src
+                      if manifest in src and wired in src
                       and "publish_batch.py" in src]
         if not publishers:
             out.append(f"{channel}: nothing publishes {manifest} -- a build would sit in "
