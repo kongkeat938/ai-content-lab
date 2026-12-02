@@ -15,8 +15,8 @@ on:
   workflow_dispatch:
     inputs:
       minutes:
-        description: "Target length in minutes, max 120 (measured 2026-11-29: the 90-min 4K build took 209 min of runner and the 120-min build took 239 min = 2.3 min per content minute, so 120 min ~ 294 inside the 330-min job; ledger docs/night-runs.json)"
-        default: "120"
+        description: "Target length in minutes, max 90 (measured 2026-12-02: a 120-min build was CANCELLED at the 330-min job wall after 5 h 30 min; the 90-min 4K build took 209 min and is the longest this rail has finished)"
+        default: "90"
       content:
         description: "Content directory (blank = pick/generate)"
         default: ""
@@ -97,21 +97,19 @@ jobs:
         run: python3 scripts/test_night.py
 
       - name: Refuse a length the runner cannot finish
-        # Measured 2026-11-28: a 30-min build took 86 min end to end (2.9 min of
-        # runner per content minute, clip stage dominant), so 90 min is ~260 and a
-        # hosted job's hard ceiling is 360. Anything longer would be cancelled mid
-        # render again -- refuse it before the render, not after it.
+        # Measured 2026-12-02: a 120-minute build was CANCELLED at the 330-minute
+        # wall after 5 h 30 min, so 120 min of content needs more than 2.75 min of
+        # runner per content minute. The earlier 2.33 came from builds that had
+        # finished, which is the wrong sample -- the one that died is the one that
+        # sets the floor. 90 min measured 209 min on 2026-11-29 and is the longest
+        # length this rail has actually completed.
         run: |
-          MIN="${{ inputs.minutes || '120' }}"
-          # Measured 2026-11-29 (ledger docs/night-runs.json): the 90-minute 4K build
-          # took 209 min of runner, the 120-minute build 239 min -- the worst is 2.33
-          # min per content minute. The earlier 2.9 came from a 30-minute build where
-          # fixed cost (checkout, deps, model download) dominates. 120 min at 2.33 is
-          # ~280, inside the 330-min job (315 leaves the 15-min setup margin).
-          RATE=2.33
+          MIN="${{ inputs.minutes || '90' }}"
+          RATE=2.75
+          CAP=300            # the 330-min job minus setup and upload margin
           NEED=$(python3 -c "print(int($MIN*$RATE))")
-          if [ "$MIN" -gt 120 ] || [ "$NEED" -gt 315 ]; then
-            echo "::error::${MIN} min needs ~${NEED} min of runner at the measured 2.33 min/content-min; cap is 120 (315 min)."
+          if [ "$NEED" -gt "$CAP" ]; then
+            echo "::error::${MIN} min needs ~${NEED} min of runner at the measured 2.75 min/content-min; cap is $((CAP*10/275/10)) min of content. Use 90."
             exit 1
           fi
           echo "ok: ${MIN} min of content (~${NEED} min of runner) inside the 330-min job"
@@ -261,7 +259,7 @@ jobs:
             --content "${{ steps.pick.outputs.content }}" \
             --work work/night \
             --out work/night \
-            --minutes "${{ inputs.minutes || '120' }}" \
+            --minutes "${{ inputs.minutes || '90' }}" \
             --image-style dharma \
             --hook-file content/hooks/dharma.md \
             ${{ steps.longbed.outputs.bed != '' && format('--bed-file {0}', steps.longbed.outputs.bed) || (inputs.bed_file != '' && format('--bed-file {0}', inputs.bed_file) || '') }} \
@@ -316,7 +314,7 @@ jobs:
           CONTENT="${{ steps.pick.outputs.content }}"
           KEY="${{ inputs.key }}"; KEY="${KEY:-$(basename "$CONTENT")}"
           TITLE="${{ inputs.title }}"
-          MIN="${{ inputs.minutes || '120' }}"
+          MIN="${{ inputs.minutes || '90' }}"
           # The length in the title must be the length of the file: measured
           # 2026-11-28, a 30-min build was queued as "ธรรมะก่อนนอน 120 นาที" and is
           # live with that claim. The manifest also refuses a repeated title now.
