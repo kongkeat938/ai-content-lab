@@ -1231,6 +1231,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "179": {
+      "video_id": "wtOPLvu5wZs",
+      "url": "https://youtu.be/wtOPLvu5wZs",
+      "title": "คืนนี้ลองตั้งปลุกแล้วคว่ำมือถือลงข้างหมอน #Shorts",
+      "posted_at": "2026-12-02T14:16:22+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/179/thumb_179.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
