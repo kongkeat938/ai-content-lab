@@ -1220,6 +1220,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "156": {
+      "video_id": "oMqAjAJdRp8",
+      "url": "https://youtu.be/oMqAjAJdRp8",
+      "title": "คืนนี้ลองวางมือถือแล้วสูดลมหายใจลึกสามครั้ง #Shorts",
+      "posted_at": "2026-12-02T07:09:46+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/156/thumb_156.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
