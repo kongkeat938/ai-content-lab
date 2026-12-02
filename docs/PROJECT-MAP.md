@@ -52,7 +52,7 @@ prospect rail were all deleted with their guards (git history keeps them:
 | `publish-shorts.yml` | 01/09/17:30 | uploads Shorts (writes the playlist link itself) | reach + subs |
 | `publish-batch.yml` | `17 */3` | uploads ready long-form | the long-form pipeline |
 | `night-compilation.yml` | Mon/Wed/Fri 02:17 | builds dharma compilations, **≤ 120 min** (measured 2026-11-29: 90 min -> 209 runner-min, 120 min -> 239 = 2.33 min per content min, ledger `docs/night-runs.json`; xfade merges ≤ 6 streams a pass) | **watch-hours engine** |
-| `longform-due.yml` (new 2026-11-29) | every 6 h | dispatches one `night-compilation` build when its last success is > 84 h old (never two at once) -- the cron dropped 3 builds on 2026-11-21..27 and nothing noticed | keeps the watch-hours engine fed; `scripts/longform_due.py`, guard `test_longform_due.py` |
+| `rail-due.yml` (was `longform-due.yml`) | hourly | reads each rail's own cron and dispatches a run when a fire came and went with none (grace 120-240 min, never while one is queued) -- the cron dropped 3 builds on 2026-11-21..27 and stopped `publish-shorts` for 20 h on 2026-12-01 | keeps the watch-hours engine and the Shorts drip fed; `scripts/longform_due.py`, guard `test_longform_due.py` |
 | `longform-standard.yml` | manual dispatch | approved `longform_clip.py` on a runner, gated by `clip_standard`; **never uploads** | long-form lever |
 | `grow-shorts-pool.yml` | daily 22:00 | writes the next Shorts scripts | feeds publish-shorts |
 | `counter-ledger.yml` | 04:43 | invariant counter | **the proof meter** |

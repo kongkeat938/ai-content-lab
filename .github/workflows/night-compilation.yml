@@ -58,7 +58,7 @@ on:
     # own long tail, and one more file a day adds a whole tail rather than
     # competing with the last one (the flood effect only appeared when two went up
     # within an hour, not on consecutive days).
-    # longform-due reads this cron itself (2026-12-02), so a dropped fire is
+    # rail-due reads this cron itself (2026-12-02), so a dropped fire is
     # backfilled 6 h later instead of being measured against a fixed window.
     - cron: "17 2 * * *"
 

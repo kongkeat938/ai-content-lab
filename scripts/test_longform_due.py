@@ -65,6 +65,8 @@ def cases() -> list[str]:
     due, why = D.should_dispatch(NOW - timedelta(hours=10), NOW, running=False, table=[])
     if due:
         out.append(f"the fallback window dispatched a 10 h gap ({why})")
+    if D.crons(os.path.join(D.WORKFLOWS, "no-such-rail.yml")):
+        out.append("a missing workflow still parsed as having a cron")
     if not (72 + 5.5 < D.WINDOW_H <= 96):
         out.append(f"WINDOW_H={D.WINDOW_H} h cannot cover the 72 h weekend gap plus a "
                    f"full build while still catching a lost day")
@@ -90,19 +92,25 @@ def real_cadence_problems() -> list[str]:
 
 
 def workflow_problems() -> list[str]:
-    path = os.path.join(ROOT, ".github", "workflows", "longform-due.yml")
+    path = os.path.join(ROOT, ".github", "workflows", "rail-due.yml")
     if not os.path.exists(path):
-        return ["longform-due.yml is gone -- nothing notices a dropped long-form build"]
+        return ["rail-due.yml is gone -- nothing notices a dropped build or Short"]
     src = open(path, encoding="utf-8").read()
     out = []
     if not re.search(r"^\s*- cron:", src, re.M):
-        out.append("longform-due has no cron, so it can only be run by hand")
+        out.append("rail-due has no cron, so it can only be run by hand")
     if "--dispatch" not in src:
-        out.append("longform-due never dispatches; it would report and do nothing")
+        out.append("rail-due never dispatches; it would report and do nothing")
     if "actions: write" not in src:
-        out.append("longform-due lacks actions: write, so the dispatch would 403")
+        out.append("rail-due lacks actions: write, so the dispatch would 403")
     if re.search(r"^\s*push:", src, re.M):
-        out.append("longform-due triggers on push; it must run on its own clock")
+        out.append("rail-due triggers on push; it must run on its own clock")
+    # Every rail it watches must actually be in the script's table, or the rail
+    # is silently unwatched.
+    for rail in ("night-compilation", "publish-shorts"):
+        if rail not in src and rail not in open(os.path.join(HERE, "longform_due.py"),
+                                                encoding="utf-8").read():
+            out.append(f"{rail} is not in the due table")
     return out
 
 
@@ -112,7 +120,7 @@ def main() -> int:
         print(f"FAIL: {b}")
     if bad:
         return 1
-    print("OK: longform-due fires on a lost build, stays quiet on time, and never "
+    print("OK: rail-due fires on a lost build, stays quiet on time, and never "
           "stacks a second build")
     return 0
 

@@ -28,9 +28,20 @@ from datetime import datetime, timedelta, timezone
 REPO = os.environ.get("GITHUB_REPOSITORY", "kongkeat938/ai-content-lab")
 TOKEN = (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
          or os.environ.get("KONGKEAT_GH_TOKEN"))
-TARGET = "night-compilation"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WORKFLOW = os.path.join(ROOT, ".github", "workflows", "night-compilation.yml")
+WORKFLOWS = os.path.join(ROOT, ".github", "workflows")
+# Every rail whose GitHub cron has dropped a fire without a trace. `grace` is how
+# long a fire may go without producing a run before it counts as lost: generous on
+# the heavy builds, because a late cron that still fires would double a 4K render,
+# and tight on Shorts, where a missed slot is simply a lost upload and the channel
+# cap bounds any duplicate.
+RAILS = {
+    "night-compilation": {"grace": 240, "inputs": {}},
+    "genx-longform": {"grace": 240, "inputs": {}},
+    "publish-shorts": {"grace": 120, "inputs": {"per_run": "1"}},
+}
+TARGET = "night-compilation"
+WORKFLOW = os.path.join(WORKFLOWS, f"{TARGET}.yml")
 # Fallback only: used when the workflow's cron cannot be read. The real rule is
 # the calendar -- a build is due when a scheduled fire came and went without one.
 WINDOW_H = 84.0
@@ -124,11 +135,11 @@ def _gh(path: str) -> dict:
         return json.load(fh)
 
 
-def _workflow_id() -> int:
+def _workflow_id(target: str = TARGET) -> int:
     for w in _gh(f"/repos/{REPO}/actions/workflows?per_page=100").get("workflows", []):
-        if w.get("name") == TARGET:
+        if w.get("name") == target:
             return int(w["id"])
-    raise SystemExit(f"{TARGET} is not a workflow in {REPO}")
+    raise SystemExit(f"{target} is not a workflow in {REPO}")
 
 
 def _state(wid: int) -> tuple[datetime | None, bool]:
@@ -140,23 +151,22 @@ def _state(wid: int) -> tuple[datetime | None, bool]:
     return when, running
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--dispatch", action="store_true",
-                    help="dispatch one build when the rail is due (default: report only)")
-    args = ap.parse_args()
-
-    if not TOKEN:
-        print("no GitHub token: cannot read the rail")
-        return 2
-    wid = _workflow_id()
-    last, running = _state(wid)
-    due, why = should_dispatch(last, datetime.now(timezone.utc), running)
-    print(f"{TARGET}: {'DUE' if due else 'ok'} -- {why}")
-    if not (due and args.dispatch):
+def check(target: str, dispatch: bool) -> int:
+    conf = RAILS.get(target, {"grace": GRACE_MIN, "inputs": {}})
+    table = crons(os.path.join(WORKFLOWS, f"{target}.yml"))
+    if not table:
+        # A rail with no schedule has nothing to backfill, and treating it as
+        # overdue would dispatch it every hour.
+        print(f"{target}: skip -- no cron in the workflow")
         return 0
-
-    body = json.dumps({"ref": "main"}).encode()
+    wid = _workflow_id(target)
+    last, running = _state(wid)
+    due, why = should_dispatch(last, datetime.now(timezone.utc), running, table,
+                               grace_min=conf["grace"])
+    print(f"{target}: {'DUE' if due else 'ok'} -- {why}")
+    if not (due and dispatch):
+        return 0
+    body = json.dumps({"ref": "main", "inputs": conf["inputs"]}).encode()
     req = urllib.request.Request(
         f"https://api.github.com/repos/{REPO}/actions/workflows/{wid}/dispatches",
         data=body, method="POST",
@@ -164,8 +174,29 @@ def main() -> int:
                  "Accept": "application/vnd.github+json",
                  "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=30):
-        print(f"dispatched one {TARGET} build")
+        print(f"dispatched one {target} run")
     return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dispatch", action="store_true",
+                    help="dispatch a run when a rail is due (default: report only)")
+    ap.add_argument("--rail", action="append", default=None,
+                    help="rail to check (repeatable; default: every rail in RAILS)")
+    args = ap.parse_args()
+
+    if not TOKEN:
+        print("no GitHub token: cannot read the rails")
+        return 2
+    rc = 0
+    for target in (args.rail or list(RAILS)):
+        try:
+            rc |= check(target, args.dispatch)
+        except SystemExit as exc:          # unknown workflow name
+            print(exc)
+            rc = 2
+    return rc
 
 
 if __name__ == "__main__":
