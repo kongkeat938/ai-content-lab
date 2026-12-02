@@ -35,6 +35,7 @@ on:
 
 permissions:
   contents: write   # commit the manifest back with the new video ids
+  actions: write    # hand the watch to rail-due when this run ends
 
 jobs:
   publish:
@@ -108,3 +109,13 @@ jobs:
             sleep $((i * 5))
           done
           bash scripts/git_push_retry.sh
+
+      # GitHub's cron drops fires without a trace (measured 2026-12-02: rail-due
+      # itself, cron 7 * * * *, produced no run at its first scheduled minute). Every
+      # run of this rail therefore pokes the watcher: as long as anything is running,
+      # the watcher gets another chance, and it never doubles a live run.
+      - name: Hand the watch to rail-due
+        if: always() && github.event.inputs.dry_run != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run rail-due.yml --ref main || echo "rail-due dispatch failed (non-fatal)"
