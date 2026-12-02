@@ -57,16 +57,27 @@ GRACE_MIN = 90
 
 
 def _field(spec: str, lo: int, hi: int) -> set[int]:
-    """One cron field as the set of values it fires on ("*", "1-5", "1,3,5")."""
+    """One cron field as the set of values it fires on.
+
+    Covers "*", "1-5", "1,3,5" and step values ("*/3", "1-20/6"). Measured
+    2026-12-02: publish-batch runs `17 */3 * * *`, and the parser crashed on it with
+    `ValueError: invalid literal for int() with base 10: '*/3'` -- the watcher died
+    on the last rail of its own list, every hour.
+    """
     out: set[int] = set()
     for part in spec.split(","):
+        step = 1
+        if "/" in part:
+            part, step_s = part.split("/", 1)
+            step = int(step_s)
         if part == "*":
-            out |= set(range(lo, hi + 1))
+            values = list(range(lo, hi + 1))
         elif "-" in part:
             a, b = part.split("-", 1)
-            out |= set(range(int(a), int(b) + 1))
+            values = list(range(int(a), int(b) + 1))
         else:
-            out.add(int(part))
+            values = [int(part)]
+        out |= set(values[::step])
     return out
 
 

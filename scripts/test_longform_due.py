@@ -114,8 +114,44 @@ def workflow_problems() -> list[str]:
     return out
 
 
+def check_cron_fields() -> list[str]:
+    """Every cron shape the rails actually use must parse.
+
+    Measured 2026-12-02: publish-batch's `17 */3 * * *` crashed the watcher with
+    ValueError on the step value, and rail-due exited 1 after dispatching the first
+    two rails -- the third rail was never checked.
+    """
+    bad: list[str] = []
+    cases = {
+        "*/3": {0, 3, 6, 9, 12, 15, 18, 21},
+        "1,9,17": {1, 9, 17},
+        "1-5": {1, 2, 3, 4, 5},
+        "0-20/6": {0, 6, 12, 18},
+        "*": set(range(24)),
+    }
+    for spec, want in cases.items():
+        try:
+            got = D._field(spec, 0, 23)
+        except Exception as exc:  # noqa: BLE001 - a crash is the failure
+            bad.append(f"{spec!r} raised {type(exc).__name__}: {exc}")
+            continue
+        if got != want:
+            bad.append(f"{spec!r} parsed as {sorted(got)}, expected {sorted(want)}")
+    for name in ("publish-batch.yml", "publish-shorts.yml", "night-compilation.yml",
+                 "genx-longform.yml"):
+        try:
+            table = D.crons(os.path.join(D.WORKFLOWS, name))
+        except Exception as exc:  # noqa: BLE001 - the point is that it must not raise
+            bad.append(f"{name}: {type(exc).__name__}: {exc}")
+            continue
+        if not table:
+            bad.append(f"{name}: no cron parsed")
+    return bad
+
+
 def main() -> int:
     bad = cases() + real_cadence_problems() + workflow_problems()
+    bad.extend(check_cron_fields())
     for b in bad:
         print(f"FAIL: {b}")
     if bad:
