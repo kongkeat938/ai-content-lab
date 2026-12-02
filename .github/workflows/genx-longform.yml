@@ -15,9 +15,13 @@ name: genx-longform
 # genx failure take it down. The steps are the proven dharma ones with genx's
 # content set, hook, image style, bed ledger and manifest.
 #
-# No cron yet: one dispatch has to be green before a schedule is added, so a
-# broken rail cannot fail nightly.
+# Daily at 03:17 UTC (10:17 Thai), one hour off dharma's 02:17 so the two 4K
+# renders do not compete for the same runner window. The first dispatch was green
+# on 2026-12-02 (69.8 min of video, verified, queued in content/ch1_publish.json),
+# which is what this schedule was waiting for.
 on:
+  schedule:
+    - cron: "17 3 * * *"
   workflow_dispatch:
     inputs:
       minutes:
