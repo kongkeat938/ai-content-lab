@@ -183,7 +183,8 @@
       "privacy": "public",
       "playlist": "PLU4aztRNvt28",
       "video_id": "kUhvzsrg66I",
-      "url": "https://youtu.be/kUhvzsrg66I"
+      "url": "https://youtu.be/kUhvzsrg66I",
+      "playlist_added": true
     },
     {
       "key": "pcsev_46784356846",
@@ -210,7 +211,9 @@
       "privacy": "public",
       "playlist": "PLU4aztRNvt28",
       "video_id": "KN26gslKweM",
-      "url": "https://youtu.be/KN26gslKweM"
+      "url": "https://youtu.be/KN26gslKweM",
+      "thumbnail_set": true,
+      "playlist_added": true
     }
   ]
 }
