@@ -240,7 +240,9 @@
       "privacy": "public",
       "playlist": "PLU4aztRNvt28",
       "video_id": "cjPw-jw0Lh4",
-      "url": "https://youtu.be/cjPw-jw0Lh4"
+      "url": "https://youtu.be/cjPw-jw0Lh4",
+      "thumbnail_set": true,
+      "playlist_added": true
     }
   ]
 }
