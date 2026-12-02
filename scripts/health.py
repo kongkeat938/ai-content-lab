@@ -88,7 +88,7 @@ EXPECTED = {
     "counter-ledger": 2880,
     # Every 6 h; it is the only thing that notices a dropped long-form build now
     # that the watchdog/foreman pair is gone (2026-11-29).
-    "longform-due": 720,
+    "rail-due": 720,
 }
 
 # A paused channel (content/PAUSED) stops its own rails on purpose, so those rails

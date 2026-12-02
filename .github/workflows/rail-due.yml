@@ -1,0 +1,33 @@
+name: rail-due
+
+# GitHub's cron drops fires without a trace and nothing else notices:
+#   * three long-form builds between 2026-11-21 and 2026-11-27
+#   * publish-shorts after 2026-12-01 07:49Z -- measured 2026-12-02, the rail was
+#     ACTIVE with three fires due and produced no run for 20 h, so both channels
+#     posted nothing that day.
+# One driver now watches every scheduled rail: hourly, it reads each workflow's
+# own cron and dispatches a run when a fire came and went with no build inside
+# the rail's grace. A rail that is already running or queued is never doubled.
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: rail-due
+  cancel-in-progress: false
+
+jobs:
+  due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dispatch only the rails that missed a fire
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/longform_due.py --dispatch
