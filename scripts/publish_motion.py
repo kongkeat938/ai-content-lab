@@ -156,9 +156,13 @@ def main() -> int:
 
     # The cap and the gap are the feed's health, not the quota's -- same numbers
     # the Shorts rail uses, so a motion clip cannot become the way around them.
+    # The channel's own cap, not the shared ceiling: dharma states 2 while the
+    # 2026-11-28 experiment runs, and reading DAILY_CAP here let this rail post a
+    # third (measured 2026-12-01: dharma had 3/day on four days running).
+    cap = PS.daily_cap(spec)
     already = PS.uploads_in_last_24h(slug, spec["manifest"])
-    if already >= PS.DAILY_CAP:
-        print(f"daily cap reached ({already}/{PS.DAILY_CAP} in the last 24h) -- "
+    if already >= cap:
+        print(f"daily cap reached ({already}/{cap} in the last 24h) -- "
               "waiting, a steady drip beats a flood")
         return 0
     since = PS.hours_since_last_upload(slug, spec["manifest"])
