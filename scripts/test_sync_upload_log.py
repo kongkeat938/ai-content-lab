@@ -65,10 +65,16 @@ def main() -> int:
     # The cap counts what the log holds; the same stamp under the id and the slug
     # is one upload, and summing two keys counted it twice.
     import json, tempfile
+    from datetime import datetime, timedelta, timezone
+    # Relative stamps: the window is "the last 24 h", so a hardcoded date makes
+    # this check fail by itself the next day (measured 2026-12-02: it went red
+    # without a code change, because the seed was 2026-12-01T11:00Z).
+    now = datetime.now(timezone.utc)
+    stamp = lambda h: (now - timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M:%SZ")
     tmp = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8")
     cid = PS.CHANNELS["dharma"]["channel_id"]
-    json.dump({"channels": {cid: ["2026-12-01T11:00:00Z"],
-                            "dharma": ["2026-12-01T11:00:00Z", "2026-12-01T11:30:00Z"]}}, tmp)
+    json.dump({"channels": {cid: [stamp(2)],
+                            "dharma": [stamp(2), stamp(1)]}}, tmp)
     tmp.close()
     real = PS.UPLOAD_LOG
     real_seed = PS._seed_ledger
