@@ -791,7 +791,9 @@
       },
       "note": "re-queued 2026-12-02: the 98.9-min build was never uploaded -- it was rebuilt into the already-published key night_dharma_01, so the uploader saw a live video_id and skipped it (run 46885977429: \"already live QbVcMb8-DlI -- skipping\", which is the 2026-11-08 30-min file)",
       "video_id": "jntlkwip0Us",
-      "url": "https://youtu.be/jntlkwip0Us"
+      "url": "https://youtu.be/jntlkwip0Us",
+      "thumbnail_set": true,
+      "playlist_added": true
     }
   ]
 }
