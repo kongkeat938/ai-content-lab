@@ -64,6 +64,26 @@ def access_token(slug: str) -> str:
         sys.exit(f"Token refresh failed for {slug} ({var}): {exc.code} {exc.read().decode()[:200]}")
 
 
+def next_slot(man: dict, now=None) -> str:
+    """The next 19:30 Bangkok (12:30 UTC) that no entry is already scheduled for.
+
+    Measured 2026-11-30: two dharma long-forms went public in the same minute,
+    because one run scheduled every due entry at the same slot. A slot is a
+    scarce resource -- one video a day is the cadence -- so the slot moves to the
+    next free day whenever an entry already claims it.
+    """
+    from datetime import datetime, timedelta, timezone
+    now = now or datetime.now(timezone.utc)
+    used = {v.get("publish_at") for v in man.get("videos", []) if v.get("publish_at")}
+    day = now.date()
+    while True:
+        slot = datetime(day.year, day.month, day.day, 12, 30, tzinfo=timezone.utc)
+        iso = slot.strftime("%Y-%m-%dT%H:%M:%SZ")
+        if slot > now and iso not in used:
+            return iso
+        day += timedelta(days=1)
+
+
 def _due(v: dict) -> bool:
     """False while a video is deliberately held for cadence (not_before in the future)."""
     nb = v.get("not_before")
@@ -202,7 +222,7 @@ def main() -> int:
                     help="who is publishing: 'af' bypasses content/PAUSED, which is the "
                          "AGENT's refusal switch, but only for a channel content/OWNERS.json "
                          "gives to AF")
-    ap.add_argument("--publish-at", metavar="ISO8601", default=None,
+    ap.add_argument("--publish-at", metavar="ISO8601|slot", default=None,
                     help="schedule release (e.g. 2026-11-09T12:30:00Z): uploads "
                          "private with status.publishAt, so the slot fires even if "
                          "the cron that would flip it to public is dropped")
@@ -367,11 +387,13 @@ def main() -> int:
         # the video private and flips it public at publishAt on its own clock, so
         # a dropped cron tick cannot miss the slot. It requires privacyStatus
         # private; the API rejects publishAt on a public insert.
-        if args.publish_at:
+        slot = next_slot(man) if args.publish_at == "slot" else args.publish_at
+        if slot:
             body["status"]["privacyStatus"] = "private"
-            body["status"]["publishAt"] = args.publish_at
+            body["status"]["publishAt"] = slot
+            v["publish_at"] = slot
             privacy = "private"
-            print(f"  scheduled release at {args.publish_at} (held private until then)")
+            print(f"  scheduled release at {slot} (held private until then)")
         print(f"\nuploading {key} ({os.path.getsize(local)/1e6:.0f} MB) as {privacy} ...")
         try:
             request = yt.videos().insert(

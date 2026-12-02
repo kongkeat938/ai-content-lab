@@ -50,7 +50,7 @@ prospect rail were all deleted with their guards (git history keeps them:
 | Workflow | When (UTC) | Does | Goal link |
 |---|---|---|---|
 | `publish-shorts.yml` | 01/09/17:30 | uploads Shorts (writes the playlist link itself) | reach + subs |
-| `publish-batch.yml` | `17 */3` | uploads ready long-form | the long-form pipeline |
+| `publish-batch.yml` | `17 */3` + push on a manifest | uploads ready long-form for **both** channels (matrix dharma/genx, one queue each); every upload takes the next free 19:30 Bangkok slot and records it on the entry, so two files can never share a minute | the long-form pipeline; guard `test_publish_batch_channels.py` (a build must have a publisher) + `test_publish_slot.py` |
 | `night-compilation.yml` | Mon/Wed/Fri 02:17 | builds dharma compilations, **≤ 120 min** (measured 2026-11-29: 90 min -> 209 runner-min, 120 min -> 239 = 2.33 min per content min, ledger `docs/night-runs.json`; xfade merges ≤ 6 streams a pass) | **watch-hours engine** |
 | `rail-due.yml` (was `longform-due.yml`) | hourly | reads each rail's own cron and dispatches a run when a fire came and went with none (grace 120-240 min, never while one is queued) -- the cron dropped 3 builds on 2026-11-21..27 and stopped `publish-shorts` for 20 h on 2026-12-01 | keeps the watch-hours engine and the Shorts drip fed; `scripts/longform_due.py`, guard `test_longform_due.py` |
 | `longform-standard.yml` | manual dispatch | approved `longform_clip.py` on a runner, gated by `clip_standard`; **never uploads** | long-form lever |
