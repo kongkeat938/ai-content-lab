@@ -39,6 +39,11 @@ RAILS = {
     "night-compilation": {"grace": 240, "inputs": {}},
     "genx-longform": {"grace": 240, "inputs": {}},
     "publish-shorts": {"grace": 120, "inputs": {"per_run": "1"}},
+    # The only rail that can put a finished long-form on a channel. Measured
+    # 2026-12-02: it was dharma-only for weeks and nothing noticed; a lost fire
+    # here leaves a "ready" entry sitting forever, so it gets the same calendar
+    # check as the builders. `slot` keeps the cadence when it backfills.
+    "publish-batch": {"grace": 240, "inputs": {"publish_at": "slot"}},
 }
 TARGET = "night-compilation"
 WORKFLOW = os.path.join(WORKFLOWS, f"{TARGET}.yml")

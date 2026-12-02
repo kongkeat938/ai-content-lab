@@ -25,8 +25,8 @@ on:
   workflow_dispatch:
     inputs:
       minutes:
-        description: "Target length in minutes, max 120 (measured 2026-11-29: 2.33 min of runner per content minute for a 4K build)"
-        default: "60"
+        description: "Target length in minutes, max 90 (measured 2026-12-02: 120 was cancelled at the 330-min job wall; 90 takes ~209 min of runner)"
+        default: "90"
       content:
         description: "Content directory (blank = generate a fresh set)"
         default: ""
@@ -70,12 +70,17 @@ jobs:
         run: python3 scripts/test_night.py
 
       - name: Refuse a length the runner cannot finish
+        # Measured 2026-12-02: a 120-minute build on this runner size was cancelled
+        # at the 330-minute job wall, so the rate is at least 2.75 runner-minutes
+        # per content minute. 90 is the longest length any 4K build here has
+        # finished (209 minutes of runner on 2026-11-29).
         run: |
-          MIN="${{ inputs.minutes || '60' }}"
-          RATE=2.33
+          MIN="${{ inputs.minutes || '90' }}"
+          RATE=2.75
+          CAP=300
           NEED=$(python3 -c "print(int($MIN*$RATE))")
-          if [ "$MIN" -gt 120 ] || [ "$NEED" -gt 315 ]; then
-            echo "::error::${MIN} min needs ~${NEED} min of runner at the measured 2.33 min/content-min; cap is 120 (315 min)."
+          if [ "$MIN" -gt 90 ] || [ "$NEED" -gt "$CAP" ]; then
+            echo "::error::${MIN} min needs ~${NEED} min of runner at the measured 2.75 min/content-min; the cap is 90 min of content."
             exit 1
           fi
           echo "ok: ${MIN} min of content (~${NEED} min of runner) inside the 330-min job"
@@ -177,7 +182,7 @@ jobs:
             --content "${{ steps.pick.outputs.content }}" \
             --work work/night \
             --out work/night \
-            --minutes "${{ inputs.minutes || '60' }}" \
+            --minutes "${{ inputs.minutes || '90' }}" \
             --image-style genx \
             --hook-file content/hooks/genx.md \
             --bed-ledger content/bed_ledger_genx.json \
@@ -225,7 +230,7 @@ jobs:
           CONTENT="${{ steps.pick.outputs.content }}"
           KEY="${{ inputs.key }}"; KEY="${KEY:-$(basename "$CONTENT")}"
           TITLE="${{ inputs.title }}"
-          MIN="${{ inputs.minutes || '60' }}"
+          MIN="${{ inputs.minutes || '90' }}"
           # The length in the title must be the length of the file.
           TITLE="${TITLE:-ข้อคิดชีวิต ${MIN} นาที ฟังแล้วใจเบาลง ปล่อยวางความเหนื่อยล้า}"
           git config user.name "openhands"

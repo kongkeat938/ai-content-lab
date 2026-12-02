@@ -35,6 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import kill_switch  # noqa: E402 -- the one STOP switch
+import yt_duration  # noqa: E402 -- one duration parser for the whole repo
 
 MANIFEST = os.path.join(ROOT, "content", "ch2_publish.json")
 TOKEN_ENV = {
@@ -62,6 +63,43 @@ def access_token(slug: str) -> str:
             "https://oauth2.googleapis.com/token", data=data, timeout=30))["access_token"]
     except urllib.error.HTTPError as exc:
         sys.exit(f"Token refresh failed for {slug} ({var}): {exc.code} {exc.read().decode()[:200]}")
+
+
+def next_slot(man: dict, now=None) -> str:
+    """The next 19:30 Bangkok (12:30 UTC) that no entry is already scheduled for.
+
+    Measured 2026-11-30: two dharma long-forms went public in the same minute,
+    because one run scheduled every due entry at the same slot. A slot is a
+    scarce resource -- one video a day is the cadence -- so the slot moves to the
+    next free day whenever an entry already claims it.
+    """
+    from datetime import datetime, timedelta, timezone
+    now = now or datetime.now(timezone.utc)
+    used = {v.get("publish_at") for v in man.get("videos", []) if v.get("publish_at")}
+    day = now.date()
+    while True:
+        slot = datetime(day.year, day.month, day.day, 12, 30, tzinfo=timezone.utc)
+        iso = slot.strftime("%Y-%m-%dT%H:%M:%SZ")
+        if slot > now and iso not in used:
+            return iso
+        day += timedelta(days=1)
+
+
+def duration_mismatches(man: dict, live_secs: dict, tol: float = 5.0) -> list:
+    """Entries whose recorded video_id is a different, shorter/longer video.
+
+    Measured 2026-12-02: night_dharma_01 recorded video_id QbVcMb8-DlI with
+    duration_sec 5934.9, but that id is a 30-minute upload from 2026-11-08 -- the
+    98.9-minute file was never uploaded, and the manifest said "published". A
+    video_id is only proof if the live video is the one the entry describes.
+    """
+    out = []
+    for v in man.get("videos", []):
+        vid, want = v.get("video_id"), v.get("duration_sec")
+        got = live_secs.get(vid) if vid else None
+        if want and got is not None and abs(got - want) > tol:
+            out.append((v.get("key"), vid, float(want), float(got)))
+    return out
 
 
 def _due(v: dict) -> bool:
@@ -202,7 +240,7 @@ def main() -> int:
                     help="who is publishing: 'af' bypasses content/PAUSED, which is the "
                          "AGENT's refusal switch, but only for a channel content/OWNERS.json "
                          "gives to AF")
-    ap.add_argument("--publish-at", metavar="ISO8601", default=None,
+    ap.add_argument("--publish-at", metavar="ISO8601|slot", default=None,
                     help="schedule release (e.g. 2026-11-09T12:30:00Z): uploads "
                          "private with status.publishAt, so the slot fires even if "
                          "the cron that would flip it to public is dropped")
@@ -323,6 +361,26 @@ def main() -> int:
               f"falling back to the manifest's own video_id guard", file=sys.stderr)
         posted = {}
     rc = 0
+    # A video_id is only proof if the live video is the one the entry describes.
+    # One read call for the whole manifest; a mismatch is loud and makes the run
+    # red, because it means a finished file was never uploaded (2026-12-02:
+    # night_dharma_01 pointed at a 30-minute upload from 2026-11-08 while its own
+    # duration said 98.9 minutes).
+    ids = [v["video_id"] for v in man["videos"] if v.get("video_id")]
+    try:
+        live_secs = {}
+        for i in range(0, len(ids), 50):
+            res = yt.videos().list(part="contentDetails",
+                                   id=",".join(ids[i:i + 50])).execute()
+            for it in res.get("items", []):
+                live_secs[it["id"]] = yt_duration.seconds(it["contentDetails"]["duration"])
+        for key, vid, want, got in duration_mismatches(man, live_secs):
+            print(f"  MANIFEST LIES: {key} says {want/60:.1f} min but {vid} is "
+                  f"{got/60:.1f} min -- that file was never uploaded", file=sys.stderr)
+            rc = 1
+    except HttpError as exc:
+        print(f"  duration check skipped ({exc.status_code})", file=sys.stderr)
+
     for v in todo:
         key = v["key"]
         if v["title"] in posted:
@@ -367,11 +425,13 @@ def main() -> int:
         # the video private and flips it public at publishAt on its own clock, so
         # a dropped cron tick cannot miss the slot. It requires privacyStatus
         # private; the API rejects publishAt on a public insert.
-        if args.publish_at:
+        slot = next_slot(man) if args.publish_at == "slot" else args.publish_at
+        if slot:
             body["status"]["privacyStatus"] = "private"
-            body["status"]["publishAt"] = args.publish_at
+            body["status"]["publishAt"] = slot
+            v["publish_at"] = slot
             privacy = "private"
-            print(f"  scheduled release at {args.publish_at} (held private until then)")
+            print(f"  scheduled release at {slot} (held private until then)")
         print(f"\nuploading {key} ({os.path.getsize(local)/1e6:.0f} MB) as {privacy} ...")
         try:
             request = yt.videos().insert(

@@ -220,6 +220,14 @@ def unique_title(title: str, vids: list) -> str:
     return f"{title} \u00b7 \u0e09\u0e1a\u0e31\u0e1a\u0e17\u0e35\u0e48 {n}"
 
 
+def next_free_key(base: str, vids: list) -> str:
+    """A key for a rebuild that is a different file -- it is a different video."""
+    n = 2
+    while any(v.get("key") == f"{base}_r{n}" for v in vids):
+        n += 1
+    return f"{base}_r{n}"
+
+
 def queue_entry(vids: list, entry: dict, receipt: dict) -> str:
     """Merge the freshly built entry into the manifest; return added|updated.
 
@@ -237,6 +245,18 @@ def queue_entry(vids: list, entry: dict, receipt: dict) -> str:
         return "added"
     live = "video_id" in hit
     if live:
+        old_s, new_s = hit.get("duration_sec"), entry.get("duration_sec")
+        if old_s and new_s and abs(new_s - old_s) > 2:
+            # Measured 2026-12-02: a 98.9-minute rebuild of night_dharma_01 -- live
+            # since 2026-11-08 as a 30-minute file -- kept the key, so the uploader
+            # saw the old video_id, skipped the upload ("already live QbVcMb8-DlI"),
+            # and the manifest described a video that did not exist. A rebuild that
+            # is a different file is a different video and needs its own key.
+            entry["key"] = next_free_key(hit["key"], vids)
+            vids.append(entry)
+            print(f"  rebuilt into {entry['key']}: {new_s/60:.1f} min vs the live "
+                  f"{old_s/60:.1f} min -- a new video, not a re-render")
+            return "added"
         entry["video_id"] = hit["video_id"]
     # A live video is never un-published by a rebuild of its key: the recorded
     # state wins so a fresh entry cannot downgrade published -> ready (measured

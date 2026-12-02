@@ -50,6 +50,13 @@ def measured_rate() -> float:
             raise SystemExit(f"FAIL: run {r['run_id']} took {r['runner_min']} min, past "
                              f"the {HOSTED_JOB_CEILING}-min hosted ceiling")
     rate = max(r["runner_min"] / r["minutes"] for r in long)
+    # A build that was cancelled at the wall is a lower bound on the rate, not a
+    # failed sample to discard: measured 2026-12-02, a 120-min build that had once
+    # finished in 238.6 min was still running at 330 and got cancelled. Averaging
+    # only the survivors is what let that happen.
+    for r in runs:
+        if r.get("conclusion") != "success" and r.get("minutes"):
+            rate = max(rate, r["runner_min"] / r["minutes"])
     if rate < 1.0:
         raise SystemExit(f"FAIL: measured {rate:.2f} runner-min per content-min is "
                          f"unbelievable for a 4K build; the ledger is wrong")
@@ -110,10 +117,12 @@ def check(name: str, rate: float) -> str:
             f"{budget} min; it needs >= {need:.0f} min (measured "
             f"{rate:.2f} min of runner per content minute)")
     longest = cap * rate + SETUP_MINUTES
-    if longest > HOSTED_JOB_CEILING:
+    # Against the job's own budget, not the 6-hour platform ceiling: a length that
+    # needs more than its job can give is cancelled mid render either way.
+    if longest > budget:
         raise SystemExit(
             f"FAIL: {name} accepts up to {cap} min, which needs ~{longest:.0f} min of "
-            f"runner -- past the {HOSTED_JOB_CEILING}-min ceiling of a hosted job")
+            f"runner at the worst measured rate -- more than its own {budget}-min job")
     return (f"ok   {name}: lengths {lengths} (cap {cap} ~ {longest:.0f} min of runner) "
             f"inside a {budget}-min job")
 
@@ -125,7 +134,10 @@ def main() -> int:
         raise SystemExit("FAIL: the reversed case would pass; the guard checks nothing")
     print(f"ok   the reversed case (120-min video, 120-min job) is rejected at "
           f"{rate:.2f} runner-min per content-min")
-    for name in ("night-compilation.yml",):
+    # Both rails that render a long-form 4K on a hosted runner. Measured
+    # 2026-12-02: genx-longform still carried the old 2.33 / 120-min rule after
+    # night-compilation was fixed, because this loop only looked at one file.
+    for name in ("night-compilation.yml", "genx-longform.yml"):
         print(check(name, rate))
     return 0
 

@@ -22,8 +22,8 @@ on:
         description: "true to only list what would be posted"
         default: "false"
       publish_at:
-        description: "ISO8601 UTC, or 'slot' for the next 19:30 Bangkok (= 12:30 UTC)"
-        default: ""
+        description: "ISO8601 UTC, or 'slot' for the next free 19:30 Bangkok (= 12:30 UTC); blank = upload public now"
+        default: "slot"
   schedule:
     - cron: "17 */3 * * *"   # every 3 hours; a no-op tick is cheap
   push:
@@ -35,10 +35,6 @@ on:
 
 permissions:
   contents: write   # commit the manifest back with the new video ids
-
-concurrency:
-  group: publish-batch
-  cancel-in-progress: false
 
 jobs:
   publish:
@@ -52,10 +48,13 @@ jobs:
         include:
           - channel: dharma
             manifest: content/ch2_publish.json
-            token_secret: YT_CH2_REFRESH_TOKEN
           - channel: genx
             manifest: content/ch1_publish.json
-            token_secret: YT_CH1_REFRESH_TOKEN
+    # One queue per channel: the two matrix jobs upload different files and must
+    # not wait behind each other (a 70-minute upload would hold the other channel).
+    concurrency:
+      group: publish-batch-${{ matrix.channel }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -82,16 +81,9 @@ jobs:
           if [ -n "${{ github.event.inputs.privacy }}" ]; then ARGS="$ARGS --privacy ${{ github.event.inputs.privacy }}"; fi
           for k in ${{ github.event.inputs.only }}; do ARGS="$ARGS --only $k"; done
           PUB="${{ github.event.inputs.publish_at }}"
-          # 'slot' = the next 19:30 Bangkok. Thailand has no DST, so that is a
-          # fixed 12:30 UTC; computing it in UTC avoids depending on the runner's
-          # tz database. A scheduled release means YouTube flips the video public
-          # at the slot on its own clock, so a dropped cron cannot miss it.
-          if [ "$PUB" = "slot" ]; then
-            PUB=$(date -u -d "$(date -u +%Y-%m-%d) 12:30" +%Y-%m-%dT%H:%M:%SZ)
-            if [ "$(date -u +%s)" -ge "$(date -u -d "$PUB" +%s)" ]; then
-              PUB=$(date -u -d "$(date -u -d '+1 day' +%Y-%m-%d) 12:30" +%Y-%m-%dT%H:%M:%SZ)
-            fi
-          fi
+          # 'slot' is resolved inside the script, per entry: the next 19:30 Bangkok
+          # (12:30 UTC) that no entry already claims. One run can then schedule
+          # several files on consecutive days instead of all in the same minute.
           if [ -n "$PUB" ]; then ARGS="$ARGS --publish-at $PUB"; fi
           python3 scripts/publish_batch.py --manifest "${{ matrix.manifest }}" $ARGS
 
