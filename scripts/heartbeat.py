@@ -37,6 +37,9 @@ RAILS = [
     ("progress.yml", 26, "the page K reads"),
     ("counter-ledger.yml", 26, "the invariant counter"),
     ("sync-upload-log.yml", 26, "manifest truth"),
+    # Added 2026-12-03: the hourly view counts were built and then never listed here, so nothing
+    # woke them and they sat silent for 3.6 h while every other rail was watched.
+    ("pcsev-hourly.yml", 120, "the hourly view counts"),
 ]
 
 
