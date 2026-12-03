@@ -12,6 +12,13 @@ name: brain wake
 on:
   schedule:
     - cron: "7 * * * *"
+  # GitHub registers a new cron slowly and drops fires: the hourly schedule above produced
+  # zero runs between 09:20 and 12:13 while other schedules fired late. keepalive completes
+  # every 15 minutes, so hanging the wake on it gives 96 chances a day instead of 24, and
+  # brain_wake.py keeps itself to one wake an hour by reading its own ledger.
+  workflow_run:
+    workflows: ["keepalive"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:

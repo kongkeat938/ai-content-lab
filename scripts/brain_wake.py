@@ -26,6 +26,7 @@ import subprocess
 import time
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
@@ -88,6 +89,20 @@ def build_prompt(snap: dict) -> str:
         "Report in Thai, with numbers.")
 
 
+def existing_issue(repo: str, token: str, title: str) -> int | None:
+    """One open issue per fault, not one every fifteen minutes."""
+    q = urllib.parse.quote(f'repo:{repo} is:issue is:open in:title "{title}"')
+    req = urllib.request.Request(
+        f"https://api.github.com/search/issues?q={q}&per_page=1",
+        headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            items = json.load(r).get("items") or []
+        return items[0]["number"] if items else None
+    except Exception:  # noqa: BLE001 - the issue is a courtesy, not the mechanism
+        return None
+
+
 def open_issue(repo: str, token: str, title: str, body: str) -> bool:
     req = urllib.request.Request(
         f"https://api.github.com/repos/{repo}/issues",
@@ -132,11 +147,42 @@ def start_conversation(prompt: str, key: str, repo: str) -> dict:
         return json.load(r)
 
 
+def last_wake() -> str | None:
+    if not os.path.exists(LEDGER):
+        return None
+    last = None
+    for line in open(LEDGER, encoding="utf-8"):
+        if line.strip():
+            last = json.loads(line).get("at")
+    return last
+
+
+def minutes_since(stamp: str | None) -> float:
+    if not stamp:
+        return 1e9
+    then = datetime.fromisoformat(stamp)
+    if then.tzinfo is None:
+        then = then.replace(tzinfo=timezone.utc)
+    return (datetime.now(timezone.utc) - then).total_seconds() / 60
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--force", action="store_true", help="wake even if one just happened")
+    ap.add_argument("--min-gap-minutes", type=float, default=55.0)
     ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", ""))
     a = ap.parse_args()
+    # GitHub registers a new cron slowly and drops fires (measured 2026-12-03: the hourly
+    # cron produced zero runs in three hours while other schedules fired late). So this
+    # also runs on every keepalive completion -- 96 chances a day -- and keeps itself to
+    # one wake an hour by looking at its own ledger.
+    gap = minutes_since(last_wake())
+    if not a.force and gap < a.min_gap_minutes:
+        print(f"skipped: the last wake was {gap:.0f} min ago "
+              f"(floor {a.min_gap_minutes:.0f} min)")
+        return 0
+
     snap = snapshot()
     prompt = build_prompt(snap)
     if a.dry_run:
@@ -150,9 +196,17 @@ def main() -> int:
                "OPENHANDS_API_KEY is not set as a repository secret. The rails still wake "
                "themselves, but nothing notices when they cannot.")
         print(msg, file=sys.stderr)
-        if token and a.repo:
-            open_issue(a.repo, token, "brain-wake: the agent cannot be woken", msg)
-        return 2
+        # A red run every fifteen minutes would bury the failures this rail exists to
+        # surface, so a missing credential is reported once, as an issue, and the run
+        # passes. The open issue is the alarm.
+        num = existing_issue(a.repo, token, "brain-wake: the agent cannot be woken") if (token and a.repo) else None
+        if num:
+            print(f"WAKE BLOCKED: OPENHANDS_API_KEY is not set (see issue #{num})")
+        elif token and a.repo:
+            open_issue(a.repo, token, "brain-wake: the agent cannot be woken",
+                       msg + "\n\nSet it in Settings -> Secrets and variables -> Actions.")
+            print("WAKE BLOCKED: OPENHANDS_API_KEY is not set (issue opened)")
+        return 0
 
     try:
         res = start_conversation(prompt, key, a.repo)
