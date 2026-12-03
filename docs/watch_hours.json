@@ -344,6 +344,40 @@
       },
       "total_watch_hours": 405.33,
       "total_longform_watch_hours": 78.12
+    },
+    {
+      "measured_at": "2026-12-03T03:32:22+00:00",
+      "days": 28,
+      "start": "2026-11-05",
+      "end": "2026-12-03",
+      "channels": {
+        "genx": {
+          "views": 33130,
+          "watch_hours": 132.88333333333333,
+          "longform_watch_hours": 14.63,
+          "shorts_watch_hours": 118.25,
+          "subs_gained": 134,
+          "subs_lost": 7
+        },
+        "dharma": {
+          "views": 46943,
+          "watch_hours": 226.88333333333333,
+          "longform_watch_hours": 69.13,
+          "shorts_watch_hours": 157.73,
+          "subs_gained": 174,
+          "subs_lost": 11
+        },
+        "kongkeat": {
+          "views": 2123,
+          "watch_hours": 4.6,
+          "longform_watch_hours": 0.68,
+          "shorts_watch_hours": 3.9,
+          "subs_gained": 4,
+          "subs_lost": 0
+        }
+      },
+      "total_watch_hours": 364.37,
+      "total_longform_watch_hours": 84.44
     }
   ]
 }
