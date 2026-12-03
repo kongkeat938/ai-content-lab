@@ -35,6 +35,15 @@ def main() -> int:
             bad.append(f"{name} never dispatches publish-batch -- its build cannot be published")
         if not re.search(r"^permissions:\n(?:.*\n)*?\s+actions:\s*write", body, re.M):
             bad.append(f"{name} has no `actions: write`")
+
+    # Every rail that runs often must poke the watcher: measured 2026-12-03, rail-due
+    # got no scheduled run for 8 hours and the night's Shorts went with it.
+    for name in ("publish-shorts.yml", "grow-shorts-pool.yml"):
+        body = read(name)
+        if "gh workflow run rail-due.yml" not in body:
+            bad.append(f"{name} never pokes rail-due -- a dropped fire stays dropped")
+        if not re.search(r"^permissions:\n(?:.*\n)*?\s+actions:\s*write", body, re.M):
+            bad.append(f"{name} has no `actions: write`")
     if bad:
         for b in bad:
             print("FAIL:", b)

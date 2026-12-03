@@ -27,7 +27,8 @@ on:
   # (08:30 / 16:30 / 00:30 Thai), which is the "step up, don't jump" rule anyway.
 
 permissions:
-  contents: write   # commit the manifest back with the new video ids
+  contents: write
+  actions: write    # poke rail-due when this run ends   # commit the manifest back with the new video ids
 
 jobs:
   shorts:
@@ -115,3 +116,12 @@ jobs:
           git commit -m "publish(${{ matrix.channel }}): record new Short ids"
           git pull --rebase --autostash origin main
           bash scripts/git_push_retry.sh
+
+      # The watch must not depend on GitHub's cron: measured 2026-12-03, rail-due's
+      # own `7 * * * *` produced no run for 8 hours and the night's Shorts were lost.
+      # Every rail pokes it when it ends, so any run at all restarts the loop.
+      - name: Hand the watch to rail-due
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run rail-due.yml --ref main || echo "rail-due dispatch failed (non-fatal)"

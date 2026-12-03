@@ -10,7 +10,14 @@ name: rail-due
 # the rail's grace. A rail that is already running or queued is never doubled.
 on:
   schedule:
+    # Three entries, not one: measured 2026-12-02/03, this repo's cron drops most
+    # fires -- rail-due itself produced ZERO scheduled runs in 8 hours while its
+    # single `7 * * * *` line was live, and the night's Shorts and a build were lost
+    # with it. Three independent trigger lines are three chances per hour, and the
+    # rails also poke this workflow directly when they end.
     - cron: "7 * * * *"
+    - cron: "27 * * * *"
+    - cron: "47 * * * *"
   workflow_dispatch:
 
 permissions:

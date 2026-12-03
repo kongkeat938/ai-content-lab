@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  actions: write    # poke rail-due when this run ends
 
 concurrency:
   group: grow-shorts-pool-${{ github.ref }}
@@ -66,3 +67,12 @@ jobs:
           git commit -m "content(${{ matrix.channel }}): grow the Shorts pool"
           git pull --rebase --autostash origin main
           bash scripts/git_push_retry.sh
+
+      # The watch must not depend on GitHub's cron: measured 2026-12-03, rail-due's
+      # own `7 * * * *` produced no run for 8 hours and the night's Shorts were lost.
+      # Every rail pokes it when it ends, so any run at all restarts the loop.
+      - name: Hand the watch to rail-due
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run rail-due.yml --ref main || echo "rail-due dispatch failed (non-fatal)"
