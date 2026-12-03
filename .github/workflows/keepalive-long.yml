@@ -39,7 +39,9 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           start=$SECONDS
-          limit=$((5 * 3600 + 30 * 60))
+          # Renew ten minutes before the job's own wall, so the chain hands over to a
+          # queued successor instead of waiting for a cron fire that GitHub may drop.
+          limit=$((5 * 3600 + 20 * 60))
           n=0
           while [ $((SECONDS - start)) -lt $limit ]; do
             n=$((n + 1))
@@ -47,4 +49,7 @@ jobs:
             python3 scripts/heartbeat.py --dispatch || echo "a rail stayed asleep; will retry"
             sleep 120
           done
-          echo "handing over after $n beats; the next cron takes it from here"
+          echo "handing over after $n beats"
+          gh workflow run keepalive-long.yml --ref main \
+            && echo "successor queued" \
+            || echo "renewal failed -- the six-hourly cron is the fallback"
