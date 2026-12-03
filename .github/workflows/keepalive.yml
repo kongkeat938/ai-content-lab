@@ -37,8 +37,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
-          python3 scripts/heartbeat.py --dispatch --json /tmp/hb.json
-          rc=$?
+          # A successful wake exits 1 (the rail was overdue when measured), and `bash -e` would
+          # abort the step on that, so the beat went red every time it actually did its job.
+          python3 scripts/heartbeat.py --dispatch --json /tmp/hb.json || true
           # A woken rail is a success, not a failure: only report when the wake failed.
           python3 - <<'PY'
           import json
