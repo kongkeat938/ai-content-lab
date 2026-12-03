@@ -53,6 +53,23 @@ jobs:
           done
           exit $fail
 
+      # K, 2026-12-03: the upload gate refuses a clip nobody watched, so the reviewer has to be
+      # able to watch. This runs it on a real 4K Short from the repo and fails when it comes back
+      # BLIND -- a reviewer that cannot measure is not a gate, and every upload would be held.
+      - name: Watch and listen to a real Short
+        run: |
+          python3 scripts/watch_listen.py --video content/af_shorts/af_sunset_short.mp4 \
+            --expect "sunset" --no-model --json > /tmp/review.json || true
+          python3 - <<'PY'
+          import json
+          d = json.load(open("/tmp/review.json"))
+          print(f"verdict={d['verdict']} duration={d['duration']:.1f}s "
+                f"audio={d.get('mean_volume_db')} dB black={d['longest_black_seconds']:.1f}s "
+                f"still={d['motion'].get('still_seconds')}s")
+          if d["verdict"] == "BLIND":
+              raise SystemExit("the reviewer could not measure a clip it must be able to measure")
+          PY
+
       # Durability: a pod recycle must never lose work again. Fails when the tree
       # is dirty or commits are unpushed (skipped in CI, which has no upstream).
       - name: Durability guard

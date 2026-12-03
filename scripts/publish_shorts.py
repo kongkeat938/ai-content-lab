@@ -203,6 +203,29 @@ CHANNELS = {
 }
 
 
+def review_clip(video: str, title: str, spec: dict) -> None:
+    """Run scripts/watch_listen.py on a finished clip so the upload gate has a verdict to read.
+
+    Silent on success; prints the refusal when the reviewer says no, because the gate's message
+    ("nobody watched this clip") would otherwise hide the real reason.
+    """
+    if not os.path.exists(video):
+        return
+    expect = title or spec.get("topic") or spec.get("name") or ""
+    cmd = [sys.executable, os.path.join(HERE, "watch_listen.py"),
+           "--video", video, "--expect", expect, "--record"]
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+    except subprocess.TimeoutExpired:
+        print("  watch_listen: timed out after 600s -- no verdict, the gate will hold this clip")
+        return
+    if r.returncode != 0:
+        tail = (r.stdout + r.stderr).strip().splitlines()[-6:]
+        print(f"  watch_listen: exit {r.returncode}")
+        for line in tail:
+            print(f"      {line}")
+
+
 def paused_channels() -> set:
     """Channels whose content production is paused (content/PAUSED, one name per line).
 
@@ -1097,6 +1120,13 @@ def main() -> int:
             rc = 1
             continue
         print(f"  {sid}: meets the standard {metrics}")
+
+        # K (2026-12-03): watch and listen before anything is uploaded. The gate refuses a clip
+        # with no review, and nothing used to produce one -- so the review is made here, right
+        # after the build and before the gate reads it. A blind reviewer (exit 2) writes no
+        # review, which the gate then refuses: it can fail open only by being skipped, and it
+        # cannot be skipped from this path.
+        review_clip(out, title, spec)
 
         # K (2026-11-23): 4K only, and nothing repeated -- picture, music, script.
         try:
