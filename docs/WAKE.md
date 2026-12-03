@@ -63,3 +63,17 @@ Two different things wake, and only one of them exists today.
 
 **กลไกที่ใช้จริง: OpenHands Cloud automation `AK brain-wake (hourly)`** (cron `0 * * * *`, enabled)
 ไม่ต้องมี secret ใน GitHub และไม่ต้องให้ K ทำอะไร — ตัว Actions `brain-wake.yml` ปิดไว้ เพราะต้องใช้ secret ที่ยังไม่มี
+
+## K, 2026-12-03: "มีค่าใช้จ่าย ไม่ฟรี ทำไม่ได้" → เปลี่ยนเป็นทางฟรี
+| ชั้น | กลไก | ค่าใช้จ่าย |
+|---|---|---|
+| ตื่นทุก ชม. (จับตาย/เงียบ) | `.github/workflows/brain-check.yml` → `brain_wake.py --check` | **$0** (Actions ฟรีบน public repo) |
+| ซ่อมงานที่ตาย | `heartbeat.py --dispatch` (อยู่ในตัว check) | **$0** |
+| รายงานเมื่อเจอปัญหา | เปิด issue (dedupe) | **$0** |
+| คิดแก้เรื่องที่ไม่เคยเจอ | `brain_wake.py` (ไม่มี --check) = LLM | **on-demand เท่านั้น** |
+
+**ปิดของที่เสียเงินแล้ว:** automation `AK brain-wake (hourly)` → `enabled: False`
+(เก็บไว้ใช้เมื่อมีเหตุ ไม่ได้ตั้งเวลาให้จ่ายเงินทุกชั่วโมง)
+`brain-wake.yml` (Actions ที่ต้องใช้ secret) ถูกลบ แทนด้วย `brain-check.yml`
+
+**ผลรันทางฟรี (วัดสด):** `ALL GREEN (free path)` — rail ครบ 10 ตัวใน cadence, orphan 0

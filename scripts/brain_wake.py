@@ -180,12 +180,46 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--force", action="store_true", help="wake even if one just happened")
     ap.add_argument("--min-gap-minutes", type=float, default=55.0)
+    ap.add_argument("--check", action="store_true",
+                    help="deterministic only: wake the rails, report faults, spend nothing")
     ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", ""))
     a = ap.parse_args()
     # GitHub registers a new cron slowly and drops fires (measured 2026-12-03: the hourly
     # cron produced zero runs in three hours while other schedules fired late). So this
     # also runs on every keepalive completion -- 96 chances a day -- and keeps itself to
     # one wake an hour by looking at its own ledger.
+    if a.check:
+        # K, 2026-12-03: an hourly LLM wake costs money and a clean hour does not need one.
+        # Everything that catches death and silence is deterministic: dispatch the rail
+        # that went quiet, name the clip nobody can publish, open an issue when either
+        # happens. GitHub Actions minutes are free on a public repo, so this path is free.
+        token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+        subprocess.run([sys.executable, os.path.join(HERE, "heartbeat.py"), "--dispatch"],
+                       stdin=subprocess.DEVNULL, cwd=ROOT)
+        snap = snapshot()
+        faults = []
+        if snap["rails_asleep"]:
+            faults.append(f"rails still asleep after a dispatch: {snap['rails_asleep']}")
+        if snap["orphaned_clips"]:
+            faults.append(f"clips waiting with no rail to publish them: "
+                          f"{[o['key'] for o in snap['orphaned_clips']]}")
+        if snap["heartbeat_error"]:
+            faults.append(f"cannot measure: {snap['heartbeat_error']}")
+        if not faults:
+            print("ALL GREEN (free path): every rail within its cadence, no orphaned clips")
+            return 0
+        print("FAULT (free path):")
+        for f in faults:
+            print("  -", f)
+        if token and a.repo:
+            title = "brain-check: " + faults[0][:60]
+            if not existing_issue(a.repo, token, title):
+                open_issue(a.repo, token, title,
+                           "\n".join(f"- {f}" for f in faults) +
+                           "\n\nMeasured by `python3 scripts/brain_wake.py --check` "
+                           "(free path, no LLM).")
+        return 1
+
     snap = snapshot()
     prompt = build_prompt(snap)
     if a.dry_run:

@@ -1,0 +1,42 @@
+name: brain check
+
+# K, 2026-12-03: the hourly wake must be free. It can be, because everything that catches
+# death and silence is deterministic -- dispatch the rail that went quiet, name a clip that
+# has nobody to publish it, open an issue when either happens. No LLM, no sandbox, no
+# tokens: a public repo's Actions minutes cost nothing.
+#
+# The LLM is only needed to reason about a fault it has never seen, and that is a deliberate
+# action (scripts/brain_wake.py without --check), not an hourly habit.
+
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_run:
+    workflows: ["keepalive"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+  issues: write
+
+concurrency:
+  group: brain-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Wake the quiet rails and report what is wrong
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python3 scripts/brain_wake.py --check
