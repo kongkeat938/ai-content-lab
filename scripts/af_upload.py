@@ -19,8 +19,10 @@ import shutil
 import subprocess
 import sys
 
+# the same pair the working rails use: asking for a scope the refresh token was not granted
+# fails with invalid_scope before the upload starts (measured 2026-12-03, run 47060680540)
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
-          "https://www.googleapis.com/auth/youtube.readonly"]
+          "https://www.googleapis.com/auth/youtube"]
 FOUR_K = {"short": (2160, 3840), "long": (3840, 2160)}
 
 
@@ -65,19 +67,25 @@ def main(argv: list[str]) -> int:
         print(f"would upload to {a.expect_channel}: {a.title} [{a.privacy}]")
         return 0
 
+    import urllib.error
+    import urllib.parse
+    import urllib.request
+
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
-    from googleapiclient.errors import HttpError
     from googleapiclient.http import MediaFileUpload
 
-    creds = Credentials(
-        None,
-        refresh_token=os.environ["YT_CH4_REFRESH_TOKEN"],
-        token_uri="https://oauth2.googleapis.com/token",
-        client_id=os.environ["YT_CLIENT_ID"],
-        client_secret=os.environ["YT_CLIENT_SECRET"],
-        scopes=SCOPES)
-    yt = build("youtube", "v3", credentials=creds, cache_discovery=False)
+    data = urllib.parse.urlencode({
+        "client_id": os.environ["YT_CLIENT_ID"],
+        "client_secret": os.environ["YT_CLIENT_SECRET"],
+        "refresh_token": os.environ["YT_CH4_REFRESH_TOKEN"],
+        "grant_type": "refresh_token"}).encode()
+    try:
+        token = json.load(urllib.request.urlopen("https://oauth2.googleapis.com/token",
+                                                 data=data, timeout=30))["access_token"]
+    except urllib.error.HTTPError as exc:
+        raise SystemExit(f"2: token refresh failed: {exc.code} {exc.read().decode()[:300]}")
+    yt = build("youtube", "v3", credentials=Credentials(token), cache_discovery=False)
 
     mine = yt.channels().list(part="id,snippet", mine=True).execute()
     items = mine.get("items") or []
