@@ -25,7 +25,18 @@ def read(name: str) -> str:
 def main() -> int:
     bad: list[str] = []
     pub = read("publish-batch.yml")
-    if "workflow_run:" not in read("rail-due.yml"):
+    # Parse the file: a substring check is fooled by `#workflow_run:` (the case factory
+    # proved it in 30 seconds on 2026-12-03).
+    # Parse the file. A substring check is fooled by `#workflow_run:`, and the case
+    # factory proved it in 30 seconds on 2026-12-03. If the file does not parse at all,
+    # that is a failure in itself: GitHub would refuse to run it.
+    try:
+        import yaml
+        triggers = yaml.safe_load(read("rail-due.yml")).get(True) or {}
+    except Exception as exc:  # noqa: BLE001
+        bad.append(f"rail-due.yml is not valid YAML ({exc.__class__.__name__})")
+        triggers = {"workflow_run": True}
+    if "workflow_run" not in triggers:
         bad.append("rail-due has no `workflow_run` trigger: it depends on cron, which drops fires")
     if "gh workflow run rail-due.yml" not in pub:
         bad.append("publish-batch.yml never dispatches rail-due -- the chain is broken")

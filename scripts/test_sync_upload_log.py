@@ -93,9 +93,15 @@ def main() -> int:
     # motion stories posted by hand were never in it.
     manifest = {"shorts": {"01": {"video_id": "keepme", "title": "old"}}}
     added = S.reconcile_manifest(manifest, [
-        {"video_id": "keepme", "title": "old", "published_at": "2026-11-03T00:00:00Z"},
+        {"video_id": "keepme", "title": "old", "published_at": "2026-11-03T00:00:00Z",
+         "seconds": 42},
         {"video_id": "newone", "title": "คืนนี้ลองดื่มน้ำอุ่น #Shorts",
-         "published_at": "2026-12-01T07:52:08Z"}])
+         "published_at": "2026-12-01T07:52:08Z", "seconds": 38},
+        # Measured 2026-12-03: this is how 25 long-forms ended up in the Shorts
+        # manifests and counted against the daily cap.
+        {"video_id": "longform", "title": "ธรรมะก่อนนอน 90 นาที",
+         "published_at": "2026-12-01T09:00:00Z", "seconds": 5577},
+        {"video_id": "unknown", "title": "no duration", "published_at": "2026-12-01T10:00:00Z"}])
     check("a live upload the manifest never recorded is added", added == ["newone"], str(added))
     check("the known upload is not added twice", len(manifest["shorts"]) == 2,
           str(list(manifest["shorts"])))
@@ -103,6 +109,10 @@ def main() -> int:
           manifest["shorts"]["live-newone"]["title"] == "คืนนี้ลองดื่มน้ำอุ่น #Shorts")
     check("the entry is marked as reconciled, not as ours",
           manifest["shorts"]["live-newone"]["source"] == "live-reconcile")
+    check("a long-form is never filed as a Short", "live-longform" not in manifest["shorts"],
+          str(list(manifest["shorts"])))
+    check("an upload with no duration is left out rather than guessed",
+          "live-unknown" not in manifest["shorts"], str(list(manifest["shorts"])))
 
     bad = CHECKS.count(False)
     print(f"\n{len(CHECKS) - bad}/{len(CHECKS)} checks passed")

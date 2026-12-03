@@ -25,6 +25,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -76,6 +77,15 @@ def check_identity(yt, expected_id: str) -> str:
     return mine
 
 
+def _seconds(iso: str) -> int:
+    m = re.match(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", iso or "")
+    h, mi, se = [int(x or 0) for x in m.groups()] if m else (0, 0, 0)
+    return h * 3600 + mi * 60 + se
+
+
+SHORT_MAX_SECONDS = 180  # YouTube's own limit for a Short; ours is 60
+
+
 def live_items(yt, channel_id: str, limit: int = 200) -> list[dict]:
     """The channel's uploads, newest first: id, title, publishedAt.
 
@@ -96,7 +106,18 @@ def live_items(yt, channel_id: str, limit: int = 200) -> list[dict]:
         token = r.get("nextPageToken")
         if not token:
             break
-    return [f for f in found if f["video_id"] and f["published_at"]][:limit]
+    found = [f for f in found if f["video_id"] and f["published_at"]][:limit]
+    # Duration decides whether an upload may enter a Shorts manifest at all, so it is
+    # fetched here rather than guessed later.
+    ids = [f["video_id"] for f in found]
+    for i in range(0, len(ids), 50):
+        r = yt.videos().list(part="contentDetails", id=",".join(ids[i:i + 50])).execute()
+        for v in r.get("items", []):
+            secs = _seconds(v["contentDetails"]["duration"])
+            for f in found:
+                if f["video_id"] == v["id"]:
+                    f["seconds"] = secs
+    return found
 
 
 def live_stamps(yt, channel_id: str, limit: int = 200) -> list[str]:
@@ -113,9 +134,18 @@ def reconcile_manifest(manifest: dict, live: list[dict]) -> list[str]:
     """
     shorts = manifest.setdefault("shorts", {})
     known = {v.get("video_id") for v in shorts.values() if isinstance(v, dict)}
-    added = []
+    added, skipped = [], []
     for item in live:
         if item["video_id"] in known:
+            continue
+        # A live upload is not a Short just because it is newer than the manifest.
+        # Measured 2026-12-03: this loop had pulled 25 long-forms (up to 2h04m) into
+        # the Shorts manifests, where they counted against the daily cap and were
+        # deduped as if they were Shorts. The caller passes `seconds`; unknown = keep
+        # out, because a wrong entry costs a slot and a missing one costs nothing.
+        secs = item.get("seconds")
+        if secs is None or secs > SHORT_MAX_SECONDS:
+            skipped.append({"video_id": item["video_id"], "seconds": secs})
             continue
         shorts[f"live-{item['video_id']}"] = {
             "video_id": item["video_id"],
@@ -126,6 +156,8 @@ def reconcile_manifest(manifest: dict, live: list[dict]) -> list[str]:
         }
         known.add(item["video_id"])
         added.append(item["video_id"])
+    for s_ in skipped:
+        print(f"  not a Short, left out of the manifest: {s_['video_id']} ({s_['seconds']}s)")
     return added
 
 

@@ -1,0 +1,234 @@
+{
+  "note": "Entries that were listed as Shorts but are long-form on the live channel (duration >180s). Removed 2026-12-03; the long-forms stay in chN_publish.json.",
+  "removed": {
+    "content/ch1_shorts.json": [
+      {
+        "key": "live-VjmZyCpqyPk",
+        "video_id": "VjmZyCpqyPk",
+        "url": "https://youtu.be/VjmZyCpqyPk",
+        "title": "ปรัชญาชีวิต 90 นาที ปล่อยวางความเหนื่อยล้า ฟังเพลินทั้งวัน ใจเบาลง",
+        "posted_at": "2026-11-22T07:02:14Z",
+        "source": "live-reconcile",
+        "live_seconds": 5455
+      },
+      {
+        "key": "live-Cthry44lIYw",
+        "video_id": "Cthry44lIYw",
+        "url": "https://youtu.be/Cthry44lIYw",
+        "title": "ปรัชญาชีวิต — ปล่อยวางก่อนหลับ ฟังแล้วใจเบา 11 นาที",
+        "posted_at": "2026-11-21T13:16:59Z",
+        "source": "live-reconcile",
+        "live_seconds": 676
+      },
+      {
+        "key": "live-c-bM6YwnBtI",
+        "video_id": "c-bM6YwnBtI",
+        "url": "https://youtu.be/c-bM6YwnBtI",
+        "title": "วิธีอยู่กับปัจจุบัน ข้อคิดชีวิตวัยกลางคนให้ใจเบาลง",
+        "posted_at": "2026-11-17T14:33:40Z",
+        "source": "live-reconcile",
+        "live_seconds": 2075
+      },
+      {
+        "key": "live-Q5Nbw1sLrCk",
+        "video_id": "Q5Nbw1sLrCk",
+        "url": "https://youtu.be/Q5Nbw1sLrCk",
+        "title": "กลับมาอยู่กับปัจจุบัน ข้อคิดชีวิตให้ใจเบาลง",
+        "posted_at": "2026-11-16T14:09:27Z",
+        "source": "live-reconcile",
+        "live_seconds": 2302
+      }
+    ],
+    "content/ch2_shorts.json": [
+      {
+        "key": "live-DPQmtBTmCQQ",
+        "video_id": "DPQmtBTmCQQ",
+        "url": "https://youtu.be/DPQmtBTmCQQ",
+        "title": "ธรรมะก่อนนอน 90 นาที หลับลึกถึงเช้า ปล่อยวางความเครียดทั้งวัน จิตสงบ",
+        "posted_at": "2026-11-30T12:30:05Z",
+        "source": "live-reconcile",
+        "live_seconds": 5577
+      },
+      {
+        "key": "live-9xHC4w-iL_Y",
+        "video_id": "9xHC4w-iL_Y",
+        "url": "https://youtu.be/9xHC4w-iL_Y",
+        "title": "ธรรมะก่อนนอน 120 นาที หลับลึกถึงเช้า ปล่อยวางความเครียดทั้งวัน จิตสงบ · ฉบับที่ 2",
+        "posted_at": "2026-11-30T12:30:02Z",
+        "source": "live-reconcile",
+        "live_seconds": 7451
+      },
+      {
+        "key": "live-DBYTydmFdI0",
+        "video_id": "DBYTydmFdI0",
+        "url": "https://youtu.be/DBYTydmFdI0",
+        "title": "ธรรมะก่อนนอน 30 นาที ปล่อยวางความเครียด หลับลึกถึงเช้า · บทชุดใหม่ 10 ตอน",
+        "posted_at": "2026-11-28T17:54:55Z",
+        "source": "live-reconcile",
+        "live_seconds": 1833
+      },
+      {
+        "key": "live-7Ev8NLgcIBM",
+        "video_id": "7Ev8NLgcIBM",
+        "url": "https://youtu.be/7Ev8NLgcIBM",
+        "title": "ธรรมะก่อนนอน 15 นาที ใจคิดไม่หยุด ฟังแล้วหลับลึก ปล่อยวางทั้งคืน",
+        "posted_at": "2026-11-26T20:55:32Z",
+        "source": "live-reconcile",
+        "live_seconds": 890
+      },
+      {
+        "key": "live-VdjMXyQAic4",
+        "video_id": "VdjMXyQAic4",
+        "url": "https://youtu.be/VdjMXyQAic4",
+        "title": "นอนไม่หลับ ฟังเรื่องเล่านี้แล้วใจเบา หลับลึกทั้งคืน | ตะเกียงดวงสุดท้าย",
+        "posted_at": "2026-11-23T23:16:05Z",
+        "source": "live-reconcile",
+        "live_seconds": 554
+      },
+      {
+        "key": "live-HkFULkG2sRk",
+        "video_id": "HkFULkG2sRk",
+        "url": "https://youtu.be/HkFULkG2sRk",
+        "title": "เพลงกล่อมนอน 1 ชั่วโมง หลับลึก ตื่นมาใจเบา",
+        "posted_at": "2026-11-22T08:42:40Z",
+        "source": "live-reconcile",
+        "live_seconds": 3601
+      },
+      {
+        "key": "live-rkvLICChhaE",
+        "video_id": "rkvLICChhaE",
+        "url": "https://youtu.be/rkvLICChhaE",
+        "title": "เพลงสมาธิบรรเลง 1 ชั่วโมง นั่งสมาธิ ผ่อนคลาย",
+        "posted_at": "2026-11-22T08:29:00Z",
+        "source": "live-reconcile",
+        "live_seconds": 3601
+      },
+      {
+        "key": "live-7zALsTXwueU",
+        "video_id": "7zALsTXwueU",
+        "url": "https://youtu.be/7zALsTXwueU",
+        "title": "เพลงธรรมะบรรเลง 1 ชั่วโมง ฟังก่อนนอน ใจสงบ ผ่อนคลาย",
+        "posted_at": "2026-11-22T08:20:51Z",
+        "source": "live-reconcile",
+        "live_seconds": 3601
+      },
+      {
+        "key": "live-Is-VYMhhPvc",
+        "video_id": "Is-VYMhhPvc",
+        "url": "https://youtu.be/Is-VYMhhPvc",
+        "title": "ธรรมะก่อนนอน 90 นาที ปล่อยวางความกังวล หลับลึกถึงเช้า จิตสงบผ่อนคลาย",
+        "posted_at": "2026-11-22T02:25:04Z",
+        "source": "live-reconcile",
+        "live_seconds": 5631
+      },
+      {
+        "key": "live-Quk0hvVLcBM",
+        "video_id": "Quk0hvVLcBM",
+        "url": "https://youtu.be/Quk0hvVLcBM",
+        "title": "ธรรมะก่อนนอน — ปล่อยวางและหลับลึก 10 นาที ฟังแล้วใจเบา",
+        "posted_at": "2026-11-21T13:17:15Z",
+        "source": "live-reconcile",
+        "live_seconds": 618
+      },
+      {
+        "key": "live-6tTda1sruHg",
+        "video_id": "6tTda1sruHg",
+        "url": "https://youtu.be/6tTda1sruHg",
+        "title": "ธรรมะก่อนนอน ปล่อยวางความเครียด หลับลึกถึงเช้า",
+        "posted_at": "2026-11-20T12:30:10Z",
+        "source": "live-reconcile",
+        "live_seconds": 7632
+      },
+      {
+        "key": "live-jntlkwip0Us",
+        "video_id": "jntlkwip0Us",
+        "url": "https://youtu.be/jntlkwip0Us",
+        "title": "ธรรมะก่อนนอน 90 นาที หลับลึกถึงเช้า ปล่อยวางความเครียดทั้งวัน จิตสงบ · ฉบับที่ 3",
+        "posted_at": "2026-12-02T13:10:18Z",
+        "source": "live-reconcile",
+        "live_seconds": 5935
+      },
+      {
+        "key": "live-4EzAMP7urS4",
+        "video_id": "4EzAMP7urS4",
+        "url": "https://youtu.be/4EzAMP7urS4",
+        "title": "ธรรมะก่อนนอน วางมือบนท้อง หายใจลึก ปล่อยวางความเครียด หลับสบาย",
+        "posted_at": "2026-11-16T12:30:13Z",
+        "source": "live-reconcile",
+        "live_seconds": 7899
+      },
+      {
+        "key": "live-lKt_A63IUmg",
+        "video_id": "lKt_A63IUmg",
+        "url": "https://youtu.be/lKt_A63IUmg",
+        "title": "ธรรมะก่อนนอน ปล่อยวางความเครียด จิตสงบ หลับสบาย",
+        "posted_at": "2026-11-14T12:30:31Z",
+        "source": "live-reconcile",
+        "live_seconds": 7512
+      },
+      {
+        "key": "live-mlC98KMKxRc",
+        "video_id": "mlC98KMKxRc",
+        "url": "https://youtu.be/mlC98KMKxRc",
+        "title": "ธรรมะก่อนนอน ปล่อยวางความเครียด หลับสบายถึงเช้า",
+        "posted_at": "2026-11-10T12:30:01Z",
+        "source": "live-reconcile",
+        "live_seconds": 7209
+      },
+      {
+        "key": "live-RJPCYx_DUqU",
+        "video_id": "RJPCYx_DUqU",
+        "url": "https://youtu.be/RJPCYx_DUqU",
+        "title": "ธรรมะก่อนนอน ทางสายกลางและสติ ปล่อยวางความทุกข์",
+        "posted_at": "2026-11-08T13:20:34Z",
+        "source": "live-reconcile",
+        "live_seconds": 1834
+      },
+      {
+        "key": "live-QbVcMb8-DlI",
+        "video_id": "QbVcMb8-DlI",
+        "url": "https://youtu.be/QbVcMb8-DlI",
+        "title": "ธรรมะก่อนนอน 30 นาที หลับลึกถึงเช้า ปล่อยวางความเครียดทั้งวัน",
+        "posted_at": "2026-11-08T02:30:20Z",
+        "source": "live-reconcile",
+        "live_seconds": 1823
+      },
+      {
+        "key": "live-S7-euXAqBPM",
+        "video_id": "S7-euXAqBPM",
+        "url": "https://youtu.be/S7-euXAqBPM",
+        "title": "ธรรมะก่อนนอน 2 ชั่วโมง ปล่อยวางทุกความกังวล หลับลึกถึงเช้า",
+        "posted_at": "2026-11-07T09:36:04Z",
+        "source": "live-reconcile",
+        "live_seconds": 7239
+      },
+      {
+        "key": "live-ZrjMi0pcDYo",
+        "video_id": "ZrjMi0pcDYo",
+        "url": "https://youtu.be/ZrjMi0pcDYo",
+        "title": "ธรรมะก่อนนอน 2 ชั่วโมง นอนไม่หลับ ฟังบทนี้ หลับลึกถึงเช้า",
+        "posted_at": "2026-11-06T15:48:35Z",
+        "source": "live-reconcile",
+        "live_seconds": 7447
+      },
+      {
+        "key": "live-V7E6OZZJ3xQ",
+        "video_id": "V7E6OZZJ3xQ",
+        "url": "https://youtu.be/V7E6OZZJ3xQ",
+        "title": "ธรรมะก่อนนอน ปล่อยวางความกังวลเรื่องเงิน หลับลึกถึงเช้า ใจสบาย",
+        "posted_at": "2026-11-06T02:47:48Z",
+        "source": "live-reconcile",
+        "live_seconds": 7666
+      },
+      {
+        "key": "live-q6VXmPP57xY",
+        "video_id": "q6VXmPP57xY",
+        "url": "https://youtu.be/q6VXmPP57xY",
+        "title": "ธรรมะก่อนนอน 110 นาที หลับลึกทั้งคืน ปล่อยวางใจให้เบาสบาย",
+        "posted_at": "2026-11-05T13:30:36Z",
+        "source": "live-reconcile",
+        "live_seconds": 6596
+      }
+    ]
+  }
+}
