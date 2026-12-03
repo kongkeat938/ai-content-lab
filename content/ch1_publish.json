@@ -409,7 +409,7 @@
     },
     {
       "key": "ch1_auto_202649_g11",
-      "state": "ready",
+      "state": "published",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-0fb5f71cfcef-a74f6e/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-0fb5f71cfcef-a74f6e/compilation.mp3",
       "thumbnail": "assets/branding/genx/thumbs/ch1_auto_202649_g11.jpg",
@@ -446,7 +446,10 @@
           "hook_sec": 26.3,
           "true_peak_dbfs": -3.2
         }
-      }
+      },
+      "publish_at": "2026-12-04T12:30:00Z",
+      "video_id": "r7Z5GERGfFk",
+      "url": "https://youtu.be/r7Z5GERGfFk"
     }
   ]
 }
