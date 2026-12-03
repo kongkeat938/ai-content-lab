@@ -123,40 +123,41 @@ jobs:
         run: |
           set +e
           CONTENT="${{ inputs.content }}"
-          GEN="${{ inputs.generate }}"
           if [ -z "$CONTENT" ]; then
-            if [ "$GEN" = "true" ] || [ "${{ github.event_name }}" = "schedule" ]; then
-              # One fresh set PER RUN, not per ISO week. Measured 2026-11-13: the
-              # directory was dated `%G%V`, so a second run in the same week reused
-              # the committed set and produced nothing new -- the rail could build
-              # only one set a week, which capped the long-form cadence (the binding
-              # constraint on YPP watch-hours). The run number is stable across a
-              # re-run of the same run (a retry reuses its set and cannot publish a
-              # near-duplicate) and distinct across runs.
-              CONTENT="content/night_auto_$(date -u +%G%V)_r${GITHUB_RUN_NUMBER:-0}"
-              if ls "$CONTENT"/*.txt >/dev/null 2>&1; then
-                echo "$CONTENT already has pieces; reusing it"
-              else
-                THEMES=("ปล่อยวางความกังวลเรื่องเงิน" "ให้อภัยตัวเองและคนอื่น"
-                        "ความเหงาในตอนกลางคืน" "ปล่อยวางความโกรธและความน้อยใจ"
-                        "ความรักตัวเองและการยอมรับ" "ขอบคุณสิ่งเล็ก ๆ ในชีวิต"
-                        "ปล่อยวางความกลัวอนาคต" "ความสงบในความไม่แน่นอน")
-                # Prefer the theme the analytics loop learned from the long-form
-                # videos that actually earned YPP watch-hours (rotated per run, so
-                # a raised cadence does not ship one theme repeatedly); fall back
-                # to the fixed list when no learned theme exists yet. The fallback
-                # also rotates per RUN (a prior night_auto_* count), not per ISO
-                # week -- with 3 builds/week a week-based index would ship the same
-                # fallback theme on every build in a week.
-                n=$(ls -d content/night_auto_* 2>/dev/null | wc -l)
-                python3 scripts/gen_night_scripts.py \
-                  --out "$CONTENT" --count 8 --channel dharma --from-insights \
-                  || python3 scripts/gen_night_scripts.py \
-                       --theme "${THEMES[$(( n % ${#THEMES[@]} ))]}" \
-                       --out "$CONTENT" --count 8 --channel dharma
-              fi
+            # A blank content dir ALWAYS means "a fresh set for this run". Measured
+            # 2026-12-03 02:31Z: a manual dispatch with blank inputs fell through to
+            # the fixed `content/night_dharma_01` set, whose fingerprint matched
+            # yesterday's release, so the rail "succeeded" in 2 minutes and built
+            # nothing -- a green run that produces no video. To rebuild an existing
+            # set, pass its path in `content`.
+            # One fresh set PER RUN, not per ISO week. Measured 2026-11-13: the
+            # directory was dated `%G%V`, so a second run in the same week reused
+            # the committed set and produced nothing new -- the rail could build
+            # only one set a week, which capped the long-form cadence (the binding
+            # constraint on YPP watch-hours). The run number is stable across a
+            # re-run of the same run (a retry reuses its set and cannot publish a
+            # near-duplicate) and distinct across runs.
+            CONTENT="content/night_auto_$(date -u +%G%V)_r${GITHUB_RUN_NUMBER:-0}"
+            if ls "$CONTENT"/*.txt >/dev/null 2>&1; then
+              echo "$CONTENT already has pieces; reusing it"
             else
-              CONTENT="content/night_dharma_01"
+              THEMES=("ปล่อยวางความกังวลเรื่องเงิน" "ให้อภัยตัวเองและคนอื่น"
+                      "ความเหงาในตอนกลางคืน" "ปล่อยวางความโกรธและความน้อยใจ"
+                      "ความรักตัวเองและการยอมรับ" "ขอบคุณสิ่งเล็ก ๆ ในชีวิต"
+                      "ปล่อยวางความกลัวอนาคต" "ความสงบในความไม่แน่นอน")
+              # Prefer the theme the analytics loop learned from the long-form
+              # videos that actually earned YPP watch-hours (rotated per run, so
+              # a raised cadence does not ship one theme repeatedly); fall back
+              # to the fixed list when no learned theme exists yet. The fallback
+              # also rotates per RUN (a prior night_auto_* count), not per ISO
+              # week -- with 3 builds/week a week-based index would ship the same
+              # fallback theme on every build in a week.
+              n=$(ls -d content/night_auto_* 2>/dev/null | wc -l)
+              python3 scripts/gen_night_scripts.py \
+                --out "$CONTENT" --count 8 --channel dharma --from-insights \
+                || python3 scripts/gen_night_scripts.py \
+                     --theme "${THEMES[$(( n % ${#THEMES[@]} ))]}" \
+                     --out "$CONTENT" --count 8 --channel dharma
             fi
           fi
           echo "content=$CONTENT" >> "$GITHUB_OUTPUT"

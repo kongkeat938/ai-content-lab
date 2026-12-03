@@ -51,6 +51,14 @@ def main() -> int:
         if m and int(m.group(1)) > 90:
             bad.append(f"{name} defaults to {m.group(1)} min: longer than the 330-min runner finishes")
 
+    # A blank content dir must never resolve to the fixed set: measured 2026-12-03,
+    # that fallback made a manual run "succeed" in 2 minutes without building anything.
+    if 'CONTENT="content/night_dharma_01"' in night:
+        bad.append("night-compilation still falls back to the fixed set on blank input "
+                   "(a green run that builds nothing)")
+    if "night_auto_$(date -u +%G%V)_r${GITHUB_RUN_NUMBER" not in night:
+        bad.append("night-compilation no longer generates one fresh set per run")
+
     for chan, manifest in (("dharma", "content/ch2_publish.json"), ("genx", "content/ch1_publish.json")):
         if f"channel: {chan}" not in pub or manifest not in pub:
             bad.append(f"publish-batch does not publish {chan} ({manifest})")
