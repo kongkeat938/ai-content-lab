@@ -1026,6 +1026,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "175": {
+      "video_id": "KCAgaAl-T_8",
+      "url": "https://youtu.be/KCAgaAl-T_8",
+      "title": "คุณไม่ต้องแบกความรู้สึกของคนอื่นไว้ตลอดไป #Shorts",
+      "posted_at": "2026-12-03T11:03:50+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/175/thumb_175.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
