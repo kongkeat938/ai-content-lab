@@ -1,0 +1,63 @@
+name: watch-listen
+
+# K, 2026-12-03: "ต้องดูและฟังจริง ๆ ทำคลิป ถึงอัพได้" -- a clip may only be uploaded after
+# something has watched and heard it. The gate that enforces this refuses any clip without a
+# review, so the reviewer being able to see is the whole rule. This proves it on a real 4K Short
+# from the repo, on its own, so the answer does not depend on the 159-script guard suite passing.
+
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: "file to watch (default: the sample Short in the repo)"
+        required: false
+        default: "content/af_shorts/af_sunset_short.mp4"
+      use_model:
+        description: "also ask the model for the judgement a metric cannot make (needs GEMINI_API_KEY)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg + Python deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-tlwg-garuda
+          pip install --quiet -r requirements.txt
+
+      - name: Watch and listen
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          EXTRA=""
+          if [ "${{ inputs.use_model }}" != "true" ]; then EXTRA="--no-model"; fi
+          python3 scripts/watch_listen.py --video "${{ inputs.video }}" \
+            --expect "sunset" $EXTRA --json > review.json || true
+          cat review.json
+          python3 - <<'PY'
+          import json
+          d = json.load(open("review.json"))
+          print(f"verdict={d['verdict']} duration={d['duration']:.1f}s "
+                f"audio={d.get('mean_volume_db')} dB black={d['longest_black_seconds']:.1f}s "
+                f"still={d['motion'].get('still_seconds')}s")
+          if d["verdict"] == "BLIND":
+              raise SystemExit("the reviewer could not measure a clip it must be able to measure")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: review
+          path: review.json
