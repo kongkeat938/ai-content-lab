@@ -19,6 +19,8 @@ import shutil
 import subprocess
 import sys
 
+import kill_switch  # the one STOP switch: a rail must be able to refuse to publish
+
 # the same pair the working rails use: asking for a scope the refresh token was not granted
 # fails with invalid_scope before the upload starts (measured 2026-12-03, run 47060680540)
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
@@ -41,6 +43,7 @@ def probe(path: str) -> tuple[int, int, float]:
 
 
 def main(argv: list[str]) -> int:
+    kill_switch.require_running("af_upload")
     ap = argparse.ArgumentParser()
     ap.add_argument("--file", required=True)
     ap.add_argument("--title", required=True)

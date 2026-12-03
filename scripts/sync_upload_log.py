@@ -33,6 +33,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
 import publish_shorts as PS  # noqa: E402
+import yt_duration  # noqa: E402 -- one ISO-8601 parser
 
 UPLOAD_LOG = PS.UPLOAD_LOG
 WINDOW_H = 48
@@ -78,9 +79,7 @@ def check_identity(yt, expected_id: str) -> str:
 
 
 def _seconds(iso: str) -> int:
-    m = re.match(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", iso or "")
-    h, mi, se = [int(x or 0) for x in m.groups()] if m else (0, 0, 0)
-    return h * 3600 + mi * 60 + se
+    return yt_duration.seconds(iso)
 
 
 SHORT_MAX_SECONDS = 180  # YouTube's own limit for a Short; ours is 60

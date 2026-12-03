@@ -68,7 +68,8 @@ def ask(url: str, model: str) -> dict:
         d = json.load(urllib.request.urlopen(req, timeout=300))
     except urllib.error.HTTPError as exc:
         raise SystemExit(f"model refused the video: {exc.code} {exc.read().decode()[:300]}")
-    text = d["candidates"][0]["content"]["parts"][0]["text"]
+    parts = d["candidates"][0]["content"].get("parts") or []
+    text = "".join(p.get("text", "") for p in parts)
     return json.loads(text)
 
 
