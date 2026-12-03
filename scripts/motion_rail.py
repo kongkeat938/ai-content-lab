@@ -148,7 +148,7 @@ def main() -> int:
         print(f"BLIND: cannot read the channel's own titles ({type(exc).__name__}: "
               f"{str(exc)[:90]}) -- holding every story", file=sys.stderr)
         return 2
-    due = pick_due(stories, manifest, titles, channel=getattr(a, "channel", None))
+    due = pick_due(stories, manifest, titles, channel=args.channel)
     print(f"{args.channel}: {len(stories)} stories on disk, {len(titles)} titles live, "
           f"{len(due)} not on the channel")
     if not due:

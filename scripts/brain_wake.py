@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""Wake the agent every hour with the state already measured, so it spends its time fixing
+rather than looking.
+
+K, 2026-12-03: "ทำให้สมองตื่นทุก 1 ชั่วโมง เพื่อเอามาแก้ความตาย ความเงียบ หรือความอะไร
+ต่างๆนานาที่จะเกิดขึ้นโดยที่เราไม่คาดคิด".
+
+The rails already wake themselves every two minutes; what was missing was something that
+notices when they cannot. This runs the deterministic checks first -- heartbeat, orphaned
+clips, empty builds -- and hands the result to an agent conversation. If the snapshot is
+clean the agent is told to say ALL GREEN and stop, so an uneventful hour costs one short
+conversation instead of an investigation.
+
+A wake that cannot happen must be loud: without an API key the script opens an issue
+rather than passing quietly.
+
+    python3 scripts/brain_wake.py --dry-run          # print the prompt, call nothing
+    python3 scripts/brain_wake.py                    # wake, and record it
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import time
+import sys
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import check_ready_publisher as ORPHAN  # noqa: E402
+
+LEDGER = os.path.join(ROOT, "content", "brain_wakes.jsonl")
+API = os.environ.get("OPENHANDS_BASE_URL", "https://app.all-hands.dev")
+
+
+def heartbeat_state() -> dict:
+    """What heartbeat already knows, without re-deriving it."""
+    out = os.path.join("/tmp", "brain_wake_hb.json")
+    subprocess.run([sys.executable, os.path.join(HERE, "heartbeat.py"), "--json", out],
+                   capture_output=True, text=True, stdin=subprocess.DEVNULL, cwd=ROOT)
+    try:
+        return json.load(open(out, encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"error": "heartbeat produced no report -- treat the pipeline as blind"}
+
+
+def orphan_state() -> list[dict]:
+    manifests = ORPHAN.load()
+    rails = ORPHAN.rail_channels(os.path.join(ROOT, ".github", "workflows"))
+    return ORPHAN.find_orphans(manifests, rails, ORPHAN.agent_channels(), ORPHAN.paused())
+
+
+def snapshot() -> dict:
+    hb = heartbeat_state()
+    asleep = hb.get("asleep") or hb.get("sleeping") or []
+    return {
+        "measured_at": datetime.now(timezone.utc).isoformat(timespec="minutes"),
+        "rails_asleep": asleep if isinstance(asleep, list) else [asleep],
+        "heartbeat_error": hb.get("error"),
+        "orphaned_clips": orphan_state(),
+        "channels": sorted(ORPHAN.agent_channels()),
+    }
+
+
+def build_prompt(snap: dict) -> str:
+    clean = (not snap["rails_asleep"] and not snap["orphaned_clips"]
+             and not snap["heartbeat_error"])
+    body = json.dumps(snap, ensure_ascii=False, indent=2)
+    if clean:
+        task = ("The snapshot is clean. Reply 'ALL GREEN' with one sentence and stop. "
+                "Do not explore, do not run tools.")
+    else:
+        task = (
+            "Something is wrong. Diagnose it with at most 6 tool calls. If the fix is "
+            "small and safe (a wrong path, a stale manifest field, a channel filter), "
+            "make it, run the relevant test, and commit with scripts/gh_auth.py push. "
+            "If it is not small, open an issue titled 'brain-wake: <fault>' quoting the "
+            "evidence and stop. Never publish or upload: the gates decide that.")
+    return (
+        "You are ak, woken by the hourly brain-wake on kongkeat938/ai-content-lab.\n\n"
+        f"State measured one minute ago:\n{body}\n\n{task}\n\n"
+        "Hard rules: 4K only, nothing repeated, every rule must be able to REFUSE. "
+        "Report in Thai, with numbers.")
+
+
+def open_issue(repo: str, token: str, title: str, body: str) -> bool:
+    req = urllib.request.Request(
+        f"https://api.github.com/repos/{repo}/issues",
+        data=json.dumps({"title": title, "body": body}).encode(),
+        headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+                 "Content-Type": "application/json"}, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return r.status in (200, 201)
+    except Exception as exc:  # noqa: BLE001
+        print(f"could not open an issue: {exc}", file=sys.stderr)
+        return False
+
+
+def await_ready(start_id: str, key: str, tries: int = 20, pause: float = 6.0) -> dict:
+    """The POST returns a start task, not a conversation; wait for the id we can link to.
+
+    Measured 2026-12-03: SETTING_UP_SKILLS twice, then READY after ~24 seconds.
+    """
+    for _ in range(tries):
+        req = urllib.request.Request(
+            f"{API}/api/v1/app-conversations/start-tasks?ids={start_id}",
+            headers={"Authorization": f"Bearer {key}"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            body = json.load(r)
+        item = (body.get("items") or [body])[0] if isinstance(body, dict) else body[0]
+        if item.get("app_conversation_id"):
+            return item
+        time.sleep(pause)
+    return {}
+
+
+def start_conversation(prompt: str, key: str, repo: str) -> dict:
+    payload = {"initial_message": {"content": [{"type": "text", "text": prompt}]},
+               "selected_repository": repo, "selected_branch": "main",
+               "title": "brain-wake"}
+    req = urllib.request.Request(
+        f"{API}/api/v1/app-conversations", data=json.dumps(payload).encode(),
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+        method="POST")
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return json.load(r)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", ""))
+    a = ap.parse_args()
+    snap = snapshot()
+    prompt = build_prompt(snap)
+    if a.dry_run:
+        print(prompt)
+        return 0
+
+    key = os.environ.get("OPENHANDS_API_KEY") or os.environ.get("OPENHANDS_CLOUD_API_KEY")
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if not key:
+        msg = ("The hourly brain-wake cannot start a conversation because "
+               "OPENHANDS_API_KEY is not set as a repository secret. The rails still wake "
+               "themselves, but nothing notices when they cannot.")
+        print(msg, file=sys.stderr)
+        if token and a.repo:
+            open_issue(a.repo, token, "brain-wake: the agent cannot be woken", msg)
+        return 2
+
+    try:
+        res = start_conversation(prompt, key, a.repo)
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode()[:300]
+        print(f"wake failed: HTTP {exc.code} {detail}", file=sys.stderr)
+        if token and a.repo:
+            open_issue(a.repo, token, "brain-wake: the wake call failed",
+                       f"HTTP {exc.code}\n\n{detail}\n\nSnapshot:\n```json\n"
+                       f"{json.dumps(snap, ensure_ascii=False, indent=2)}\n```")
+        return 1
+
+    cid = res.get("app_conversation_id")
+    if not cid and res.get("id"):
+        ready = await_ready(res["id"], key)
+        cid = ready.get("app_conversation_id") or res["id"]
+    with open(LEDGER, "a", encoding="utf-8") as fh:
+        fh.write(json.dumps({"at": snap["measured_at"], "conversation": cid,
+                             "clean": not snap["rails_asleep"] and not snap["orphaned_clips"],
+                             "snapshot": snap}, ensure_ascii=False) + "\n")
+    clean = not snap["rails_asleep"] and not snap["orphaned_clips"] and not snap["heartbeat_error"]
+    print(f"woke {cid} | clean={clean}")
+    if cid:
+        print(f"open: https://app.all-hands.dev/canvas/conversations/{cid}")
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        with open(out, "a", encoding="utf-8") as fh:
+            fh.write(f"faults={'false' if clean else 'true'}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

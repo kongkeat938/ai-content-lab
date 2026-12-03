@@ -11,6 +11,7 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
 import motion_rail as M  # noqa: E402
@@ -97,6 +98,28 @@ def main() -> int:
               [os.path.basename(p) for p in due] == ["mine.json"], str(due))
         check("the same list without a channel still holds both",
               len(M.pick_due(sorted(paths), {}, ())) == 2)
+
+    # A unit test that never calls main() cannot catch a NameError in main(). This one
+    # does: it runs the driver in dry-run mode with the network stubbed out, so the
+    # wiring is exercised without publishing anything.
+    import subprocess
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        env = dict(os.environ)
+        env["PYTHONPATH"] = HERE
+        stub = os.path.join(tmp, "stub_site")
+        os.makedirs(stub)
+        with open(os.path.join(stub, "sitecustomize.py"), "w", encoding="utf-8") as fh:
+            fh.write("import motion_rail\nmotion_rail.live_titles = lambda slug, "
+                     "fetch=None: ()\n")
+        env["PYTHONPATH"] = stub + os.pathsep + HERE
+        r = subprocess.run([sys.executable, os.path.join(HERE, "motion_rail.py"),
+                            "--channel", "dharma", "--dry-run", "--per-run", "0"],
+                           capture_output=True, text=True, env=env, cwd=ROOT,
+                           stdin=subprocess.DEVNULL, timeout=120)
+        check("main() runs end to end in dry-run without crashing",
+              "NameError" not in r.stderr and "Traceback" not in r.stderr,
+              r.stderr[-300:])
 
     bad = CHECKS.count(False)
     print(f"\n{len(CHECKS) - bad}/{len(CHECKS)} checks passed")

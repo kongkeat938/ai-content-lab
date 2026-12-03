@@ -106,6 +106,20 @@ def duration_mismatches(man: dict, live_secs: dict, tol: float = 5.0) -> list:
     return out
 
 
+TERMINAL_STATES = ("blocked", "abandoned", "retired", "missing_source")
+
+
+def _publishable(v: dict) -> bool:
+    """An entry the rail may upload now.
+
+    A terminal state means the decision was already made; retrying it every run turns
+    one missing file into a rail that fails three times a day (2026-12-03: an
+    "abandoned" entry kept a release URL for a 120-minute build that had been cancelled
+    at the job wall, so every run downloaded a 404 and died).
+    """
+    return not v.get("video_id") and v.get("state") not in TERMINAL_STATES and _due(v)
+
+
 def _due(v: dict) -> bool:
     """False while a video is deliberately held for cadence (not_before in the future)."""
     nb = v.get("not_before")
@@ -291,9 +305,7 @@ def main() -> int:
     # failed every three hours (2026-12-03: an entry marked "abandoned" still carried a
     # release URL for a 120-minute build that had been cancelled at the job wall, so
     # every run downloaded a 404 and died).
-    TERMINAL = ("blocked", "abandoned", "retired", "missing_source")
-    todo = [v for v in vids if not v.get("video_id") and _due(v)
-            and v.get("state") not in TERMINAL]
+    todo = [v for v in vids if _publishable(v)]
     needs_rebuild = [v for v in vids if not v.get("video_id")
                      and v.get("state") in ("abandoned", "missing_source")]
     held = [v for v in vids if not v.get("video_id") and not _due(v)
