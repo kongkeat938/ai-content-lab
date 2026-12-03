@@ -6,19 +6,6 @@
       "last_shape": null,
       "last_video_id": "TQry7Y718j0",
       "reason": "the last post is not measurable yet (fresh window / spent quota) -- keeping the current shape",
-      "hours_since_last": 3.74,
-      "stall": {
-        "stalled": false,
-        "flat": 0
-      },
-      "at": "2026-11-13T22:56:43+00:00"
-    },
-    {
-      "allowed": true,
-      "verdict": "unknown",
-      "last_shape": null,
-      "last_video_id": "TQry7Y718j0",
-      "reason": "the last post is not measurable yet (fresh window / spent quota) -- keeping the current shape",
       "hours_since_last": 3.79,
       "stall": {
         "stalled": false,
@@ -922,6 +909,26 @@
       "baseline_per_hour": 2.04,
       "baseline_clips": 49,
       "at": "2026-12-03T21:11:12+00:00"
+    },
+    {
+      "allowed": true,
+      "verdict": "good",
+      "last_shape": null,
+      "last_video_id": "sb1RHSP7_3M",
+      "reason": "last post 32 views in 9.4h (3.4/h vs channel top-quarter 2.0/h), likes 0 comments 0 (0.0/1k) -> good",
+      "hours_since_last": 9.36,
+      "stall": {
+        "stalled": false,
+        "flat": 3
+      },
+      "views": 32,
+      "likes": 0,
+      "comments": 0,
+      "engagement_per_1k": 0.0,
+      "per_hour": 3.42,
+      "baseline_per_hour": 2.04,
+      "baseline_clips": 49,
+      "at": "2026-12-03T21:15:11+00:00"
     }
   ],
   "latest": {
@@ -929,8 +936,8 @@
     "verdict": "good",
     "last_shape": null,
     "last_video_id": "sb1RHSP7_3M",
-    "reason": "last post 32 views in 9.3h (3.4/h vs channel top-quarter 2.0/h), likes 0 comments 0 (0.0/1k) -> good",
-    "hours_since_last": 9.29,
+    "reason": "last post 32 views in 9.4h (3.4/h vs channel top-quarter 2.0/h), likes 0 comments 0 (0.0/1k) -> good",
+    "hours_since_last": 9.36,
     "stall": {
       "stalled": false,
       "flat": 3
@@ -939,9 +946,9 @@
     "likes": 0,
     "comments": 0,
     "engagement_per_1k": 0.0,
-    "per_hour": 3.44,
+    "per_hour": 3.42,
     "baseline_per_hour": 2.04,
     "baseline_clips": 49,
-    "at": "2026-12-03T21:11:12+00:00"
+    "at": "2026-12-03T21:15:11+00:00"
   }
 }
