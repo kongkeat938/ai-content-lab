@@ -1,0 +1,54 @@
+name: case factory
+
+# Self-improvement that does not need anyone to remember it: every push mutates a copy
+# of the repo and asks the guards whether they notice. A mutation that survives is a
+# gap in our tests, and this job fails so the gap cannot be ignored.
+#
+# Measured 2026-12-03: the first run found three real defects (a guard fooled by a '#',
+# an unguarded duplicate entry, a stale id only catchable live) and exposed 25 videos
+# filed as Shorts that are long-form on the channel.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+  issues: write
+
+concurrency:
+  group: case-factory
+  cancel-in-progress: true
+
+jobs:
+  mutate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python deps
+        run: pip install --quiet -r requirements.txt pyyaml
+      - name: Every incident still has a guard
+        run: python3 scripts/test_incidents.py
+      - name: Mutate the repo and let the guards label each case
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH1_REFRESH_TOKEN: ${{ secrets.YT_CH1_REFRESH_TOKEN }}
+          YT_CH2_REFRESH_TOKEN: ${{ secrets.YT_CH2_REFRESH_TOKEN }}
+        run: python3 scripts/case_factory.py
+      - name: Report a survivor
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue create --title "case factory: a mutation survived" \
+            --body "A mutation of the repo was not caught by any guard. See the run log: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --label "bug" || echo "issue creation failed (non-fatal)"
