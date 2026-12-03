@@ -23,3 +23,6 @@ kongkeat-story
 # keeps "kongkeat"/"kongkeat-story" here forever; AF produces for it from
 # .github/workflows/pcsev-af.yml, which does not read this file. The split is enforced by
 # scripts/test_channel_ownership.py + content/OWNERS.json (agent = dharma, genx).
+# 2026-12-03 (K): PCSEV is another agent's channel for good -- "ak ดูแล 2 ช่องพอ".
+# The agent's own counters now read content/OWNERS.json and skip it entirely
+# (counter_ledger.owned_channels), so no rail of ours measures or produces there.

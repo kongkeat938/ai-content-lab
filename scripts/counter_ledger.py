@@ -78,10 +78,26 @@ def measure_one(token: str, end: str) -> dict:
     return {name: int(rows[0][i]) for i, name in enumerate(METRICS)}
 
 
+def owned_channels() -> dict:
+    """Only the channels this agent produces for, read from content/OWNERS.json.
+
+    K, 2026-12-03: PCSEV (ch4) is another agent's work now, so this agent keeps two
+    channels. The token stays in the dict above for the historical ledger, but a counter
+    that keeps climbing for a channel we do not run is quota and attention spent on
+    someone else's job.
+    """
+    try:
+        with open(os.path.join(ROOT, "content", "OWNERS.json"), encoding="utf-8") as fh:
+            agent = json.load(fh).get("agent", {})
+    except (OSError, ValueError):
+        return dict(CHANNELS)
+    return {k: v for k, v in CHANNELS.items() if k in agent} or dict(CHANNELS)
+
+
 def measure(end: str | None = None) -> dict:
     end = end or datetime.now(timezone.utc).date().isoformat()
     out = {}
-    for name, env in CHANNELS.items():
+    for name, env in owned_channels().items():
         try:
             out[name] = measure_one(access_token(env), end)
         except Exception as exc:  # noqa: BLE001 - one channel down must not stop the rest
