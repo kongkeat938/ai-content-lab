@@ -2,26 +2,6 @@
   "history": [
     {
       "allowed": true,
-      "verdict": "bad",
-      "last_shape": null,
-      "last_video_id": "1m8S0tEsy4E",
-      "reason": "last post 82 views in 41.8h (2.0/h vs channel top-quarter 2.1/h), likes 1 comments 0 (12.2/1k) -> bad",
-      "hours_since_last": 41.79,
-      "stall": {
-        "stalled": false,
-        "flat": 0
-      },
-      "views": 82,
-      "likes": 1,
-      "comments": 0,
-      "engagement_per_1k": 12.2,
-      "per_hour": 1.96,
-      "baseline_per_hour": 2.12,
-      "baseline_clips": 49,
-      "at": "2026-11-23T09:18:01+00:00"
-    },
-    {
-      "allowed": true,
       "verdict": "good",
       "last_shape": null,
       "last_video_id": "STfed3Kb4Z8",
@@ -999,6 +979,26 @@
       "baseline_per_hour": 1.97,
       "baseline_clips": 49,
       "at": "2026-12-03T22:53:39+00:00"
+    },
+    {
+      "allowed": true,
+      "verdict": "good",
+      "last_shape": null,
+      "last_video_id": "sb1RHSP7_3M",
+      "reason": "last post 32 views in 11.0h (2.9/h vs channel top-quarter 2.0/h), likes 0 comments 0 (0.0/1k) -> good",
+      "hours_since_last": 11.05,
+      "stall": {
+        "stalled": false,
+        "flat": 3
+      },
+      "views": 32,
+      "likes": 0,
+      "comments": 0,
+      "engagement_per_1k": 0.0,
+      "per_hour": 2.9,
+      "baseline_per_hour": 1.97,
+      "baseline_clips": 49,
+      "at": "2026-12-03T22:56:38+00:00"
     }
   ],
   "latest": {
@@ -1007,7 +1007,7 @@
     "last_shape": null,
     "last_video_id": "sb1RHSP7_3M",
     "reason": "last post 32 views in 11.0h (2.9/h vs channel top-quarter 2.0/h), likes 0 comments 0 (0.0/1k) -> good",
-    "hours_since_last": 11.0,
+    "hours_since_last": 11.05,
     "stall": {
       "stalled": false,
       "flat": 3
@@ -1016,9 +1016,9 @@
     "likes": 0,
     "comments": 0,
     "engagement_per_1k": 0.0,
-    "per_hour": 2.91,
+    "per_hour": 2.9,
     "baseline_per_hour": 1.97,
     "baseline_clips": 49,
-    "at": "2026-12-03T22:53:39+00:00"
+    "at": "2026-12-03T22:56:38+00:00"
   }
 }
