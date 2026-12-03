@@ -14,6 +14,9 @@
 | ช่องที่ระบบเงียบ/สัปดาห์ | 83.6 ชม. (แก้แล้วด้วย heartbeat) | <10 ชม. |
 
 ## งานที่ค้างอยู่ (เรียงตามลำดับ)
+0. **rebuild `night_auto_202647_r22` (dharma)** — release asset ที่ manifest ชี้
+   (`night-aa56c8c18c4f-a74f6e/video.mp4`) ตอบ 404 และ release ไม่มีอยู่แล้ว
+   → publish-batch จะไม่ crash อีก (mark `missing_source`) แต่คลิปนี้จะไม่ขึ้นจนกว่าจะสร้างใหม่
 1. **คัดลอกการเปิดของ DPQmtBTmCQQ (47.6%)** ไป 3 long-form ถัดไป แล้ววัดว่า ≥35% ไหม
 2. genx publish คืนนี้ 12:30Z (19:30 ไทย) — ต้องเห็นว่าขึ้นจริง
 3. Shorts 3 รอบ/วัน — เช็คว่าวิ่งครบ (heartbeat เฝ้าอยู่)
