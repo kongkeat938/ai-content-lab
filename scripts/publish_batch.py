@@ -286,8 +286,16 @@ def main() -> int:
         save(man, args.manifest)
         return 0
 
+    # A terminal state means someone already decided this entry is not publishable as
+    # it stands. Retrying it every run is what turned one missing file into a rail that
+    # failed every three hours (2026-12-03: an entry marked "abandoned" still carried a
+    # release URL for a 120-minute build that had been cancelled at the job wall, so
+    # every run downloaded a 404 and died).
+    TERMINAL = ("blocked", "abandoned", "retired", "missing_source")
     todo = [v for v in vids if not v.get("video_id") and _due(v)
-            and v.get("state") != "blocked"]
+            and v.get("state") not in TERMINAL]
+    needs_rebuild = [v for v in vids if not v.get("video_id")
+                     and v.get("state") in ("abandoned", "missing_source")]
     held = [v for v in vids if not v.get("video_id") and not _due(v)
             and v.get("state") != "blocked"]
     blocked = [v for v in vids if not v.get("video_id") and v.get("state") == "blocked"]
@@ -297,6 +305,8 @@ def main() -> int:
     for v in blocked:
         why = "; ".join((v.get("qa") or {}).get("reasons") or ["QA veto"])
         print(f"  {v['key']}: BLOCKED by QA — {why}")
+    for v in needs_rebuild:
+        print(f"  {v['key']}: {v['state'].upper()} — needs a rebuild, not a retry")
     for v in held:
         print(f"  {v['key']}: held until {v.get('not_before')} — cadence, not a block")
     for v in done:
