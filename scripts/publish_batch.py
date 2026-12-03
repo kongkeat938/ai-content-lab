@@ -27,6 +27,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -401,12 +402,27 @@ def main() -> int:
             print(f"downloading {v['video_url']} -> {local}")
             req = urllib.request.Request(v["video_url"],
                                          headers={"User-Agent": "content-lab-publish/1.0"})
-            with urllib.request.urlopen(req, timeout=1800) as src, open(local, "wb") as out:
-                while True:
-                    chunk = src.read(1 << 18)
-                    if not chunk:
-                        break
-                    out.write(chunk)
+            try:
+                with urllib.request.urlopen(req, timeout=1800) as src, open(local, "wb") as out:
+                    while True:
+                        chunk = src.read(1 << 18)
+                        if not chunk:
+                            break
+                        out.write(chunk)
+            except urllib.error.HTTPError as exc:
+                # A dead artifact URL must not kill the whole batch: the other entries
+                # are still publishable, and an entry whose source is gone needs a
+                # rebuild, not a retry. 2026-12-03: a 404 here failed the entire dharma
+                # job while genx published fine, and nothing surfaced the missing file.
+                if os.path.exists(local) and os.path.getsize(local) == 0:
+                    os.unlink(local)
+                v["state"] = "missing_source"
+                v["missing_since"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+                save(man, args.manifest)
+                print(f"  SOURCE GONE: {key} — {v['video_url']} answered {exc.code}; "
+                      f"marked missing_source, needs a rebuild", file=sys.stderr)
+                rc = 1
+                continue
         privacy = args.privacy or v.get("privacy", "public")
         body = {
             "snippet": {

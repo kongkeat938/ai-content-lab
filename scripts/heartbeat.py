@@ -30,6 +30,7 @@ TOKEN = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
 RAILS = [
     ("publish-shorts.yml", 9, "the Shorts upload"),
     ("publish-batch.yml", 4, "the long-form upload"),
+    ("motion-rail.yml", 26, "the story motion"),
     ("genx-longform.yml", 26, "the genx build"),
     ("night-compilation.yml", 26, "the dharma build"),
     ("watch-hours.yml", 26, "the only measurement of YPP progress"),
@@ -46,10 +47,25 @@ def _api(path: str) -> dict:
     return json.load(urllib.request.urlopen(req, timeout=30))
 
 
-def last_run(workflow: str) -> dict | None:
-    d = _api(f"/actions/workflows/{workflow}/runs?per_page=1")
+def last_run(workflow: str, n: int = 10) -> dict | None:
+    d = _api(f"/actions/workflows/{workflow}/runs?per_page={n}")
     runs = d.get("workflow_runs") or []
     return runs[0] if runs else None
+
+
+def last_success(workflow: str, n: int = 10) -> dict | None:
+    """The newest run that actually succeeded.
+
+    A rail that runs on time and fails every time is not awake -- it is a rail whose
+    last good run is getting older while the schedule looks healthy. Measured
+    2026-12-03: publish-batch and motion-rail both failed, and a liveness-only check
+    called them "ok".
+    """
+    d = _api(f"/actions/workflows/{workflow}/runs?per_page={n}")
+    for r in d.get("workflow_runs") or []:
+        if r.get("conclusion") == "success":
+            return r
+    return None
 
 
 def hours_since(iso: str) -> float:
@@ -92,15 +108,26 @@ def main() -> int:
             dead.append(wf)
             continue
         h = hours_since(r["created_at"])
-        overdue = h > limit
+        ok_run = last_success(wf)
+        h_ok = hours_since(ok_run["created_at"]) if ok_run else None
+        overdue = (h_ok if h_ok is not None else h) > limit
         state = "overdue" if overdue else "ok"
         # A run that is still queued or in progress counts as awake.
         if r.get("status") in ("queued", "in_progress", "waiting"):
             state, overdue = "running", False
-        rows.append({"workflow": wf, "hours_silent": round(h, 1), "limit": limit,
-                     "state": state, "why": why})
-        print(f"{state:8} {wf:26} silent {h:5.1f}h (limit {limit}h)  -- {why}")
-        if overdue:
+        # Running on time but failing is its own state: a retry will not fix a gate,
+        # so it is reported loudly without being re-dispatched in a loop.
+        elif r.get("conclusion") == "failure" and not overdue:
+            state = "failing"
+        rows.append({"workflow": wf, "hours_silent": round(h, 1),
+                     "hours_since_success": None if h_ok is None else round(h_ok, 1),
+                     "limit": limit, "state": state, "why": why})
+        print(f"{state:8} {wf:26} last run {h:5.1f}h  last success "
+              f"{'never' if h_ok is None else f'{h_ok:5.1f}h'} (limit {limit}h)  -- {why}")
+        if state == "failing":
+            print(f"         {wf} ran and FAILED -- needs a fix, not a retry")
+            dead.append(wf)
+        elif overdue:
             dead.append(wf)
             if a.dispatch and dispatch(wf):
                 rows[-1]["state"] = "woke"
