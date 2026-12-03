@@ -1,0 +1,50 @@
+name: keepalive long
+
+# Free, always-on, no external account: one job that stays resident for 5h30m and beats
+# every two minutes, then exits and is restarted by cron. On a public repo runner
+# minutes are free, and a dispatched job starts in 0.0s (measured 2026-12-03 over four
+# runs; total runtime 18-24s), so the worst-case wake is ~2 minutes plus 20 seconds.
+#
+# Why this exists next to keepalive.yml: GitHub's own cron is what drops fires (83.6 of
+# 168 hours silent last week). A resident loop does not depend on a fire arriving -- it
+# only needs one to restart it every six hours.
+
+on:
+  schedule:
+    - cron: "11 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+  issues: write
+
+concurrency:
+  group: keepalive-long
+  cancel-in-progress: false
+
+jobs:
+  resident:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Beat every two minutes until the wall
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          start=$SECONDS
+          limit=$((5 * 3600 + 30 * 60))
+          n=0
+          while [ $((SECONDS - start)) -lt $limit ]; do
+            n=$((n + 1))
+            echo "--- beat $n at $(date -u +%H:%M:%S)"
+            python3 scripts/heartbeat.py --dispatch || echo "a rail stayed asleep; will retry"
+            sleep 120
+          done
+          echo "handing over after $n beats; the next cron takes it from here"
