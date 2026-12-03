@@ -46,7 +46,17 @@ def _norm(text: str) -> str:
     return re.sub(r"\s+", "", str(text or "")).lower()
 
 
-def pick_due(stories: list[str], manifest: dict, live_titles: tuple[str, ...] = ()) -> list[str]:
+def _channel_of(story: dict) -> str | None:
+    """The channel a story's genre belongs to, or None when the genre is unknown."""
+    try:
+        import publish_motion
+        return publish_motion.GENRE_CHANNEL.get(story.get("genre"))
+    except Exception:
+        return None
+
+
+def pick_due(stories: list[str], manifest: dict, live_titles: tuple[str, ...] = (),
+             channel: str | None = None) -> list[str]:
     """The stories neither the manifest nor the live channel already holds.
 
     The manifest alone is not enough: measured 2026-12-01 it ended at 2026-11-26
@@ -65,9 +75,16 @@ def pick_due(stories: list[str], manifest: dict, live_titles: tuple[str, ...] = 
             continue
         try:
             with open(path, encoding="utf-8") as fh:
-                hook = _norm(json.load(fh).get("hook", ""))
+                story = json.load(fh)
         except (OSError, ValueError):
             continue
+        # A story's genre names the channel it was written for, and publish_motion
+        # refuses the mismatch by exiting on it -- so without this filter the rail
+        # picked a genx story for dharma, took the refusal as an error, and failed
+        # every run (measured 2026-12-03: three failures in a row, all story 03).
+        if channel and _channel_of(story) not in (None, channel):
+            continue
+        hook = _norm(story.get("hook", ""))
         if len(hook) >= MIN_HOOK and any(hook in t for t in titles):
             continue
         out.append(path)
@@ -131,7 +148,7 @@ def main() -> int:
         print(f"BLIND: cannot read the channel's own titles ({type(exc).__name__}: "
               f"{str(exc)[:90]}) -- holding every story", file=sys.stderr)
         return 2
-    due = pick_due(stories, manifest, titles)
+    due = pick_due(stories, manifest, titles, channel=getattr(a, "channel", None))
     print(f"{args.channel}: {len(stories)} stories on disk, {len(titles)} titles live, "
           f"{len(due)} not on the channel")
     if not due:

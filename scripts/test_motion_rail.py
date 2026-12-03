@@ -81,6 +81,23 @@ def main() -> int:
     check("a refusal is not read as live by the URL in the story",
           M.classify("story https://example.com\nspacing the posts out") == "refused")
 
+    # 2026-12-03: the rail picked content/motion/03.json (genre genx) for dharma,
+    # publish_motion exited on the mismatch, and the rail failed three runs in a row.
+    import json
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        paths = []
+        for name, genre in (("mine", "dharma"), ("theirs", "genx")):
+            path = os.path.join(tmp, f"{name}.json")
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump({"genre": genre, "hook": "hook " + name}, fh)
+            paths.append(path)
+        due = M.pick_due(sorted(paths), {}, (), channel="dharma")
+        check("a story written for another channel is not picked",
+              [os.path.basename(p) for p in due] == ["mine.json"], str(due))
+        check("the same list without a channel still holds both",
+              len(M.pick_due(sorted(paths), {}, ())) == 2)
+
     bad = CHECKS.count(False)
     print(f"\n{len(CHECKS) - bad}/{len(CHECKS)} checks passed")
     return 1 if bad else 0
