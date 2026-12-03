@@ -1242,6 +1242,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "186": {
+      "video_id": "Jty-psKWCeM",
+      "url": "https://youtu.be/Jty-psKWCeM",
+      "title": "คืนนี้ลองพลิกฝ่ามือขึ้นแล้ววางความว้าวุ่น #Shorts",
+      "posted_at": "2026-12-03T02:02:43+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/186/thumb_186.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
