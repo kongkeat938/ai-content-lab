@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Upload one finished file to PCSEV, and refuse if it is not the file K's rules allow.
+
+The token belongs to a channel, so the channel id is checked before anything is sent: a token for
+one channel must never be able to publish to another (same rule as `channels.json`).
+
+    YT_CLIENT_ID=... YT_CLIENT_SECRET=... YT_CH4_REFRESH_TOKEN=... \
+    python3 scripts/af_upload.py --file out/short.mp4 --title "ทำไม..." --privacy public
+
+K (2026-11-23): 4K only. A Short is 2160x3840; anything smaller is refused before the upload call,
+not discovered by the viewer afterwards.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
+          "https://www.googleapis.com/auth/youtube.readonly"]
+FOUR_K = {"short": (2160, 3840), "long": (3840, 2160)}
+
+
+def probe(path: str) -> tuple[int, int, float]:
+    exe = shutil.which("ffprobe")
+    if not exe:
+        raise SystemExit("2: no ffprobe on PATH")
+    r = subprocess.run([exe, "-v", "error", "-select_streams", "v:0",
+                        "-show_entries", "stream=width,height:format=duration",
+                        "-of", "json", path], capture_output=True, text=True)
+    if r.returncode != 0:
+        raise SystemExit(f"2: ffprobe failed on {path}: {r.stderr[-300:]}")
+    d = json.loads(r.stdout)
+    s = d["streams"][0]
+    return int(s["width"]), int(s["height"]), float(d["format"]["duration"])
+
+
+def main(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--file", required=True)
+    ap.add_argument("--title", required=True)
+    ap.add_argument("--description", default="")
+    ap.add_argument("--tags", default="เกร็ดความรู้,วิทยาศาสตร์,ทำไม,ความรู้รอบตัว")
+    ap.add_argument("--privacy", default="public", choices=["public", "unlisted", "private"])
+    ap.add_argument("--kind", default="short", choices=["short", "long"])
+    ap.add_argument("--expect-channel", default="UC7gCIu4G_7QCEJ8hJ-34zoQ")
+    ap.add_argument("--record", default="", help="append the result to this JSON file")
+    ap.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args(argv)
+
+    if not os.path.exists(a.file):
+        raise SystemExit(f"2: no such file {a.file}")
+    w, h, dur = probe(a.file)
+    want = FOUR_K[a.kind]
+    if (w, h) != want:
+        raise SystemExit(f"2: {w}x{h} is not {want[0]}x{want[1]} — K's rule is 4K only")
+    print(f"file ok: {w}x{h}, {dur:.1f}s, {os.path.getsize(a.file) / 1e6:.1f} MB")
+    if dur > 180 and a.kind == "short":
+        raise SystemExit(f"2: {dur:.0f}s is longer than a Short may be (180s)")
+
+    if a.dry_run:
+        print(f"would upload to {a.expect_channel}: {a.title} [{a.privacy}]")
+        return 0
+
+    from google.oauth2.credentials import Credentials
+    from googleapiclient.discovery import build
+    from googleapiclient.errors import HttpError
+    from googleapiclient.http import MediaFileUpload
+
+    creds = Credentials(
+        None,
+        refresh_token=os.environ["YT_CH4_REFRESH_TOKEN"],
+        token_uri="https://oauth2.googleapis.com/token",
+        client_id=os.environ["YT_CLIENT_ID"],
+        client_secret=os.environ["YT_CLIENT_SECRET"],
+        scopes=SCOPES)
+    yt = build("youtube", "v3", credentials=creds, cache_discovery=False)
+
+    mine = yt.channels().list(part="id,snippet", mine=True).execute()
+    items = mine.get("items") or []
+    if not items:
+        raise SystemExit("2: the token owns no channel")
+    got = items[0]["id"]
+    if got != a.expect_channel:
+        raise SystemExit(f"2: token belongs to {got}, not {a.expect_channel} — refusing to publish")
+
+    body = {
+        "snippet": {"title": a.title[:100], "description": a.description[:4900],
+                    "tags": [t.strip() for t in a.tags.split(",") if t.strip()],
+                    "categoryId": "27", "defaultLanguage": "th", "defaultAudioLanguage": "th"},
+        "status": {"privacyStatus": a.privacy, "selfDeclaredMadeForKids": False},
+    }
+    media = MediaFileUpload(a.file, chunksize=8 * 1024 * 1024, resumable=True, mimetype="video/mp4")
+    req = yt.videos().insert(part="snippet,status", body=body, media_body=media,
+                             notifySubscribers=True)
+    print(f"uploading to {got} ({items[0]['snippet']['title']}) ...")
+    resp = None
+    while resp is None:
+        status, resp = req.next_chunk()
+        if status:
+            print(f"  {int(status.progress() * 100)}%")
+    vid = resp["id"]
+    result = {"video_id": vid, "url": f"https://youtube.com/shorts/{vid}",
+              "privacy": a.privacy, "title": a.title, "file": a.file}
+    print(json.dumps(result, ensure_ascii=False))
+    if a.record:
+        from datetime import datetime, timezone
+
+        os.makedirs(os.path.dirname(a.record) or ".", exist_ok=True)
+        d = json.load(open(a.record)) if os.path.exists(a.record) else {"uploads": []}
+        d["uploads"].append({**result, "at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
+        json.dump(d, open(a.record, "w"), ensure_ascii=False, indent=1)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

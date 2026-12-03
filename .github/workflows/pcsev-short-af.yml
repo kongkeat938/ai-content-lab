@@ -1,0 +1,71 @@
+name: pcsev-short-af
+
+# AF builds the file itself (scripts/af_short_build.py: drawn pictures, gTTS voice, sine bed) and
+# judges it with the media audit before it is allowed near the channel. This rail only carries it
+# to PCSEV, because the upload token lives here and nowhere else.
+#
+# The file must already be in the repo: a build on the runner would hide which file was published.
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: "path of the finished clip in the repo"
+        default: "content/af_shorts/af_sunset_short.mp4"
+      title:
+        description: "video title"
+        default: "ทำไมท้องฟ้าสีส้มตอนพระอาทิตย์ตก"
+      description:
+        description: "video description"
+        default: "เกร็ดความรู้รอบตัว: เหตุใดท้องฟ้าจึงเป็นสีส้มตอนพระอาทิตย์ตก — ปรากฏการณ์กระเจิงของแสง (Rayleigh scattering) อธิบายด้วยภาษาไทยง่าย ๆ ใน 1 นาที"
+      privacy:
+        description: "public | unlisted | private"
+        default: "public"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pcsev-short-af
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FILE: ${{ inputs.file }}
+      TITLE: ${{ inputs.title }}
+      DESC: ${{ inputs.description }}
+      PRIVACY: ${{ inputs.privacy }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg + upload deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install --quiet google-api-python-client google-auth
+
+      - name: Check the file is 4K before anything leaves the runner
+        run: python3 scripts/af_upload.py --file "$FILE" --title "$TITLE" --dry-run
+
+      - name: Upload to PCSEV
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 scripts/af_upload.py --file "$FILE" --title "$TITLE" \
+            --description "$DESC" --privacy "$PRIVACY" \
+            --record content/af_shorts/uploaded.json | tee /tmp/upload.json
+          VID=$(python3 -c "import json;print(json.load(open('/tmp/upload.json'))['video_id'])")
+          echo "video: https://youtube.com/shorts/$VID" >> "$GITHUB_STEP_SUMMARY"
+          git add content/af_shorts/uploaded.json
+          git -c user.name=openhands -c user.email=openhands@all-hands.dev \
+            commit -m "pcsev: record short $VID" || true
+          bash scripts/git_push_retry.sh || true

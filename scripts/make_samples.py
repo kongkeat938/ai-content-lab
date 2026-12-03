@@ -249,6 +249,29 @@ def measure(path: str) -> dict:
             "size": int(d["format"]["size"])}
 
 
+def brightness_points(path: str, points: int = 5) -> list[float]:
+    """Mean luma at five places in the clip, 0-255.
+
+    The gate used to check size, length and loudness only, so a completely black render passed:
+    sample_still_30s.mp4 shipped at 0/255 and this file called it OK. A midpoint sample cannot
+    tell a dark design from a black hole, hence five points."""
+    import io
+
+    from PIL import Image
+
+    dur = measure(path)["duration"] or 0
+    out: list[float] = []
+    for frac in (0.1, 0.3, 0.5, 0.7, 0.9):
+        r = subprocess.run([ffmpeg(), "-v", "error", "-ss", f"{dur * frac:.2f}", "-i", path,
+                            "-frames:v", "1", "-f", "image2pipe", "-vcodec", "png", "-"],
+                           capture_output=True, stdin=subprocess.DEVNULL)
+        if r.returncode != 0 or not r.stdout:
+            continue
+        px = Image.open(io.BytesIO(r.stdout)).convert("L").resize((64, 114)).tobytes()
+        out.append(sum(px) / len(px))
+    return out
+
+
 def verify(paths: list[str]) -> int:
     bad = 0
     for p in paths:
@@ -268,6 +291,16 @@ def verify(paths: list[str]) -> int:
             problems.append("loudness not measurable")
         elif not -17 <= m["lufs"] <= -13:
             problems.append(f"{m['lufs']:.1f} LUFS outside -17..-13")
+        points = brightness_points(p)
+        if not points:
+            problems.append("picture could not be sampled")
+        else:
+            mean = sum(points) / len(points)
+            lit = sum(1 for v in points if v >= 5)
+            # a scene fade darkens one point; two or more means the picture is gone
+            if mean < 20 or lit < len(points) - 1:
+                problems.append(f"picture too dark (mean {mean:.0f}/255, "
+                                f"{lit}/{len(points)} points lit)")
         status = "OK  " if not problems else "FAIL"
         print(f"{status} {os.path.basename(p)} {m['width']}x{m['height']} "
               f"{m['duration']:.1f}s {m['lufs'] if m['lufs'] is not None else '-'} LUFS "

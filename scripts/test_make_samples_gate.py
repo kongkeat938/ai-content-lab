@@ -44,6 +44,18 @@ def main() -> int:
     check("the measurement says why", (m["width"], m["height"]) == (720, 1280) and not m["has_audio"],
           f"{m['width']}x{m['height']} audio={m['has_audio']}")
 
+    print("a black file")
+    black = os.path.join(tmp, "black.mp4")
+    subprocess.run([ms.ffmpeg(), "-y", "-v", "error", "-f", "lavfi", "-i",
+                    f"color=c=black:s={ms.W}x{ms.H}:d=20", "-f", "lavfi", "-i",
+                    "anullsrc=r=48000:cl=stereo", "-shortest",
+                    "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:v", "libx264",
+                    "-pix_fmt", "yuv420p", "-c:a", "aac", black],
+                   check=True, stdin=subprocess.DEVNULL)
+    check("right size, right length, right loudness, but black is refused",
+          ms.verify([black]) == 1)
+    check("the dark picture is the reason", min(ms.brightness_points(black) or [255]) < 5)
+
     print("the published samples")
     media = os.path.join(ROOT, "docs", "portfolio", "media")
     names = ["sample_product_45s.mp4", "sample_promo_20s.mp4", "sample_still_30s.mp4"]
