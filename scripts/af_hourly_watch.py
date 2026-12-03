@@ -13,8 +13,10 @@ from __future__ import annotations
 
 import json
 import os
+import random
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -27,9 +29,20 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
 NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
 
 
-def fetch(url: str) -> str:
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "th,en"})
-    return urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
+def fetch(url: str, attempts: int = 3) -> str:
+    """YouTube answers 429 when a runner IP is hot. Back off with jitter instead of dying on the
+    first refusal: a rate limit is not a broken rail, and the previous code turned it into one."""
+    last: Exception | None = None
+    for i in range(attempts):
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "th,en"})
+        try:
+            return urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as exc:
+            last = exc
+            if exc.code != 429:
+                raise
+            time.sleep(5 * (i + 1) + random.uniform(0, 3))
+    raise last  # type: ignore[misc]
 
 
 def channel_videos() -> list[str]:
