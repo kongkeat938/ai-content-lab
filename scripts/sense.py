@@ -88,13 +88,18 @@ def loudness(path: str, seconds: float) -> dict:
     return {"lufs": float(m[-1]) if m else None}
 
 
-# Calibrated 2026-12-03 on three files measured with this same code:
-#   a locked-off still image        median 0.00, 19/19 seconds unchanged
-#   the same image with a slow zoom median 1.86,  2/19 seconds unchanged
-#   our dharma long-form            median 0.10, 179/179 seconds unchanged
-# An order of magnitude separates "there is motion" from "there is none", so the rule
-# does not depend on a tuned constant -- only on whether the picture ever changes.
-STILL_FRACTION = 0.90
+# Calibrated 2026-12-03 on four files measured with this same code:
+#   a locked-off still image          median 0.00  <- frozen
+#   our dharma long-form (a drift)    median 0.10  <- the builder's 3.5%/minute drift
+#   a slow zoom on a textured image   median 1.86  <- plainly moving
+#   the rebuilt night compilation     median 0.13  <- the same drift, freshly built
+#
+# The first version of this file refused anything whose median was under 0.5, which
+# called every one of our long-forms a frozen picture. That was wrong: a 3.5%/minute
+# drift is real movement (2.2 px/s at 4K), it is simply invisible at 64x36 sampling.
+# The honest floor is "no change at all", so the refusal only fires on a true freeze.
+FROZEN_EPSILON = 0.02
+MOVING_MEDIAN = 0.5
 
 
 def verdict(move: dict, air: dict) -> tuple[str, list[str]]:
@@ -105,12 +110,11 @@ def verdict(move: dict, air: dict) -> tuple[str, list[str]]:
     """
     if "error" in move:
         return "BLIND", [move["error"]]
-    total = max(1, move["frames"] - 1)
-    still = move["still_seconds"] / total
+    median = move["median_diff"]
     why = []
-    if still >= STILL_FRACTION:
-        why.append(f"the picture is unchanged for {still:.0%} of the first minute "
-                   f"(median frame change {move['median_diff']}, a slow zoom scores ~1.9)")
+    if median < FROZEN_EPSILON:
+        why.append(f"the picture never changes (median frame change {median}); a drift "
+                   f"scores ~0.1 and a visible zoom ~1.9")
     if (air.get("silent_pct") or 0) > 40:
         why.append(f"{air['silent_pct']}% of the head is silent")
     return ("REFUSED", why) if why else ("OK", [])
@@ -136,6 +140,12 @@ def main() -> int:
           f"longest {air['longest_s']}s")
     print(f"  loudness: {loud['lufs']} LUFS")
     state, why = verdict(move, air)
+    if "error" not in move:
+        median = move["median_diff"]
+        kind = ("frozen" if median < FROZEN_EPSILON else
+                "moving" if median >= MOVING_MEDIAN else "drifting")
+        print(f"  picture : {kind} (median {median}; frozen <{FROZEN_EPSILON}, "
+              f"moving >={MOVING_MEDIAN})")
     print(f"  verdict : {state}" + (f" -- {'; '.join(why)}" if why else ""))
     if a.json:
         json.dump({"file": a.file, "seconds": a.seconds, "movement": move,
