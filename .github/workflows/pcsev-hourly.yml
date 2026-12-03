@@ -1,0 +1,30 @@
+name: pcsev-hourly
+
+# One line per video per hour. The RSS lags and Analytics needs a key, so the watch page is the
+# source. A flat line inside a few hours is the signal; a week of guessing is not.
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pcsev-hourly
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read view counts
+        run: python3 scripts/af_hourly_watch.py
+      - name: Commit the new lines
+        run: |
+          git add content/af_shorts/hourly.jsonl
+          git -c user.name=openhands -c user.email=openhands@all-hands.dev \
+            commit -m "hourly: $(date -u +%FT%TZ) [skip ci]" || echo "nothing new"
+          bash scripts/git_push_retry.sh || true
