@@ -100,6 +100,10 @@ All rails are GitHub Actions only (the pod is recycled when idle). Kill switch =
 ## 3) Where the truth lives (do not duplicate these)
 
 - Goal + rules: `docs/GOAL.md`, `AGENTS.md` (root only), `docs/DECISION-*.md`.
+- The hourly wake: `scripts/brain_wake.py` (snapshot: rails_asleep / orphaned_clips / heartbeat_error)
+  over `scripts/heartbeat.py` (per-rail cadence). Blind is not green: a heartbeat that exits 2
+  (no GITHUB_TOKEN) and a stale `/tmp` report both make the wake **refuse**, never say ALL GREEN.
+  Guard `test_brain_wake.py`.
 - Money math + the four income paths ranked: `docs/DECISION-2026-11-27-money-math.md`
   (live subs/views per channel, distance to YPP, why the bottleneck is sending the offer).
 - The one sales step left: `docs/FASTWORK-LISTING-2026-11-27.md` — paste-ready gig fields, prices

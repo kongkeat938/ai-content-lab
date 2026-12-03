@@ -42,11 +42,20 @@ API = os.environ.get("OPENHANDS_BASE_URL", "https://app.all-hands.dev")
 def heartbeat_state() -> dict:
     """What heartbeat already knows, without re-deriving it."""
     out = os.path.join("/tmp", "brain_wake_hb.json")
-    subprocess.run([sys.executable, os.path.join(HERE, "heartbeat.py"), "--json", out],
-                   capture_output=True, text=True, stdin=subprocess.DEVNULL, cwd=ROOT)
+    try:
+        os.remove(out)
+    except OSError:
+        pass
+    proc = subprocess.run([sys.executable, os.path.join(HERE, "heartbeat.py"), "--json", out],
+                          capture_output=True, text=True, stdin=subprocess.DEVNULL, cwd=ROOT)
     try:
         return json.load(open(out, encoding="utf-8"))
     except (OSError, ValueError):
+        if proc.returncode == 2:
+            said = (proc.stdout or proc.stderr or "").strip().splitlines()
+            return {"error": "BLIND: heartbeat cannot measure (%s) -- we are blind, not the pipeline; "
+                             "re-run with GITHUB_TOKEN set in the command"
+                             % (said[-1] if said else "exit 2")}
         return {"error": "heartbeat produced no report -- treat the pipeline as blind"}
 
 
