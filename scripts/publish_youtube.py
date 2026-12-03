@@ -170,6 +170,7 @@ def freshness(channel: str, video: str, narration: str | None, sid: str,
     import upload_gate
     ledger = ledger_path or os.path.join(ROOT, "content", f"script_ledger_{channel}.json")
     reasons = upload_gate.resolution_problems(video, "long")
+    reasons += upload_gate.review_problems(video)
     if narration:
         reasons += upload_gate.script_problems(narration, upload_gate.published_texts(ledger))
     elif upload_gate.published_texts(ledger):

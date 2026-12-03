@@ -178,12 +178,60 @@ def record_script(path: str, owner: str, text: str) -> list[str]:
     return clashes
 
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+REVIEW_DIR = os.path.join(ROOT, "content", "reviews")
+REVIEW_MAX_AGE_HOURS = 48
+
+
+def review_problems(video: str, reviews_dir: str | None = None,
+                    max_age_hours: float = REVIEW_MAX_AGE_HOURS) -> list[str]:
+    """K, 2026-12-03: a clip is watched and heard before it may be uploaded.
+
+    watch_listen.py writes content/reviews/<md5>.json. The gate refuses when that file is
+    missing, is about a different file, is older than the window, or says anything other
+    than PASS -- so a stale or borrowed verdict cannot authorise an upload.
+    """
+    if not os.path.exists(video):
+        return [f"no file to review at {video}"]
+    digest = md5_of(video)
+    path = os.path.join(reviews_dir or REVIEW_DIR, digest + ".json")
+    if not os.path.exists(path):
+        return [f"nobody watched this clip: no review for {os.path.basename(video)} "
+                f"({digest[:8]}); run scripts/watch_listen.py --video <file> --record"]
+    try:
+        data = json.load(open(path, encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return [f"the review for {digest[:8]} cannot be read ({exc}) -- blind, not clean"]
+    reasons = []
+    if data.get("md5") != digest:
+        reasons.append(f"the review at {digest[:8]} is about a different file")
+    if data.get("verdict") != "PASS":
+        reasons.append(f"the reviewer did not pass this clip: {data.get('verdict')} "
+                       f"({'; '.join(data.get('refusals') or [])[:200]})")
+    when = data.get("recorded_at")
+    if not when:
+        reasons.append("the review has no timestamp -- cannot tell how old it is")
+    else:
+        from datetime import datetime, timezone
+        try:
+            age = (datetime.now(timezone.utc)
+                   - datetime.fromisoformat(when)).total_seconds() / 3600
+            if age > max_age_hours:
+                reasons.append(f"the review is {age:.1f}h old (limit {max_age_hours:.0f}h); "
+                               f"the file may have changed since it was watched")
+        except ValueError:
+            reasons.append(f"the review timestamp {when!r} cannot be read")
+    return reasons
+
+
 def check(kind: str, video: str | None = None, *, md5s=(), art_ledger=None, bed=None,
           bed_ledger=None, sid=None, narration=None, published=()) -> tuple[bool, list[str]]:
     """Every rule at once. Empty reason list means the upload may go."""
     reasons: list[str] = []
     if video:
         reasons += resolution_problems(video, kind)
+        reasons += review_problems(video)
     if art_ledger is not None:
         reasons += image_problems(list(md5s), art_ledger, sid)
     if bed_ledger is not None:
