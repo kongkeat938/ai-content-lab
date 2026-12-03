@@ -2,19 +2,6 @@
   "history": [
     {
       "allowed": true,
-      "verdict": "unknown",
-      "last_shape": null,
-      "last_video_id": "cNv8M7x8Rv8",
-      "reason": "the last post is not measurable yet (fresh window / spent quota) -- keeping the current shape",
-      "hours_since_last": 5.89,
-      "stall": {
-        "stalled": false,
-        "flat": 0
-      },
-      "at": "2026-11-20T01:42:13+00:00"
-    },
-    {
-      "allowed": true,
       "verdict": "bad",
       "last_shape": null,
       "last_video_id": "mbXsLVQstxI",
@@ -992,6 +979,26 @@
       "baseline_per_hour": 1.92,
       "baseline_clips": 49,
       "at": "2026-12-03T22:47:54+00:00"
+    },
+    {
+      "allowed": true,
+      "verdict": "good",
+      "last_shape": null,
+      "last_video_id": "KCAgaAl-T_8",
+      "reason": "last post 170 views in 11.8h (14.4/h vs channel top-quarter 1.9/h), likes 5 comments 0 (29.4/1k) -> good",
+      "hours_since_last": 11.78,
+      "stall": {
+        "stalled": false,
+        "flat": 0
+      },
+      "views": 170,
+      "likes": 5,
+      "comments": 0,
+      "engagement_per_1k": 29.4,
+      "per_hour": 14.43,
+      "baseline_per_hour": 1.92,
+      "baseline_clips": 49,
+      "at": "2026-12-03T22:50:27+00:00"
     }
   ],
   "latest": {
@@ -999,19 +1006,19 @@
     "verdict": "good",
     "last_shape": null,
     "last_video_id": "KCAgaAl-T_8",
-    "reason": "last post 174 views in 11.7h (14.8/h vs channel top-quarter 1.9/h), likes 5 comments 0 (28.7/1k) -> good",
-    "hours_since_last": 11.73,
+    "reason": "last post 170 views in 11.8h (14.4/h vs channel top-quarter 1.9/h), likes 5 comments 0 (29.4/1k) -> good",
+    "hours_since_last": 11.78,
     "stall": {
       "stalled": false,
       "flat": 0
     },
-    "views": 174,
+    "views": 170,
     "likes": 5,
     "comments": 0,
-    "engagement_per_1k": 28.7,
-    "per_hour": 14.83,
+    "engagement_per_1k": 29.4,
+    "per_hour": 14.43,
     "baseline_per_hour": 1.92,
     "baseline_clips": 49,
-    "at": "2026-12-03T22:47:54+00:00"
+    "at": "2026-12-03T22:50:27+00:00"
   }
 }
