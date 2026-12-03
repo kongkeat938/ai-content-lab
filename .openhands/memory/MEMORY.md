@@ -73,6 +73,12 @@
 - **ขายตัดต่อ:** `proposal_draft.py` ไม่มี send path, ราคา `content/packages.json`; **edge-tts
   คำขอถี่ = NoAudioReceived** → 1/คลิป + backoff.
 
+- **Wake 2 ชั้น:** มือ = rails (keepalive-long ต่อคิวตัวเอง, 21 dispatch/12ชม.) · สมอง = `brain-wake.yml`
+  (ทุก ชม. `:07`, `brain_wake.py` วัดก่อนแล้วส่ง snapshot; สะอาด = ALL GREEN แล้วหยุด; ปลุกไม่ได้ = เปิด issue).
+  ต้องมี secret `OPENHANDS_API_KEY`. **เทสต์ที่ไม่เรียก main() = พิสูจน์ไม่ได้ว่าโปรแกรมรันได้**
+  (motion-rail แดงเพราะ NameError ทั้งที่ 18 เคสผ่าน). INC-004/005 = ล้มเหลวแบบไม่มีเสียง →
+  `check_ready_publisher.py`, `check_build_asset.py`.
+
 ## 🗺️ Topic map (read on demand)
 - `topics/*.md` · `docs/DECISION-*`/`PANEL-*`/`HEALTH.md`.
 - **Rails = 10** (ตัด 30 ตัว 11-29: foreman/watchdog/rogue/packaging/ch4); cron ของ rail เองขับ. `STOP` หยุด publisher ด้วย.
