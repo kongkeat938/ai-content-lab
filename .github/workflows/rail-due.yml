@@ -18,6 +18,19 @@ on:
     - cron: "7 * * * *"
     - cron: "27 * * * *"
     - cron: "47 * * * *"
+  # Event-driven, and the only reliable trigger in this repo: `workflow_run` fires
+  # whenever one of these workflows completes, and unlike cron it is not dropped.
+  # Measured 2026-12-03 02:17Z: the daily build's fire produced no run at all, and
+  # rail-due's own scheduled lines (7/27/47) produced none either -- while a run that
+  # finished dispatched it immediately.
+  workflow_run:
+    workflows:
+      - publish-shorts
+      - publish-batch
+      - grow-shorts-pool
+      - night-compilation
+      - genx-longform
+    types: [completed]
   workflow_dispatch:
 
 permissions:

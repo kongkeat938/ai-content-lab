@@ -25,6 +25,8 @@ def read(name: str) -> str:
 def main() -> int:
     bad: list[str] = []
     pub = read("publish-batch.yml")
+    if "workflow_run:" not in read("rail-due.yml"):
+        bad.append("rail-due has no `workflow_run` trigger: it depends on cron, which drops fires")
     if "gh workflow run rail-due.yml" not in pub:
         bad.append("publish-batch.yml never dispatches rail-due -- the chain is broken")
     if not re.search(r"^permissions:\n(?:.*\n)*?\s+actions:\s*write", pub, re.M):
