@@ -98,3 +98,22 @@ jobs:
           gh issue create --title "keepalive: a rail is still asleep" \
             --body "The heartbeat could not wake a rail. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
             --label bug || true
+
+  # The brain rides on the clock that demonstrably fires. Measured 2026-12-03: brain-check's
+  # own cron fired 0 times in 8 hours while this workflow fired on time, so the hourly wake
+  # lives here as a second job instead of a schedule of its own. A fault turns THIS job red
+  # and leaves the beat job green, so waking and reporting stay separate signals.
+  brain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Wake the quiet rails and report what is wrong
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python3 scripts/brain_wake.py --check
