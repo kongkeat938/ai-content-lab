@@ -41,10 +41,13 @@ def check(ok: bool, what: str) -> None:
 
 
 def make_video(path: str, w: int = 3840, h: int = 2160) -> bool:
-    return subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi",
-                           "-i", f"testsrc=size={w}x{h}:rate=5:duration=1",
-                           "-c:v", "libx264", "-pix_fmt", "yuv420p", path],
-                          stdin=subprocess.DEVNULL).returncode == 0
+    try:
+        return subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi",
+                               "-i", f"testsrc=size={w}x{h}:rate=5:duration=1",
+                               "-c:v", "libx264", "-pix_fmt", "yuv420p", path],
+                              stdin=subprocess.DEVNULL).returncode == 0
+    except FileNotFoundError:  # a pod without ffmpeg skips this part, it does not crash
+        return False
 
 
 def main() -> int:

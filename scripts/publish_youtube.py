@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
 import urllib.request
 
@@ -257,6 +258,12 @@ def main() -> int:
         sid = os.path.splitext(os.path.basename(args.spec))[0]
     elif args.narration_file:
         narration = open(args.narration_file, encoding="utf-8").read()
+    # K, 2026-12-03: watch and listen before upload. Done here, not inside freshness(),
+    # so the pure gate stays cheap to call from tests.
+    if video_path and upload_gate.review_problems(video_path):
+        subprocess.run([sys.executable, os.path.join(HERE, "watch_listen.py"),
+                        "--video", video_path, "--expect", (narration or "")[:400], "--record"],
+                       capture_output=True, text=True, stdin=subprocess.DEVNULL)
     gok, greasons = freshness(slug, video_path, narration, sid)
     if not gok:
         print("REFUSED -- K's upload rules:", file=sys.stderr)

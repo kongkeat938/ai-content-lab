@@ -1137,6 +1137,12 @@ def main() -> int:
                          for p in scripts if p["id"] != sid and man["shorts"].get(p["id"], {}).get("video_id")]
             published += [(k, v) for k, v in upload_gate.published_texts(script_ledger)
                           if k != str(sid)]
+            # K, 2026-12-03: watch and listen before upload; a refusal becomes a reason.
+            if upload_gate.review_problems(out):
+                subprocess.run([sys.executable, os.path.join(HERE, "watch_listen.py"),
+                                "--video", out, "--expect", (s.get("hook") or "")[:300],
+                                "--record"],
+                               capture_output=True, text=True, stdin=subprocess.DEVNULL)
             gok, greasons = upload_gate.check(
                 "short", out, md5s=art_md5s,
                 art_ledger=_read_json(art_ledger_path(args.channel)),
