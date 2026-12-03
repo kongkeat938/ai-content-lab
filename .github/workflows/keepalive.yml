@@ -48,6 +48,47 @@ jobs:
               print("STILL ASLEEP:", ", ".join(r["workflow"] for r in stuck))
               raise SystemExit(1)
           PY
+      # This repo's clock is the one that fires (measured 2026-12-03). The brain's own hourly cron
+      # is the one GitHub drops, so the healthy clock here wakes the brain when its heartbeat is old.
+      - name: Wake the brain (cross-repo, needs GITHUB_PAT)
+        continue-on-error: true
+        env:
+          BRAIN_PAT: ${{ secrets.GITHUB_PAT }}
+        run: |
+          if [ -z "$BRAIN_PAT" ]; then
+            echo "::notice title=brain keepalive skipped::no GITHUB_PAT secret in this repo"
+            exit 0
+          fi
+          python3 - <<'PY'
+          import json, os, urllib.request
+          from datetime import datetime, timezone
+          tok = os.environ["BRAIN_PAT"]
+          repo = "farmmer938-lgtm/AX_MASTER_BRAIN"
+
+          def call(path, method="GET", body=None, accept="application/vnd.github+json"):
+              req = urllib.request.Request(
+                  "https://api.github.com" + path,
+                  data=json.dumps(body).encode() if body is not None else None,
+                  method=method,
+                  headers={"Authorization": "Bearer " + tok, "Accept": accept,
+                           "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "brain-keepalive"})
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  return r.status, r.read().decode()
+
+          at = None
+          try:
+              _, raw = call("/repos/%s/contents/AF_ALIVE.json" % repo,
+                            accept="application/vnd.github.raw")
+              at = json.loads(raw)["at"]
+          except Exception as exc:
+              print("brain heartbeat unreadable (%s) - waking it" % exc)
+          age = 1e9 if at is None else (
+              datetime.now(timezone.utc) - datetime.fromisoformat(at)).total_seconds() / 60
+          print("brain heartbeat %.0f min old" % age)
+          if age > 70:
+              print("dispatch:", call("/repos/%s/actions/workflows/alive.yml/dispatches" % repo,
+                                      "POST", {"ref": "main"})[0])
+          PY
       - name: Say so when the beat itself fails
         if: failure()
         env:
