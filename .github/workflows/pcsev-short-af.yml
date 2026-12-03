@@ -63,7 +63,8 @@ jobs:
           python3 scripts/af_upload.py --file "$FILE" --title "$TITLE" \
             --description "$DESC" --privacy "$PRIVACY" \
             --record content/af_shorts/uploaded.json | tee /tmp/upload.json
-          VID=$(python3 -c "import json;print(json.load(open('/tmp/upload.json'))['video_id'])")
+          # the upload prints progress lines too, so the id is on the last line only
+          VID=$(tail -1 /tmp/upload.json | python3 -c "import sys,json;print(json.load(sys.stdin)['video_id'])")
           echo "video: https://youtube.com/shorts/$VID" >> "$GITHUB_STEP_SUMMARY"
           git add content/af_shorts/uploaded.json
           git -c user.name=openhands -c user.email=openhands@all-hands.dev \
