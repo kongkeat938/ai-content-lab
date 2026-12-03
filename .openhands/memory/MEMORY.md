@@ -74,8 +74,9 @@
   คำขอถี่ = NoAudioReceived** → 1/คลิป + backoff.
 
 - **Wake 2 ชั้น:** มือ = rails (keepalive-long ต่อคิวตัวเอง, 21 dispatch/12ชม.) · สมอง = `brain-wake.yml`
-  (ทุก ชม. `:07`, `brain_wake.py` วัดก่อนแล้วส่ง snapshot; สะอาด = ALL GREEN แล้วหยุด; ปลุกไม่ได้ = เปิด issue).
-  ต้องมี secret `OPENHANDS_API_KEY`. **เทสต์ที่ไม่เรียก main() = พิสูจน์ไม่ได้ว่าโปรแกรมรันได้**
+  (OpenHands automation `AK brain-wake (hourly)`, cron `0 * * * *` — **ไม่ต้องมี secret ใน GitHub**;
+  `brain_wake.py --dry-run` วัดก่อน; สะอาด = 2 tool calls แล้วหยุด ≈ $0.0027/ครั้ง).
+  Actions `brain-wake.yml` **ปิดไว้** (ต้องใช้ secret ที่ไม่มี). **เทสต์ที่ไม่เรียก main() = พิสูจน์ไม่ได้ว่าโปรแกรมรันได้**
   (motion-rail แดงเพราะ NameError ทั้งที่ 18 เคสผ่าน). INC-004/005 = ล้มเหลวแบบไม่มีเสียง →
   `check_ready_publisher.py`, `check_build_asset.py`.
 
