@@ -40,6 +40,10 @@ RAILS = [
     # Added 2026-12-03: the hourly view counts were built and then never listed here, so nothing
     # woke them and they sat silent for 3.6 h while every other rail was watched.
     ("pcsev-hourly.yml", 3, "the hourly view counts"),
+    # The ring, added 2026-12-03: the beat itself was dropped for 106 minutes and nothing noticed,
+    # because the only thing that wakes rails was the rail that had stopped. brain-check completes
+    # on every keepalive run and on its own hourly cron, so a stale beat is woken from either side.
+    ("keepalive.yml", 1, "the heartbeat itself"),
 ]
 
 
