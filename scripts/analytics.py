@@ -240,26 +240,38 @@ def main() -> int:
                 rows = analytics(tok, start, end,
                                  "views,estimatedMinutesWatched,averageViewDuration,"
                                  "averageViewPercentage",
-                                 dims="video", sort="-views", max_results=50)
+                                 # Sort by minutes watched, not views: measured
+                                 # 2026-12-03, sorting by views returned fifty
+                                 # Shorts and no long-form at all, so the retention
+                                 # KPI was dark on both main channels.
+                                 dims="video", sort="-estimatedMinutesWatched",
+                                 max_results=200)
             except urllib.error.HTTPError as exc:
                 print(f"  {name}: FAILED {exc.code}")
                 continue
-            longforms = [r for r in rows if r[3] >= 300]   # >= 5 min avg view
-            # Duration from the Analytics API, not the Data API: duration =
-            # averageViewDuration / (averageViewPercentage/100). The Data API is
-            # spent most days here, so a durations() call returns nothing and the
-            # retention number silently reads n/a -- the KPI would be dark.
+            # Long-form is decided by the video's own length, never by how much of it
+            # people watched. Measured 2026-12-03: the filter was `averageViewDuration
+            # >= 300`, so every long-form with a weak opening (the ones we most need to
+            # see) was classified as "not long-form" and dropped -- the retention KPI
+            # printed nothing at all, which reads as "no data" rather than "our videos
+            # are being watched for four minutes".
             try:
-                durs = durations(tok, [r[0] for r in longforms])
-            except urllib.error.HTTPError:
+                durs = durations(tok, [r[0] for r in rows])
+            except urllib.error.HTTPError as exc:
+                print(f"  {name}: BLIND -- durations unavailable ({exc.code}); "
+                      f"cannot tell long-form from Shorts")
                 durs = {}
+            longforms = [r for r in rows if durs.get(r[0], 0) >= 600]
             best = None
             for vid, v, _m, avd, avpct in longforms:
                 d = durs.get(vid, 0)
                 if not d and avd and avpct and avpct > 0:
                     d = avd / (avpct / 100.0)
                 pct = retention_at(tok, cid, vid, 120, d) if d else None
-                tag = f"{pct:5.1f}%" if pct is not None else "  n/a"
+                # YouTube publishes no retention curve until a video has enough
+                # watch data, so "no data yet" and "the query failed" must not look
+                # the same.
+                tag = f"{pct:5.1f}%" if pct is not None else "no data"
                 print(f"  {name:9s} {vid}  views={v:>4.0f}  "
                       f"dur={d/60:>5.1f}m  retention@2min={tag}")
                 # The KPI is the channel's best-viewed long-form: the opening of the
@@ -267,6 +279,9 @@ def main() -> int:
                 # with a working opening is not outvoted by an unseen one.
                 if pct is not None and (best is None or v > best[0]):
                     best = (v, pct, vid)
+            if not best:
+                print(f"  {name:9s} no long-form has a retention curve yet "
+                      f"({len(longforms)} long-form videos seen)")
             if best:
                 out["channels"].setdefault(name, {})["retention_2min"] = round(best[1], 1)
                 out["channels"][name]["retention_2min_video"] = best[2]
