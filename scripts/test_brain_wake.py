@@ -26,6 +26,27 @@ def run_with(rc, writer, text=""):
         subprocess.run = real
 
 
+def test_a_red_latest_run_is_a_fault():
+    """The detector must be able to fail, or it is decoration."""
+    from datetime import datetime, timedelta, timezone
+    import brain_wake as b
+    now = datetime.now(timezone.utc)
+    runs = [
+        {"workflow_id": 1, "name": "publish-batch", "status": "completed", "conclusion": "failure",
+         "created_at": (now - timedelta(minutes=5)).isoformat(), "html_url": "u1"},
+        {"workflow_id": 2, "name": "tests", "status": "completed", "conclusion": "success",
+         "created_at": (now - timedelta(minutes=6)).isoformat(), "html_url": "u2"},
+        # an old red run that was later fixed must not be reported
+        {"workflow_id": 2, "name": "tests", "status": "completed", "conclusion": "failure",
+         "created_at": (now - timedelta(hours=9)).isoformat(), "html_url": "u3"},
+    ]
+    got = b.latest_failures(runs, now - timedelta(hours=12))
+    names = [g["name"] for g in got]
+    assert names == ["publish-batch"], names
+    assert b.latest_failures([], now - timedelta(hours=12)) == []
+    print("OK a red latest run is a fault; a fixed one is not")
+
+
 def main() -> int:
     fails = []
 
@@ -50,6 +71,12 @@ def main() -> int:
     got = run_with(0, write_report)
     if got.get("error") is not None or "rails" not in got:
         fails.append("a live report was not passed through: %r" % got)
+
+    # 4. A rail whose latest run is red is a fault; one that was fixed and re-run green is not.
+    try:
+        test_a_red_latest_run_is_a_fault()
+    except AssertionError as exc:
+        fails.append("red-run detector: %s" % exc)
 
     for f in fails:
         print("FAIL", f)

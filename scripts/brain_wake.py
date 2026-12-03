@@ -28,7 +28,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -96,6 +96,43 @@ def build_prompt(snap: dict) -> str:
         f"State measured one minute ago:\n{body}\n\n{task}\n\n"
         "Hard rules: 4K only, nothing repeated, every rule must be able to REFUSE. "
         "Report in Thai, with numbers.")
+
+
+def recent_failures(repo: str, token: str, hours: float = 12) -> list[dict]:
+    """A rail is in trouble when its LATEST run is red, not when one run in the window was.
+
+    The first version listed every red run in six hours and buried the live fault under
+    runs that had already been fixed and re-run green.
+    """
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=hours)
+    req = urllib.request.Request(
+        f"https://api.github.com/repos/{repo}/actions/runs?per_page=100",
+        headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            runs = json.load(r).get("workflow_runs") or []
+    except Exception:  # noqa: BLE001
+        return []
+    return latest_failures(runs, cutoff)
+
+
+def latest_failures(runs: list[dict], cutoff: datetime) -> list[dict]:
+    """Pure, so a test can hand it a red rail and watch it refuse to stay quiet."""
+    latest: dict = {}
+    for run in runs:  # the API returns newest first
+        latest.setdefault(run.get("workflow_id"), run)
+    out = []
+    for run in latest.values():
+        if run.get("status") != "completed" or run.get("conclusion") != "failure":
+            continue
+        try:
+            created = datetime.fromisoformat((run.get("created_at") or "").replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if created >= cutoff:
+            out.append({"name": run.get("name"), "at": run.get("created_at"),
+                        "url": run.get("html_url")})
+    return sorted(out, key=lambda f: f["at"] or "")
 
 
 def existing_issue(repo: str, token: str, title: str) -> int | None:
@@ -205,6 +242,14 @@ def main() -> int:
                           f"{[o['key'] for o in snap['orphaned_clips']]}")
         if snap["heartbeat_error"]:
             faults.append(f"cannot measure: {snap['heartbeat_error']}")
+        if token:
+            for f in recent_failures(a.repo, token):
+                faults.append(f"red run {f['name']} at {f['at'][11:16]} {f['url']}")
+        pub = subprocess.run([sys.executable, os.path.join(HERE, "check_ready_publisher.py")],
+                             capture_output=True, text=True, stdin=subprocess.DEVNULL, cwd=ROOT)
+        if pub.returncode != 0:
+            faults.append("ready clip with no publisher: "
+                          + (pub.stdout or pub.stderr).strip().splitlines()[-1][:160])
         if not faults:
             print("ALL GREEN (free path): every rail within its cadence, no orphaned clips")
             return 0
