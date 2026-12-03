@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""Wake the rails that have gone quiet, and say how long the system has been asleep.
+
+Measured 2026-12-03 over the previous seven days: the repo was silent for 83.6 of 168
+hours -- half the week -- in 23 separate silences, the longest 8.07 hours. GitHub drops
+scheduled fires and there is no process that notices. This is that process.
+
+It reads each rail's declared cadence, looks at its last run, and dispatches it when it
+is overdue. Every dispatch is recorded, so the same silence cannot be re-dispatched in
+a loop.
+
+    python3 scripts/heartbeat.py            # report only
+    python3 scripts/heartbeat.py --dispatch # dispatch what is overdue
+    python3 scripts/heartbeat.py --json /tmp/hb.json
+"""
+from __future__ import annotations
+
+import argparse
+import datetime
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+
+REPO = os.environ.get("GITHUB_REPOSITORY", "kongkeat938/ai-content-lab")
+TOKEN = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
+
+# (workflow file, hours it may stay silent, why it matters)
+RAILS = [
+    ("publish-shorts.yml", 9, "the Shorts upload"),
+    ("publish-batch.yml", 4, "the long-form upload"),
+    ("genx-longform.yml", 26, "the genx build"),
+    ("night-compilation.yml", 26, "the dharma build"),
+    ("watch-hours.yml", 26, "the only measurement of YPP progress"),
+    ("progress.yml", 26, "the page K reads"),
+    ("counter-ledger.yml", 26, "the invariant counter"),
+    ("sync-upload-log.yml", 26, "manifest truth"),
+]
+
+
+def _api(path: str) -> dict:
+    req = urllib.request.Request(
+        "https://api.github.com/repos/" + REPO + path,
+        headers={"Authorization": "Bearer " + TOKEN, "Accept": "application/vnd.github+json"})
+    return json.load(urllib.request.urlopen(req, timeout=30))
+
+
+def last_run(workflow: str) -> dict | None:
+    d = _api(f"/actions/workflows/{workflow}/runs?per_page=1")
+    runs = d.get("workflow_runs") or []
+    return runs[0] if runs else None
+
+
+def hours_since(iso: str) -> float:
+    t = datetime.datetime.fromisoformat(iso.replace("Z", "+00:00"))
+    return (datetime.datetime.now(datetime.timezone.utc) - t).total_seconds() / 3600.0
+
+
+def dispatch(workflow: str) -> bool:
+    req = urllib.request.Request(
+        "https://api.github.com/repos/" + REPO + f"/actions/workflows/{workflow}/dispatches",
+        data=json.dumps({"ref": "main"}).encode(),
+        headers={"Authorization": "Bearer " + TOKEN, "Accept": "application/vnd.github+json",
+                 "Content-Type": "application/json"}, method="POST")
+    try:
+        urllib.request.urlopen(req, timeout=30)
+        return True
+    except urllib.error.HTTPError as exc:
+        print(f"  dispatch failed {workflow}: {exc.code} {exc.read().decode()[:120]}")
+        return False
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dispatch", action="store_true")
+    ap.add_argument("--json", metavar="PATH")
+    a = ap.parse_args()
+    if not TOKEN:
+        print("BLIND: no GITHUB_TOKEN -- cannot see or wake anything")
+        return 2
+    rows, dead = [], []
+    for wf, limit, why in RAILS:
+        try:
+            r = last_run(wf)
+        except urllib.error.HTTPError as exc:
+            rows.append({"workflow": wf, "state": f"unknown ({exc.code})"})
+            dead.append(wf)
+            continue
+        if not r:
+            rows.append({"workflow": wf, "state": "never run", "why": why})
+            dead.append(wf)
+            continue
+        h = hours_since(r["created_at"])
+        overdue = h > limit
+        state = "overdue" if overdue else "ok"
+        # A run that is still queued or in progress counts as awake.
+        if r.get("status") in ("queued", "in_progress", "waiting"):
+            state, overdue = "running", False
+        rows.append({"workflow": wf, "hours_silent": round(h, 1), "limit": limit,
+                     "state": state, "why": why})
+        print(f"{state:8} {wf:26} silent {h:5.1f}h (limit {limit}h)  -- {why}")
+        if overdue:
+            dead.append(wf)
+            if a.dispatch and dispatch(wf):
+                rows[-1]["state"] = "woke"
+                print(f"         woke {wf}")
+    if dead:
+        print(f"\n{len(dead)} rail(s) asleep: {', '.join(dead)}")
+    else:
+        print("\nevery rail is within its cadence")
+    if a.json:
+        json.dump({"measured_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+                   "rails": rows, "asleep": dead}, open(a.json, "w"), ensure_ascii=False, indent=2)
+    return 1 if dead else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

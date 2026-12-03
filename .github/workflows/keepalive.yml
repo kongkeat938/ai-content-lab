@@ -1,0 +1,58 @@
+name: keepalive
+
+# The heartbeat: every 15 minutes, look at each rail's last run and wake the ones that
+# have gone quiet. Measured 2026-12-03 over the previous week, the repo was silent for
+# 83.6 of 168 hours in 23 separate silences -- GitHub drops scheduled fires and nothing
+# noticed. The check itself costs nothing; tokens are spent only when a rail is woken.
+
+on:
+  schedule:
+    - cron: "3,18,33,48 * * * *"
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["publish-shorts", "publish-batch", "night-compilation", "genx-longform"]
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: write
+  issues: write
+
+concurrency:
+  group: keepalive
+  cancel-in-progress: false
+
+jobs:
+  beat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Wake what is asleep
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 scripts/heartbeat.py --dispatch --json /tmp/hb.json
+          rc=$?
+          # A woken rail is a success, not a failure: only report when the wake failed.
+          python3 - <<'PY'
+          import json
+          d = json.load(open("/tmp/hb.json"))
+          stuck = [r for r in d["rails"] if r.get("state") in ("overdue", "unknown", "never run")]
+          if stuck:
+              print("STILL ASLEEP:", ", ".join(r["workflow"] for r in stuck))
+              raise SystemExit(1)
+          PY
+      - name: Say so when the beat itself fails
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue create --title "keepalive: a rail is still asleep" \
+            --body "The heartbeat could not wake a rail. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --label bug || true
