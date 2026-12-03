@@ -17,6 +17,9 @@ on:
       description:
         description: "video description"
         default: "เกร็ดความรู้รอบตัว: เหตุใดท้องฟ้าจึงเป็นสีส้มตอนพระอาทิตย์ตก — ปรากฏการณ์กระเจิงของแสง (Rayleigh scattering) อธิบายด้วยภาษาไทยง่าย ๆ ใน 1 นาที"
+      kind:
+        description: "short (2160x3840) or long (3840x2160)"
+        default: "short"
       privacy:
         description: "public | unlisted | private"
         default: "public"
@@ -36,6 +39,7 @@ jobs:
       FILE: ${{ inputs.file }}
       TITLE: ${{ inputs.title }}
       DESC: ${{ inputs.description }}
+      KIND: ${{ inputs.kind }}
       PRIVACY: ${{ inputs.privacy }}
     steps:
       - uses: actions/checkout@v4
@@ -51,7 +55,7 @@ jobs:
           pip install --quiet google-api-python-client google-auth
 
       - name: Check the file is 4K before anything leaves the runner
-        run: python3 scripts/af_upload.py --file "$FILE" --title "$TITLE" --dry-run
+        run: python3 scripts/af_upload.py --file "$FILE" --title "$TITLE" --kind "$KIND" --dry-run
 
       - name: Upload to PCSEV
         env:
@@ -60,7 +64,7 @@ jobs:
           YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
         run: |
           set -euo pipefail
-          python3 scripts/af_upload.py --file "$FILE" --title "$TITLE" \
+          python3 scripts/af_upload.py --file "$FILE" --title "$TITLE" --kind "$KIND" \
             --description "$DESC" --privacy "$PRIVACY" \
             --record content/af_shorts/uploaded.json | tee /tmp/upload.json
           # the upload prints progress lines too, so the id is on the last line only

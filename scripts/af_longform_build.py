@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""Build a 4K landscape explainer from a spec of sections, one question per video.
+
+The picture comes from Commons files whose licence is recorded in the spec, so the credit block in
+the description is generated, never remembered. Each section is held for exactly its own narration
+and pans slowly inside its own frame, because a still that sits still reads as a slideshow.
+
+    python3 scripts/af_longform_build.py --spec content/af_longform/seasalt/spec.json \
+        --out out/seasalt.mp4
+
+Every stage is ffmpeg + Pillow + gTTS: nothing here needs a model or an API key.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.request
+
+W, H = 3840, 2160
+FPS = 24
+PAN_W = 4400                      # the frame pans across this, so the crop always has room
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FONT_BOLD = os.path.join(ROOT, "assets", "fonts", "Kanit-Bold.ttf")
+FONT_REG = os.path.join(ROOT, "assets", "fonts", "Kanit-Regular.ttf")
+UA = {"User-Agent": "AF-content-bot/1.0 (educational video; contact: af@example.invalid)"}
+
+
+def exe(name: str) -> str:
+    p = shutil.which(name)
+    if p:
+        return p
+    import static_ffmpeg
+
+    static_ffmpeg.add_paths()
+    p = shutil.which(name)
+    if not p:
+        raise SystemExit(f"2: no {name}")
+    return p
+
+
+def duration(path: str) -> float:
+    r = subprocess.run([exe("ffprobe"), "-v", "error", "-show_entries", "format=duration",
+                        "-of", "csv=p=0", path], capture_output=True, text=True)
+    try:
+        return float(r.stdout.strip())
+    except ValueError:
+        raise SystemExit(f"2: cannot read duration of {path}")
+
+
+def say(text: str, path: str) -> float:
+    from gtts import gTTS
+
+    gTTS(text, lang="th", slow=False).save(path)
+    return duration(path)
+
+
+def fetch(url: str, path: str) -> None:
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90) as r, \
+            open(path, "wb") as fh:
+        shutil.copyfileobj(r, fh)
+
+
+def base_image(src: str, dst: str) -> None:
+    """Cover-fit to the pan width, so the crop never shows a black edge."""
+    from PIL import Image
+
+    im = Image.open(src).convert("RGB")
+    scale = max(PAN_W / im.width, H / im.height)
+    im = im.resize((max(PAN_W, int(im.width * scale) + 1), max(H, int(im.height * scale) + 1)),
+                   Image.LANCZOS)
+    im.save(dst, "JPEG", quality=92)
+
+
+def wrap(draw, text: str, font, maxw: int) -> list[str]:
+    lines, cur = [], ""
+    for ch in text:
+        if draw.textlength(cur + ch, font=font) <= maxw or not cur:
+            cur += ch
+        else:
+            lines.append(cur)
+            cur = ch
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def caption_png(text: str, path: str) -> None:
+    from PIL import Image, ImageDraw, ImageFont
+
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    f = ImageFont.truetype(FONT_BOLD, 104)
+    lines = wrap(d, text, f, W - 700)[:2]
+    pad, lh = 44, 132
+    box_h = pad * 2 + lh * len(lines)
+    top = H - 300 - box_h
+    widths = [d.textlength(l, font=f) for l in lines]
+    box_w = int(max(widths)) + pad * 2
+    left = (W - box_w) // 2
+    d.rounded_rectangle((left, top, left + box_w, top + box_h), 28, fill=(10, 12, 26, 205))
+    d.rectangle((left, top + 26, left + 12, top + box_h - 26), fill=(255, 196, 92, 255))
+    y = top + pad
+    for l in lines:
+        d.text((left + pad + 14, y), l, font=f, fill=(255, 255, 255, 255))
+        y += lh
+    im.save(path, "PNG")
+
+
+def main(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--spec", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--gap", type=float, default=0.5)
+    a = ap.parse_args(argv)
+
+    spec = json.load(open(a.spec, encoding="utf-8"))
+    sections = spec["sections"]
+    tmp = tempfile.mkdtemp(prefix="af_long_")
+    credits: list[dict] = []
+    try:
+        voices, segs = [], []
+        for si, sec in enumerate(sections):
+            vp = os.path.join(tmp, f"v{si:02d}.mp3")
+            dur = say(sec["text"], vp)
+            voices.append(vp)
+            cap = os.path.join(tmp, f"c{si:02d}.png")
+            caption_png(sec.get("caption", ""), cap)
+            share = dur / max(len(sec["images"]), 1)
+            for ii, img in enumerate(sec["images"]):
+                base = os.path.join(tmp, f"b{si:02d}{ii}.jpg")
+                src = os.path.join(tmp, f"s{si:02d}{ii}.img")
+                fetch(img["url"], src)
+                base_image(src, base)
+                seg = os.path.join(tmp, f"g{si:02d}{ii}.mp4")
+                pan = max(PAN_W - W, 0)
+                vf = (f"crop={W}:{H}:x='(iw-{W})*{ii}':y=(ih-{H})/2" if pan == 0 else
+                      f"crop={W}:{H}:x='(iw-{W})*min(t/{share:.3f},1)':y=(ih-{H})/2")
+                subprocess.run([exe("ffmpeg"), "-y", "-v", "error", "-loop", "1", "-i", base,
+                                "-i", cap, "-filter_complex",
+                                f"[0:v]{vf},fps={FPS},format=yuv420p[v];[v][1:v]overlay=0:0",
+                                "-t", f"{share:.3f}", "-c:v", "libx264", "-preset", "veryfast",
+                                "-crf", "21", seg],
+                               check=True, stdin=subprocess.DEVNULL)
+                segs.append(seg)
+                credits.append({"title": img["title"], "license": img["license"],
+                                "artist": img.get("artist", ""), "page": img.get("page", "")})
+            print(f"  section {si + 1}/{len(sections)}: {dur:.1f}s  {sec.get('caption', '')[:40]}")
+
+        sil = os.path.join(tmp, "sil.mp3")
+        subprocess.run([exe("ffmpeg"), "-y", "-v", "error", "-f", "lavfi", "-i",
+                        "anullsrc=r=24000:cl=mono", "-t", str(a.gap), "-c:a", "libmp3lame", sil],
+                       check=True, stdin=subprocess.DEVNULL)
+        lst = os.path.join(tmp, "audio.txt")
+        with open(lst, "w") as fh:
+            for p in voices:
+                fh.write(f"file '{p}'\nfile '{sil}'\n")
+        voice = os.path.join(tmp, "voice.mp3")
+        subprocess.run([exe("ffmpeg"), "-y", "-v", "error", "-f", "concat", "-safe", "0",
+                        "-i", lst, "-c:a", "libmp3lame", voice],
+                       check=True, stdin=subprocess.DEVNULL)
+
+        cat = os.path.join(tmp, "segs.txt")
+        with open(cat, "w") as fh:
+            for s in segs:
+                fh.write(f"file '{s}'\n")
+        silent = os.path.join(tmp, "video.mp4")
+        subprocess.run([exe("ffmpeg"), "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", cat,
+                        "-c", "copy", silent], check=True, stdin=subprocess.DEVNULL)
+
+        os.makedirs(os.path.dirname(os.path.abspath(a.out)) or ".", exist_ok=True)
+        subprocess.run([exe("ffmpeg"), "-y", "-v", "error", "-i", silent, "-i", voice,
+                        "-filter_complex", "[1:a]loudnorm=I=-14:TP=-1.5:LRA=11[a]",
+                        "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                        "-shortest", a.out], check=True, stdin=subprocess.DEVNULL)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    cred_path = os.path.splitext(a.out)[0] + ".credits.json"
+    json.dump({"title": spec.get("title", ""), "images": credits},
+              open(cred_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"\nbuilt {a.out}  {duration(a.out):.1f}s  {os.path.getsize(a.out) / 1e6:.1f} MB  {W}x{H}")
+    print(f"credits -> {cred_path}  ({len(credits)} images)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
