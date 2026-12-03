@@ -177,16 +177,19 @@ def main() -> int:
     # cron produced zero runs in three hours while other schedules fired late). So this
     # also runs on every keepalive completion -- 96 chances a day -- and keeps itself to
     # one wake an hour by looking at its own ledger.
+    snap = snapshot()
+    prompt = build_prompt(snap)
+    if a.dry_run:
+        # A measurement is not a wake: the gap floor belongs to the wake, not to the
+        # snapshot. The automation runs this in dry-run to see the state, and the first
+        # version made it skip and then hunt for --force (seven tool calls instead of one).
+        print(prompt)
+        return 0
+
     gap = minutes_since(last_wake())
     if not a.force and gap < a.min_gap_minutes:
         print(f"skipped: the last wake was {gap:.0f} min ago "
               f"(floor {a.min_gap_minutes:.0f} min)")
-        return 0
-
-    snap = snapshot()
-    prompt = build_prompt(snap)
-    if a.dry_run:
-        print(prompt)
         return 0
 
     key = os.environ.get("OPENHANDS_API_KEY") or os.environ.get("OPENHANDS_CLOUD_API_KEY")
