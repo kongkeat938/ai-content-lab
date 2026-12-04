@@ -495,7 +495,9 @@
       },
       "publish_at": "2026-12-05T12:30:00Z",
       "video_id": "HBc7RlTCals",
-      "url": "https://youtu.be/HBc7RlTCals"
+      "url": "https://youtu.be/HBc7RlTCals",
+      "thumbnail_set": true,
+      "playlist_added": true
     }
   ]
 }
