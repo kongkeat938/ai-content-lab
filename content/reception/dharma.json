@@ -6,26 +6,6 @@
       "last_shape": null,
       "last_video_id": "sb1RHSP7_3M",
       "reason": "last post 32 views in 11.1h (2.9/h vs channel top-quarter 2.0/h), likes 0 comments 0 (0.0/1k) -> good",
-      "hours_since_last": 11.09,
-      "stall": {
-        "stalled": false,
-        "flat": 3
-      },
-      "views": 32,
-      "likes": 0,
-      "comments": 0,
-      "engagement_per_1k": 0.0,
-      "per_hour": 2.89,
-      "baseline_per_hour": 1.97,
-      "baseline_clips": 49,
-      "at": "2026-12-03T22:59:14+00:00"
-    },
-    {
-      "allowed": true,
-      "verdict": "good",
-      "last_shape": null,
-      "last_video_id": "sb1RHSP7_3M",
-      "reason": "last post 32 views in 11.1h (2.9/h vs channel top-quarter 2.0/h), likes 0 comments 0 (0.0/1k) -> good",
       "hours_since_last": 11.14,
       "stall": {
         "stalled": false,
@@ -999,6 +979,26 @@
       "baseline_per_hour": 1.73,
       "baseline_clips": 49,
       "at": "2026-12-04T09:21:40+00:00"
+    },
+    {
+      "allowed": true,
+      "verdict": "bad",
+      "last_shape": null,
+      "last_video_id": "E8XxcuvQYQ4",
+      "reason": "last post 0 views in 3.8h (0.0/h vs channel top-quarter 1.7/h) -> bad",
+      "hours_since_last": 3.83,
+      "stall": {
+        "stalled": false,
+        "flat": 3
+      },
+      "views": 0,
+      "likes": 0,
+      "comments": 0,
+      "engagement_per_1k": null,
+      "per_hour": 0.0,
+      "baseline_per_hour": 1.73,
+      "baseline_clips": 49,
+      "at": "2026-12-04T09:24:59+00:00"
     }
   ],
   "latest": {
@@ -1007,7 +1007,7 @@
     "last_shape": null,
     "last_video_id": "E8XxcuvQYQ4",
     "reason": "last post 0 views in 3.8h (0.0/h vs channel top-quarter 1.7/h) -> bad",
-    "hours_since_last": 3.78,
+    "hours_since_last": 3.83,
     "stall": {
       "stalled": false,
       "flat": 3
@@ -1019,6 +1019,6 @@
     "per_hour": 0.0,
     "baseline_per_hour": 1.73,
     "baseline_clips": 49,
-    "at": "2026-12-04T09:21:40+00:00"
+    "at": "2026-12-04T09:24:59+00:00"
   }
 }
