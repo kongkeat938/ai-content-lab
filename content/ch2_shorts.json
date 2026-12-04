@@ -1388,6 +1388,18 @@
       "shape": "cue",
       "privacy": "public",
       "kind": "motion"
+    },
+    "motion-203": {
+      "video_id": "bNpY2xESySg",
+      "url": "https://youtu.be/bNpY2xESySg",
+      "title": "คืนนี้ลองเอามือวางบนอกแล้วนับลมหายใจสิบครั้ง #Shorts",
+      "posted_at": "2026-12-04T22:54:31+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/motion_publish/203/thumb_203.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public",
+      "kind": "motion"
     }
   }
 }
