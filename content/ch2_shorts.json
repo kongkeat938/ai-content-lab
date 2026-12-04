@@ -1376,6 +1376,18 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "motion-202": {
+      "video_id": "E8XxcuvQYQ4",
+      "url": "https://youtu.be/E8XxcuvQYQ4",
+      "title": "คืนนี้ก่อนหลับลองนึกถึงเรื่องดีสักหนึ่งเรื่อง #Shorts",
+      "posted_at": "2026-12-04T05:35:03+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/motion_publish/202/thumb_202.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public",
+      "kind": "motion"
     }
   }
 }
