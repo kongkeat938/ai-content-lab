@@ -6,26 +6,6 @@
       "last_shape": null,
       "last_video_id": "E8XxcuvQYQ4",
       "reason": "last post 0 views in 2.6h (0.0/h vs channel top-quarter 1.7/h) -> bad",
-      "hours_since_last": 2.56,
-      "stall": {
-        "stalled": false,
-        "flat": 3
-      },
-      "views": 0,
-      "likes": 0,
-      "comments": 0,
-      "engagement_per_1k": null,
-      "per_hour": 0.0,
-      "baseline_per_hour": 1.75,
-      "baseline_clips": 49,
-      "at": "2026-12-04T08:08:29+00:00"
-    },
-    {
-      "allowed": true,
-      "verdict": "bad",
-      "last_shape": null,
-      "last_video_id": "E8XxcuvQYQ4",
-      "reason": "last post 0 views in 2.6h (0.0/h vs channel top-quarter 1.7/h) -> bad",
       "hours_since_last": 2.61,
       "stall": {
         "stalled": false,
@@ -999,6 +979,26 @@
       "baseline_per_hour": 1.71,
       "baseline_clips": 49,
       "at": "2026-12-04T11:00:29+00:00"
+    },
+    {
+      "allowed": true,
+      "verdict": "bad",
+      "last_shape": null,
+      "last_video_id": "E8XxcuvQYQ4",
+      "reason": "last post 0 views in 5.5h (0.0/h vs channel top-quarter 1.7/h) -> bad",
+      "hours_since_last": 5.5,
+      "stall": {
+        "stalled": false,
+        "flat": 3
+      },
+      "views": 0,
+      "likes": 0,
+      "comments": 0,
+      "engagement_per_1k": null,
+      "per_hour": 0.0,
+      "baseline_per_hour": 1.71,
+      "baseline_clips": 49,
+      "at": "2026-12-04T11:05:02+00:00"
     }
   ],
   "latest": {
@@ -1006,8 +1006,8 @@
     "verdict": "bad",
     "last_shape": null,
     "last_video_id": "E8XxcuvQYQ4",
-    "reason": "last post 0 views in 5.4h (0.0/h vs channel top-quarter 1.7/h) -> bad",
-    "hours_since_last": 5.42,
+    "reason": "last post 0 views in 5.5h (0.0/h vs channel top-quarter 1.7/h) -> bad",
+    "hours_since_last": 5.5,
     "stall": {
       "stalled": false,
       "flat": 3
@@ -1019,6 +1019,6 @@
     "per_hour": 0.0,
     "baseline_per_hour": 1.71,
     "baseline_clips": 49,
-    "at": "2026-12-04T11:00:29+00:00"
+    "at": "2026-12-04T11:05:02+00:00"
   }
 }
