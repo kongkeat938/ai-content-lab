@@ -21,6 +21,26 @@ import json
 import sys
 
 
+def _keyed(items) -> bool:
+    return bool(items) and all(isinstance(i, dict) and i.get("key") for i in items)
+
+
+def _advance(ours: dict, theirs: dict) -> dict:
+    """Merge one manifest entry. A published entry beats a queued copy.
+
+    The long-form publish manifests hold one entry per video whose `state` moves
+    queued -> published. A plain union keeps BOTH copies (they differ), and the
+    stale queued one can be uploaded a second time, so the more advanced state
+    wins. Measured 2026-12-05: night-compilation and genx-longform both failed
+    their push ("lost the race" x5) because content/*_publish.json conflicted.
+    """
+    out = dict(ours)
+    out.update(theirs)
+    if ours.get("video_id") and not theirs.get("video_id"):
+        out = dict(theirs, **ours)
+    return out
+
+
 def union(a, b):
     if isinstance(a, dict) and isinstance(b, dict):
         out = dict(a)
@@ -28,6 +48,18 @@ def union(a, b):
             out[k] = union(out[k], v) if k in out else v
         return out
     if isinstance(a, list) and isinstance(b, list):
+        # Lists of keyed records (publish manifests) merge per key, not by value.
+        if _keyed(a) and (_keyed(b) or not b):
+            idx = {i["key"]: n for n, i in enumerate(a)}
+            out = list(a)
+            for item in b:
+                if item.get("key") in idx:
+                    n = idx[item["key"]]
+                    out[n] = _advance(out[n], item)
+                else:
+                    idx[item["key"]] = len(out)
+                    out.append(item)
+            return out
         out, seen = [], set()
         for item in a + b:
             key = json.dumps(item, sort_keys=True, ensure_ascii=False)

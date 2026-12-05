@@ -235,7 +235,13 @@ jobs:
           TITLE="${TITLE:-ข้อคิดชีวิต ${MIN} นาที ฟังแล้วใจเบาลง ปล่อยวางความเหนื่อยล้า}"
           git config user.name "openhands"
           git config user.email "openhands@all-hands.dev"
-          git pull --rebase origin main || true
+          # The union driver must be configured BEFORE the pull, or a racing
+          # publish-manifest edit conflicts here and `|| true` hides a half-done
+          # rebase (measured 2026-12-05: both long-form rails failed 5 pushes in
+          # a row and stranded a finished video on a Release).
+          git config merge.unionjson.name "union json ledgers"
+          git config merge.unionjson.driver "python3 scripts/git_union_merge.py %O %A %B"
+          git pull --rebase origin main || { git rebase --abort 2>/dev/null; true; }
           if [ ! -f work/night/receipt.json ]; then
             mkdir -p work/night
             gh release download "genx-${{ steps.fp.outputs.fp }}" \

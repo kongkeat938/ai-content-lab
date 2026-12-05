@@ -58,6 +58,22 @@ def main() -> int:
     if set(merged["shorts"]) != {"35", "36"}:
         fails.append(f"remake records not merged: {merged}")
 
+    # 2b. A publish manifest entry that moved queued -> published must merge to
+    # ONE published entry, not two copies (a stale queued copy re-uploads).
+    ours = {"videos": [{"key": "k1", "state": "queued"},
+                       {"key": "k2", "state": "published", "video_id": "V2"}]}
+    theirs = {"videos": [{"key": "k1", "state": "published", "video_id": "V1"},
+                         {"key": "k3", "state": "queued"}]}
+    rc, merged = run_driver({"videos": []}, ours, theirs)
+    if rc != 0:
+        fails.append(f"publish manifest merge exited {rc}")
+    keys = [v["key"] for v in merged["videos"]]
+    if sorted(keys) != ["k1", "k2", "k3"]:
+        fails.append(f"keyed publish merge duplicated an entry: {keys}")
+    k1 = [v for v in merged["videos"] if v["key"] == "k1"][0]
+    if k1.get("state") != "published" or k1.get("video_id") != "V1":
+        fails.append(f"keyed publish merge lost the published state: {k1}")
+
     # 3. .gitattributes wires the driver to every append-only ledger.
     ga = open(os.path.join(ROOT, ".gitattributes"), encoding="utf-8").read()
     # content/*_shorts.json was the one manifest every channel job writes and the one
@@ -65,7 +81,8 @@ def main() -> int:
     # three times in a row (2026-12-05).
     for pat in ("content/upload_log.json", "content/*_shorts.json",
                 "content/*_shorts_remakes.json",
-                "content/art_ledger_*.json", "content/bed_ledger_*.json"):
+                "content/art_ledger_*.json", "content/bed_ledger_*.json",
+                "content/*_publish.json"):
         if f"{pat} " not in ga or "merge=unionjson" not in ga:
             fails.append(f".gitattributes missing unionjson for {pat}")
 

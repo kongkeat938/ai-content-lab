@@ -329,7 +329,13 @@ jobs:
           # fast-forward -- a single pull-after-edit loses the race (measured
           # 2026-11-09: 'failed to push some refs' when a concurrent commit landed
           # between the pull and the push, stranding the built video on a Release).
-          git pull --rebase origin main || true
+          # The union driver must be configured BEFORE the pull, or a racing
+          # publish-manifest edit conflicts here and `|| true` hides a half-done
+          # rebase (measured 2026-12-05: both long-form rails failed 5 pushes in
+          # a row and stranded a finished video on a Release).
+          git config merge.unionjson.name "union json ledgers"
+          git config merge.unionjson.driver "python3 scripts/git_union_merge.py %O %A %B"
+          git pull --rebase origin main || { git rebase --abort 2>/dev/null; true; }
           # A re-run that skipped the build has no receipt in work/night; fetch the
           # one the build uploaded to the Release, so the QA gate grades the real
           # numbers instead of an empty receipt (which grades as a false veto).
