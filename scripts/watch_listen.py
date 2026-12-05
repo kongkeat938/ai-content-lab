@@ -41,7 +41,7 @@ import gemini_text  # noqa: E402
 import sense  # noqa: E402
 
 MODELS = ("gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-flash-lite-latest")
-REVIEW_DIR = os.path.join(ROOT, "content", "reviews")
+REVIEW_DIR = os.path.join(ROOT, "content", "review_gate")
 SILENCE_DB = -45.0          # mean volume below this is a clip nobody can hear
 PREVIEW_SECONDS = 60
 PREVIEW_MAX_BYTES = 15 * 1024 * 1024

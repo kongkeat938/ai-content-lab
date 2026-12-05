@@ -84,6 +84,16 @@ def main() -> int:
     print("the long-form uploader refuses what the ledger already heard")
     video = os.path.join(tmp, "v.mp4")
     if make_video(video):
+        # K's rule: a clip may only upload after something watched and heard it, so the
+        # gate now refuses a clip with no review. Point the gate at a review of THIS file.
+        reviews = os.path.join(tmp, "review_gate")
+        os.makedirs(reviews, exist_ok=True)
+        import upload_gate as _g
+        _g.REVIEW_DIR = reviews
+        with open(os.path.join(reviews, _g.md5_of(video) + ".json"), "w", encoding="utf-8") as fh:
+            json.dump({"verdict": "PASS", "md5": _g.md5_of(video),
+                       "recorded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                       "score": 9}, fh)
         ok, why = publish_youtube.freshness("t", video, SCRIPT_B, "story_04", ledger_path=scripts)
         check(not ok and any("same as" in w for w in why), f"a repeat is refused ({why})")
         # K (2026-12-03): the uploader also refuses a clip nobody watched, so this fixture is

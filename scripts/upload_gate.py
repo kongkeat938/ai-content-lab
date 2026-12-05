@@ -180,7 +180,7 @@ def record_script(path: str, owner: str, text: str) -> list[str]:
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-REVIEW_DIR = os.path.join(ROOT, "content", "reviews")
+REVIEW_DIR = os.path.join(ROOT, "content", "review_gate")
 REVIEW_MAX_AGE_HOURS = 48
 
 
@@ -188,7 +188,8 @@ def review_problems(video: str, reviews_dir: str | None = None,
                     max_age_hours: float = REVIEW_MAX_AGE_HOURS) -> list[str]:
     """K, 2026-12-03: a clip is watched and heard before it may be uploaded.
 
-    watch_listen.py writes content/reviews/<md5>.json. The gate refuses when that file is
+    watch_listen.py writes content/review_gate/<md5>.json (content/reviews is another
+    tool's channel report -- one folder, one meaning). The gate refuses when that file is
     missing, is about a different file, is older than the window, or says anything other
     than PASS -- so a stale or borrowed verdict cannot authorise an upload.
     """
