@@ -1,0 +1,37 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/114/short_114.mp4",
+ "md5": "2cdd3e59617de27424c5bf0860d61fae",
+ "duration": 36.066667,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-flash-latest",
+ "mean_volume_db": -13.5,
+ "motion": {
+  "frames": 36,
+  "mean_diff": 6.1,
+  "median_diff": 2.01,
+  "max_diff": 34.2,
+  "cuts": 1,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": true,\n \"motion_visible\": true,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"score\": 9,\n \"reasons\": [\n  \"ภาพบรรยากาศคืนพระจันทร์สอดคล้องกับข้อความเรื่องความสงบและการอยู่คนเดียวอย่างเหมาะสม\",\n  \"ข้อความภาษาไทยจัดวางสวยงาม อ่านง่าย ไม่ล้นจอ และเปลี่ยนตามเสียงบรรยายอย่างแม่นยำ\",\n  \"เสียงพากย์และดนตรีประกอบชัดเจน ฟังสบาย เข้ากับเนื้อหาของวิดีโอ\"\n ],\n \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "score": 9,
+  "reasons": [
+   "ภาพบรรยากาศคืนพระจันทร์สอดคล้องกับข้อความเรื่องความสงบและการอยู่คนเดียวอย่างเหมาะสม",
+   "ข้อความภาษาไทยจัดวางสวยงาม อ่านง่าย ไม่ล้นจอ และเปลี่ยนตามเสียงบรรยายอย่างแม่นยำ",
+   "เสียงพากย์และดนตรีประกอบชัดเจน ฟังสบาย เข้ากับเนื้อหาของวิดีโอ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-05T07:26:32+00:00"
+}

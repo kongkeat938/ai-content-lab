@@ -1048,6 +1048,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "114": {
+      "video_id": "FFNUx7DUeOM",
+      "url": "https://youtu.be/FFNUx7DUeOM",
+      "title": "คุณมีสิทธิ์เลือกอยู่คนเดียวเพื่อพักใจจากความวุ่นวาย #Shorts",
+      "posted_at": "2026-12-05T07:26:34+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/114/thumb_114.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
