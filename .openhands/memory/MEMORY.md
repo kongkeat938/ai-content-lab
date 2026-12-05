@@ -64,6 +64,17 @@
 - **ch4 = เกร็ดความรู้ "ทำไม"** (P/C/S/E/V, hook `_CURIOSITY`); slug `kongkeat-story`; title ตั้งใน
   Studio; **paused 2026-11-27** (0 วิว/6 จาก 8) — PAUSED ต้องมีทั้ง `kongkeat` + `kongkeat-story`.
 - **Angle de-dup floor = 8** (`test_angle_pool.py`); **one live title = one video**.
+- **รูปซ้ำ = 3 ชั้น** (K ถาม 12-05): (1) ในคลิปใช้ `bg.jpg` เดียวทุกฉาก → ตอนนี้ **1 รูป/1 ประโยค**
+  (`SCENE_ART`, seed sid+variant); (2) AI art ตายทั้งคู่ — pollinations **503 "Classic API at its
+  limit"** (ต้อง key), Gemini image **429** → art ทุกใบ = `from_procedural()` ต้องเป็น **ฉากจริง**
+  (moon/stars/ridges) ไม่ใช่ blob; `backdrop` TARGET **88** (120 = หมอกเบจ); (3) zoom เดียว = reviewer
+  ว่า "ภาพนิ่ง" → ต้อง **pan สลับทิศ** ต่อฉาก.
+- **PIL 2 กับดักเงียบ:** `ImageDraw.Draw(im)` เก่าหลัง `Image.blend/composite` → วาดลงภาพที่ถูกทิ้ง
+  (ไม่มี error); `Image.composite(white, im, mask≈128)` = ผสมขาว 50% ทั้งเฟรม → ใช้ `Image.blend`.
+- **CTA ซ้ำในคลิป:** 6 scripts จบ `lines` ด้วย CTA แล้ว `spoken_sequence` ต่ออีก → dedupe global;
+  guard `test_short_no_repeat_line.py` (ต้อง FAIL ได้).
+- **ตรวจคลิปที่อัพแล้ว:** yt-dlp/storyboard = **403** จาก pod; `i.ytimg.com/vi/<id>/maxresdefault.jpg`
+  = 200 → ดูเฟรมจริงได้.
 - **Thumb ผิดแนว → `--gen-art`**; **Thumb URL ≠ ของเรา** → เช็ค 8×8 diff (`matches_live()`).
 - **Animated still ต้องตรงเรื่อง**: `make_motion_short.py` แยกตาม `genre` → `publish_motion.py`.
 
