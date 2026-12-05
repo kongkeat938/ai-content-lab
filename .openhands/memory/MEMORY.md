@@ -70,8 +70,9 @@
   Studio; **paused 2026-11-27** (0 วิว/6 จาก 8) — PAUSED ต้องมีทั้ง `kongkeat` + `kongkeat-story`.
 - **Angle de-dup floor = 8** (`test_angle_pool.py`); **one live title = one video**.
 - **รูปซ้ำ = 3 ชั้น:** (1) `bg.jpg` เดียวทุกฉาก → **1 รูป/1 ประโยค** (`SCENE_ART`);
-  (2) AI art ตาย (pollinations 503, Gemini 429) → `from_procedural()` ต้องเป็น **ฉากจริง**,
-  `backdrop` TARGET **88**; (3) zoom เดียว = "ภาพนิ่ง" → **pan สลับทิศ**.
+  (2) AI art ตาย (pollinations 503, Gemini quota 0, Pexels/Pixabay 403) → **ฟุตเทจจริง Coverr
+  1080p** `make_reel.py` (1 ช็อต/บรรทัด, การ์ด 4:5, `broll_ledger_<ch>.json`, `REEL=0` ปิด);
+  (3) zoom เดียว = "ภาพนิ่ง" → **pan สลับทิศ**. long-form ยังการ์ดนิ่ง (`make_chapter_video`).
 - **PIL 2 กับดักเงียบ:** `ImageDraw.Draw(im)` เก่าหลัง `Image.blend/composite` → วาดลงภาพที่ถูกทิ้ง
   (ไม่มี error); `Image.composite(white, im, mask≈128)` = ผสมขาว 50% ทั้งเฟรม → ใช้ `Image.blend`.
 - **CTA ซ้ำในคลิป:** 6 scripts จบ `lines` ด้วย CTA แล้ว `spoken_sequence` ต่ออีก → dedupe global;

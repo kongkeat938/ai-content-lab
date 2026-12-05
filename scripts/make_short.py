@@ -474,7 +474,9 @@ def spoken_sequence(script: dict, cta_mid: bool = False) -> list[str]:
 
 def build(script: dict, out_dir: str, art: str | None, music: str | None,
           cta_mid: bool = False, voice: str | None = None,
-          arts: list[str] | None = None) -> str:
+          arts: list[str] | None = None, reel: bool = False,
+          reel_theme: str | None = None,
+          reel_ledger: str | None = None) -> str:
     sid = script["id"]
     d = os.path.join(out_dir, sid)
     os.makedirs(d, exist_ok=True)
@@ -522,21 +524,59 @@ def build(script: dict, out_dir: str, art: str | None, music: str | None,
         acc += dur * wgt / tot
         bounds.append(acc)
 
+    # Real footage (K, 2026-12-05: "the picture is the same cover every time,
+    # Shorts too"). One licence-clean b-roll shot per spoken line, graded by the
+    # one approved chain and recorded in a ledger so no two clips share a shot.
+    # If Coverr cannot supply one, fall back to the still path below rather than
+    # failing the build.
+    parts = []
+    prev = 0.0
+    first_shot = ""
+    if reel:
+        try:
+            import make_reel as MR
+            queries = MR.THEMES.get(reel_theme or "genx", MR.THEMES["genx"])
+            led = MR.load_ledger(reel_ledger)
+            avoid, titles = set(led["used"]), set()
+            for i, (text, end) in enumerate(zip(shown, bounds)):
+                seg_len = max(0.4, end - prev)
+                prev = end
+                got = MR.pick_shot(queries, avoid, d, i, titles)
+                if not got:
+                    raise RuntimeError("no unused shot")
+                clip, hit = got
+                first_shot = first_shot or clip
+                name = str(hit.get("base_filename") or hit.get("id"))
+                avoid.add(str(hit.get("id")))
+                titles.add(str(hit.get("title", "")).strip().lower())
+                led["used"][name] = sid
+                cap = os.path.join(d, f"reelcap_{i:02d}.png")
+                MR.caption_png(text, cap, 1080, 1920, vertical=True)
+                seg = os.path.join(d, f"seg_{i:02d}.mp4")
+                MR.scene(clip, cap, seg_len, 1080, 1920, seg)
+                parts.append(seg)
+            MR.save_ledger(reel_ledger, led)
+            print(f"  reel: {len(parts)} real shots")
+        except Exception as exc:  # noqa: BLE001 - a dead source must not stop the clip
+            print(f"  reel unavailable ({exc}); falling back to stills")
+            parts = []
+            prev = 0.0
+
     # One picture per scene, not one for the whole clip. The owner's note
     # (2026-12-05) was that every Short showed the same image the whole way
     # through; a still that never changes is a slideshow, not a video.
     pool = [a for a in (arts or []) if a and os.path.exists(a)] or ([art] if art else [])
-    bgs = []
-    for i in range(len(cards)):
-        bgp = os.path.join(d, f"bg_{i:02d}.jpg")
-        backdrop(bgp, pool[i % len(pool)] if pool else None)
-        bgs.append(bgp)
+    if not parts:
+        for i in range(len(cards)):
+            bgp = os.path.join(d, f"bg_{i:02d}.jpg")
+            backdrop(bgp, pool[i % len(pool)] if pool else None)
 
     # Assemble: loop the still, overlay each caption for its window, mux audio.
-    parts = []
-    prev = 0.0
     for i, (card, end) in enumerate(zip(cards, bounds)):
-        bg = bgs[i]
+        if parts and i < len(parts):
+            prev = end
+            continue
+        bg = os.path.join(d, f"bg_{i:02d}.jpg")
         seg = os.path.join(d, f"seg_{i:02d}.mp4")
         seg_len = max(0.4, end - prev)
         # Limited range (tv) + bt709 to match the long-form standard. Without the
@@ -580,6 +620,11 @@ def build(script: dict, out_dir: str, art: str | None, music: str | None,
     silent = os.path.join(d, "silent.mp4")
     run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", listfile,
          "-c", "copy", silent])
+    if reel and parts and len(parts) == len(cards):
+        import make_reel as MR
+        up = os.path.join(d, "silent_4k.mp4")
+        MR.upscale(silent, up, 2160, 3840)
+        silent = up
 
     out = os.path.join(d, f"short_{sid}.mp4")
     # Mix the voice (and optional bed) to a normalised wav, then mux it under the
@@ -611,8 +656,11 @@ def build(script: dict, out_dir: str, art: str | None, music: str | None,
     # and then holds itself to `short_standard`. A build that cannot meet the
     # standard FAILS here instead of handing a substandard file to the uploader.
     thumb = os.path.join(d, f"short_{sid}.jpg")
+    # A cover cut from the finished clip carries the caption plate baked in (text
+    # over text). With real footage the first shot is the cover's own picture.
+    cover_src = first_shot or out
     run([sys.executable, os.path.join(HERE, "make_short_thumbnail.py"),
-         "--video", out, "--hook", script.get("hook", ""), "--out", thumb])
+         "--video", cover_src, "--hook", script.get("hook", ""), "--out", thumb])
     ok, reasons, metrics = std.verify_short(out, thumb)
     if not ok:
         raise RuntimeError(f"{sid} does not meet short_standard: {reasons}")
@@ -865,6 +913,12 @@ def main() -> int:
                     help=f"build the changed clip a withheld channel comes back with: "
                          f"use {VOICE_ALT} instead of {VOICE}, so the recovery is audible")
     ap.add_argument("--index", action="append", help="build only these ids")
+    ap.add_argument("--reel", action="store_true",
+                    help="build the picture from real b-roll (one shot per line) "
+                         "instead of generated stills; falls back if the source is down")
+    ap.add_argument("--reel-theme", default=None, help="shot theme (dharma|genx|kongkeat)")
+    ap.add_argument("--reel-ledger", default=None,
+                    help="JSON of shots already used, so no two clips share one")
     args = ap.parse_args()
     if args.probe and not args.voice:
         args.voice = VOICE_ALT
@@ -895,7 +949,8 @@ def main() -> int:
             arts = [art] if art else []
         try:
             build(s, args.out_dir, art, args.music, cta_mid=args.cta_mid,
-                  voice=args.voice, arts=arts)
+                  voice=args.voice, arts=arts, reel=args.reel,
+                  reel_theme=args.reel_theme, reel_ledger=args.reel_ledger)
         except RuntimeError as exc:
             failures.append(f"{s['id']}: {exc}")
     if failures:

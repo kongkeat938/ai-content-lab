@@ -1071,6 +1071,13 @@ def main() -> int:
             cmd = [sys.executable, os.path.join(HERE, "make_short.py"),
                    "--scripts", spec["scripts"], "--index", sid,
                    "--out-dir", work]
+            # K, 2026-12-05: "the picture is the same cover every time, Shorts
+            # too". Real footage, one shot per line, with a ledger so no two
+            # clips share one. REEL=0 in the environment reverts to stills.
+            if os.environ.get("REEL", "1") != "0":
+                cmd += ["--reel", "--reel-theme", args.channel,
+                        "--reel-ledger", os.path.join(
+                            ROOT, "content", f"broll_ledger_{args.channel}.json")]
             if spec.get("art_style"):
                 # One generated image per clip -- no two Shorts share a picture.
                 cmd += ["--art-style", spec["art_style"],

@@ -71,6 +71,18 @@ CLOSERS = "?!)」』”’"  # a closing mark never opens a line on its own
 
 
 def wrap(draw: ImageDraw.ImageDraw, text: str, f, max_w: int) -> list[str]:
+    """Break the hook into lines WITHOUT splitting a Thai word.
+
+    Measured 2026-12-05 on this channel's own cover: the character wrap cut
+    "เพื่อนครึ่งหนึ่งในชีวิต" into "...ในชี / วตตอนนี้" -- the cover read as a typo.
+    make_short.py already owns a pythainlp-based word wrap (it fixed the same
+    defect in captions), so the cover borrows it instead of growing a second one.
+    """
+    try:
+        from make_short import wrap as thai_wrap
+        return thai_wrap(draw, text, f, max_w)
+    except Exception:  # noqa: BLE001 - no dictionary must not stop a cover
+        pass
     lines, cur = [], ""
     for ch in text:
         if draw.textlength(cur + ch, font=f) <= max_w or not cur:
@@ -124,7 +136,7 @@ def build(art: str | None, video: str | None, hook: str, out: str) -> str:
     d = ImageDraw.Draw(im)
     size = 132
     margin = 90
-    max_w = W - 2 * margin
+    max_w = W - 2 * margin - 34 - 16   # gold bar + stroke overhang
     while size > 66:
         f = _font(size)
         lines = wrap(d, hook.strip(), f, max_w)
