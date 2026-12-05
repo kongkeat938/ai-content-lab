@@ -59,6 +59,11 @@
   **`alimiter` limits SAMPLE peak** → `TP_WAV` = gate − AAC overshoot, never `TP+0.3`.
 - **rail ตายตอน IMPORT** → `test_workflow_deps.py`; stale tree = "missing" ปลอม (`git fetch`);
   **stdin → SIGTTIN** → `stdin=DEVNULL`; vision grader ไม่ deterministic → ดู metric.
+- **คุณภาพวัดด้วยมาตรฐาน ไม่ใช่ความเห็น:** `av_quality.py` (blockdetect/blurdetect/**CAMBI**/
+  Laplacian/ebur128) + reviewer ตอบ **ACR 5 ระดับ (P.910 §8.1, 4 = Good = พื้น)**; `watch_listen`
+  REFUSE เมื่อตัวเลขออกนอกช่วง, วัดไม่ได้ = **BLIND ไม่ใช่ผ่าน**. **libvmaf ไม่มีใน CI** → proxy
+  `banding_plateau`. **banding 8-bit แก้ด้วย dither** (`noise=alls=6:allf=t`); `Image.effect_noise`
+  ไม่ deterministic.
 - **Dead source read as "clean" = false pass**: RSS 404 → `UU<id>`; **2=BLIND**.
 - **Pausing drops a channel from a rail `matrix`; unpausing must PUT IT BACK** .
 - **ch4 = เกร็ดความรู้ "ทำไม"** (P/C/S/E/V, hook `_CURIOSITY`); slug `kongkeat-story`; title ตั้งใน
