@@ -199,15 +199,16 @@ def review(video: str, expect: str = "", use_model: bool = True) -> dict:
 
     # ffmpeg's freezedetect passed a still-image video here (0.0s), so the picture is
     # measured the way sense.py already measures it: the median difference between
-    # consecutive 64x36 grey frames. A locked-off still is ~0.0; a slow pan is above 0.5.
+    # consecutive 64x36 grey frames. The floor is sense's own refusal floor -- using its
+    # 0.5 "moving" report label refused every drift-built long-form (measured 2026-12-05).
     motion = sense.movement(video, min(info["duration"], 120))
     result["motion"] = motion
     if "error" in motion:
         result["refusals"].append(f"BLIND: cannot see the picture ({motion['error']})")
-    elif motion["median_diff"] < sense.MOVING_MEDIAN:
-        result["refusals"].append(
-            f"picture is not moving (median frame change {motion['median_diff']} < "
-            f"{sense.MOVING_MEDIAN})")
+    else:
+        frozen = sense.freeze_reason(motion)
+        if frozen:
+            result["refusals"].append(f"picture is not moving: {frozen}")
 
     black = black_seconds(video)
     result["longest_black_seconds"] = black

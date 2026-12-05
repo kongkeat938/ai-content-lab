@@ -45,6 +45,22 @@ def _run(cmd: list[str]) -> bytes:
     return subprocess.run(cmd, capture_output=True, stdin=subprocess.DEVNULL).stdout
 
 
+# Calibrated 2026-12-03 on four files measured with this same code:
+#   a locked-off still image          median 0.00  <- frozen
+#   our dharma long-form (a drift)    median 0.10  <- the builder's 3.5%/minute drift
+#   a slow zoom on a textured image   median 1.86  <- plainly moving
+#   the rebuilt night compilation     median 0.13  <- the same drift, freshly built
+# Re-measured 2026-12-05 on the 98-minute genx long-form: 0.13-0.23 in five windows
+# across the file, against 0.00 for one frame repeated for 20 s.
+#
+# The first version of this file refused anything whose median was under 0.5, which
+# called every one of our long-forms a frozen picture. That was wrong: a 3.5%/minute
+# drift is real movement (2.2 px/s at 4K), it is simply invisible at 64x36 sampling.
+# The honest floor is "no change at all", so the refusal only fires on a true freeze.
+FROZEN_EPSILON = 0.02
+MOVING_MEDIAN = 0.5   # the label boundary for the report, never the refusal
+
+
 def movement(path: str, seconds: float, fps: float = 1.0) -> dict:
     """Mean absolute difference between consecutive 64x36 grey frames.
 
@@ -65,7 +81,7 @@ def movement(path: str, seconds: float, fps: float = 1.0) -> dict:
     return {"frames": len(frames), "mean_diff": round(statistics.mean(diffs), 2),
             "median_diff": round(statistics.median(diffs), 2),
             "max_diff": round(max(diffs), 1), "cuts": len(cuts),
-            "still_seconds": sum(1 for d in diffs if d < 0.5)}
+            "still_seconds": sum(1 for d in diffs if d < FROZEN_EPSILON)}
 
 
 def dead_air(path: str, seconds: float, noise_db: int = -35, min_gap: float = 1.5) -> dict:
@@ -102,6 +118,22 @@ FROZEN_EPSILON = 0.02
 MOVING_MEDIAN = 0.5
 
 
+def freeze_reason(move: dict) -> str | None:
+    """The refusal for a picture that never changes, or None.
+
+    One floor for every caller: watch_listen and sense.verdict must not disagree about
+    whether our own drift is a frozen picture (measured 2026-12-05: watch_listen used the
+    0.5 report label as a gate and refused every long-form at 0.13-0.23).
+    """
+    if "error" in move:
+        return None
+    median = move["median_diff"]
+    if median < FROZEN_EPSILON:
+        return (f"the picture never changes (median frame change {median}); a drift "
+                f"scores ~0.1 and a visible zoom ~1.9")
+    return None
+
+
 def verdict(move: dict, air: dict) -> tuple[str, list[str]]:
     """Refuse a frozen picture or a mostly silent file.
 
@@ -110,11 +142,10 @@ def verdict(move: dict, air: dict) -> tuple[str, list[str]]:
     """
     if "error" in move:
         return "BLIND", [move["error"]]
-    median = move["median_diff"]
     why = []
-    if median < FROZEN_EPSILON:
-        why.append(f"the picture never changes (median frame change {median}); a drift "
-                   f"scores ~0.1 and a visible zoom ~1.9")
+    frozen = freeze_reason(move)
+    if frozen:
+        why.append(frozen)
     if (air.get("silent_pct") or 0) > 40:
         why.append(f"{air['silent_pct']}% of the head is silent")
     return ("REFUSED", why) if why else ("OK", [])
