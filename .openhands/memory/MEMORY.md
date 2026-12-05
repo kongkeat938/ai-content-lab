@@ -64,6 +64,9 @@
   REFUSE เมื่อตัวเลขออกนอกช่วง, วัดไม่ได้ = **BLIND ไม่ใช่ผ่าน**. **libvmaf ไม่มีใน CI** → proxy
   `banding_plateau`. **banding 8-bit แก้ด้วย dither** (`noise=alls=6:allf=t`); `Image.effect_noise`
   ไม่ deterministic.
+- **Push credential (2026-12-05):** `GITHUB_TOKEN`/`KONGKEAT_GH_TOKEN` = **401**, vault ว่าง →
+  `gh_auth.py` เพิ่ม source **`gh auth token`** (ลำดับ env → vault → cli → file, `token()`=`verified()`
+  ตัวเดียวกัน). token `ghu_` ที่เคยหลุด = **ตายแล้ว (401)**, ไม่เคยอยู่ใน tree/history.
 - **Dead source read as "clean" = false pass**: RSS 404 → `UU<id>`; **2=BLIND**.
 - **Pausing drops a channel from a rail `matrix`; unpausing must PUT IT BACK** .
 - **ch4 = เกร็ดความรู้ "ทำไม"** (P/C/S/E/V, hook `_CURIOSITY`); slug `kongkeat-story`; title ตั้งใน
