@@ -243,6 +243,33 @@
       "url": "https://youtu.be/cjPw-jw0Lh4",
       "thumbnail_set": true,
       "playlist_added": true
+    },
+    {
+      "key": "pcsev_47485162114",
+      "state": "published",
+      "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_47485162114/video.mp4",
+      "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_47485162114/compilation.mp3",
+      "thumbnail": "assets/branding/thumbs/pcsev_47485162114.jpg",
+      "duration_sec": 1200.0,
+      "title": "เกร็ดความรู้รอบตัว 90 นาที ฟังก่อนนอน",
+      "description": "รวมเกร็ดความรู้รอบตัวน่าทึ่ง 20 นาที — ไขคำถามคาใจเรื่องท้องฟ้า ดวงดาว สัตว์ สิ่งของ และธรรมชาติรอบตัว อธิบายเข้าใจง่ายด้วยเสียงนุ่ม ๆ\n\nเปิดฟังได้ทุกเวลา ทั้งตอนพัก ทำงานบ้าน หรือก่อนนอน ไม่ต้องเพ่ง ไม่ต้องตั้งใจ แค่ฟังไปเรื่อย ๆ แล้วจะมองโลกเดิม ๆ ด้วยสายตาใหม่\n\nฟังต่อเป็นชุด ความรู้ไม่มีวันจบ: https://www.youtube.com/playlist?list=PLU4aztRNvt28\n\nตอนในคลิปนี้: sky · sea · yawn · cat · finger · thunder · bird · moon · honey · ice\n\nฝากกดติดตามช่อง PCSEV เพื่อรับเกร็ดน่ารู้ใหม่ทุกสัปดาห์\n\n— ช่องพี่น้อง —\nFarmmer — ธรรมะก่อนนอน\nhttps://www.youtube.com/channel/UCM3QO5L_pmj34n1JVlbhh-w",
+      "tags": [
+        "เกร็ดความรู้",
+        "ความรู้รอบตัว",
+        "วิทยาศาสตร์",
+        "เรื่องน่ารู้",
+        "ทำไม",
+        "สาระน่ารู้",
+        "ความรู้ทั่วไป",
+        "คำถามคาใจ",
+        "เกร็ดความรู้วิทยาศาสตร์",
+        "ฟังเพลิน"
+      ],
+      "category_id": 27,
+      "privacy": "public",
+      "playlist": "PLU4aztRNvt28",
+      "video_id": "mVAyEh9p0NA",
+      "url": "https://youtu.be/mVAyEh9p0NA"
     }
   ]
 }
