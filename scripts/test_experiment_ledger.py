@@ -21,7 +21,8 @@ def run(args, ledger, samples):
     p = tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf-8")
     p.write(src)
     p.close()
-    return subprocess.run([sys.executable, p.name] + args, capture_output=True, text=True, env=env)
+    return subprocess.run([sys.executable, p.name] + args, capture_output=True, text=True,
+                          env=env, stdin=subprocess.DEVNULL)
 
 
 tmp = tempfile.mkdtemp()

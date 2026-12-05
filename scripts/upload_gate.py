@@ -226,12 +226,13 @@ def review_problems(video: str, reviews_dir: str | None = None,
 
 
 def check(kind: str, video: str | None = None, *, md5s=(), art_ledger=None, bed=None,
-          bed_ledger=None, sid=None, narration=None, published=()) -> tuple[bool, list[str]]:
+          bed_ledger=None, sid=None, narration=None, published=(),
+          reviews_dir: str | None = None) -> tuple[bool, list[str]]:
     """Every rule at once. Empty reason list means the upload may go."""
     reasons: list[str] = []
     if video:
         reasons += resolution_problems(video, kind)
-        reasons += review_problems(video)
+        reasons += review_problems(video, reviews_dir=reviews_dir)
     if art_ledger is not None:
         reasons += image_problems(list(md5s), art_ledger, sid)
     if bed_ledger is not None:

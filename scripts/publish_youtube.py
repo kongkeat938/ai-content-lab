@@ -160,7 +160,8 @@ def download(url: str, dest: str) -> str:
 
 
 def freshness(channel: str, video: str, narration: str | None, sid: str,
-              ledger_path: str | None = None) -> tuple[bool, list[str]]:
+              ledger_path: str | None = None,
+              reviews_dir: str | None = None) -> tuple[bool, list[str]]:
     """K's upload rules for a long-form: 4K, and a script no one has heard before.
 
     The pictures are claimed by the build itself (standard_clip records every
@@ -171,7 +172,7 @@ def freshness(channel: str, video: str, narration: str | None, sid: str,
     import upload_gate
     ledger = ledger_path or os.path.join(ROOT, "content", f"script_ledger_{channel}.json")
     reasons = upload_gate.resolution_problems(video, "long")
-    reasons += upload_gate.review_problems(video)
+    reasons += upload_gate.review_problems(video, reviews_dir=reviews_dir)
     if narration:
         reasons += upload_gate.script_problems(narration, upload_gate.published_texts(ledger))
     elif upload_gate.published_texts(ledger):

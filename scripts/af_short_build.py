@@ -65,7 +65,8 @@ def ffprobe() -> str:
 
 def duration(path: str) -> float:
     r = subprocess.run([ffprobe(), "-v", "error", "-show_entries", "format=duration",
-                        "-of", "csv=p=0", path], capture_output=True, text=True)
+                        "-of", "csv=p=0", path], capture_output=True, text=True,
+                       stdin=subprocess.DEVNULL)
     try:
         return float(r.stdout.strip())
     except ValueError:

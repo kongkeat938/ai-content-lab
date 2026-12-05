@@ -40,6 +40,8 @@ jobs:
           pip install --quiet -r requirements.txt
 
       - name: Run every guard test
+        # The loop already runs every file and exits non-zero at the end, so a red guard
+        # no longer stops the rest of this job from reporting (if: always() below).
         run: |
           fail=0
           for t in scripts/test_*.py; do
@@ -57,6 +59,7 @@ jobs:
       # able to watch. This runs it on a real 4K Short from the repo and fails when it comes back
       # BLIND -- a reviewer that cannot measure is not a gate, and every upload would be held.
       - name: Watch and listen to a real Short
+        if: always()
         run: |
           python3 scripts/watch_listen.py --video content/af_shorts/af_sunset_short.mp4 \
             --expect "sunset" --no-model --json > /tmp/review.json || true
@@ -73,9 +76,11 @@ jobs:
       # Durability: a pod recycle must never lose work again. Fails when the tree
       # is dirty or commits are unpushed (skipped in CI, which has no upstream).
       - name: Durability guard
+        if: always()
         run: python3 scripts/durability_guard.py
 
       # A hard compliance invariant (a committed credential, or a fraud primitive
       # appearing in the code) must fail the job, not just be reported.
       - name: Compliance invariants
+        if: always()
         run: python3 scripts/policy_check.py

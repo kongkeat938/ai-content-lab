@@ -34,7 +34,8 @@ def probe(path: str) -> tuple[int, int, float]:
         raise SystemExit("2: no ffprobe on PATH")
     r = subprocess.run([exe, "-v", "error", "-select_streams", "v:0",
                         "-show_entries", "stream=width,height:format=duration",
-                        "-of", "json", path], capture_output=True, text=True)
+                        "-of", "json", path], capture_output=True, text=True,
+                       stdin=subprocess.DEVNULL)
     if r.returncode != 0:
         raise SystemExit(f"2: ffprobe failed on {path}: {r.stderr[-300:]}")
     d = json.loads(r.stdout)

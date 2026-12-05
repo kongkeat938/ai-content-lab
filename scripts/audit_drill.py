@@ -114,10 +114,13 @@ def inject(seed: int | None) -> int:
     shutil.copytree(ROOT, repo, ignore=shutil.ignore_patterns(".git", "__pycache__", "*.mp4", "*.wav"))
     # Some guards ask git what is tracked; without a repo they fail for the wrong
     # reason and drown the real defect in noise.
-    subprocess.run(["git", "init", "-q"], cwd=repo, check=False)
-    subprocess.run(["git", "add", "-A"], cwd=repo, check=False)
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=False,
+                   stdin=subprocess.DEVNULL)
+    subprocess.run(["git", "add", "-A"], cwd=repo, check=False,
+                   stdin=subprocess.DEVNULL)
     subprocess.run(["git", "-c", "user.name=drill", "-c", "user.email=d@d",
-                    "commit", "-qm", "drill"], cwd=repo, check=False)
+                    "commit", "-qm", "drill"], cwd=repo, check=False,
+                   stdin=subprocess.DEVNULL)
     if not fn(repo):
         shutil.rmtree(dst, ignore_errors=True)
         print(f"could not inject {name} (anchor text moved) -- try again")

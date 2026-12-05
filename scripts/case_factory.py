@@ -136,12 +136,14 @@ def run_guards(repo):
         p = os.path.join(repo, "scripts", g)
         if not os.path.exists(p):
             continue
-        r = subprocess.run([sys.executable, p], cwd=repo, capture_output=True, text=True, timeout=180)
+        r = subprocess.run([sys.executable, p], cwd=repo, capture_output=True, text=True,
+                            timeout=180, stdin=subprocess.DEVNULL)
         if r.returncode != 0:
             caught.append(g)
     if not caught and os.environ.get("YT_CH1_REFRESH_TOKEN") and os.environ.get("YT_CH2_REFRESH_TOKEN"):
         r = subprocess.run([sys.executable, os.path.join(repo, "scripts", LIVE_GUARD)],
-                           cwd=repo, capture_output=True, text=True, timeout=300)
+                           cwd=repo, capture_output=True, text=True, timeout=300,
+                           stdin=subprocess.DEVNULL)
         if r.returncode == 1:
             caught.append(LIVE_GUARD + " (live)")
     return caught

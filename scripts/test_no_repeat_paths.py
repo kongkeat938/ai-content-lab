@@ -13,10 +13,12 @@ This holds the three paths that could let a repeat through:
 """
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
 import tempfile
+from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -84,14 +86,27 @@ def main() -> int:
     if make_video(video):
         ok, why = publish_youtube.freshness("t", video, SCRIPT_B, "story_04", ledger_path=scripts)
         check(not ok and any("same as" in w for w in why), f"a repeat is refused ({why})")
+        # K (2026-12-03): the uploader also refuses a clip nobody watched, so this fixture is
+        # watched in a private review directory before it may pass.
+        reviews = os.path.join(tmp, "reviews")
+        os.makedirs(reviews, exist_ok=True)
         ok, why = publish_youtube.freshness("t", video, "ตะเกียงดวงสุดท้ายยังคงสว่างอยู่ทุกคืน "
                                             "รอคนที่เดินผ่านมาแล้วนั่งลงเล่าเรื่องราวของตัวเอง",
-                                            "story_05", ledger_path=scripts)
-        check(ok, f"a new script on a 4K file passes ({why})")
+                                            "story_05", ledger_path=scripts, reviews_dir=reviews)
+        check(not ok and any("nobody watched" in w for w in why),
+              f"a clip nobody watched is refused ({why})")
+        digest = upload_gate.md5_of(video)
+        json.dump({"md5": digest, "verdict": "PASS",
+                   "recorded_at": datetime.now(timezone.utc).isoformat(timespec="seconds")},
+                  open(os.path.join(reviews, digest + ".json"), "w", encoding="utf-8"))
+        ok, why = publish_youtube.freshness("t", video, "ตะเกียงดวงสุดท้ายยังคงสว่างอยู่ทุกคืน "
+                                            "รอคนที่เดินผ่านมาแล้วนั่งลงเล่าเรื่องราวของตัวเอง",
+                                            "story_05", ledger_path=scripts, reviews_dir=reviews)
+        check(ok, f"a new script on a watched 4K file passes ({why})")
         low = os.path.join(tmp, "low.mp4")
         if make_video(low, 1920, 1080):
             ok, why = publish_youtube.freshness("t", low, "เรื่องใหม่ที่ไม่เคยเล่าที่ไหนมาก่อน",
-                                                "story_06", ledger_path=scripts)
+                                                "story_06", ledger_path=scripts, reviews_dir=reviews)
             check(not ok and any("not 4K" in w for w in why), f"1080p is still refused ({why})")
     else:
         print("skip  (no ffmpeg on PATH)")

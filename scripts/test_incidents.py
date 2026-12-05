@@ -39,7 +39,7 @@ def main() -> int:
             continue
         if run:
             p = subprocess.run([sys.executable, guard], cwd=ROOT, capture_output=True,
-                               text=True, timeout=300)
+                               text=True, timeout=300, stdin=subprocess.DEVNULL)
             if p.returncode != 0:
                 bad.append(f"{r['id']}: {r['guard']} fails today\n    "
                            + (p.stdout or p.stderr).strip().splitlines()[-1:][0])

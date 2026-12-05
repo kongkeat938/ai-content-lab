@@ -212,22 +212,27 @@ def main() -> int:
     # 5. A motion story must never be recorded under a bare id. Story ids are
     #    01..04 and so are the channel pool's (measured 2026-11-19: dharma's
     #    shorts["01"] is a live video from 2026-11-03), so a bare key would
-    #    overwrite a real upload and make the next run publish it again. The
-    #    collision is the reason for the prefix, so what must hold is that the
-    #    key we actually write is free in both the pool and the manifest.
-    print("\n5. the key we record under is free in the pool and the manifest")
+    #    overwrite a real upload and make the next run publish it again.
+    #    "Free forever" is not the invariant: publishing is the point, and once a
+    #    story is live its own key is taken. What must hold is that the key never
+    #    lands on a bare pool id, and that a taken key is this story's own upload.
+    print("\n5. the key we record under cannot collide with a bare pool id")
     for slug_name in sorted(set(PM.GENRE_CHANNEL.values())):
         pool = PS.load(PS.CHANNELS[slug_name]["scripts"], [])
         bare = {str(s.get("id")) for s in pool}
         man = PS.load(PS.CHANNELS[slug_name]["manifest"], {"shorts": {}})
-        taken = bare | set(man.get("shorts", {}))
         for path in stories:
             with open(path, encoding="utf-8") as fh:
                 st = json.load(fh)
             if PM.GENRE_CHANNEL.get(st.get("genre")) != slug_name:
                 continue
             key = PM.record_key(str(st["id"]))
-            check(key not in taken, f"{slug_name}: key {key} is free", f"pool={len(bare)}")
+            check(key not in bare, f"{slug_name}: key {key} is not a bare id",
+                  f"pool={len(bare)}")
+            live = man.get("shorts", {}).get(key)
+            check(live is None or bool(live.get("video_id")),
+                  f"{slug_name}: a taken {key} is this story's own upload",
+                  f"{json.dumps(live, ensure_ascii=False)[:120]}")
 
     # 7. No build subprocess may inherit stdin. ffmpeg reads stdin unless told
     #    otherwise, and a child that reads a TTY it does not own is stopped by

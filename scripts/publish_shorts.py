@@ -215,7 +215,8 @@ def review_clip(video: str, title: str, spec: dict) -> None:
     cmd = [sys.executable, os.path.join(HERE, "watch_listen.py"),
            "--video", video, "--expect", expect, "--record"]
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=600,
+                           stdin=subprocess.DEVNULL)
     except subprocess.TimeoutExpired:
         print("  watch_listen: timed out after 600s -- no verdict, the gate will hold this clip")
         return
