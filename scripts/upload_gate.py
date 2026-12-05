@@ -28,6 +28,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -49,7 +50,23 @@ def probe(path: str) -> tuple[int, int, str | None]:
         return 0, 0, None
 
 
+def missing_binary() -> str | None:
+    """The first measurement binary that is not installed, or None.
+
+    Measured 2026-12-05: a runner without ffmpeg made this gate say "cannot read a video
+    stream", which reads as a corrupt clip; the real fault was the environment, and the
+    rail stayed red for hours while the finished file was held.
+    """
+    for name in ("ffprobe", "ffmpeg"):
+        if not shutil.which(name):
+            return name
+    return None
+
+
 def resolution_problems(path: str, kind: str) -> list[str]:
+    blind = missing_binary()
+    if blind:
+        return [f"BLIND: {blind} is not installed -- install ffmpeg; the file cannot be measured"]
     want_w, want_h = FOUR_K[kind]
     w, h, _ = probe(path)
     if not w or not h:
@@ -107,6 +124,9 @@ def quality_problems(path: str, kind: str | None = None) -> list[str]:
     1080p file with a PASS review would have uploaded. kind is inferred from the shape when
     it is not given: taller than wide is a Short, otherwise long-form.
     """
+    blind = missing_binary()
+    if blind:
+        return [f"BLIND: {blind} is not installed -- install ffmpeg; the file cannot be measured"]
     w, h, _ = probe(path)
     if not w or not h:
         return [f"cannot read a video stream from {os.path.basename(path)}"]

@@ -44,6 +44,18 @@ OTHER = ("วันนี้ฝนตกตั้งแต่เช้า ถน
 
 def main() -> int:
     tmp = tempfile.mkdtemp()
+
+    # A missing binary is the environment's fault, not the clip's: it must say BLIND, or the
+    # next reader treats "cannot read a video stream" as a corrupt file (measured 2026-12-05).
+    saved_path = os.environ.get("PATH", "")
+    os.environ["PATH"] = ""
+    try:
+        blind = ug.quality_problems(os.path.join(tmp, "unmeasurable.mp4"))
+    finally:
+        os.environ["PATH"] = saved_path
+    check(any(p.startswith("BLIND: ffprobe") for p in blind),
+          "a missing ffprobe is reported as BLIND, not as an unreadable file")
+
     ok1080 = make_video(os.path.join(tmp, "s1080.mp4"), 1080, 1920)
     ok4k = make_video(os.path.join(tmp, "s4k.mp4"), 2160, 3840)
 

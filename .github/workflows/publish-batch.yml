@@ -65,8 +65,15 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install Python deps
-        run: pip install --quiet -r requirements.txt
+      # publish_batch runs watch_listen before it uploads (K, 2026-12-03), and that
+      # reviewer measures with ffprobe/ffmpeg. Measured 2026-12-05: without them the
+      # gate answered BLIND, held the finished genx long-form, and the rail went red
+      # every 3 hours -- a missing binary, not a bad clip.
+      - name: Install ffmpeg + Python deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install --quiet -r requirements.txt
 
       - name: Publish
         env:
@@ -76,6 +83,9 @@ jobs:
           # names and the ownership guard refuses a mismatch.
           YT_CH1_REFRESH_TOKEN: ${{ secrets.YT_CH1_REFRESH_TOKEN }}
           YT_CH2_REFRESH_TOKEN: ${{ secrets.YT_CH2_REFRESH_TOKEN }}
+          # watch_listen asks the model for the judgement a metric cannot make; with no
+          # key it is BLIND and the gate holds the clip (same rule as publish-shorts).
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           ARGS=""
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
