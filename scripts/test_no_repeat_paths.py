@@ -50,7 +50,7 @@ def make_video(path: str, w: int = 3840, h: int = 2160) -> bool:
         # are measured, so a fixture has to be a work a viewer would accept.
         return subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi",
                                "-i", f"testsrc2=size={w}x{h}:rate=5:duration=6",
-                               "-f", "lavfi", "-i", "anoisesrc=d=6:c=pink:r=48000:a=0.3",
+                               "-f", "lavfi", "-i", "anoisesrc=d=6:c=pink:r=48000:a=0.3:seed=1234",
                                "-af", "highpass=f=200,loudnorm=I=-14:TP=-2:LRA=9",
                                "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p",
                                "-c:a", "aac", "-ar", "48000", "-ac", "2", "-shortest", path],
