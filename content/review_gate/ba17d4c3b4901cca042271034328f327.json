@@ -1,0 +1,37 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/148/short_148.mp4",
+ "md5": "ba17d4c3b4901cca042271034328f327",
+ "duration": 39.533333,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -13.2,
+ "motion": {
+  "frames": 40,
+  "mean_diff": 2.22,
+  "median_diff": 0.5,
+  "max_diff": 22.9,
+  "cuts": 0,
+  "still_seconds": 19
+ },
+ "longest_black_seconds": 0.0,
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"score\": 10, \"reasons\": [\"ภาพสื่อถึงความสงบและสอดคล้องกับหัวข้อเรื่อง\", \"ข้อความภาษาไทยอ่านง่ายและจัดวางอยู่ในเฟรมพอดี\", \"มีเสียงพูดบรรยายชัดเจนและเข้ากับบรรยากาศของภาพ\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "score": 10,
+  "reasons": [
+   "ภาพสื่อถึงความสงบและสอดคล้องกับหัวข้อเรื่อง",
+   "ข้อความภาษาไทยอ่านง่ายและจัดวางอยู่ในเฟรมพอดี",
+   "มีเสียงพูดบรรยายชัดเจนและเข้ากับบรรยากาศของภาพ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-05T02:26:17+00:00"
+}

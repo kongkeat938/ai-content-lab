@@ -1037,6 +1037,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "148": {
+      "video_id": "YNDgNOSLBI4",
+      "url": "https://youtu.be/YNDgNOSLBI4",
+      "title": "คุณมีสิทธิ์สร้างความสงบขึ้นมาได้ท่ามกลางโลกที่วุ่นวาย #Shorts",
+      "posted_at": "2026-12-05T02:26:18+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/148/thumb_148.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
