@@ -641,7 +641,11 @@ def main() -> int:
     silent = os.path.join(d, "silent.mp4")
     MS.run(["ffmpeg", "-y", "-framerate", str(FPS), "-i",
             os.path.join(frames, "f_%05d.png"), "-r", "30",
-            "-vf", VG.GRADE,
+            # Dither on the way out: an 8-bit encode of a smooth night gradient banded
+            # in visible rings around the moon (CAMBI 14.7 measured on clip 202,
+            # 2026-12-05). A fine temporal grain breaks the plateaus -- the same clip
+            # re-encoded with it measures 0.0.
+            "-vf", VG.GRADE + ",noise=alls=6:allf=t",
             "-c:v", "libx264", "-preset", "slow", "-crf", "18",
             "-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709",
             "-color_primaries", "bt709", "-color_trc", "bt709",

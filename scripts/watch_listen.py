@@ -64,12 +64,19 @@ RUBRIC = """คุณกำลังดูและฟังคลิปที�
 ดูภาพ: ภาพตรงกับเรื่องที่บอกไหม ข้อความไทยอ่านออกและไม่ล้นเฟรม ภาพมีการเคลื่อนไหวหรือเป็นการ์ดนิ่งค้าง
 ฟังเสียง: ได้ยินไหม เป็นดนตรี เสียงพูด หรือความเงียบ มีเสียงแตก/ปี๊บไหม เสียงเข้าคู่กับภาพไหม
 
+ให้คะแนนคุณภาพโดยรวมแบบ ACR 5 ระดับ (ITU-T P.910 §8.1) — ต้องมีคำอธิบายกำกับ:
+5 = Excellent (คมชัด สีสวย เสียงชัด ไม่มีที่ติ)
+4 = Good (ดีชัดเจน มีตำหนิเล็กน้อยที่มองข้ามได้)
+3 = Fair (พอใช้ เห็นตำหนิชัด แต่ยังดูได้)
+2 = Poor (ตำหนิรบกวนการดู/การฟัง)
+1 = Bad (ดูไม่ได้)
+
 ตอบเป็น JSON เท่านั้น ห้ามมีข้อความอื่น:
 {"picture_matches_topic": true/false, "text_readable": true/false, "motion_visible": true/false,
  "audio_audible": true/false, "audio_kind": "music|speech|silence|noise",
- "score": 0-10, "reasons": ["...", "..."], "verdict": "PASS" หรือ "REFUSE"}
+ "mos": 1-5, "score": 0-10, "reasons": ["...", "..."], "verdict": "PASS" หรือ "REFUSE"}
 
-REFUSE ถ้า: ภาพไม่ตรงเรื่อง, ข้อความอ่านไม่ออก, ภาพนิ่งค้างทั้งคลิป, ไม่มีเสียง, หรือ score < 6"""
+REFUSE ถ้า: ภาพไม่ตรงเรื่อง, ข้อความอ่านไม่ออก, ภาพนิ่งค้างทั้งคลิป, ไม่มีเสียง, mos < 4, หรือ score < 6"""
 
 
 def run(cmd: list[str]) -> subprocess.CompletedProcess:
@@ -207,6 +214,21 @@ def review(video: str, expect: str = "", use_model: bool = True) -> dict:
     if black >= max(2.0, info["duration"] * 0.3):
         result["refusals"].append(f"black for {black:.1f}s")
 
+    # Objective artefacts, from published detectors (see av_quality.py). A model can
+    # miss a soft picture or a banded sky; these numbers cannot, and they repeat.
+    try:
+        import av_quality
+        q = av_quality.measure(video)
+        result["objective"] = {k: q.get(k) for k in
+                               ("blockiness", "blur", "cambi", "sharpness", "contrast",
+                                "lufs", "lra", "true_peak", "silence_ratio", "verdict")}
+        result["refusals"].extend(q["refusals"])
+        if q["verdict"] == "BLIND":
+            result["refusals"].append(
+                "BLIND: the objective meter could not measure " + ", ".join(q["unmeasured"]))
+    except Exception as exc:  # noqa: BLE001 - a meter that dies must never pass a clip
+        result["refusals"].append(f"BLIND: objective meter failed ({type(exc).__name__}: {exc})")
+
     if use_model:
         key = os.environ.get("GEMINI_API_KEY")
         if not key:
@@ -229,6 +251,10 @@ def review(video: str, expect: str = "", use_model: bool = True) -> dict:
                     result["refusals"].append("the reviewer could not hear the audio")
                 if not seen.get("motion_visible", True):
                     result["refusals"].append("the reviewer saw a still picture")
+                mos = seen.get("mos")
+                if isinstance(mos, (int, float)) and mos < 4:
+                    result["refusals"].append(
+                        f"the reviewer scored it {mos}/5 on the ACR scale (floor is 4 = Good)")
 
     blind = any(r.startswith("BLIND") for r in result["refusals"])
     result["verdict"] = "BLIND" if blind else ("REFUSE" if result["refusals"] else "PASS")
