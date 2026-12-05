@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch2_shorts/211/short_211.mp4",
+ "md5": "f79a64b87ee0fc1e1e1b382870a327e6",
+ "duration": 36.733333,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.7,
+ "motion": {
+  "frames": 37,
+  "mean_diff": 20.5,
+  "median_diff": 7.6,
+  "max_diff": 69.8,
+  "cuts": 12,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.100040880398671,
+  "blur": 5.690718837209302,
+  "cambi": null,
+  "sharpness": 941.8010611525343,
+  "contrast": 250.0,
+  "lufs": -14.2,
+  "lra": 2.1,
+  "true_peak": -3.0,
+  "silence_ratio": 0.26213306045492796,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": true,\n \"motion_visible\": true,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"mos\": 5,\n \"score\": 10,\n \"reasons\": [\n  \"ภาพสวยงามและสอดคล้องกับเนื้อหาเกี่ยวกับการโอบกอดตัวเองและความสงบ\",\n  \"ข้อความภาษาไทยถูกต้อง อ่านง่าย ไม่ล้นเฟรม และมีการเคลื่อนไหวของภาพดี\",\n  \"เสียงพูดชัดเจน ดนตรีประกอบเข้ากับบรรยากาศของคลิป\"\n ],\n \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงามและสอดคล้องกับเนื้อหาเกี่ยวกับการโอบกอดตัวเองและความสงบ",
+   "ข้อความภาษาไทยถูกต้อง อ่านง่าย ไม่ล้นเฟรม และมีการเคลื่อนไหวของภาพดี",
+   "เสียงพูดชัดเจน ดนตรีประกอบเข้ากับบรรยากาศของคลิป"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-05T18:36:21+00:00"
+}
