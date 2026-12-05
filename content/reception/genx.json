@@ -999,6 +999,26 @@
       "baseline_per_hour": 1.44,
       "baseline_clips": 49,
       "at": "2026-12-05T02:10:04+00:00"
+    },
+    {
+      "allowed": true,
+      "verdict": "good",
+      "last_shape": null,
+      "last_video_id": "KCAgaAl-T_8",
+      "reason": "last post 201 views in 39.2h (5.1/h vs channel top-quarter 1.4/h), likes 6 comments 0 (29.9/1k) -> good",
+      "hours_since_last": 39.15,
+      "stall": {
+        "stalled": false,
+        "flat": 0
+      },
+      "views": 201,
+      "likes": 6,
+      "comments": 0,
+      "engagement_per_1k": 29.9,
+      "per_hour": 5.13,
+      "baseline_per_hour": 1.44,
+      "baseline_clips": 49,
+      "at": "2026-12-05T02:13:02+00:00"
     }
   ],
   "latest": {
