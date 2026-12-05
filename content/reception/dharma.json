@@ -999,6 +999,26 @@
       "baseline_per_hour": 1.63,
       "baseline_clips": 49,
       "at": "2026-12-05T02:03:20+00:00"
+    },
+    {
+      "allowed": true,
+      "verdict": "good",
+      "last_shape": null,
+      "last_video_id": "bNpY2xESySg",
+      "reason": "last post 228 views in 3.2h (71.4/h vs channel top-quarter 1.6/h), likes 1 comments 0 (4.4/1k) -> good",
+      "hours_since_last": 3.2,
+      "stall": {
+        "stalled": false,
+        "flat": 2
+      },
+      "views": 228,
+      "likes": 1,
+      "comments": 0,
+      "engagement_per_1k": 4.4,
+      "per_hour": 71.36,
+      "baseline_per_hour": 1.63,
+      "baseline_clips": 49,
+      "at": "2026-12-05T02:06:13+00:00"
     }
   ],
   "latest": {
