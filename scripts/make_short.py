@@ -290,6 +290,8 @@ def wrap(draw: ImageDraw.ImageDraw, text: str, f: ImageFont.FreeTypeFont,
 # font is chosen per line so a short line fills the frame and a long one still fits
 # in a punchy number of lines -- a single fixed size looked either tiny or cramped.
 CAPTION_MAX_LINES = 4
+# Pictures per clip: a scene should not hold one still for the whole read.
+SCENE_ART = 8
 
 # The Shorts player draws its own UI over the video: the like/comment/share rail on
 # the right (~0.84W and in) and the channel bar at the bottom (~0.88H and down). A
@@ -457,7 +459,8 @@ def spoken_sequence(script: dict, cta_mid: bool = False) -> list[str]:
 
 
 def build(script: dict, out_dir: str, art: str | None, music: str | None,
-          cta_mid: bool = False, voice: str | None = None) -> str:
+          cta_mid: bool = False, voice: str | None = None,
+          arts: list[str] | None = None) -> str:
     sid = script["id"]
     d = os.path.join(out_dir, sid)
     os.makedirs(d, exist_ok=True)
@@ -505,13 +508,21 @@ def build(script: dict, out_dir: str, art: str | None, music: str | None,
         acc += dur * wgt / tot
         bounds.append(acc)
 
-    bg = os.path.join(d, "bg.jpg")
-    backdrop(bg, art)
+    # One picture per scene, not one for the whole clip. The owner's note
+    # (2026-12-05) was that every Short showed the same image the whole way
+    # through; a still that never changes is a slideshow, not a video.
+    pool = [a for a in (arts or []) if a and os.path.exists(a)] or ([art] if art else [])
+    bgs = []
+    for i in range(len(cards)):
+        bgp = os.path.join(d, f"bg_{i:02d}.jpg")
+        backdrop(bgp, pool[i % len(pool)] if pool else None)
+        bgs.append(bgp)
 
     # Assemble: loop the still, overlay each caption for its window, mux audio.
     parts = []
     prev = 0.0
     for i, (card, end) in enumerate(zip(cards, bounds)):
+        bg = bgs[i]
         seg = os.path.join(d, f"seg_{i:02d}.mp4")
         seg_len = max(0.4, end - prev)
         # Limited range (tv) + bt709 to match the long-form standard. Without the
@@ -522,8 +533,9 @@ def build(script: dict, out_dir: str, art: str | None, music: str | None,
         # because the background was a looped JPEG and the reviewer saw "a still card"
         # (median frame change 0.0). A slow zoom keeps the frame alive without moving
         # the text, which is the look the reference clips have.
+        frames = max(1, int(round(seg_len * 30)))
         vf = (f"[0:v]scale={W}:{H}:flags=lanczos,"
-              f"zoompan=z='min(1+0.00060*on,1.12)':x='iw/2-(iw/zoom/2)':"
+              f"zoompan=z='min(1+0.10*on/{frames},1.15)':x='iw/2-(iw/zoom/2)':"
               f"y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps=30[bg];"
               f"[1:v]scale={W}:{H}[c];[bg][c]overlay=0:0,"
               f"format=yuv420p,setparams=range=tv:colorspace=bt709:"
@@ -757,19 +769,23 @@ def library_art(d: str, sid: str, library_url: str, ledger_path: str | None) -> 
 
 def unique_art(d: str, sid: str, hook: str, art_style: str | None,
                art_dir: str | None, ledger_path: str | None,
-               library_url: str | None = None) -> str | None:
+               library_url: str | None = None, variant: int = 0) -> str | None:
     """One image that no other clip uses. Measured 2026-11-09: pick_art over a
     10-still pool gave each ch4 image to ~5 of its 49 live Shorts, ch2 to ~11 of
     104. The owner forbade repeats, so a new Short now gets a picture generated
     from a seed of its own id, and the md5 of every image made is kept in a
     committed ledger -- if a generation ever collides, it is re-seeded.
 
+    variant > 0 makes the second, third... picture of the same clip, each seeded
+    from the id plus the variant, so one Short can change its picture scene by
+    scene instead of holding one still for forty seconds.
+
     Cached at <d>/art.jpg so a rebuild of the same clip reuses the exact picture
     the reviewer already saw (the render dir is stable for one id)."""
-    cache = os.path.join(d, "art.jpg")
+    cache = os.path.join(d, "art.jpg" if variant == 0 else f"art_{variant}.jpg")
     if os.path.exists(cache):
         return cache
-    if library_url:
+    if library_url and variant == 0:
         # The PC1 library is the preferred source: pieces are rendered ahead of
         # time at 2K, so a clip costs no generation call. An empty/unreachable
         # library returns None and the code below generates one as before.
@@ -777,9 +793,9 @@ def unique_art(d: str, sid: str, hook: str, art_style: str | None,
         if got:
             return got
     if not art_style:
-        return pick_art(art_dir, sid)
+        return pick_art(art_dir, sid) if variant == 0 else None
     import gen_cover_image as G
-    seed0 = int(hashlib.sha256(sid.encode("utf-8")).hexdigest()[:8], 16)
+    seed0 = int(hashlib.sha256(sid.encode("utf-8")).hexdigest()[:8], 16) + variant
     used = {}
     if ledger_path and os.path.exists(ledger_path):
         try:
@@ -805,7 +821,7 @@ def unique_art(d: str, sid: str, hook: str, art_style: str | None,
                 os.replace(tmp, ledger_path)
             print(f"  art {sid}: {source} seed {seed0 + bump} md5 {md5[:8]}")
             return cache
-    return pick_art(art_dir, sid)
+    return pick_art(art_dir, sid) if variant == 0 else None
 
 
 def main() -> int:
@@ -848,10 +864,20 @@ def main() -> int:
             art = unique_art(os.path.join(args.out_dir, s["id"]), s["id"], s.get("hook", ""),
                              args.art_style, args.art_dir, args.art_ledger,
                              args.art_library)
+            # one picture per spoken line: four pictures across nine scenes showed
+            # the same image twice, which is the repeat the owner objected to
+            want = min(SCENE_ART, max(1, len(spoken_sequence(s, args.cta_mid))))
+            arts = [art] + [unique_art(os.path.join(args.out_dir, s["id"]), s["id"],
+                                       s.get("hook", ""), args.art_style, args.art_dir,
+                                       args.art_ledger, None, variant=v)
+                            for v in range(1, want)]
+            arts = [a for a in arts if a]
         else:
             art = pick_art(args.art_dir, s["id"])
+            arts = [art] if art else []
         try:
-            build(s, args.out_dir, art, args.music, cta_mid=args.cta_mid, voice=args.voice)
+            build(s, args.out_dir, art, args.music, cta_mid=args.cta_mid,
+                  voice=args.voice, arts=arts)
         except RuntimeError as exc:
             failures.append(f"{s['id']}: {exc}")
     if failures:

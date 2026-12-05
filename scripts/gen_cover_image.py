@@ -176,6 +176,20 @@ def from_procedural(seed: int, style: str, w: int, h: int) -> bytes:
         "knowledge": [(12, 30, 58), (30, 74, 128), (86, 150, 196), (232, 240, 248)],
     }
     cols = palettes.get(style, palettes["dharma"])
+    # A fixed palette per channel made every offline clip the same picture in a
+    # different arrangement: measured 2026-12-05, two clips' mean colour was
+    # 53,50,44 against 59,56,48 and the owner read them as one repeated image.
+    # The seed now turns the hue and the exposure, so the family stays and the
+    # picture does not.
+    import colorsys
+    shift = rnd.uniform(-0.05, 0.05)
+    gain = rnd.uniform(0.80, 1.15)
+    def _tone(c: tuple[int, int, int]) -> tuple[int, int, int]:
+        r, g, b = (v / 255 for v in c)
+        hh, ll, ss = colorsys.rgb_to_hls(r, g, b)
+        r, g, b = colorsys.hls_to_rgb((hh + shift) % 1.0, min(1.0, ll * gain), ss)
+        return (int(r * 255), int(g * 255), int(b * 255))
+    cols = [_tone(c) for c in cols]
     im = Image.new("RGB", (w, h), cols[0])
     d = ImageDraw.Draw(im)
     # vertical gradient between the two darkest tones
@@ -192,9 +206,17 @@ def from_procedural(seed: int, style: str, w: int, h: int) -> bytes:
         gd.ellipse([cx - r, cy - r, cx + r, cy + r], fill=rnd.randint(60, 140))
     glow = glow.filter(ImageFilter.GaussianBlur(w // 12))
     im = Image.composite(Image.new("RGB", (w, h), cols[3]), im, glow)
-    # a seeded horizon line for structure
-    hy = rnd.randint(int(h * 0.55), int(h * 0.75))
-    d.rectangle([0, hy, w, h], fill=cols[2])
+    # a seeded horizon line for structure -- not in every picture, or the whole
+    # channel reads as the same landscape (owner, 2026-12-05)
+    if rnd.random() < 0.6:
+        hy = rnd.randint(int(h * 0.55), int(h * 0.78))
+        d.rectangle([0, hy, w, h], fill=cols[2])
+        # one seeded ridge, so the silhouettes differ clip to clip
+        pts = [(0, hy)]
+        for x in range(0, w + 1, max(1, w // rnd.randint(4, 9))):
+            pts.append((x, hy - rnd.randint(0, int(h * 0.12))))
+        pts += [(w, hy), (w, h), (0, h)]
+        d.polygon(pts, fill=cols[1])
     im = im.filter(ImageFilter.GaussianBlur(1.2))
     buf = io.BytesIO()
     im.save(buf, format="JPEG", quality=90)
