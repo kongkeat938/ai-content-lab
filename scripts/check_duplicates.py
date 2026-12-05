@@ -176,8 +176,31 @@ def main() -> int:
                     help="unlist the redundant copies (keeps the one with the most views)")
     ap.add_argument("--set-public", metavar="VIDEO_ID",
                     help="put one clip back to public (reversible) and record why")
+    ap.add_argument("--unlist", metavar="VIDEO_ID",
+                    help="take one clip out of the feed (reversible) and record why -- the arm "
+                         "of K's rule that only reviewed work stays up")
     ap.add_argument("--reason", default="back in the feed: our own clip, no duplicate title")
     args = ap.parse_args()
+
+    if args.unlist:
+        slug = args.slug or "dharma"
+        token = access_token(CHANNELS[slug][0])
+        rows = {r["id"]: r for r in scan(slug)}
+        row = rows.get(args.unlist)
+        if not row:
+            print(f"{args.unlist}: not on {slug}")
+            return 1
+        before = row["priv"]
+        code, body = put_status(token, args.unlist, unlisted_status(row["status"]))
+        print(f"{args.unlist}: {before} -> unlisted  HTTP {code}")
+        if code != 200:
+            print(body[:300])
+            return 1
+        record([{"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                 "channel": slug, "video_id": args.unlist, "title": row["title"],
+                 "from": before, "to": "unlisted", "views_at_change": row["views"],
+                 "reason": args.reason}])
+        return 0
 
     if args.set_public:
         slug = args.slug or "dharma"

@@ -45,6 +45,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
 import publish_shorts as ps  # noqa: E402  -- reuse the rail's helpers on purpose
+import upload_gate           # noqa: E402  -- watch and listen before upload
 
 
 def remakes_path(manifest: str) -> str:
@@ -291,6 +292,16 @@ def main() -> int:
             "status": {"privacyStatus": args.privacy, "selfDeclaredMadeForKids": False,
                        "license": "youtube", "embeddable": True},
         }
+        if upload_gate.precheck(out, title=body['snippet']['title']):
+            r = subprocess.run([sys.executable, os.path.join(HERE, "watch_listen.py"),
+                                "--video", out, "--expect",
+                                (body["snippet"]["title"] + " " + description)[:400], "--record"],
+                               capture_output=True, text=True, stdin=subprocess.DEVNULL)
+            print("  watch and listen: " + " ".join((r.stdout or r.stderr or "").split())[-300:])
+            left = upload_gate.precheck(out, title=body['snippet']['title'])
+            if left:
+                print("  HELD: " + "; ".join(left), file=sys.stderr)
+                continue
         print(f"uploading {sid} ({os.path.getsize(out)/1e6:.1f} MB) ...")
         try:
             request = yt.videos().insert(part="snippet,status", body=body,

@@ -48,16 +48,22 @@ def main() -> int:
     if action2 != "updated" or rerender.get("video_id") != "AAA":
         bad.append("a same-length re-render must keep its video_id (no re-upload)")
 
+    # d and e are the overshoot case measured 2026-12-05: the manifest records the length the
+    # entry ASKED for, the builder produced more (90 -> 126 min, 20 -> 39.7 min), and the old
+    # symmetric tolerance called every one of those a lie about a file that had just uploaded.
     man = {"videos": [{"key": "a", "video_id": "X", "duration_sec": 5934.9},
                       {"key": "b", "video_id": "Y", "duration_sec": 1832.6},
-                      {"key": "c", "video_id": "Z", "duration_sec": 600.0}]}
+                      {"key": "c", "video_id": "Z", "duration_sec": 600.0},
+                      {"key": "d", "video_id": "W", "duration_sec": 5400.0},
+                      {"key": "e", "video_id": "V", "duration_sec": 1200.0}]}
     check = getattr(PB, "duration_mismatches", None)
     if check is None:
         bad.append("publish_batch has no duration_mismatches -- a stale video_id "
                    "cannot be detected")
         found = []
     else:
-        found = check(man, {"X": 1823.0, "Y": 1832.0, "Z": 601.0})
+        found = check(man, {"X": 1823.0, "Y": 1832.0, "Z": 601.0,
+                            "W": 7560.0, "V": 2382.0})
     if [f[0] for f in found] != ["a"]:
         bad.append(f"duration_mismatches found {found}, expected only 'a'")
 

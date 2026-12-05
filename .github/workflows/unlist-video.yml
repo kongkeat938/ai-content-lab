@@ -1,0 +1,53 @@
+name: unlist-video
+
+# K, 2026-11-30: "ภาพและเสียง 4k ไม่ซ้ำ ต้องใช้ตาดู หูฟังตรวจสอบทุกงาน".
+# A clip that fails the eyes-and-ears check must leave the feed, and that is AF's job, not K's.
+# This is the arm of the rule: one video id in, unlisted (reversible), recorded in
+# content/privacy_ledger.json with the reason. Run it in CI because the pod IP is throttled
+# by the Data API and the refresh tokens live here.
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "channel slug as check_duplicates knows it (kongkeat = the PCSEV rail, dharma, genx)"
+        required: true
+      video_id:
+        description: "the video to take out of the feed"
+        required: true
+      reason:
+        description: "why (shown in the ledger)"
+        required: false
+        default: "failed the watch-and-listen gate: not reviewed or refused"
+
+permissions:
+  contents: write
+
+jobs:
+  unlist:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: python3 -m pip install --quiet -r requirements.txt
+      - name: Unlist
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH1_REFRESH_TOKEN: ${{ secrets.YT_CH1_REFRESH_TOKEN }}
+          YT_CH2_REFRESH_TOKEN: ${{ secrets.YT_CH2_REFRESH_TOKEN }}
+          YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
+        run: |
+          python3 scripts/check_duplicates.py --slug "${{ inputs.slug }}" \
+            --unlist "${{ inputs.video_id }}" --reason "${{ inputs.reason }}"
+      - name: Commit the ledger
+        run: |
+          git config user.name "ai-content-lab"
+          git config user.email "actions@users.noreply.github.com"
+          git add content/privacy_ledger.json
+          git diff --staged --quiet || git commit -m "privacy: unlist ${{ inputs.video_id }} (${{ inputs.slug }})"
+          git pull --rebase --autostash origin main
+          git push

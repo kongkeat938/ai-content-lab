@@ -161,7 +161,8 @@ def download(url: str, dest: str) -> str:
 
 def freshness(channel: str, video: str, narration: str | None, sid: str,
               ledger_path: str | None = None,
-              reviews_dir: str | None = None) -> tuple[bool, list[str]]:
+              reviews_dir: str | None = None,
+              title: str | None = None) -> tuple[bool, list[str]]:
     """K's upload rules for a long-form: 4K, and a script no one has heard before.
 
     The pictures are claimed by the build itself (standard_clip records every
@@ -172,7 +173,7 @@ def freshness(channel: str, video: str, narration: str | None, sid: str,
     import upload_gate
     ledger = ledger_path or os.path.join(ROOT, "content", f"script_ledger_{channel}.json")
     reasons = upload_gate.resolution_problems(video, "long")
-    reasons += upload_gate.review_problems(video, reviews_dir=reviews_dir)
+    reasons += upload_gate.precheck(video, reviews_dir=reviews_dir, title=title)
     if narration:
         reasons += upload_gate.script_problems(narration, upload_gate.published_texts(ledger))
     elif upload_gate.published_texts(ledger):
@@ -261,14 +262,15 @@ def main() -> int:
         narration = open(args.narration_file, encoding="utf-8").read()
     # K, 2026-12-03: watch and listen before upload. Done here, not inside freshness(),
     # so the pure gate stays cheap to call from tests.
-    if video_path and upload_gate.review_problems(video_path):
+    title = body["snippet"]["title"]
+    if video_path and upload_gate.precheck(video_path, title=title):
         r = subprocess.run([sys.executable, os.path.join(HERE, "watch_listen.py"),
                             "--video", video_path, "--expect", (narration or "")[:400], "--record"],
                            capture_output=True, text=True, stdin=subprocess.DEVNULL)
         # Print what the reviewer measured: a silent reviewer turns "held because the clip is
         # frozen" into "held for no visible reason", and the fix is in the clip, not the gate.
         print("  watch and listen: " + " ".join((r.stdout or r.stderr or "").split())[-300:])
-    gok, greasons = freshness(slug, video_path, narration, sid)
+    gok, greasons = freshness(slug, video_path, narration, sid, title=title)
     if not gok:
         print("REFUSED -- K's upload rules:", file=sys.stderr)
         for why in greasons:

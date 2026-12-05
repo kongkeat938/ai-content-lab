@@ -20,6 +20,7 @@ import subprocess
 import sys
 
 import kill_switch  # the one STOP switch: a rail must be able to refuse to publish
+import upload_gate  # no clip is uploaded until something watched and listened to it
 
 # the same pair the working rails use: asking for a scope the refresh token was not granted
 # fails with invalid_scope before the upload starts (measured 2026-12-03, run 47060680540)
@@ -106,6 +107,15 @@ def main(argv: list[str]) -> int:
         "status": {"privacyStatus": a.privacy, "selfDeclaredMadeForKids": False},
     }
     media = MediaFileUpload(a.file, chunksize=8 * 1024 * 1024, resumable=True, mimetype="video/mp4")
+    if upload_gate.precheck(a.file, title=a.title):
+        r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                         "watch_listen.py"),
+                            "--video", a.file, "--expect", a.title[:400], "--record"],
+                           capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        print("watch and listen: " + " ".join((r.stdout or r.stderr or "").split())[-300:])
+        left = upload_gate.precheck(a.file, title=a.title)
+        if left:
+            raise SystemExit("3: held unwatched — " + "; ".join(left))
     req = yt.videos().insert(part="snippet,status", body=body, media_body=media,
                              notifySubscribers=True)
     print(f"uploading to {got} ({items[0]['snippet']['title']}) ...")

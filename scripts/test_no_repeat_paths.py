@@ -44,9 +44,13 @@ def check(ok: bool, what: str) -> None:
 
 def make_video(path: str, w: int = 3840, h: int = 2160) -> bool:
     try:
+        # A real work has sound: the gate refuses a silent file, so the fixture carries a
+        # stereo track (2026-11-30: 4K picture AND 4K sound).
         return subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi",
                                "-i", f"testsrc=size={w}x{h}:rate=5:duration=1",
-                               "-c:v", "libx264", "-pix_fmt", "yuv420p", path],
+                               "-f", "lavfi", "-i", "sine=frequency=440:duration=1",
+                               "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                               "-c:a", "aac", "-ar", "44100", "-ac", "2", "-shortest", path],
                               stdin=subprocess.DEVNULL).returncode == 0
     except FileNotFoundError:  # a pod without ffmpeg skips this part, it does not crash
         return False

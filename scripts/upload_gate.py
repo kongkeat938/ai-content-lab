@@ -59,6 +59,88 @@ def resolution_problems(path: str, kind: str) -> list[str]:
     return []
 
 
+def audio_problems(path: str) -> list[str]:
+    """K, 2026-11-30: 4K picture AND 4K sound. A file with no audio stream is not a work."""
+    try:
+        out = subprocess.run(
+            ["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries",
+             "stream=codec_name,channels,sample_rate", "-of", "json", path],
+            capture_output=True, text=True, stdin=subprocess.DEVNULL, check=True).stdout
+        streams = json.loads(out).get("streams") or []
+    except (OSError, subprocess.CalledProcessError, ValueError):
+        return [f"cannot read an audio stream from {os.path.basename(path)}"]
+    if not streams:
+        return [f"{os.path.basename(path)} has no audio stream -- a silent clip is not a work"]
+    a = streams[0]
+    problems = []
+    if int(a.get("channels") or 0) < 2:
+        problems.append(f"audio is mono ({a.get('channels')} channel); stereo or better is the bar")
+    rate = int(a.get("sample_rate") or 0)
+    if rate and rate < 44100:
+        problems.append(f"audio is {rate} Hz; 44.1 kHz or better is the bar")
+    return problems
+
+
+def quality_problems(path: str, kind: str | None = None) -> list[str]:
+    """The measured 4K bar on the finished file, not on the builder's intent.
+
+    Measured 2026-12-05: every publisher asked the reviewer and none asked ffprobe, so a
+    1080p file with a PASS review would have uploaded. kind is inferred from the shape when
+    it is not given: taller than wide is a Short, otherwise long-form.
+    """
+    w, h, _ = probe(path)
+    if not w or not h:
+        return [f"cannot read a video stream from {os.path.basename(path)}"]
+    kind = kind or ("short" if h > w else "long")
+    want_w, want_h = FOUR_K[kind]
+    problems = []
+    if w < want_w or h < want_h:
+        problems.append(f"{w}x{h} is not 4K for a {kind} (needs {want_w}x{want_h})")
+    return problems + audio_problems(path)
+
+
+def _norm_title(text: str) -> str:
+    t = (text or "").lower().replace("#shorts", "")
+    return re.sub(r"[^0-9a-zก-๙]+", "", t)
+
+
+def published_titles(manifests: str | None = None) -> list[tuple[str, str]]:
+    """Every (title, video_id) the manifests say is already live on a channel."""
+    import glob
+    out = []
+    for path in glob.glob(manifests or os.path.join(ROOT, "content", "*_publish.json")):
+        try:
+            data = json.load(open(path, encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for v in data.get("videos") or []:
+            if v.get("video_id") and v.get("title"):
+                out.append((v["title"], v["video_id"]))
+    return out
+
+
+def duplicate_problems(title: str | None, published=None) -> list[str]:
+    """K, 2026-11-23: ห้ามซ้ำ. A second video with the same title is a repeat by definition.
+
+    Read from the publish manifests, so it needs no API call and no new bookkeeping: every
+    entry with a video_id is a video a stranger can already watch.
+    """
+    key = _norm_title(title or "")
+    if not key:
+        return []
+    for other, vid in (published if published is not None else published_titles()):
+        if _norm_title(other) == key:
+            return [f"a video with this exact title is already live ({vid})"]
+    return []
+
+
+def precheck(path: str, kind: str | None = None, reviews_dir: str | None = None,
+             title: str | None = None, published=None) -> list[str]:
+    """What every upload path calls: 4K picture and sound, nobody has seen it yet, and it is watched."""
+    return (quality_problems(path, kind) + duplicate_problems(title, published)
+            + review_problems(path, reviews_dir=reviews_dir))
+
+
 def md5_of(path: str) -> str:
     h = hashlib.md5()
     with open(path, "rb") as fh:

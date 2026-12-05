@@ -40,6 +40,7 @@ sys.path.insert(0, HERE)
 import pace                      # noqa: E402 - local module
 import publish_shorts as PS      # noqa: E402 - one source for every gate
 import short_standard            # noqa: E402
+import upload_gate               # noqa: E402 - watch and listen before upload
 
 # A story's `genre` is the layer profile AND the channel it was written for.
 GENRE_CHANNEL = {"dharma": "dharma", "genx": "genx", "knowledge": "kongkeat"}
@@ -227,6 +228,19 @@ def main() -> int:
         print(rec["reason"])
         return 0
     print(f"  pace: {rec['reason']}")
+
+    if upload_gate.precheck(video, title=body['snippet']['title']):
+        r = subprocess.run([sys.executable, os.path.join(HERE, "watch_listen.py"),
+                            "--video", video,
+                            "--expect", (body["snippet"]["title"] + " " +
+                                         body["snippet"].get("description", ""))[:400],
+                            "--record"], capture_output=True, text=True,
+                           stdin=subprocess.DEVNULL)
+        print("  watch and listen: " + " ".join((r.stdout or r.stderr or "").split())[-300:])
+        left = upload_gate.precheck(video, title=body['snippet']['title'])
+        if left:
+            print("  HELD: " + "; ".join(left), file=sys.stderr)
+            return 1
 
     print(f"uploading {sid} ({os.path.getsize(video)/1e6:.1f} MB) ...")
     try:

@@ -25,6 +25,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+import upload_gate  # noqa: E402 -- watch and listen before upload
 
 FONT = os.path.join(ROOT, "assets", "fonts", "Kanit-Bold.ttf")
 W, H = 1080, 1920
@@ -240,6 +241,14 @@ def upload(args, metrics: dict) -> int:
                         "categoryId": "22"},
             "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False,
                        "license": "youtube", "embeddable": True}}
+    if upload_gate.precheck(args.out, title=title):
+        r = subprocess.run([sys.executable, os.path.join(HERE, "watch_listen.py"),
+                            "--video", args.out, "--expect", (title + " " + description)[:400],
+                            "--record"], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        print("  watch and listen: " + " ".join((r.stdout or r.stderr or "").split())[-300:])
+        left = upload_gate.precheck(args.out, title=title)
+        if left:
+            sys.exit("held unwatched: " + "; ".join(left))
     media = MediaFileUpload(args.out, mimetype="video/mp4", chunksize=-1, resumable=True)
     resp = yt.videos().insert(part="snippet,status", body=body, media_body=media).execute()
     vid = resp["id"]

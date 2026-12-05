@@ -1139,7 +1139,7 @@ def main() -> int:
             published += [(k, v) for k, v in upload_gate.published_texts(script_ledger)
                           if k != str(sid)]
             # K, 2026-12-03: watch and listen before upload; a refusal becomes a reason.
-            if upload_gate.review_problems(out):
+            if upload_gate.precheck(out, title=(s.get("hook") or "")[:100]):
                 subprocess.run([sys.executable, os.path.join(HERE, "watch_listen.py"),
                                 "--video", out, "--expect", (s.get("hook") or "")[:300],
                                 "--record"],

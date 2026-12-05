@@ -36,6 +36,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import kill_switch  # noqa: E402 -- the one STOP switch
+import upload_gate  # noqa: E402 -- watch and listen before upload
 import yt_duration  # noqa: E402 -- one duration parser for the whole repo
 
 MANIFEST = os.path.join(ROOT, "content", "ch2_publish.json")
@@ -98,10 +99,13 @@ def duration_mismatches(man: dict, live_secs: dict, tol: float = 5.0) -> list:
     for v in man.get("videos", []):
         vid, want = v.get("video_id"), v.get("duration_sec")
         got = live_secs.get(vid) if vid else None
-        # Relative floor: a re-encode can move a long video by a few seconds
-        # without being a different file (measured 28 s on 32 min). Anything over
-        # 1% of the entry's own length is a different video.
-        if want and got is not None and abs(got - want) > max(tol, 0.01 * want):
+        # duration_sec is the length the entry ASKED for, not the length the builder produced, and
+        # the builder overshoots (measured 2026-12-05: 90 planned -> 126 live, 20 -> 39.7). So the
+        # only signature of "this video_id is a different, older upload" is a live video MATERIALLY
+        # SHORTER than the entry: a longer one is the builder doing its job. A symmetric tolerance
+        # made every successful publish red and printed "that file was never uploaded" about files
+        # that had just uploaded.
+        if want and got is not None and got < want - max(tol * 12, 0.25 * want):
             out.append((v.get("key"), vid, float(want), float(got)))
     return out
 
@@ -401,8 +405,9 @@ def main() -> int:
             for it in res.get("items", []):
                 live_secs[it["id"]] = yt_duration.seconds(it["contentDetails"]["duration"])
         for key, vid, want, got in duration_mismatches(man, live_secs):
-            print(f"  MANIFEST LIES: {key} says {want/60:.1f} min but {vid} is "
-                  f"{got/60:.1f} min -- that file was never uploaded", file=sys.stderr)
+            print(f"  STALE ID: {key} records {want/60:.1f} min but {vid} is only "
+                  f"{got/60:.1f} min -- the recorded file is not the one that was uploaded",
+                  file=sys.stderr)
             rc = 1
     except HttpError as exc:
         print(f"  duration check skipped ({exc.status_code})", file=sys.stderr)
@@ -473,6 +478,21 @@ def main() -> int:
             v["publish_at"] = slot
             privacy = "private"
             print(f"  scheduled release at {slot} (held private until then)")
+        # K, 2026-12-03: no clip is uploaded until something watched and listened to it. This is
+        # the rail that actually publishes PCSEV long-form (measured 2026-12-05: a 20-minute file
+        # went live through here while the gate only existed on the shorts and single-video paths).
+        if upload_gate.precheck(local, title=v['title']):
+            r = subprocess.run([sys.executable, os.path.join(HERE, "watch_listen.py"),
+                                "--video", local, "--expect", (v["title"] + " " + v.get("description", ""))[:400],
+                                "--record"], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+            print("  watch and listen: " + " ".join((r.stdout or r.stderr or "").split())[-300:])
+            left = upload_gate.precheck(local, title=v['title'])
+            if left:
+                v["state"] = "held_unwatched"
+                save(man, args.manifest)
+                print(f"  HELD {key}: " + "; ".join(left), file=sys.stderr)
+                rc = 1
+                continue
         print(f"\nuploading {key} ({os.path.getsize(local)/1e6:.0f} MB) as {privacy} ...")
         try:
             request = yt.videos().insert(
