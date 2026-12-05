@@ -40,11 +40,18 @@ check("vault second", gh_auth.token() == (TOKEN, "vault:ak.github.token"))
 # 3) An empty vault falls through to the local file, and a missing one is "none".
 tmp = tempfile.mkdtemp(prefix="ghauth_")
 gh_auth._vault = lambda method, value=None: None
+gh_auth._cli_token = lambda: ""      # the real `gh` login must not leak into this test
 gh_auth.LOCAL = os.path.join(tmp, "token")
 check("nothing found", gh_auth.token() == ("", "none"))
 with open(gh_auth.LOCAL, "w", encoding="utf-8") as fh:
     fh.write(TOKEN)
 check("file third", gh_auth.token() == (TOKEN, "file:" + gh_auth.LOCAL))
+
+# 3b) The token `gh` is logged in with is a source, and it is used when the env and
+# the vault are dead -- measured 2026-12-05: both were 401 while gh could still push.
+gh_auth._cli_token = lambda: TOKEN
+check("cli fourth", gh_auth.token() == (TOKEN, "cli:gh auth token"))
+gh_auth._cli_token = lambda: ""
 
 # 4) No token must FAIL setup loudly, not pretend to be ready.
 os.remove(gh_auth.LOCAL)

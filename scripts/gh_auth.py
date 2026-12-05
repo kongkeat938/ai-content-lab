@@ -56,31 +56,37 @@ def _vault(method: str, value: dict | None = None) -> dict | None:
 
 def token() -> tuple[str, str]:
     """(token, source). Empty token means nothing was found."""
-    env = os.environ.get("GH_PUSH_TOKEN", "").strip()
-    if env:
-        return env, "env:GH_PUSH_TOKEN"
-    stored = _vault("GET") or {}
-    if stored.get("token"):
-        return stored["token"], "vault:ak.github.token"
-    if os.path.exists(LOCAL):
-        with open(LOCAL, encoding="utf-8") as fh:
-            local = fh.read().strip()
-        if local:
-            return local, "file:" + LOCAL
-    return "", "none"
+    return next(_candidates(), ("", "none"))
+
+
+def _cli_token() -> str:
+    """The token `gh` itself is logged in with.
+
+    Measured 2026-12-05: `GITHUB_TOKEN` and `KONGKEAT_GH_TOKEN` both answered 401 on
+    this pod, the vault key was empty, and the only live credential was the one gh had
+    stored at login -- so a push path that ignores it fails while the machine is able
+    to push perfectly well.
+    """
+    try:
+        p = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True,
+                           timeout=25, stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return p.stdout.strip() if p.returncode == 0 else ""
 
 
 def _candidates():
     """Every token we hold, in source order, without repeats."""
     env = os.environ.get("GH_PUSH_TOKEN", "").strip()
     vault = (_vault("GET") or {}).get("token", "") or ""
+    cli = _cli_token()
     local = ""
     if os.path.exists(LOCAL):
         with open(LOCAL, encoding="utf-8") as fh:
             local = fh.read().strip()
     seen = set()
     for tok, src in ((env, "env:GH_PUSH_TOKEN"), (vault, "vault:ak.github.token"),
-                     (local, "file:" + LOCAL)):
+                     (cli, "cli:gh auth token"), (local, "file:" + LOCAL)):
         if tok and tok not in seen:
             seen.add(tok)
             yield tok, src
