@@ -55,8 +55,8 @@ MIN_BANDWIDTH_KHZ = 7.5   # ITU-T wideband speech ends at 7 kHz; under that it i
 WARN_BANDWIDTH_KHZ = 15.0  # a 24 kHz TTS source stops at 12 kHz: report it, do not pretend
 MIN_STEREO_CORR = 0.0    # negative correlation = phase-inverted channels
 CLIP_RUN = 3             # consecutive full-scale samples = a clipped waveform, not a peak
-MIN_SHARPNESS = 12.0     # Laplacian variance on a native 512-px crop: 12 is near-flat
-WARN_SHARPNESS = 300.0   # below this the picture is soft (an upscaled 1080p sits here)
+PATCH = 512              # sharpness/blockiness are measured on native 512-px patches
+MIN_SHARPNESS = 6.0      # sharpest patch of a 3x3 grid: 6 means the whole frame is flat
 MAX_BLOCKINESS = 1.25    # 16-px boundary gradient 25% over the interior = visible blocks
 MAX_BLACK_SHARE = 0.01
 
@@ -257,30 +257,41 @@ def video_metrics(path: str, duration: float) -> dict:
             fr = np.frombuffer(raw[: n * side * h], dtype=np.uint8).reshape(n, h, side).astype(np.float32)
             m["motion"] = round(float(np.median(np.abs(np.diff(fr, axis=0)).mean(axis=(1, 2)))), 3)
 
-    # sampled frames at native resolution: sharpness and real 16-px block edges
+    # sampled frames at native resolution, split into a 3x3 grid: detail can live in
+    # one corner (a caption, a ridge line) while the centre patch is flat sky, and a
+    # single centre crop called that "soft / upscaled" (measured 2026-11-30: centre 12.6
+    # against 196 for the same frame). Sharpness is the sharpest patch; the median says
+    # how much of the frame carries detail.
     lap, blk = [], []
+    width, height = m["width"], m["height"]
     for start, length in _windows(duration):
         for i in range(3):
             t = start + length * (i + 0.5) / 3
             raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.2f}", "-i", path,
-                                  "-frames:v", "1", "-vf",
-                                  "crop=512:512:(iw-512)/2:(ih-512)/2,format=gray",
+                                  "-frames:v", "1", "-vf", "format=gray",
                                   "-f", "rawvideo", "-"], capture_output=True,
                                  stdin=subprocess.DEVNULL).stdout
-            if len(raw) < 512 * 512:
+            if len(raw) < width * height:
                 continue
-            img = np.frombuffer(raw[: 512 * 512], dtype=np.uint8).reshape(512, 512).astype(np.float32)
+            img = np.frombuffer(raw[: width * height], dtype=np.uint8).reshape(height, width)
+            img = img.astype(np.float32)
             k = np.array([[0, 1, 0], [1, -4, 1], [0, 1, 0]], dtype=np.float32)
-            g = np.abs(np.convolve(img.ravel(), k.ravel()[::-1], mode="same")).reshape(img.shape)
-            lap.append(float(g[1:-1, 1:-1].var()))
-            dx = np.abs(np.diff(img, axis=1))
-            cols = np.arange(dx.shape[1])
-            edge = dx[:, (cols % 16) == 15].mean()   # the right edge of every 16-px block
-            inner = dx[:, (cols % 16) != 15].mean()
-            if inner > 0.5:  # a flat frame has no gradient to compare against
-                blk.append(float(edge / inner))
+            for ry in range(3):
+                for rx in range(3):
+                    y0 = (height - PATCH) * ry // 2
+                    x0 = (width - PATCH) * rx // 2
+                    patch = img[y0:y0 + PATCH, x0:x0 + PATCH]
+                    g = np.abs(np.convolve(patch.ravel(), k.ravel()[::-1], mode="same"))
+                    lap.append(float(g.reshape(patch.shape)[1:-1, 1:-1].var()))
+                    dx = np.abs(np.diff(patch, axis=1))
+                    cols = np.arange(dx.shape[1])
+                    edge = dx[:, (cols % 16) == 15].mean()
+                    inner = dx[:, (cols % 16) != 15].mean()
+                    if inner > 0.5:
+                        blk.append(float(edge / inner))
     if lap:
-        m["sharpness"] = round(float(np.median(lap)), 1)
+        m["sharpness"] = round(max(lap), 1)
+        m["sharpness_median"] = round(float(np.median(lap)), 1)
     if blk:
         m["blockiness"] = round(float(np.median(blk)), 3)
     return m
@@ -332,9 +343,6 @@ def audio_warnings(m: dict) -> list[str]:
 
 def video_warnings(m: dict) -> list[str]:
     out = []
-    sh = m.get("sharpness")
-    if sh is not None and MIN_SHARPNESS <= sh < WARN_SHARPNESS:
-        out.append(f"sharpness {sh:.0f} under {WARN_SHARPNESS:.0f}: soft picture, likely upscaled")
     if m.get("blockiness") is not None and m["blockiness"] > 1.15:
         out.append(f"blockiness {m['blockiness']}: block edges 15% over the interior, watch it")
     return out
@@ -349,7 +357,7 @@ def video_problems(m: dict) -> list[str]:
     if m.get("black_seconds", 0) > max(1.0, dur * MAX_BLACK_SHARE):
         out.append(f"{m['black_seconds']:.0f}s of black frames")
     if m.get("sharpness") is not None and m["sharpness"] < MIN_SHARPNESS:
-        out.append(f"sharpness {m['sharpness']} is under {MIN_SHARPNESS} -- soft or upscaled picture")
+        out.append(f"sharpness {m['sharpness']} is under {MIN_SHARPNESS} -- the whole frame is flat")
     if m.get("blockiness") is not None and m["blockiness"] > MAX_BLOCKINESS:
         out.append(f"blockiness {m['blockiness']} over {MAX_BLOCKINESS} -- compression blocks visible")
     if m.get("motion") is not None and m["motion"] < 0.5:

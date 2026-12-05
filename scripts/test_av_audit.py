@@ -49,9 +49,25 @@ def speech_like(path: str, extra: str = "", seconds: float = 6.0) -> None:
 
 
 def moving_video(path: str, audio: str | None = None, seconds: float = 6.0) -> None:
-    args = ["-f", "lavfi", "-i", f"testsrc2=size=640x360:rate=10:duration={seconds}"]
+    """A moving picture made of real art, not a test pattern.
+
+    testsrc2 has hard 16-px structure of its own, so the block-edge detector read it as
+    "compression blocks" (5.37 against a 1.25 ceiling) and a passing clip was refused --
+    a fixture that is not a work cannot test a work (2026-11-30).
+    """
+    import gen_cover_image as G
+    art = os.path.join(os.path.dirname(path), "art_fixture.jpg")
+    with open(art, "wb") as fh:
+        fh.write(G.from_procedural(7, "dharma", 720, 1280))
+    frames = max(2, int(seconds * 10))
+    args = ["-loop", "1", "-i", art]
     if audio:
-        args += ["-i", audio, "-c:a", "aac", "-ar", "48000", "-ac", "2", "-shortest"]
+        args += ["-i", audio]
+    args += ["-t", f"{seconds}", "-vf",
+             f"zoompan=z='min(1+0.15*on/{frames},1.2)':d=1:s=720x1280:fps=10,"
+             "scale=640:360,format=yuv420p"]
+    if audio:
+        args += ["-c:a", "aac", "-ar", "48000", "-ac", "2"]
     args += ["-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", path]
     ff(args)
 
