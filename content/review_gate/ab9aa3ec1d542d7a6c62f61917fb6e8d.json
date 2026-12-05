@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch2_shorts/138/short_138.mp4",
+ "md5": "ab9aa3ec1d542d7a6c62f61917fb6e8d",
+ "duration": 36.433333,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.1,
+ "motion": {
+  "frames": 36,
+  "mean_diff": 5.22,
+  "median_diff": 1.83,
+  "max_diff": 27.8,
+  "cuts": 1,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.5050976445182727,
+  "blur": 5.839330132890365,
+  "cambi": null,
+  "sharpness": 303.9202476846493,
+  "contrast": 141.0,
+  "lufs": -14.2,
+  "lra": 1.5,
+  "true_peak": -3.0,
+  "silence_ratio": 0.011379222427989227,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพแอนิเมชันกลางคืนตรงกับเนื้อหาการทำสมาธิ\", \"ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม\", \"เสียงบรรยายชัดเจน มีดนตรีประกอบเข้ากันดี\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพแอนิเมชันกลางคืนตรงกับเนื้อหาการทำสมาธิ",
+   "ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม",
+   "เสียงบรรยายชัดเจน มีดนตรีประกอบเข้ากันดี"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-05T09:35:09+00:00"
+}

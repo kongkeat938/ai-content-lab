@@ -1422,6 +1422,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "138": {
+      "video_id": "CsbGvF9PzKo",
+      "url": "https://youtu.be/CsbGvF9PzKo",
+      "title": "คืนนี้ลองตั้งสติกำหนดรู้ลมหายใจเข้าออก #Shorts",
+      "posted_at": "2026-12-05T09:35:11+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/138/thumb_138.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
