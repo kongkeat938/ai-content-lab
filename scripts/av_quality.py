@@ -286,10 +286,14 @@ def measure(video: str) -> dict:
     check("blur", r["blur"], r["blur"] is not None and r["blur"] > MAX_BLUR,
           f"picture is soft (blurdetect {r['blur']} > {MAX_BLUR})"
           if r["blur"] is not None else "")
-    check("cambi", r["cambi"], r["cambi"] is not None and r["cambi"] > MAX_CAMBI,
-          f"banding is visible (CAMBI {r['cambi']:.1f} > {MAX_CAMBI})"
-          if r["cambi"] is not None else "")
-    if r["cambi"] is None:
+    if r["cambi"] is not None:
+        check("cambi", r["cambi"], r["cambi"] > MAX_CAMBI,
+              f"banding is visible (CAMBI {r['cambi']:.1f} > {MAX_CAMBI})")
+    else:
+        # libvmaf is missing, so CAMBI was never measurable here: the proxy is the
+        # measurement, not a substitute for a missing one. Recording CAMBI as
+        # unmeasured would make every upload on that machine read as BLIND.
+        r.pop("cambi", None)
         check("banding", r["banding"],
               r["banding"] is not None and r["banding"] > MAX_BANDING,
               f"banding is visible (flat steps cover {r['banding']:.0%} of the sky > "

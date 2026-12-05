@@ -255,10 +255,14 @@ def from_procedural(seed: int, style: str, w: int, h: int) -> bytes:
     mask = mask.filter(ImageFilter.GaussianBlur(w * 0.12))
     im = Image.composite(im, Image.new("RGB", (w, h), tone(top, 0.45)), mask)
 
-    # fine grain so the flat areas are not plastic -- a low-opacity blend, not a
-    # composite: a mid-grey mask painted the whole frame light grey (seen 2026-12-05)
-    noise = Image.effect_noise((w, h), 22).convert("RGB")
-    im = Image.blend(im, noise, 0.05)
+    # fine grain so the flat areas are not plastic. Seeded from the clip seed, because
+    # Image.effect_noise has its own RNG and two calls with the same seed stopped
+    # producing identical bytes (caught by test_gen_cover_image in CI, 2026-12-05).
+    import numpy as np
+    arr = np.asarray(im).astype(np.int16)
+    grain = np.random.default_rng(seed & 0xFFFFFFFF).integers(-7, 8, size=arr.shape,
+                                                              dtype=np.int16)
+    im = Image.fromarray(np.clip(arr + grain, 0, 255).astype(np.uint8))
     im = im.filter(ImageFilter.GaussianBlur(0.4))
 
     buf = io.BytesIO()
