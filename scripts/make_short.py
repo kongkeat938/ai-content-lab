@@ -230,17 +230,57 @@ def backdrop(out: str, art: str | None) -> None:
     im.save(out, quality=95)
 
 
+def _words(text: str) -> list[str]:
+    """Thai words, so a line never breaks inside one.
+
+    Measured 2026-12-05 on a real Short: the character wrap cut "วุ่นวาย" into
+    "วุ่-/นวาย" and "ความสงบ" into "ค-/วามสงบ", and the reviewer refused the clip for
+    unreadable text. pythainlp knows the words; if it is missing we fall back to
+    characters but still refuse to split a mark from its consonant.
+    """
+    try:
+        from pythainlp.tokenize import word_tokenize
+        return [w for w in word_tokenize(text, keep_whitespace=False) if w.strip()]
+    except Exception:  # noqa: BLE001 -- a missing dictionary must not stop a build
+        return list(text)
+
+
+MARK_BEFORE = set("่้๊๋์ํิีึืุู็ัำ")
+LEAD_VOWEL = set("เแโใไ")
+
+
 def wrap(draw: ImageDraw.ImageDraw, text: str, f: ImageFont.FreeTypeFont,
          max_w: int) -> list[str]:
-    """Thai has no spaces between words, so break by measuring character runs."""
     lines, cur = [], ""
-    for ch in text:
-        trial = cur + ch
+
+    def push(piece: str) -> None:
+        nonlocal cur
+        if cur:
+            lines.append(cur)
+        cur = piece
+
+    for w in _words(text):
+        # A word wider than the whole box cannot be honoured by breaking between words,
+        # so it is broken inside -- but never where a mark would leave its consonant
+        # (the caption guard measured 6498 captions and caught this overflow).
+        if not cur and len(w) > 1 and draw.textlength(w, font=f) > max_w:
+            for ch in w:
+                if (cur and draw.textlength(cur + ch, font=f) > max_w
+                        and ch not in MARK_BEFORE and cur[-1:] not in LEAD_VOWEL):
+                    push(ch)
+                else:
+                    cur += ch
+            continue
+        trial = cur + w
         if draw.textlength(trial, font=f) <= max_w or not cur:
             cur = trial
-        else:
-            lines.append(cur)
-            cur = ch
+            continue
+        # the fallback hands us single characters: a mark belongs to the letter before
+        # it and a leading vowel belongs to the letter after it, so neither may start a line
+        if len(w) == 1 and (w in MARK_BEFORE or cur[-1:] in LEAD_VOWEL):
+            cur = trial
+            continue
+        push(w)
     if cur:
         lines.append(cur)
     return lines
@@ -282,10 +322,14 @@ def caption_layout(text: str, big: bool) -> dict:
     size = hi
     f = font("Kanit-Bold.ttf", size)
     lines = wrap(d, text, f, max_w)
-    while size > lo and len(lines) > CAPTION_MAX_LINES:
+    widest = max((d.textlength(ln, font=f) for ln in lines), default=0)
+    # Word breaks make a line wider than the character wrap did, so the box -- not just
+    # the line count -- decides when to shrink. The caption guard caught the overflow.
+    while size > lo and (len(lines) > CAPTION_MAX_LINES or widest > max_w):
         size -= 4
         f = font("Kanit-Bold.ttf", size)
         lines = wrap(d, text, f, max_w)
+        widest = max((d.textlength(ln, font=f) for ln in lines), default=0)
     lh = int(size * 1.35)
     total = lh * len(lines)
     y = int(H * 0.66) if not big else int(H * 0.42)
@@ -474,7 +518,14 @@ def build(script: dict, out_dir: str, art: str | None, music: str | None,
         # explicit range the source JPEGs decode as full-range (pc) and the encode
         # inherits yuvj420p, which plays washed-out or crushed on most players
         # (docs/RECIPE.md; measured 2026-11-17 on a built Short: yuvj420p/pc/bt470bg).
-        vf = (f"[1:v]scale={W}:{H}[c];[0:v][c]overlay=0:0,"
+        # A still picture is not a video: measured 2026-12-05, both channels were held
+        # because the background was a looped JPEG and the reviewer saw "a still card"
+        # (median frame change 0.0). A slow zoom keeps the frame alive without moving
+        # the text, which is the look the reference clips have.
+        vf = (f"[0:v]scale={W}:{H}:flags=lanczos,"
+              f"zoompan=z='min(1+0.00060*on,1.12)':x='iw/2-(iw/zoom/2)':"
+              f"y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps=30[bg];"
+              f"[1:v]scale={W}:{H}[c];[bg][c]overlay=0:0,"
               f"format=yuv420p,setparams=range=tv:colorspace=bt709:"
               f"color_primaries=bt709:color_trc=bt709[v]")
         cmd = ["ffmpeg", "-y", "-loop", "1", "-t", f"{seg_len:.3f}", "-i", bg,
