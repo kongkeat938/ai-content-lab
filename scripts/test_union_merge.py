@@ -60,7 +60,11 @@ def main() -> int:
 
     # 3. .gitattributes wires the driver to every append-only ledger.
     ga = open(os.path.join(ROOT, ".gitattributes"), encoding="utf-8").read()
-    for pat in ("content/upload_log.json", "content/*_shorts_remakes.json",
+    # content/*_shorts.json was the one manifest every channel job writes and the one
+    # the list did not name: clip 183 went live and its id was lost to a rebase conflict
+    # three times in a row (2026-12-05).
+    for pat in ("content/upload_log.json", "content/*_shorts.json",
+                "content/*_shorts_remakes.json",
                 "content/art_ledger_*.json", "content/bed_ledger_*.json"):
         if f"{pat} " not in ga or "merge=unionjson" not in ga:
             fails.append(f".gitattributes missing unionjson for {pat}")
