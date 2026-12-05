@@ -1,0 +1,37 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch2_shorts/176/short_176.mp4",
+ "md5": "c11c14a4c29825472742b428187a7249",
+ "duration": 37.3,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -13.8,
+ "motion": {
+  "frames": 37,
+  "mean_diff": 7.94,
+  "median_diff": 1.1,
+  "max_diff": 41.6,
+  "cuts": 5,
+  "still_seconds": 1
+ },
+ "longest_black_seconds": 0.0,
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"music\",\n \"score\": 10, \"reasons\": [\"ภาพเคลื่อนไหวและเข้ากับเนื้อหาเรื่องการอภัยคำพูดที่พลาดไป\", \"ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรม\", \"มีเสียงดนตรีประกอบเข้ากันได้ดีกับบรรยากาศ\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "music",
+  "score": 10,
+  "reasons": [
+   "ภาพเคลื่อนไหวและเข้ากับเนื้อหาเรื่องการอภัยคำพูดที่พลาดไป",
+   "ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรม",
+   "มีเสียงดนตรีประกอบเข้ากันได้ดีกับบรรยากาศ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-05T06:32:55+00:00"
+}

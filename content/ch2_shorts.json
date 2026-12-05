@@ -1411,6 +1411,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "176": {
+      "video_id": "Xd_il7UEG-I",
+      "url": "https://youtu.be/Xd_il7UEG-I",
+      "title": "คืนนี้ลองวางมือบนหน้าอกแล้วให้อภัยคำพูดที่พลาดไป #Shorts",
+      "posted_at": "2026-12-05T06:32:58+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/176/thumb_176.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
