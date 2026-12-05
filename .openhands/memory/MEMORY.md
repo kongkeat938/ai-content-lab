@@ -12,7 +12,8 @@
   **dharma = 96% of long-form watch time → concentrate there.**
 - **Longer is better/view** (120-min ≈ 6.0 vs 17-min ≈ 4.6). **`content/PAUSED`** pauses a channel.
   **Cadence: step up, don't jump** ("repetitious").
-- **2 นาทีแรกผูกผล** (dharma 28.9%@2%, เป้า ≥40%); fade-in 4s→1s = **+12 dB**. **Shorts >48 วิ อ่อน** (คุมยุค 1.9x; genx 1.25x) → เป้า 30–45 วิ; `prefer_short` สั้นก่อน.
+- **2 นาทีแรกผูกผล** (dharma 28.9%@2%, เป้า ≥40%); fade-in 4s→1s = **+12 dB**. **Shorts >48 วิ อ่อน**
+  → เป้า 30–45 วิ; `prefer_short` สั้นก่อน.
 - **ฟอร์แมตชนะ (2026-11-21):** niche **85.7 นาที**, ชื่อ = ปัญหา+เวลา+ผล; spec
   `content/standard/*_story_*.json`; 90 นาที = `make_compilation.py --minutes 90`.
 
@@ -22,7 +23,7 @@
 - **เวลาให้ K = Thai `HH:MM`** (UTC+7); `PROGRESS.md` ← `watch_hours.json`.
 - **"แยกไม่ได้" ≠ "ผิด":** quota-dead check → **per-channel secret = identity**.
 - **An LLM is not a primary source** — read the vendor's rule or measure live.
-- **ak เลือกวิธีเอง (2026-11-29):** K ยกเลิกกฎที่กั้นอำนาจ; **PC1 ปลดระวาง** (ไม่มี NVENC); ผูกแค่
+- **ak เลือกวิธีเอง (11-29):** K ยกเลิกกฎที่กั้นอำนาจ; **PC1 ปลดระวาง** (ไม่มี NVENC); ผูกแค่
   gate ที่ FAIL ได้ + โควตา + ห้าม secret → `docs/DECISION-2026-11-29-autonomy.md`.
 - **ท่อจริง/วิว = RELATED 5.0 นาที · PLAYLIST 9.7 · SUBSCRIBER 0.9 · SEARCH 0.23 · Shorts 0.20**
   (28 วัน) → 4,000 h ต้องยก retention + วิว/คลิป: `docs/PLAN-YPP-2026-11-29.md`.
@@ -59,24 +60,17 @@
   **`alimiter` limits SAMPLE peak** → `TP_WAV` = gate − AAC overshoot, never `TP+0.3`.
 - **rail ตายตอน IMPORT** → `test_workflow_deps.py`; stale tree = "missing" ปลอม (`git fetch`);
   **stdin → SIGTTIN** → `stdin=DEVNULL`; vision grader ไม่ deterministic → ดู metric.
-- **คุณภาพวัดด้วยมาตรฐาน ไม่ใช่ความเห็น:** `av_quality.py` (blockdetect/blurdetect/**CAMBI**/
-  Laplacian/ebur128) + reviewer ตอบ **ACR 5 ระดับ (P.910 §8.1, 4 = Good = พื้น)**; `watch_listen`
-  REFUSE เมื่อตัวเลขออกนอกช่วง, วัดไม่ได้ = **BLIND ไม่ใช่ผ่าน**. **libvmaf ไม่มีใน CI** → proxy
-  `banding_plateau`. **banding 8-bit แก้ด้วย dither** (`noise=alls=6:allf=t`); `Image.effect_noise`
-  ไม่ deterministic.
-- **Push credential (2026-12-05):** `GITHUB_TOKEN`/`KONGKEAT_GH_TOKEN` = **401**, vault ว่าง →
-  `gh_auth.py` เพิ่ม source **`gh auth token`** (ลำดับ env → vault → cli → file, `token()`=`verified()`
-  ตัวเดียวกัน). token `ghu_` ที่เคยหลุด = **ตายแล้ว (401)**, ไม่เคยอยู่ใน tree/history.
+- **คุณภาพวัดด้วยมาตรฐาน:** `av_quality.py` + reviewer ตอบ **ACR 5 ระดับ (P.910, 4=พื้น)**;
+  วัดไม่ได้ = BLIND; banding แก้ด้วย dither → `topics/07`.
+- **Push credential:** env/vault ตาย (401) → `gh_auth.py` ใช้ `gh auth token` ด้วย.
 - **Dead source read as "clean" = false pass**: RSS 404 → `UU<id>`; **2=BLIND**.
 - **Pausing drops a channel from a rail `matrix`; unpausing must PUT IT BACK** .
 - **ch4 = เกร็ดความรู้ "ทำไม"** (P/C/S/E/V, hook `_CURIOSITY`); slug `kongkeat-story`; title ตั้งใน
   Studio; **paused 2026-11-27** (0 วิว/6 จาก 8) — PAUSED ต้องมีทั้ง `kongkeat` + `kongkeat-story`.
 - **Angle de-dup floor = 8** (`test_angle_pool.py`); **one live title = one video**.
-- **รูปซ้ำ = 3 ชั้น** (K ถาม 12-05): (1) ในคลิปใช้ `bg.jpg` เดียวทุกฉาก → ตอนนี้ **1 รูป/1 ประโยค**
-  (`SCENE_ART`, seed sid+variant); (2) AI art ตายทั้งคู่ — pollinations **503 "Classic API at its
-  limit"** (ต้อง key), Gemini image **429** → art ทุกใบ = `from_procedural()` ต้องเป็น **ฉากจริง**
-  (moon/stars/ridges) ไม่ใช่ blob; `backdrop` TARGET **88** (120 = หมอกเบจ); (3) zoom เดียว = reviewer
-  ว่า "ภาพนิ่ง" → ต้อง **pan สลับทิศ** ต่อฉาก.
+- **รูปซ้ำ = 3 ชั้น:** (1) `bg.jpg` เดียวทุกฉาก → **1 รูป/1 ประโยค** (`SCENE_ART`);
+  (2) AI art ตาย (pollinations 503, Gemini 429) → `from_procedural()` ต้องเป็น **ฉากจริง**,
+  `backdrop` TARGET **88**; (3) zoom เดียว = "ภาพนิ่ง" → **pan สลับทิศ**.
 - **PIL 2 กับดักเงียบ:** `ImageDraw.Draw(im)` เก่าหลัง `Image.blend/composite` → วาดลงภาพที่ถูกทิ้ง
   (ไม่มี error); `Image.composite(white, im, mask≈128)` = ผสมขาว 50% ทั้งเฟรม → ใช้ `Image.blend`.
 - **CTA ซ้ำในคลิป:** 6 scripts จบ `lines` ด้วย CTA แล้ว `spoken_sequence` ต่ออีก → dedupe global;
