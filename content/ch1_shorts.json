@@ -1070,6 +1070,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "163": {
+      "video_id": "NqifaUGw8vg",
+      "url": "https://youtu.be/NqifaUGw8vg",
+      "title": "คุณมีสิทธิ์ปฏิเสธคำชวนโดยไม่ต้องรู้สึกผิดกับใคร #Shorts",
+      "posted_at": "2026-12-05T15:14:40+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/163/thumb_163.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }

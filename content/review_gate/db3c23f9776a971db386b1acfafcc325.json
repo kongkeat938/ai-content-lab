@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/163/short_163.mp4",
+ "md5": "db3c23f9776a971db386b1acfafcc325",
+ "duration": 40.776,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -13.4,
+ "motion": {
+  "frames": 41,
+  "mean_diff": 21.21,
+  "median_diff": 11.68,
+  "max_diff": 87.0,
+  "cuts": 10,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 4.532204322259136,
+  "blur": 5.816995996677742,
+  "cambi": null,
+  "sharpness": 280.99565084510016,
+  "contrast": 254.0,
+  "lufs": -14.2,
+  "lra": 2.5,
+  "true_peak": -3.0,
+  "silence_ratio": 0.0,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพและเนื้อหาสอดคล้องกันอย่างลงตัว\", \"ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม\", \"มีการสลับฉากและภาพเคลื่อนไหวที่เหมาะสม\", \"เสียงพูดชัดเจน ดนตรีประกอบเข้ากับบรรยากาศ\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพและเนื้อหาสอดคล้องกันอย่างลงตัว",
+   "ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม",
+   "มีการสลับฉากและภาพเคลื่อนไหวที่เหมาะสม",
+   "เสียงพูดชัดเจน ดนตรีประกอบเข้ากับบรรยากาศ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-05T15:14:38+00:00"
+}
