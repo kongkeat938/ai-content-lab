@@ -1453,6 +1453,17 @@
       "shape": "cue",
       "privacy": "public",
       "recovered": "the run's manifest commit was blocked 3x by a rebase conflict on this file (it had no union driver); entry rebuilt from run 47521051079 and the live video, 2026-12-05"
+    },
+    "204": {
+      "video_id": "9hhEkthKp4Q",
+      "url": "https://youtu.be/9hhEkthKp4Q",
+      "title": "คืนนี้ลองกำหมัดแน่นแล้วคลายเพื่อสลัดความเครียด #Shorts",
+      "posted_at": "2026-12-05T15:14:28+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/204/thumb_204.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
