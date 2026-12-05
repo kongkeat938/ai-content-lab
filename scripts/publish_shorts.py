@@ -23,6 +23,7 @@ import argparse
 import json
 import os
 import re
+import socket
 import subprocess
 import sys
 import time
@@ -593,6 +594,29 @@ def pin_cta_comment(yt, video_id: str, spec: dict, s: dict, privacy: str) -> str
             return ("comment skipped: needs the force-ssl scope "
                     "(owner: python3 scripts/yt_auth.py --scopes force-ssl)")
         return f"comment failed ({exc.status_code})"
+
+
+def upload_with_resume(request, tries: int = 5) -> dict:
+    """Drive a resumable upload, resuming after a dropped connection.
+
+    Measured 2026-12-05: a genx Short died with BrokenPipeError inside
+    next_chunk() after the gate had already passed, and the run was red for a
+    network blip. next_chunk() is resumable, so a retry continues from the last
+    acknowledged byte instead of starting the 200 MB again.
+    """
+    response, attempt = None, 0
+    while response is None:
+        try:
+            _, response = request.next_chunk()
+        except (BrokenPipeError, ConnectionError, TimeoutError, socket.timeout) as exc:
+            attempt += 1
+            if attempt > tries:
+                raise
+            wait = min(2 ** attempt, 30)
+            print(f"  chunk lost ({exc}); resuming in {wait}s ({attempt}/{tries})",
+                  file=sys.stderr)
+            time.sleep(wait)
+    return response
 
 
 def note_upload_limit(channel_id: str, detail: str = "") -> None:
@@ -1184,9 +1208,7 @@ def main() -> int:
             request = yt.videos().insert(part="snippet,status", body=body,
                                          media_body=MediaFileUpload(out, chunksize=8 << 20,
                                                                     resumable=True))
-            response = None
-            while response is None:
-                _, response = request.next_chunk()
+            response = upload_with_resume(request)
         except HttpError as exc:
             text = str(exc)
             print(f"  UPLOAD FAILED: {text}", file=sys.stderr)
