@@ -1081,6 +1081,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "178": {
+      "video_id": "NvWyuTx0Tv0",
+      "url": "https://youtu.be/NvWyuTx0Tv0",
+      "title": "คุณไม่ต้องวิ่งตามหาความสงบจากภายนอกอีกแล้ว #Shorts",
+      "posted_at": "2026-12-05T20:35:26+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/178/thumb_178.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }

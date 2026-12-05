@@ -1,0 +1,49 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/178/short_178.mp4",
+ "md5": "b286b08d61ea1707e75b5921348a1228",
+ "duration": 38.496,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -13.9,
+ "motion": {
+  "frames": 38,
+  "mean_diff": 28.91,
+  "median_diff": 21.11,
+  "max_diff": 93.9,
+  "cuts": 15,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.9818631029900333,
+  "blur": 5.23120096013289,
+  "cambi": null,
+  "sharpness": 1856.7588132863368,
+  "contrast": 253.0,
+  "lufs": -14.2,
+  "lra": 1.3,
+  "true_peak": -2.9,
+  "silence_ratio": 0.0,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยและตรงกับเนื้อหาเกี่ยวกับความสงบสุขภายใน\", \"เสียงบรรยายชัดเจนและดนตรีประกอบเข้ากันได้ดี\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยและตรงกับเนื้อหาเกี่ยวกับความสงบสุขภายใน",
+   "เสียงบรรยายชัดเจนและดนตรีประกอบเข้ากันได้ดี"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-05T20:35:21+00:00"
+}
