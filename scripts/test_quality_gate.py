@@ -25,11 +25,19 @@ import upload_gate as gate  # noqa: E402
 
 
 def make(path: str, size: str, with_audio: bool) -> None:
+    """A real moving picture with a full-band, correctly loud soundtrack.
+
+    A colour card is not a work: since av_audit measures freeze, motion, band edge and
+    loudness, a fixture has to be something a viewer would accept or the gate refuses it
+    for reasons that have nothing to do with the 4K rule under test.
+    """
+    w, h = size.split("x")
     cmd = ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i",
-           f"color=c=0x203040:s={size}:d=1:r=2"]
+           f"testsrc2=size={size}:rate=10:duration=6"]
     if with_audio:
-        cmd += ["-f", "lavfi", "-i", "sine=frequency=440:duration=1",
-                "-c:a", "aac", "-ar", "44100", "-ac", "2", "-shortest"]
+        cmd += ["-f", "lavfi", "-i", "anoisesrc=d=6:c=pink:r=48000:a=0.3",
+                "-af", "loudnorm=I=-14:TP=-2:LRA=9", "-c:a", "aac", "-ar", "48000", "-ac", "2",
+                "-shortest"]
     cmd += ["-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", path]
     subprocess.run(cmd, check=True, capture_output=True, stdin=subprocess.DEVNULL)
 

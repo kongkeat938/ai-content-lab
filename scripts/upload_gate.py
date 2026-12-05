@@ -81,6 +81,25 @@ def audio_problems(path: str) -> list[str]:
     return problems
 
 
+def measured_problems(path: str, with_video: bool = True) -> tuple[list[str], list[str]]:
+    """The standards-based hearing and seeing check (scripts/av_audit.py).
+
+    Loudness, true peak, LRA, clipping, hum, silence and band edge from ITU-R BS.1770-5 /
+    EBU R 128 / Tech 3343; freeze, black, motion, sharpness and block edges from the QC
+    detectors the standards community uses on finished files. Returns (problems, warnings):
+    a warning is a measured number the next build should improve, not a reason to block.
+    """
+    try:
+        import av_audit
+    except ImportError:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import av_audit
+    res = av_audit.audit(path, with_video=with_video)
+    if res["verdict"] == "BLIND":
+        return res["problems"], []
+    return res["problems"], res.get("warnings", [])
+
+
 def quality_problems(path: str, kind: str | None = None) -> list[str]:
     """The measured 4K bar on the finished file, not on the builder's intent.
 
@@ -96,7 +115,10 @@ def quality_problems(path: str, kind: str | None = None) -> list[str]:
     problems = []
     if w < want_w or h < want_h:
         problems.append(f"{w}x{h} is not 4K for a {kind} (needs {want_w}x{want_h})")
-    return problems + audio_problems(path)
+    problems += audio_problems(path)
+    measured, _warnings = measured_problems(path, with_video=False)
+    problems += [p for p in measured if p not in problems]
+    return problems
 
 
 def _norm_title(text: str) -> str:
