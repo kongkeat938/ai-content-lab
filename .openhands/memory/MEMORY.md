@@ -22,8 +22,8 @@
   best = **counter with an invariant** (`counter_ledger.py`).
 - **เวลาให้ K = Thai `HH:MM`** (UTC+7); `PROGRESS.md` ← `watch_hours.json`.
 - **"แยกไม่ได้" ≠ "ผิด":** quota-dead check → **per-channel secret = identity**.
-- **An LLM is not a primary source** — read the vendor's rule or measure live. **4K audio: `-vn`
-  (70x); freeze floor 0.02 ≠ the 0.5 label.**
+- **An LLM is not a primary source** — read the vendor's rule or measure live. **4K audio `-vn`;
+  freeze floor 0.02 ≠ 0.5.**
 - **ak เลือกวิธีเอง (11-29):** K ยกเลิกกฎที่กั้นอำนาจ; **PC1 ปลดระวาง** (ไม่มี NVENC); ผูกแค่
   gate ที่ FAIL ได้ + โควตา + ห้าม secret → `docs/DECISION-2026-11-29-autonomy.md`.
 - **ท่อจริง/วิว = RELATED 5.0 นาที · PLAYLIST 9.7 · SUBSCRIBER 0.9 · SEARCH 0.23 · Shorts 0.20**
@@ -41,7 +41,7 @@
 - **MV/เนื้อเรื่อง:** `art_ledger_mv.json`, `content_ledger.json` (sha/บทซ้ำ = FAIL); gen ล่ม → procedural.
 
 ## 🧭 Traps still true (detail in `topics/` + daily logs)
-- **"Rogue" = OURS** (`ax-workspace` auto-shorts) — rogue-guard ตัดทิ้ง 11-29 เพราะมันซ่อน long-form 15 นาทีของเรา; unrecorded live = orphan private → ลบ, ห้าม hide.
+- **"Rogue" = OURS** (`ax-workspace` auto-shorts) — rogue-guard ตัดทิ้ง 11-29; unrecorded live = orphan private → ลบ, ห้าม hide.
   **`videos.update` REPLACES the whole `snippet`/`status`** (`topics/05`).
 - **Repo is PUBLIC** (private halts the rails): never commit a credential/address.
 - **Quota:** `videos.insert`; reset 08:00 UTC; Shorts: **ชื่อซ้ำ = refuse** (live read).
@@ -90,7 +90,7 @@
 - **Wake 2 ชั้น:** มือ = rails (keepalive-long ต่อคิวตัวเอง, 21 dispatch/12ชม.) · สมอง = `brain-wake.yml`
   (OpenHands automation `AK brain-wake (hourly)`, cron `0 * * * *` — **ไม่ต้องมี secret ใน GitHub**;
   `brain_wake.py --dry-run` วัดก่อน; สะอาด = 2 tool calls แล้วหยุด ≈ $0.0027/ครั้ง).
-  Actions `brain-wake.yml` **ปิดไว้** (ต้องใช้ secret ที่ไม่มี). **เทสต์ที่ไม่เรียก main() = พิสูจน์ไม่ได้ว่าโปรแกรมรันได้**
+  **เทสต์ที่ไม่เรียก main() = พิสูจน์ไม่ได้ว่าโปรแกรมรันได้**
   (motion-rail แดงเพราะ NameError ทั้งที่ 18 เคสผ่าน). INC-004/005 = ล้มเหลวแบบไม่มีเสียง →
   `check_ready_publisher.py`, `check_build_asset.py`.
 
