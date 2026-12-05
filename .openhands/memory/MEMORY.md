@@ -22,7 +22,8 @@
   best = **counter with an invariant** (`counter_ledger.py`).
 - **เวลาให้ K = Thai `HH:MM`** (UTC+7); `PROGRESS.md` ← `watch_hours.json`.
 - **"แยกไม่ได้" ≠ "ผิด":** quota-dead check → **per-channel secret = identity**.
-- **An LLM is not a primary source** — read the vendor's rule or measure live.
+- **An LLM is not a primary source** — read the vendor's rule or measure live. **4K audio: `-vn`
+  (70x); freeze floor 0.02 ≠ the 0.5 label.**
 - **ak เลือกวิธีเอง (11-29):** K ยกเลิกกฎที่กั้นอำนาจ; **PC1 ปลดระวาง** (ไม่มี NVENC); ผูกแค่
   gate ที่ FAIL ได้ + โควตา + ห้าม secret → `docs/DECISION-2026-11-29-autonomy.md`.
 - **ท่อจริง/วิว = RELATED 5.0 นาที · PLAYLIST 9.7 · SUBSCRIBER 0.9 · SEARCH 0.23 · Shorts 0.20**
