@@ -36,12 +36,24 @@ PARTIALS = [
 ]
 
 
-def build(seconds: float, root: float, level_db: float) -> np.ndarray:
+# A wider voicing for when the plain pad measures too static: more partials spread
+# the energy (tone_share) and a slow swell moves the level (env_range). Every rate
+# is still an integer number of cycles across the clip, so the loop stays seamless.
+RICH_PARTIALS = [
+    (1.0, 0.18, 2, 0.00), (1.2, 0.13, 3, 0.15), (1.5, 0.15, 5, 0.30),
+    (1.8, 0.10, 4, 0.45), (2.0, 0.13, 7, 0.60), (2.4, 0.09, 6, 0.70),
+    (3.0, 0.08, 9, 0.80), (3.6, 0.06, 8, 0.90), (4.5, 0.05, 11, 0.35),
+    (5.4, 0.04, 10, 0.55), (6.0, 0.03, 13, 0.25), (7.2, 0.03, 12, 0.65),
+]
+
+
+def build(seconds: float, root: float, level_db: float, variant: str = "pad") -> np.ndarray:
     n = int(round(seconds * SR))
     t = np.arange(n) / SR
     left = np.zeros(n)
     right = np.zeros(n)
-    for ratio, amp, cycles, phase in PARTIALS:
+    partials = RICH_PARTIALS if variant == "rich" else PARTIALS
+    for ratio, amp, cycles, phase in partials:
         f = root * ratio
         # Integer cycles across the clip -> the loop is click-free.
         lfo = 0.5 + 0.5 * np.sin(2 * np.pi * cycles * t / seconds + phase * 2 * np.pi)
@@ -59,6 +71,14 @@ def build(seconds: float, root: float, level_db: float) -> np.ndarray:
     breath = 0.06 * (0.5 + 0.5 * np.sin(2 * np.pi * 2 * t / seconds))
     left += noise * breath
     right += np.roll(noise, 97) * breath  # tiny inter-channel decorrelation
+
+    if variant == "rich":
+        # 15 cycles over the clip = a 4 s swell at 120 s: slow to the ear, and it
+        # completes whole cycles inside the 8 s window the music test measures.
+        cycles = max(2, int(round(seconds / 8)))
+        swell = 0.65 + 0.35 * np.sin(2 * np.pi * cycles * t / seconds)
+        left *= swell
+        right *= swell
 
     stereo = np.stack([left, right], axis=1)
     peak = np.max(np.abs(stereo)) or 1.0
@@ -84,11 +104,13 @@ def main() -> None:
     ap.add_argument("--root", type=float, default=110.0, help="root frequency (Hz)")
     ap.add_argument("--level", type=float, default=-20.0,
                     help="peak level in dBFS; the mixer sets the final balance")
+    ap.add_argument("--variant", default="pad", choices=["pad", "rich"],
+                    help="pad = the plain minor add9; rich = wider voicing with a swell")
     a = ap.parse_args()
     if os.path.exists(a.out):
         print(f"{a.out} exists; leaving it")
         return
-    data = build(a.seconds, a.root, a.level)
+    data = build(a.seconds, a.root, a.level, a.variant)
     write_wav(a.out, data)
     rms = float(np.sqrt(np.mean(data ** 2)))
     print(f"wrote {a.out}: {a.seconds:.0f}s stereo, "

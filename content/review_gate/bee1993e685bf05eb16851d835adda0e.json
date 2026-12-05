@@ -1,0 +1,51 @@
+{
+ "video": "/workspace/project/work/ch2_shorts/158/short_158.mp4",
+ "md5": "bee1993e685bf05eb16851d835adda0e",
+ "duration": 35.9,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -13.0,
+ "motion": {
+  "frames": 36,
+  "mean_diff": 12.87,
+  "median_diff": 3.78,
+  "max_diff": 50.0,
+  "cuts": 9,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.9565711860465114,
+  "blur": 5.937917465116279,
+  "cambi": 4.672766055555556,
+  "sharpness": 317.85155515969126,
+  "contrast": 177.0,
+  "lufs": -14.1,
+  "lra": 0.8,
+  "true_peak": -2.9,
+  "silence_ratio": 0.0,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": true,\n \"motion_visible\": true,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"mos\": 5,\n \"score\": 10,\n \"reasons\": [\n  \"ภาพสวยงามและเข้ากับเนื้อหาเกี่ยวกับการผ่อนคลายก่อนนอน\",\n  \"ข้อความภาษาไทยถูกต้อง อ่านง่าย ชัดเจน และไมล์ล้นเฟรม\",\n  \"มีการเคลื่อนไหวของภาพและแสงเทียน ไม่เป็นภาพนิ่งค้าง\",\n  \"เสียงพูดชัดเจน ดนตรีประกอบเข้ากับบรรยากาศ ไม่มีเสียงรบกวน\"\n ],\n \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงามและเข้ากับเนื้อหาเกี่ยวกับการผ่อนคลายก่อนนอน",
+   "ข้อความภาษาไทยถูกต้อง อ่านง่าย ชัดเจน และไมล์ล้นเฟรม",
+   "มีการเคลื่อนไหวของภาพและแสงเทียน ไม่เป็นภาพนิ่งค้าง",
+   "เสียงพูดชัดเจน ดนตรีประกอบเข้ากับบรรยากาศ ไม่มีเสียงรบกวน"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-05T12:38:48+00:00"
+}

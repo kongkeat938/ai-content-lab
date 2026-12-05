@@ -43,3 +43,6 @@ content/*.json.lock
 # MV art: 10 MB per MV; the sha/prompt/seed stamps live in content/art_ledger_mv.json
 # and procedural art is reproducible from them.
 assets/art/mv/
+
+# a bed that failed the music test, kept locally as evidence -- never pick it again
+assets/music/retired/
