@@ -1059,6 +1059,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "179": {
+      "video_id": "ETOLKOy-BlE",
+      "url": "https://youtu.be/ETOLKOy-BlE",
+      "title": "คุณมีสิทธิ์ที่จะไม่รู้คำตอบในทุกเรื่อง #Shorts",
+      "posted_at": "2026-12-05T12:06:35+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/179/thumb_179.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
