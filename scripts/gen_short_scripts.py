@@ -231,23 +231,38 @@ PROMPT = CHANNELS["dharma"]["prompt"]
 SCRIPTS = CHANNELS["dharma"]["path"]
 
 
-def ask(key: str, prompt: str) -> list:
+TRANSIENT = {429, 500, 502, 503, 504}
+
+
+def ask(key: str, prompt: str, attempts: int = 3) -> list:
+    """Ask the model, retrying what a provider blip causes.
+
+    Measured 2026-12-05: a single HTTP 503 from gemini-3-flash-preview failed the whole
+    grow-shorts-pool rail, which the keepalive then reported as a FAULT. A 503 is the provider
+    being busy, not this repo breaking, so it is retried with backoff; a 4xx is our mistake and
+    still fails at once.
+    """
     body = json.dumps({"contents": [{"parts": [{"text": prompt}]}],
                        "generationConfig": {"responseMimeType": "application/json"}}).encode()
     last = "no model answered"
-    for model in MODELS:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
-        req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
-        try:
-            with urllib.request.urlopen(req, timeout=120) as fh:
-                txt = gemini_text.text_of(json.load(fh))
-            return json.loads(txt)
-        except urllib.error.HTTPError as e:
-            last = f"{model} HTTP {e.code}"
-        except Exception as e:  # noqa: BLE001
-            last = f"{model} {type(e).__name__}"
-        time.sleep(2)
-    raise RuntimeError(last)
+    for attempt in range(attempts):
+        for model in MODELS:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
+            req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
+            try:
+                with urllib.request.urlopen(req, timeout=120) as fh:
+                    txt = gemini_text.text_of(json.load(fh))
+                return json.loads(txt)
+            except urllib.error.HTTPError as e:
+                last = f"{model} HTTP {e.code}"
+                if e.code not in TRANSIENT:
+                    raise RuntimeError(last) from None
+            except Exception as e:  # noqa: BLE001
+                last = f"{model} {type(e).__name__}"
+            time.sleep(2)
+        if attempt + 1 < attempts:
+            time.sleep(10 * (attempt + 1))
+    raise RuntimeError(f"{last} (after {attempts} attempts)")
 
 
 # Letters outside Thai and Latin mean the model leaked another script (measured
