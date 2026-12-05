@@ -197,7 +197,7 @@ def backdrop(out: str, art: str | None) -> None:
     bottom only, so the image stays visible while captions sit on a dark strip.
     """
     from PIL import ImageEnhance, ImageFilter
-    TARGET = 120.0
+    TARGET = 88.0
     if art and os.path.exists(art):
         im = Image.open(art).convert("RGB")
         r = max(W / im.width, H / im.height)
@@ -205,7 +205,7 @@ def backdrop(out: str, art: str | None) -> None:
         left = (im.width - W) // 2
         top = (im.height - H) // 2
         im = im.crop((left, top, left + W, top + H))
-        im = im.filter(ImageFilter.GaussianBlur(2))
+        im = im.filter(ImageFilter.GaussianBlur(1))
         lum = im.convert("L")
         mean = sum(lum.histogram()[i] * i for i in range(256)) / (W * H)
         if mean < TARGET:
@@ -214,8 +214,10 @@ def backdrop(out: str, art: str | None) -> None:
             gamma = 1.0 + min(1.2, (TARGET - mean) / TARGET * 1.6)
             lut = [min(255, int(255 * (i / 255) ** (1 / gamma))) for i in range(256)]
             im = im.point(lut * 3)
-        im = ImageEnhance.Brightness(im).enhance(1.08)
-        im = ImageEnhance.Color(im).enhance(1.15)
+        # 120 was the 2026-11-07 fix for "reads as black on a phone", but at that
+        # level every generated picture flattened into beige fog (seen on a 4K
+        # frame, 2026-12-05). 88 stays clearly visible and keeps the structure.
+        im = ImageEnhance.Color(im).enhance(1.18)
     else:
         im = Image.new("RGB", (W, H), (26, 40, 72))
     # A short bottom scrim so captions read, leaving the top two-thirds bright.
@@ -455,7 +457,19 @@ def spoken_sequence(script: dict, cta_mid: bool = False) -> list[str]:
         seq.insert(min(pos, len(seq)), script["cta"])
     else:
         seq.append(script["cta"])
-    return seq
+    # Several vetted scripts already end their `lines` with the CTA sentence, so
+    # appending it read the same sentence twice at the tail (the reviewer heard
+    # it on clip 114, 2026-12-05). Keep the first occurrence of each sentence --
+    # cta_mid makes the two copies non-adjacent, so an adjacent check is not enough.
+    out: list[str] = []
+    seen: set[str] = set()
+    for line in seq:
+        norm = " ".join(line.split())
+        if norm in seen:
+            continue
+        seen.add(norm)
+        out.append(line)
+    return out
 
 
 def build(script: dict, out_dir: str, art: str | None, music: str | None,
@@ -534,9 +548,13 @@ def build(script: dict, out_dir: str, art: str | None, music: str | None,
         # (median frame change 0.0). A slow zoom keeps the frame alive without moving
         # the text, which is the look the reference clips have.
         frames = max(1, int(round(seg_len * 30)))
+        # A slow push is not enough: the reviewer (eyes, 2026-12-05) still called
+        # the background a still picture. Each scene now also pans across the
+        # picture, alternating direction, so movement is visible frame to frame.
+        drift = f"(iw-iw/zoom)*on/{frames}" if i % 2 == 0 else f"(iw-iw/zoom)*(1-on/{frames})"
         vf = (f"[0:v]scale={W}:{H}:flags=lanczos,"
-              f"zoompan=z='min(1+0.10*on/{frames},1.15)':x='iw/2-(iw/zoom/2)':"
-              f"y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps=30[bg];"
+              f"zoompan=z='min(1+0.12*on/{frames},1.20)':x='{drift}':"
+              f"y='(ih-ih/zoom)*0.5':d=1:s={W}x{H}:fps=30[bg];"
               f"[1:v]scale={W}:{H}[c];[bg][c]overlay=0:0,"
               f"format=yuv420p,setparams=range=tv:colorspace=bt709:"
               f"color_primaries=bt709:color_trc=bt709[v]")
@@ -804,7 +822,7 @@ def unique_art(d: str, sid: str, hook: str, art_style: str | None,
         except (OSError, ValueError):
             used = {}
     for bump in range(8):
-        data, source = G.generate(art_style, hook or "", seed0 + bump, 1080, 1920)
+        data, source = G.generate(art_style, hook or "", seed0 + bump, W, H)
         if not data:
             continue
         md5 = hashlib.md5(data).hexdigest()

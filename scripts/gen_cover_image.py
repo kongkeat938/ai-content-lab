@@ -158,68 +158,111 @@ def _commons_license_ok(info: dict) -> bool:
 
 
 def from_procedural(seed: int, style: str, w: int, h: int) -> bytes:
-    """Last-resort art that never fails: a seeded abstract in the channel palette.
+    """Last-resort art that never fails: a designed night scene, seeded per clip.
 
-    Pollinations rate-limits and Commons is hit-or-miss, so a scheduled job must
-    still end with an image. This draws a deterministic gradient plus soft light
-    blobs, seeded by the video, so it is unique per video and stable on a re-run.
+    Both AI sources are unavailable on a free key (pollinations answers 503
+    "Classic API at its limit", the Gemini image models answer 429 quota), so this
+    is what every clip actually gets. It used to be a gradient with soft blobs,
+    which flattened into beige fog once backdrop() levelled it -- the owner looked
+    at a 4K frame on 2026-12-05 and said so. Now it draws a scene with structure:
+    a deep sky, a low glow, layered ridges, stars and a vignette. The seed turns
+    the hue, the glow position and the ridge heights, so no two clips are alike.
     """
-    import math
     import random
     from PIL import Image, ImageDraw, ImageFilter
 
     rnd = random.Random(seed)
-    palettes = {
-        "dharma": [(14, 18, 46), (26, 34, 74), (52, 44, 92), (120, 96, 60)],
-        "family": [(60, 34, 22), (110, 62, 34), (176, 120, 62), (232, 196, 132)],
-        "genx": [(28, 27, 26), (58, 54, 48), (120, 104, 80), (214, 196, 160)],
-        "knowledge": [(12, 30, 58), (30, 74, 128), (86, 150, 196), (232, 240, 248)],
+    schemes = {
+        "dharma": ((8, 12, 28), (22, 34, 62), (150, 176, 214), (16, 24, 44), (7, 11, 22)),
+        "family": ((22, 12, 8), (72, 40, 20), (250, 206, 150), (44, 24, 14), (20, 11, 7)),
+        "genx": ((16, 15, 14), (52, 44, 34), (238, 214, 176), (34, 29, 23), (16, 14, 12)),
+        "knowledge": ((6, 14, 30), (20, 48, 86), (176, 214, 248), (14, 30, 52), (6, 12, 24)),
     }
-    cols = palettes.get(style, palettes["dharma"])
-    # A fixed palette per channel made every offline clip the same picture in a
-    # different arrangement: measured 2026-12-05, two clips' mean colour was
-    # 53,50,44 against 59,56,48 and the owner read them as one repeated image.
-    # The seed now turns the hue and the exposure, so the family stays and the
-    # picture does not.
-    import colorsys
-    shift = rnd.uniform(-0.05, 0.05)
-    gain = rnd.uniform(0.80, 1.15)
-    def _tone(c: tuple[int, int, int]) -> tuple[int, int, int]:
-        r, g, b = (v / 255 for v in c)
+    top, bot, glow_c, ridge_far, ridge_near = schemes.get(style, schemes["dharma"])
+    shift = rnd.uniform(-0.04, 0.04)
+    gain = rnd.uniform(0.85, 1.10)
+
+    def tone(c, k=1.0):
+        import colorsys
+        r, g, b = (min(255.0, v * gain * k) / 255 for v in c)
         hh, ll, ss = colorsys.rgb_to_hls(r, g, b)
-        r, g, b = colorsys.hls_to_rgb((hh + shift) % 1.0, min(1.0, ll * gain), ss)
+        r, g, b = colorsys.hls_to_rgb((hh + shift) % 1.0, ll, ss)
         return (int(r * 255), int(g * 255), int(b * 255))
-    cols = [_tone(c) for c in cols]
-    im = Image.new("RGB", (w, h), cols[0])
+
+    top, bot = tone(top), tone(bot)
+    im = Image.new("RGB", (w, h), top)
     d = ImageDraw.Draw(im)
-    # vertical gradient between the two darkest tones
     for y in range(h):
-        t = y / h
-        c = tuple(int(cols[0][i] * (1 - t) + cols[1][i] * t) for i in range(3))
-        d.line([(0, y), (w, y)], fill=c)
-    # seeded light blobs -> soft glow, no text
-    glow = Image.new("L", (w, h), 0)
-    gd = ImageDraw.Draw(glow)
-    for _ in range(rnd.randint(3, 6)):
-        cx, cy = rnd.randint(0, w), rnd.randint(0, h)
-        r = rnd.randint(w // 8, w // 3)
-        gd.ellipse([cx - r, cy - r, cx + r, cy + r], fill=rnd.randint(60, 140))
-    glow = glow.filter(ImageFilter.GaussianBlur(w // 12))
-    im = Image.composite(Image.new("RGB", (w, h), cols[3]), im, glow)
-    # a seeded horizon line for structure -- not in every picture, or the whole
-    # channel reads as the same landscape (owner, 2026-12-05)
-    if rnd.random() < 0.6:
-        hy = rnd.randint(int(h * 0.55), int(h * 0.78))
-        d.rectangle([0, hy, w, h], fill=cols[2])
-        # one seeded ridge, so the silhouettes differ clip to clip
-        pts = [(0, hy)]
-        for x in range(0, w + 1, max(1, w // rnd.randint(4, 9))):
-            pts.append((x, hy - rnd.randint(0, int(h * 0.12))))
-        pts += [(w, hy), (w, h), (0, h)]
-        d.polygon(pts, fill=cols[1])
-    im = im.filter(ImageFilter.GaussianBlur(1.2))
+        t = (y / h) ** 1.15
+        d.line([(0, y), (w, y)], fill=tuple(int(top[i] * (1 - t) + bot[i] * t) for i in range(3)))
+
+    # horizon glow: the sky lifts just above the ridge line, so the silhouette reads
+    hy = int(h * rnd.uniform(0.60, 0.70))
+    band = Image.new("RGB", (w, h), (0, 0, 0))
+    bd = ImageDraw.Draw(band)
+    for k in range(3, 0, -1):
+        rr = int(w * (0.35 + 0.28 * k))
+        bd.ellipse([w * 0.5 - rr, hy - rr * 0.45, w * 0.5 + rr, hy + rr * 0.45],
+                   fill=tone(glow_c, 0.18 + 0.12 * (4 - k)))
+    band = band.filter(ImageFilter.GaussianBlur(w * 0.10))
+    im = Image.blend(im, Image.composite(band, im, band.convert("L").point(
+        lambda v: min(255, v * 3))), 0.8)
+
+    # the moon: a crisp disc with a halo, placed away from the centre
+    mx = int(w * rnd.choice((0.24, 0.32, 0.68, 0.76)))
+    my = int(h * rnd.uniform(0.16, 0.30))
+    mr = int(w * rnd.uniform(0.055, 0.085))
+    halo = Image.new("RGB", (w, h), (0, 0, 0))
+    hd = ImageDraw.Draw(halo)
+    for k in (3, 2, 1):
+        rr = int(mr * (1.8 + k * 1.5))
+        hd.ellipse([mx - rr, my - rr, mx + rr, my + rr], fill=tone(glow_c, 0.10 + 0.05 * (4 - k)))
+    halo = halo.filter(ImageFilter.GaussianBlur(mr * 1.2))
+    im = Image.blend(im, Image.composite(halo, im, halo.convert("L").point(
+        lambda v: min(255, v * 3))), 0.85)
+    md = ImageDraw.Draw(im)
+    md.ellipse([mx - mr, my - mr, mx + mr, my + mr], fill=tone(glow_c, 0.92))
+
+    # stars, upper half only, sized to survive the 2x upscale
+    sd = ImageDraw.Draw(im)
+    for _ in range(rnd.randint(70, 150)):
+        sx, sy = rnd.randint(0, w - 1), rnd.randint(0, int(h * 0.58))
+        sr = rnd.choice((1, 1, 1, 2, 2, 3))
+        v = rnd.randint(120, 235)
+        sd.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], fill=(v, v, min(255, v + 18)))
+
+    # two ridges, each with a rim light so the edge is visible against the sky.
+    # The draw handle must be rebuilt: every blend above returned a new image, and
+    # a stale handle painted the ridges onto a discarded one (found 2026-12-05).
+    d = ImageDraw.Draw(im)
+    for depth, (colour, k_rim) in enumerate(((ridge_far, 0.55), (ridge_near, 0.38))):
+        base_y = hy + int(h * (0.02 + 0.10 * depth)) + rnd.randint(-int(h * 0.02), int(h * 0.02))
+        jag = h * (0.06 if depth == 0 else 0.09)
+        step = max(3, w // rnd.randint(6, 12))
+        pts, top_pts = [(0, h)], []
+        for x in range(0, w + step, step):
+            yv = base_y - int(jag * rnd.random() ** 1.5)
+            pts.append((x, yv))
+            top_pts.append((x, yv))
+        pts += [(w, h)]
+        d.polygon(pts, fill=tone(colour, 1.0 if depth == 0 else 0.62))
+        d.line(top_pts, fill=tone(glow_c, k_rim * 0.5), width=max(2, w // 400))
+
+    # vignette: darken the corners, keep the centre open
+    mask = Image.new("L", (w, h), 0)
+    md = ImageDraw.Draw(mask)
+    md.ellipse([-w * 0.25, -h * 0.10, w * 1.25, h * 1.10], fill=255)
+    mask = mask.filter(ImageFilter.GaussianBlur(w * 0.12))
+    im = Image.composite(im, Image.new("RGB", (w, h), tone(top, 0.45)), mask)
+
+    # fine grain so the flat areas are not plastic -- a low-opacity blend, not a
+    # composite: a mid-grey mask painted the whole frame light grey (seen 2026-12-05)
+    noise = Image.effect_noise((w, h), 22).convert("RGB")
+    im = Image.blend(im, noise, 0.05)
+    im = im.filter(ImageFilter.GaussianBlur(0.4))
+
     buf = io.BytesIO()
-    im.save(buf, format="JPEG", quality=90)
+    im.save(buf, format="JPEG", quality=92)
     return buf.getvalue()
 
 
