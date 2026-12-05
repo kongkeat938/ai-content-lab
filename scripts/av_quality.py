@@ -225,8 +225,13 @@ def sharpness_and_contrast(video: str, at: float) -> tuple[float | None, float |
 
 
 def loudness(video: str) -> dict:
-    """ITU-R BS.1770-4 integrated loudness, LRA and true peak (ebur128)."""
-    p = _run([FFMPEG, "-v", "info", "-nostdin", "-i", video,
+    """ITU-R BS.1770-4 integrated loudness, LRA and true peak (ebur128).
+
+    -vn matters: without it ffmpeg decodes the video stream too, so an audio measurement
+    costs a full 4K decode. Measured 2026-12-05 on a 98-minute 4K file: ~10 min without it,
+    ~8 s with it -- long enough to hit the 600 s timeout and kill the review.
+    """
+    p = _run([FFMPEG, "-v", "info", "-nostdin", "-i", video, "-vn",
               "-af", "ebur128=peak=true", "-f", "null", "-"], timeout=600)
     text = p.stdout + p.stderr
     out: dict = {}
@@ -241,7 +246,7 @@ def loudness(video: str) -> dict:
 
 
 def silence_ratio(video: str) -> float | None:
-    p = _run([FFMPEG, "-v", "info", "-nostdin", "-i", video,
+    p = _run([FFMPEG, "-v", "info", "-nostdin", "-i", video, "-vn",
               "-af", "silencedetect=n=-40dB:d=0.4", "-f", "null", "-"], timeout=600)
     text = p.stdout + p.stderr
     total = sum(float(m) for m in re.findall(r"silence_duration:\s*([0-9.]+)", text))
