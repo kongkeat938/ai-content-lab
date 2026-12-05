@@ -99,6 +99,16 @@
    "to": "public",
    "views_at_change": 170,
    "reason": "back in the feed: our own published clip (170 views), no duplicate title, not a remake"
+  },
+  {
+   "at": "2026-12-05T06:52:47Z",
+   "channel": "kongkeat",
+   "video_id": "mVAyEh9p0NA",
+   "title": "เกร็ดความรู้รอบตัว 90 นาที ฟังก่อนนอน",
+   "from": "public",
+   "to": "unlisted",
+   "views_at_change": 0,
+   "reason": "failed the watch-and-listen gate: picture is not moving (median frame change 0.46 < 0.5); published before the gate covered this rail"
   }
  ]
 }
