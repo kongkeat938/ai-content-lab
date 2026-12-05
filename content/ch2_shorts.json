@@ -1400,6 +1400,17 @@
       "shape": "cue",
       "privacy": "public",
       "kind": "motion"
+    },
+    "164": {
+      "video_id": "rdOOFXAysg0",
+      "url": "https://youtu.be/rdOOFXAysg0",
+      "title": "คืนนี้ลองตั้งนาฬิกาปลุกแล้ววางมือถือไว้ไกลตัว #Shorts",
+      "posted_at": "2026-12-05T02:27:28+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/164/thumb_164.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }

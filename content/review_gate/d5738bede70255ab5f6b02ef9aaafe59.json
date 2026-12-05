@@ -1,0 +1,38 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch2_shorts/164/short_164.mp4",
+ "md5": "d5738bede70255ab5f6b02ef9aaafe59",
+ "duration": 35.9,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3-flash-preview",
+ "mean_volume_db": -13.7,
+ "motion": {
+  "frames": 36,
+  "mean_diff": 2.77,
+  "median_diff": 0.88,
+  "max_diff": 27.0,
+  "cuts": 1,
+  "still_seconds": 3
+ },
+ "longest_black_seconds": 0.0,
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"score\": 10, \"reasons\": [\"ภาพและข้อความตรงกับหัวข้อเรื่องการตั้งนาฬิกาปลุก\", \"ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรม\", \"มีการเคลื่อนไหวของภาพพื้นหลัง\", \"เสียงพูดชัดเจนและมีดนตรีประกอบ\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "score": 10,
+  "reasons": [
+   "ภาพและข้อความตรงกับหัวข้อเรื่องการตั้งนาฬิกาปลุก",
+   "ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรม",
+   "มีการเคลื่อนไหวของภาพพื้นหลัง",
+   "เสียงพูดชัดเจนและมีดนตรีประกอบ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-05T02:27:27+00:00"
+}
