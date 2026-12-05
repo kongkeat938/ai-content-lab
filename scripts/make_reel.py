@@ -54,23 +54,25 @@ ENC = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
 # Themed searches per channel. A shot is picked per line, so a 40 s Short shows
 # 6-10 different places instead of one cover.
 THEMES = {
-    "dharma": ["candle", "fireplace", "rain window", "misty forest", "lake",
+    "dharma": ["candle", "fire", "rain window", "misty forest", "lake",
                "water ripples", "night sky", "moon", "lotus", "temple",
                "leaves", "clouds", "sunset"],
-    "genx": ["rain window", "clouds", "sunset", "sea", "misty forest",
+    "genx": ["rain window", "clouds", "sunset", "ocean", "misty forest",
              "window", "night city", "mountain", "leaves"],
     "kongkeat": ["night city", "window", "rain", "clouds", "mountain"],
 }
 
 
 def sh(cmd: list[str]) -> None:
-    subprocess.run(cmd, check=True, capture_output=True)
+    subprocess.run(cmd, check=True, capture_output=True,
+                   stdin=subprocess.DEVNULL)
 
 
 def dur(path: str) -> float:
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries",
                         "format=duration", "-of", "csv=p=0", path],
-                       capture_output=True, text=True, check=True)
+                       capture_output=True, text=True, check=True,
+                       stdin=subprocess.DEVNULL)
     return float(r.stdout.strip())
 
 
@@ -219,6 +221,15 @@ def pick_shot(queries: list[str], avoid: set[str], work: str,
     `avoid` holds Coverr video ids; `titles` stops one clip showing the same kind
     of shot twice (three different "sunlight through leaves" hits still read as
     one picture)."""
+    # A hit whose title shares no word with the search is a different subject:
+    # "rain window" returned a glass office facade, and the cover of a dharma
+    # Short was a Scrabble tile close-up (measured 2026-12-05). A wrong subject
+    # is worse than no footage, so an unmatched hit is never used -- the caller
+    # falls back to stills when the pool runs dry.
+    def _relevant(h: dict, q: str) -> bool:
+        title = str(h.get("title", "")).lower()
+        return any(w in title for w in q.lower().split() if len(w) >= 4)
+
     for qi in range(len(queries)):
         q = queries[(index + qi) % len(queries)]
         for h in fetch_broll.search(q, page_size=24):
@@ -228,6 +239,8 @@ def pick_shot(queries: list[str], avoid: set[str], work: str,
                 continue
             title = str(h.get("title", "")).strip().lower()
             if titles and title in titles:
+                continue
+            if not _relevant(h, q):
                 continue
             dst = os.path.join(work, f"src_{index:02d}.mp4")
             if fetch_broll.download(h, dst, quality="1080p", min_luma=MIN_LUMA):

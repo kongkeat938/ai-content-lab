@@ -472,6 +472,32 @@ def spoken_sequence(script: dict, cta_mid: bool = False) -> list[str]:
     return out
 
 
+def _sharpest(paths: list[str]) -> str:
+    """The cover comes from the sharpest opening shot, not the first one.
+
+    Measured 2026-12-05: the first dharma hit was a bokeh light, so the cover was
+    a blur with a title on it. A cover is the one frame that decides the tap.
+    """
+    import numpy as np
+    best, best_v = "", -1.0
+    for p in paths:
+        tmp = p + ".cover.jpg"
+        try:
+            run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "1", "-i", p,
+                 "-frames:v", "1", tmp])
+            g = np.asarray(Image.open(tmp).convert("L"), dtype=np.float32)
+            v = float((np.abs(np.diff(g, axis=0)[:, :-1])
+                       + np.abs(np.diff(g, axis=1)[:-1, :])).var())
+        except Exception:  # noqa: BLE001 - an unreadable shot just loses the vote
+            v = 0.0
+        finally:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+        if v > best_v:
+            best, best_v = p, v
+    return best or (paths[0] if paths else "")
+
+
 def build(script: dict, out_dir: str, art: str | None, music: str | None,
           cta_mid: bool = False, voice: str | None = None,
           arts: list[str] | None = None, reel: bool = False,
@@ -530,8 +556,8 @@ def build(script: dict, out_dir: str, art: str | None, music: str | None,
     # If Coverr cannot supply one, fall back to the still path below rather than
     # failing the build.
     parts = []
+    shots: list[str] = []
     prev = 0.0
-    first_shot = ""
     if reel:
         try:
             import make_reel as MR
@@ -545,7 +571,7 @@ def build(script: dict, out_dir: str, art: str | None, music: str | None,
                 if not got:
                     raise RuntimeError("no unused shot")
                 clip, hit = got
-                first_shot = first_shot or clip
+                shots.append(clip)
                 name = str(hit.get("base_filename") or hit.get("id"))
                 avoid.add(str(hit.get("id")))
                 titles.add(str(hit.get("title", "")).strip().lower())
@@ -658,7 +684,7 @@ def build(script: dict, out_dir: str, art: str | None, music: str | None,
     thumb = os.path.join(d, f"short_{sid}.jpg")
     # A cover cut from the finished clip carries the caption plate baked in (text
     # over text). With real footage the first shot is the cover's own picture.
-    cover_src = first_shot or out
+    cover_src = _sharpest(shots[:3]) if parts and shots else out
     run([sys.executable, os.path.join(HERE, "make_short_thumbnail.py"),
          "--video", cover_src, "--hook", script.get("hook", ""), "--out", thumb])
     ok, reasons, metrics = std.verify_short(out, thumb)

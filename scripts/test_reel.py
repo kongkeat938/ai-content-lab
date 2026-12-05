@@ -48,7 +48,8 @@ def main() -> int:
             fail(f"theme {theme} needs >=5 searches, has {q}")
 
     tmp = tempfile.mkdtemp(prefix="reel_test_")
-    pool = [hit("a", "Rain window"), hit("b", "Rain window"), hit("c", "Candle")]
+    pool = [hit("a", "Rain window"), hit("b", "Rain window"),
+            hit("c", "Rain on leaves"), hit("d", "Scrabble tiles")]
     searched = {"n": 0}
 
     def fake_search(query: str, page_size: int = 24):
@@ -63,17 +64,23 @@ def main() -> int:
     real_search, real_download = fb.search, fb.download
     fb.search, fb.download = fake_search, fake_download
     try:
-        got = MR.pick_shot(["x"], set(), tmp, 0)
+        got = MR.pick_shot(["rain"], set(), tmp, 0)
         if not got or got[1]["id"] != "a":
             fail("first pick should be the first unused hit")
 
         # Same title on the next hit must be skipped, not returned.
-        got = MR.pick_shot(["x"], {"a"}, tmp, 1, {"rain window"})
+        got = MR.pick_shot(["rain"], {"a"}, tmp, 1, {"rain window"})
         if not got or got[1]["id"] != "c":
             fail(f"title de-dup failed: got {got and got[1]['id']}")
 
+        # A hit about a different subject is never used, even when it is the only
+        # one left (the Scrabble cover, 2026-12-05).
+        got = MR.pick_shot(["rain"], {"a", "b", "c"}, tmp, 3)
+        if got is not None:
+            fail("an off-subject hit was used")
+
         # Everything spent -> None (the caller must fall back, not crash).
-        got = MR.pick_shot(["x"], {"a", "b", "c"}, tmp, 2)
+        got = MR.pick_shot(["rain"], {"a", "b", "c"}, tmp, 2)
         if got is not None:
             fail("a spent pool must return None")
 

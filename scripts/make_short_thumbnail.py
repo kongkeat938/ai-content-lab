@@ -70,32 +70,48 @@ def frame_from_video(path: str) -> Image.Image:
 CLOSERS = "?!)」』”’"  # a closing mark never opens a line on its own
 
 
-def wrap(draw: ImageDraw.ImageDraw, text: str, f, max_w: int) -> list[str]:
-    """Break the hook into lines WITHOUT splitting a Thai word.
+MARK_BEFORE = set("่้๊๋์ํำ")
+LEAD_VOWEL = set("เแโใไ")
+
+
+def _tokens(text: str) -> list[str]:
+    """Thai words, so a line never breaks inside one.
 
     Measured 2026-12-05 on this channel's own cover: the character wrap cut
-    "เพื่อนครึ่งหนึ่งในชีวิต" into "...ในชี / วตตอนนี้" -- the cover read as a typo.
-    make_short.py already owns a pythainlp-based word wrap (it fixed the same
-    defect in captions), so the cover borrows it instead of growing a second one.
+    "เพื่อนครึ่งหนึ่งในชีวิต" into "...ในชี / วตตอนนี้" and the cover read as a typo.
+    pythainlp knows the words; without it the text is split per character, but a
+    mark still never leaves its consonant and a leading vowel never opens a line.
     """
     try:
-        from make_short import wrap as thai_wrap
-        return thai_wrap(draw, text, f, max_w)
+        from pythainlp.tokenize import word_tokenize
+        return word_tokenize(text, keep_whitespace=True)
     except Exception:  # noqa: BLE001 - no dictionary must not stop a cover
-        pass
+        return list(text)
+
+
+def wrap(draw: ImageDraw.ImageDraw, text: str, f, max_w: int) -> list[str]:
     lines, cur = [], ""
-    for ch in text:
-        if draw.textlength(cur + ch, font=f) <= max_w or not cur:
-            cur += ch
-        elif ch in CLOSERS:
+    for tok in _tokens(text):
+        trial = cur + tok
+        if not cur or draw.textlength(trial, font=f) <= max_w:
+            cur = trial
+            continue
+        if tok in CLOSERS:
             # Measured 2026-11-19: the per-character split left "?" alone on the
             # last line. Attach a closing mark to the line it closes even if the
             # line then overhangs by one glyph -- an orphan mark reads as a typo.
-            lines.append(cur + ch)
+            lines.append(trial)
             cur = ""
-        else:
+            continue
+        if tok.isspace():
             lines.append(cur)
-            cur = ch
+            cur = ""
+            continue
+        if len(tok) == 1 and (tok in MARK_BEFORE or cur[-1:] in LEAD_VOWEL):
+            cur = trial
+            continue
+        lines.append(cur)
+        cur = tok
     if cur:
         lines.append(cur)
     # A one- or two-character tail (a Thai syllable left alone) reads as a typo,
