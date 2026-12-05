@@ -6,7 +6,7 @@
  "width": 2160,
  "height": 3840,
  "refusals": [],
- "model": "gemini-3.5-flash-lite",
+ "model": "gemini-3-flash-preview",
  "mean_volume_db": -13.5,
  "motion": {
   "frames": 18,
@@ -17,7 +17,7 @@
   "still_seconds": 0
  },
  "longest_black_seconds": 0.0,
- "model_text": "```json\n{\n  \"picture_matches_topic\": true,\n  \"text_readable\": true,\n  \"motion_visible\": true,\n  \"audio_audible\": true,\n  \"audio_kind\": \"speech\",\n  \"score\": 10,\n  \"reasons\": [\n    \"ภาพเคลื่อนไหวเข้ากับบรรยากาศการนอนหลับและเนื้อหา\",\n    \"ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรม และตรงกับเสียงพูด\",\n    \"มีเสียงพูดชัดเจนและดนตรีประกอบที่เข้ากันได้ดี\"\n  ],\n  \"verdict\": \"PASS\"\n}\n```",
+ "model_text": "{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true, \"audio_audible\": true, \"audio_kind\": \"speech\", \"score\": 10, \"reasons\": [\"ภาพสื่อถึงบรรยากาศกลางคืน เข้ากับเนื้อหา\", \"ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรม\", \"มีการเคลื่อนไหวของดวงดาวและข้อความ\", \"เสียงพูดและดนตรีชัดเจน เข้ากับภาพ\"], \"verdict\": \"PASS\"}",
  "seen": {
   "picture_matches_topic": true,
   "text_readable": true,
@@ -26,12 +26,13 @@
   "audio_kind": "speech",
   "score": 10,
   "reasons": [
-   "ภาพเคลื่อนไหวเข้ากับบรรยากาศการนอนหลับและเนื้อหา",
-   "ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรม และตรงกับเสียงพูด",
-   "มีเสียงพูดชัดเจนและดนตรีประกอบที่เข้ากันได้ดี"
+   "ภาพสื่อถึงบรรยากาศกลางคืน เข้ากับเนื้อหา",
+   "ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรม",
+   "มีการเคลื่อนไหวของดวงดาวและข้อความ",
+   "เสียงพูดและดนตรีชัดเจน เข้ากับภาพ"
   ],
   "verdict": "PASS"
  },
  "verdict": "PASS",
- "recorded_at": "2026-12-03T16:04:27+00:00"
+ "recorded_at": "2026-12-05T02:10:25+00:00"
 }

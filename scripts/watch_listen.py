@@ -31,6 +31,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.request
 
@@ -40,7 +41,19 @@ sys.path.insert(0, HERE)
 import gemini_text  # noqa: E402
 import sense  # noqa: E402
 
-MODELS = ("gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-flash-lite-latest")
+# One model, one daily budget: measured 2026-12-05, the free tier allows 500 requests
+# per day PER MODEL ("GenerateRequestsPerDayPerProjectPerModel-FreeTier"), and a single
+# exhausted model took the whole rail down for 38 hours. The chain now walks models that
+# the image and script rails do not touch, so a spent budget costs a retry, not a channel.
+MODELS = (
+    "gemini-3.5-flash-lite",
+    "gemini-3-flash-preview",
+    "gemini-flash-lite-latest",
+    "gemini-3.1-flash-lite",
+    "gemini-2.5-flash-lite",
+    "gemini-flash-latest",
+    "gemini-2.5-flash",
+)
 REVIEW_DIR = os.path.join(ROOT, "content", "review_gate")
 SILENCE_DB = -45.0          # mean volume below this is a clip nobody can hear
 PREVIEW_SECONDS = 60
@@ -124,15 +137,24 @@ def ask_model(preview: str, expect: str, key: str) -> tuple[str, str]:
     for model in MODELS:
         url = (f"https://generativelanguage.googleapis.com/v1beta/models/{model}"
                f":generateContent?key={key}")
-        try:
-            req = urllib.request.Request(url, data=json.dumps(body).encode(),
-                                         headers={"Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=180) as fh:
-                return model, gemini_text.text_of(json.load(fh))
-        except urllib.error.HTTPError as exc:
-            last = f"{model}: HTTP {exc.code}"
-        except Exception as exc:  # noqa: BLE001
-            last = f"{model}: {type(exc).__name__}: {exc}"
+        for attempt in (1, 2):
+            try:
+                req = urllib.request.Request(url, data=json.dumps(body).encode(),
+                                             headers={"Content-Type": "application/json"})
+                with urllib.request.urlopen(req, timeout=180) as fh:
+                    return model, gemini_text.text_of(json.load(fh))
+            except urllib.error.HTTPError as exc:
+                detail = exc.read().decode("utf-8", "replace")[:400]
+                last = f"{model}: HTTP {exc.code}"
+                # A per-day budget does not clear in seconds: go straight to the next
+                # model. Anything else (a per-minute burst) is worth one short wait.
+                if "PerDay" in detail or exc.code == 404:
+                    break
+                if attempt == 1:
+                    time.sleep(6)
+            except Exception as exc:  # noqa: BLE001
+                last = f"{model}: {type(exc).__name__}: {exc}"
+                break
     raise RuntimeError(last)
 
 
