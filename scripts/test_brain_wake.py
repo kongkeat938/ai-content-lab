@@ -47,6 +47,35 @@ def test_a_red_latest_run_is_a_fault():
     print("OK a red latest run is a fault; a fixed one is not")
 
 
+def test_a_green_channel_that_publishes_nothing_is_a_fault():
+    """Measured 2026-12-05: genx was quiet for 37.8h while every rail was green."""
+    import tempfile
+    from datetime import datetime, timedelta, timezone
+    import brain_wake as b
+
+    now = datetime.now(timezone.utc)
+
+    def ledger(base, ch, age_hours):
+        body = {"shorts": {"k": {"posted_at": (now - timedelta(hours=age_hours))
+                                 .isoformat(timespec="seconds")}}}
+        with open(os.path.join(base, ch + "_shorts.json"), "w", encoding="utf-8") as fh:
+            json.dump(body, fh)
+
+    with tempfile.TemporaryDirectory() as td:
+        ledger(td, "ch1", 30)   # quiet
+        ledger(td, "ch2", 2)    # fine
+        got = b.channel_silences(content=td)
+        assert len(got) == 1 and "genx" in got[0], got
+
+        ledger(td, "ch1", 1)    # both fresh
+        assert b.channel_silences(content=td) == [], b.channel_silences(content=td)
+
+        os.remove(os.path.join(td, "ch2_shorts.json"))  # cannot read = blind, not clean
+        got = b.channel_silences(content=td)
+        assert any("BLIND" in g for g in got), got
+    print("OK a quiet channel is a fault; a fresh one is not; a missing ledger is BLIND")
+
+
 def main() -> int:
     fails = []
 
@@ -71,6 +100,12 @@ def main() -> int:
     got = run_with(0, write_report)
     if got.get("error") is not None or "rails" not in got:
         fails.append("a live report was not passed through: %r" % got)
+
+    # 4b. A channel that publishes nothing while every rail is green.
+    try:
+        test_a_green_channel_that_publishes_nothing_is_a_fault()
+    except AssertionError as exc:
+        fails.append("silence detector: %s" % exc)
 
     # 4. A rail whose latest run is red is a fault; one that was fixed and re-run green is not.
     try:

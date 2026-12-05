@@ -98,6 +98,41 @@ def build_prompt(snap: dict) -> str:
         "Report in Thai, with numbers.")
 
 
+CHANNELS = {"ch1": "genx", "ch2": "dharma"}
+SILENCE_HOURS = 24.0
+
+
+def channel_silences(hours: float = SILENCE_HOURS, content: str | None = None) -> list[str]:
+    """A rail can run green every hour and publish nothing. Measured 2026-12-05: genx had
+    been silent for 37.8 hours while every rail reported success -- cadence and colour both
+    said 'fine'. The ledger is the only place that knows whether a clip actually went out."""
+    faults = []
+    base = content or os.path.join(ROOT, "content")
+    now = datetime.now(timezone.utc)
+    for key, name in CHANNELS.items():
+        path = os.path.join(base, f"{key}_shorts.json")
+        try:
+            shorts = json.load(open(path, encoding="utf-8")).get("shorts") or {}
+        except (OSError, ValueError) as exc:
+            faults.append(f"BLIND: cannot read {key} Shorts ledger ({exc})")
+            continue
+        stamps = []
+        for entry in shorts.values():
+            try:
+                stamps.append(datetime.fromisoformat(
+                    str(entry.get("posted_at") or "").replace("Z", "+00:00")))
+            except ValueError:
+                continue
+        if not stamps:
+            faults.append(f"BLIND: {name} has no dated Short at all")
+            continue
+        age = (now - max(stamps)).total_seconds() / 3600
+        if age > hours:
+            faults.append(f"{name} has not published a Short in {age:.0f}h "
+                          f"(limit {hours:.0f}h) -- the rails are green but the channel is quiet")
+    return faults
+
+
 def recent_failures(repo: str, token: str, hours: float = 12) -> list[dict]:
     """A rail is in trouble when its LATEST run is red, not when one run in the window was.
 
@@ -242,6 +277,7 @@ def main() -> int:
                           f"{[o['key'] for o in snap['orphaned_clips']]}")
         if snap["heartbeat_error"]:
             faults.append(f"cannot measure: {snap['heartbeat_error']}")
+        faults += channel_silences()
         if token:
             for f in recent_failures(a.repo, token):
                 faults.append(f"red run {f['name']} at {f['at'][11:16]} {f['url']}")
