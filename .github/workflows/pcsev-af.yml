@@ -50,9 +50,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:
-      CONTENT: ${{ inputs.content || 'content/ch4_know_202647_r54' }}
-      MINUTES: ${{ inputs.minutes || '90' }}
-      TITLE: ${{ inputs.title || 'เกร็ดความรู้รอบตัว 90 นาที ฟังก่อนนอน' }}
+      CONTENT: ${{ inputs.content || 'content/ch4_solve_01' }}
+      MINUTES: ${{ inputs.minutes || '30' }}
+      TITLE: ${{ inputs.title || 'แก้ปัญหาอย่างมีหลักฐาน 30 นาที' }}
       KEY: ${{ inputs.key || format('pcsev_{0}', github.run_id) }}
       NARRATOR: ${{ inputs.narrator || 'auto' }}
     steps:
@@ -98,7 +98,7 @@ jobs:
             printf 'TITLE=%s\n' "$IN_TITLE" >> "$GITHUB_ENV"
           else
             N=$(ls "$CONTENT"/*.txt 2>/dev/null | wc -l)
-            printf 'TITLE=เกร็ดความรู้รอบตัว %s นาที %s เรื่อง ฟังก่อนนอน %s\n' \
+            printf 'TITLE=แก้ปัญหาอย่างมีหลักฐาน %s นาที %s เรื่อง %s\n' \
               "$MINUTES" "$N" "$(date -u +%Y-%m-%d)" >> "$GITHUB_ENV"
           fi
 
@@ -118,9 +118,9 @@ jobs:
             --minutes "$MINUTES" \
             --image-style knowledge \
             --title "$TITLE" \
-            --subtitle "เกร็ดความรู้รอบตัว วิทยาศาสตร์ในชีวิตประจำวัน" \
+            --subtitle "แก้ปัญหาด้วยหลักการที่พิสูจน์ได้ ทดลองเองได้ที่บ้าน" \
             --voice th-TH-PremwadeeNeural \
-            --hook "ทำไมเรื่องง่าย ๆ รอบตัวถึงมีคำตอบที่เราไม่เคยรู้ เกร็ดความรู้รอบตัว ฟังก่อนนอน"
+            --hook "ทุกปัญหามีหลักการที่พิสูจน์ได้ มาฝึกแก้ปัญหาด้วยการทดลองง่าย ๆ ที่บ้าน"
 
       # publish_batch reads the thumbnail from the path the manifest records, which is
       # assets/branding/thumbs/<key>.jpg -- not work/. Without this the upload succeeds and
