@@ -1114,6 +1114,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "226": {
+      "video_id": "b-utkYBkHv4",
+      "url": "https://youtu.be/b-utkYBkHv4",
+      "title": "คุณมีสิทธิ์หยุดนิ่งในวันที่คนอื่นเร่งรีบ #Shorts",
+      "posted_at": "2026-12-06T12:06:50+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/226/thumb_226.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }

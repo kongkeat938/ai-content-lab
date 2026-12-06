@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/226/short_226.mp4",
+ "md5": "6a9f320b1b298bd723eaf17c88cc407a",
+ "duration": 38.9,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.7,
+ "motion": {
+  "frames": 39,
+  "mean_diff": 31.84,
+  "median_diff": 21.65,
+  "max_diff": 105.0,
+  "cuts": 18,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.9743335747508306,
+  "blur": 4.9620861063122925,
+  "cambi": null,
+  "sharpness": 1157.6211075521687,
+  "contrast": 255.0,
+  "lufs": -14.2,
+  "lra": 2.5,
+  "true_peak": -3.0,
+  "silence_ratio": 0.2661348843187661,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n  \"picture_matches_topic\": true,\n  \"text_readable\": true,\n  \"motion_visible\": true,\n  \"audio_audible\": true,\n  \"audio_kind\": \"speech\",\n  \"mos\": 5,\n  \"score\": 10,\n  \"reasons\": [\n    \"ภาพสวยงามมีความหมายสอดคล้องกับเนื้อหา\",\n    \"ข้อความภาษาไทยชัดเจนและอ่านง่าย\",\n    \"มีเสียงบรรยายชัดเจนและดนตรีประกอบเข้ากับบรรยากาศ\"\n  ],\n  \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงามมีความหมายสอดคล้องกับเนื้อหา",
+   "ข้อความภาษาไทยชัดเจนและอ่านง่าย",
+   "มีเสียงบรรยายชัดเจนและดนตรีประกอบเข้ากับบรรยากาศ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-06T12:06:31+00:00"
+}
