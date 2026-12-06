@@ -1475,6 +1475,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "239": {
+      "video_id": "9uDeri_Wct8",
+      "url": "https://youtu.be/9uDeri_Wct8",
+      "title": "คืนนี้ลองตั้งสติรับรู้ความกลัวที่ไม่มีชื่อ #Shorts",
+      "posted_at": "2026-12-06T03:51:29+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/239/thumb_239.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
