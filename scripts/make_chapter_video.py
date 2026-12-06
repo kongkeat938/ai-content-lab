@@ -207,7 +207,7 @@ def xfade_levels(n: int, max_inputs: int = MAX_XFADE_INPUTS) -> list[list[int]]:
     return levels
 
 
-def _xfade_pass(clips: list, durs: list, fade: float, dst: str) -> None:
+def _xfade_pass(clips: list, durs: list, fade: float, dst: str, crf: int) -> None:
     inputs = []
     for c in clips:
         inputs += ["-i", c]
@@ -226,7 +226,7 @@ def _xfade_pass(clips: list, durs: list, fade: float, dst: str) -> None:
          "-pix_fmt", "yuv420p", dst])
 
 
-def merge_clips(clips: list, durs: list, fade: float, tmp: str,
+def merge_clips(clips: list, durs: list, fade: float, tmp: str, crf: int,
                 max_inputs: int = MAX_XFADE_INPUTS) -> str:
     """xfade every clip in order, in passes of at most `max_inputs` streams.
 
@@ -247,7 +247,7 @@ def merge_clips(clips: list, durs: list, fade: float, tmp: str,
                 nxt_d.append(grp_d[0])
                 continue
             dst = os.path.join(tmp, f"mix_{depth}_{len(nxt_c):03d}.mp4")
-            _xfade_pass(grp_c, grp_d, fade, dst)
+            _xfade_pass(grp_c, grp_d, fade, dst, crf)
             nxt_c.append(dst)
             nxt_d.append(sum(grp_d))
         cur_c, cur_d = nxt_c, nxt_d
@@ -335,7 +335,7 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
             print(f"  xfade {len(clips)} card(s) in "
                   f"{len(xfade_levels(len(clips))) - 1} pass(es) of at most "
                   f"{MAX_XFADE_INPUTS}", file=sys.stderr)
-            pic = merge_clips(clips, [d for _, d in segs], fade, tmp)
+            pic = merge_clips(clips, [d for _, d in segs], fade, tmp, crf)
 
         adur = duration(audio)
 
