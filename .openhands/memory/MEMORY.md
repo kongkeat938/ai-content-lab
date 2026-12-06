@@ -7,6 +7,8 @@
 **Every tool uses its OWN mailbox, never K's** (`test_agent_own_email.py`); `ak_mail.py`.
 **ak decides alone** (2026-11-28): council/advise/team/panel deleted; no second opinion.
 
+- **พันธกิจ (K 2026-12-06): ช่วยคนพ้นทุกข์ ให้กำลังใจ** — ดู `docs/MISSION.md`; ทุกคลิปต้องให้อะไรที่ใช้ได้คืนนั้น.
+
 ## 🎯 What gates the business (`docs/DECISION-2026-11-09.md`)
 - **YPP = long-form ONLY** (Shorts don't count); steer by long-form watch-h/week + `retention@2min`.
   **dharma = 96% of long-form watch time → concentrate there.**
