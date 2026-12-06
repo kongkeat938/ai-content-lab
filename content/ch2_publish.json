@@ -886,7 +886,7 @@
     },
     {
       "key": "night_auto_202649_r54",
-      "state": "removed_low_quality",
+      "state": "published",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-4182514337fe-a74f6e/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-4182514337fe-a74f6e/compilation.mp3",
       "thumbnail": "assets/branding/farmmer/thumbs/night_auto_202649_r54.jpg",
@@ -921,11 +921,12 @@
           "true_peak_dbfs": -3.1
         }
       },
-      "publish_at": "2026-12-06T12:30:00Z",
-      "url": "https://youtu.be/ccPaJkGcqPs",
+      "publish_at": "2026-12-07T12:30:00Z",
+      "url": "https://youtu.be/3ktmh37ofsE",
       "thumbnail_set": true,
       "playlist_added": true,
-      "removed_at": "2026-12-06T01:29:26Z"
+      "removed_at": "2026-12-06T01:29:26Z",
+      "video_id": "3ktmh37ofsE"
     }
   ]
 }
