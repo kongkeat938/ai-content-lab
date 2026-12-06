@@ -172,5 +172,7 @@ jobs:
           fi
           python3 scripts/publish_batch.py --manifest content/ch4_publish.json --owner af --only "$KEY"
           git add content/ch4_publish.json
-          git -c user.name=openhands -c user.email=openhands@all-hands.dev commit -m "pcsev: record $KEY as published"
+          # publish_batch already commits the manifest; a second commit finds nothing to do
+          # and returns 1, which failed the 2026-12-05 upload after the video was live.
+          git -c user.name=openhands -c user.email=openhands@all-hands.dev commit -m "pcsev: record $KEY as published" || true
           bash scripts/git_push_retry.sh
