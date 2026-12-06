@@ -118,7 +118,11 @@ def main() -> int:
     # same CRF measured 3.3 Mbps, so anything under this floor is an upscale.
     kbps = int(streams["video"].get("bit_rate") or 0) / 1000.0
     print(f"video bitrate {kbps:.0f} kbps")
-    if kbps and kbps < MIN_VIDEO_KBPS:
+    if not kbps:
+        # A missing bitrate must not read as "fine" -- that is how the 1080p
+        # upscales shipped as 4K.
+        fails.append("no video bitrate in the file: cannot tell 4K from an upscale")
+    elif kbps < MIN_VIDEO_KBPS:
         fails.append(f"bitrate {kbps:.0f} kbps < {MIN_VIDEO_KBPS:.0f}: the picture is "
                      f"an upscaled card, not 4K")
     if streams["video"].get("pix_fmt") != "yuv420p":
