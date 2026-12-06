@@ -306,12 +306,14 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
             # Alternate the push direction so consecutive cards do not drift the
             # same way, which is what made the old single-card loop feel static.
             if i % 2 == 0:
-                z = f"1.0+0.06*on/{frames}"
+                z = f"1.0+0.25*on/{frames}"
+                x = f"(iw-iw/zoom)*on/{frames}"
             else:
-                z = f"1.06-0.06*on/{frames}"
+                z = f"1.25-0.25*on/{frames}"
+                x = f"(iw-iw/zoom)*(1-on/{frames})"
             zoom = (f"scale={int(W * 1.10)}:{int(H * 1.10)},"
                     f"zoompan=z='{z}':d=1:"
-                    f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
+                    f"x='{x}':y='ih/2-(ih/zoom/2)':"
                     f"s={W}x{H}:fps={FPS}")
             run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", card,
                  "-vf", f"fps={FPS},{zoom},format=yuv420p",

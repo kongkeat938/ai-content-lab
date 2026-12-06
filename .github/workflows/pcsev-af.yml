@@ -125,7 +125,6 @@ jobs:
             --out work/pcsev \
             --minutes "$MINUTES" \
             --image-style knowledge \
-            --engine kinetic \
             --chapters \
             --title "$TITLE" \
             --subtitle "แก้ปัญหาด้วยหลักการที่พิสูจน์ได้ ทดลองเองได้ที่บ้าน" \
