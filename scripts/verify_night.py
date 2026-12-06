@@ -19,6 +19,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import video_grade  # noqa: E402  -- the one grade source (W, H)
 
 LUFS_MIN, LUFS_MAX = -16.0, -12.0
+# Measured 2026-12-05: native 4K card 3.3 Mbps, 1080p card upscaled 2.4 Mbps.
+MIN_VIDEO_KBPS = 2900.0
 TP_MAX = -3.0
 DUR_TOL = 1.0
 BED_MIN_HEADROOM_DB = 6.0   # bed must sit at least this far under the voice
@@ -110,6 +112,15 @@ def main() -> int:
     got = (streams["video"].get("width"), streams["video"].get("height"))
     if got != want:
         fails.append(f"picture is {got[0]}x{got[1]}, expected {want[0]}x{want[1]}")
+    # Size alone does not make 4K: measured 2026-12-05 on the live uploads, every
+    # long-form was 3840x2160 but 1.7-2.2 Mbps, because the card was a 1920x1080
+    # render blown up 2x -- YouTube never offered 2160p. A native 4K card at the
+    # same CRF measured 3.3 Mbps, so anything under this floor is an upscale.
+    kbps = int(streams["video"].get("bit_rate") or 0) / 1000.0
+    print(f"video bitrate {kbps:.0f} kbps")
+    if kbps and kbps < MIN_VIDEO_KBPS:
+        fails.append(f"bitrate {kbps:.0f} kbps < {MIN_VIDEO_KBPS:.0f}: the picture is "
+                     f"an upscaled card, not 4K")
     if streams["video"].get("pix_fmt") != "yuv420p":
         fails.append(f"pix_fmt is {streams['video'].get('pix_fmt')}, expected yuv420p")
     if streams["video"].get("color_space") not in ("bt709", None, "unknown"):
