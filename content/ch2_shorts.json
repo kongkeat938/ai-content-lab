@@ -1508,6 +1508,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "235": {
+      "video_id": "Ga5HBwNxRcU",
+      "url": "https://youtu.be/Ga5HBwNxRcU",
+      "title": "คืนนี้ลองคว่ำนาฬิกาปลุกแล้ววางใจไว้ที่หมอน #Shorts",
+      "posted_at": "2026-12-06T18:20:08+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/235/thumb_235.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }

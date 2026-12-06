@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch2_shorts/235/short_235.mp4",
+ "md5": "e299060b6df08e32eb9b39c9b6f45bd1",
+ "duration": 37.752,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.7,
+ "motion": {
+  "frames": 38,
+  "mean_diff": 28.39,
+  "median_diff": 27.14,
+  "max_diff": 99.9,
+  "cuts": 19,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.228314162790698,
+  "blur": 5.948257631229236,
+  "cambi": null,
+  "sharpness": 482.5039739060557,
+  "contrast": 234.0,
+  "lufs": -14.2,
+  "lra": 2.2,
+  "true_peak": -3.0,
+  "silence_ratio": 0.277319771137953,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": true,\n \"motion_visible\": true,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"mos\": 5,\n \"score\": 10,\n \"reasons\": [\n  \"ภาพสวยงามและสอดคล้องกับเนื้อหาเกี่ยวกับการนอนและการปล่อยวาง\",\n  \"ข้อความภาษาไทยอ่านง่ายและไม่ล้นเฟรม\",\n  \"เสียงพากย์ชัดเจน จังหวะและโทนเสียงเหมาะกับคอนเทนต์ผ่อนคลาย\"\n ],\n \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงามและสอดคล้องกับเนื้อหาเกี่ยวกับการนอนและการปล่อยวาง",
+   "ข้อความภาษาไทยอ่านง่ายและไม่ล้นเฟรม",
+   "เสียงพากย์ชัดเจน จังหวะและโทนเสียงเหมาะกับคอนเทนต์ผ่อนคลาย"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-06T18:19:58+00:00"
+}
