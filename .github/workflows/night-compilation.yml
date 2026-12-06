@@ -348,7 +348,8 @@ jobs:
           python3 scripts/add_release_to_manifest.py \
             --tag "night-${{ steps.fp.outputs.fp }}" \
             --key "$KEY" --content "$CONTENT" --minutes "$MIN" \
-            --title "$TITLE" --receipt work/night/receipt.json
+            --title "$TITLE" --receipt work/night/receipt.json \
+            --image work/night/source.jpg
           git add content/ch2_publish.json content/bed_ledger_dharma.json
           git add assets/branding/farmmer/thumbs 2>/dev/null || true
           if git diff --cached --quiet; then

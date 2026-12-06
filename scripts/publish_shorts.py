@@ -124,7 +124,7 @@ CHANNELS = {
         # The funnel points at the *playlist*, not only the single 120-min file:
         # the playlist is durable (it survives a deleted video) and it autoplays
         # into the next long file, so one tap earns more watch-hours than one video.
-        "tail": ("\n\nฟังเวอร์ชันเต็ม 120 นาทีได้ที่นี่ → {long}\n"
+        "tail": ("\n\nฟังเวอร์ชันเต็ม {minutes} นาทีได้ที่นี่ → {long}\n"
                  f"ฟังยาว ๆ ทั้งคืน (รวมทุกตอน) → "
                  f"https://www.youtube.com/playlist?list={LONG_PLAYLIST}\n\n"
                  "#ธรรมะก่อนนอน #นอนไม่หลับ #ปล่อยวาง"),
@@ -503,6 +503,58 @@ def note_upload(channel_id: str) -> None:
 
 
 
+def _live_privacy(spec: dict, ids: list[str]) -> dict[str, str]:
+    """privacyStatus per video id, or {} when the answer cannot be read.
+
+    Measured 2026-12-05: Short 211 went public at 18:36 with its first line
+    pointing at the 90-minute video scheduled for the next evening -- a private
+    link on a public Short. The funnel must check the video is live.
+    """
+    token_env = spec.get("token", "")
+    if not (os.environ.get("YT_CLIENT_ID") and os.environ.get("YT_CLIENT_SECRET")
+            and os.environ.get(token_env) and ids):
+        return {}
+    try:
+        token = access_token(spec)
+        url = "https://www.googleapis.com/youtube/v3/videos?part=status&id=" + ",".join(ids)
+        req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}"})
+        with urllib.request.urlopen(req, timeout=60) as fh:
+            items = json.loads(fh.read().decode()).get("items", [])
+        return {i["id"]: i["status"]["privacyStatus"] for i in items}
+    except Exception:  # noqa: BLE001 - a spent quota must not stop an upload
+        return {}
+
+
+def longform_target(spec: dict, privacy: dict | None = None) -> tuple[str, int] | None:
+    """The newest long-form that is live right now, and its length in minutes.
+
+    Falls back through the last few entries, because the newest one is often
+    uploaded private and scheduled for 19:30 Bangkok -- a link to it is dead until
+    then. `privacy` lets a caller (and the test) answer without the network.
+    """
+    path = spec.get("longform_manifest")
+    if not path:
+        return None
+    try:
+        vids = [v for v in _read_json(os.path.join(ROOT, path)).get("videos", [])
+                if v.get("video_id") and v.get("state", "published") == "published"]
+    except (OSError, ValueError, KeyError):
+        return None
+    if not vids:
+        return None
+    recent = list(reversed(vids[-5:]))
+    if privacy is None:
+        privacy = _live_privacy(spec, [v["video_id"] for v in recent])
+    for v in recent:
+        state = privacy.get(v["video_id"])
+        if privacy and state is None:
+            continue                      # the API answered and does not know it
+        if state in (None, "public"):
+            secs = float(v.get("duration_sec") or 0)
+            return f"https://youtu.be/{v['video_id']}", max(5, int(round(secs / 600) * 10))
+    return None
+
+
 def newest_longform(spec: dict) -> str:
     """URL of this channel's newest published long-form, or the fixed fallback.
 
@@ -524,9 +576,13 @@ def newest_longform(spec: dict) -> str:
     return LONG_URL
 
 
-def tail_text(spec: dict) -> str:
-    """The description's link block with {long} resolved to the newest long-form."""
-    return spec.get("tail", "").replace("{long}", newest_longform(spec))
+def tail_text(spec: dict, privacy: dict | None = None) -> str:
+    """The description's link block, pointing at a long-form that is actually live."""
+    target = longform_target(spec, privacy)
+    url, minutes = target if target else (LONG_URL, 120)
+    return (spec.get("tail", "")
+            .replace("{minutes}", str(minutes))
+            .replace("{long}", url))
 
 
 def build_description(s: dict, spec: dict) -> str:

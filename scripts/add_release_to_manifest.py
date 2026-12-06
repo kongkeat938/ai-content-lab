@@ -57,10 +57,34 @@ def duration_of(receipt: dict, content: str, minutes: float) -> float:
     return float(minutes * 60)
 
 
+DEFAULT_IMAGE = "assets/images/img00_00.jpg"
+
+
+def cover_source(image: str) -> str:
+    """The picture a cover is built on.
+
+    Measured 2026-12-05: the rails never passed --image, so every long-form cover
+    in the channel was built on the one stock photo in assets/images and the
+    covers looked identical. The build already generates its own art per content
+    set (work/night/source.jpg, seeded by the set's name), so prefer it.
+    """
+    for cand in (image, os.path.join("work", "night", "source.jpg"), DEFAULT_IMAGE):
+        if not cand:
+            continue
+        path = cand if os.path.isabs(cand) else os.path.join(ROOT, cand)
+        if os.path.exists(path):
+            return path
+    return ""
+
+
 def make_cover(key: str, title: str, image: str, cover_dir: str) -> str:
     """Build a 1280x720 cover from a poster image so the upload has a real
     thumbnail. Best-effort: a missing Pillow is not fatal."""
     out = os.path.join(ROOT, cover_dir, f"{key}.jpg")
+    image = cover_source(image)
+    if not image:
+        print("  cover not built (no source image)")
+        return ""
     try:
         from PIL import Image
         os.makedirs(os.path.dirname(out), exist_ok=True)

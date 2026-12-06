@@ -252,7 +252,8 @@ jobs:
             --manifest content/ch1_publish.json --channel genx \
             --tag "genx-${{ steps.fp.outputs.fp }}" \
             --key "$KEY" --content "$CONTENT" --minutes "$MIN" \
-            --title "$TITLE" --receipt work/night/receipt.json
+            --title "$TITLE" --receipt work/night/receipt.json \
+            --image work/night/source.jpg
           git add content/ch1_publish.json content/bed_ledger_genx.json
           git add assets/branding/genx/thumbs 2>/dev/null || true
           if git diff --cached --quiet; then

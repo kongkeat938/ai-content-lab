@@ -165,24 +165,35 @@ def _starts_a_cluster(ch: str) -> bool:
     return ch[0] not in NO_LINE_START
 
 
-def wrap_lines(d: ImageDraw.ImageDraw, text: str, f: ImageFont.FreeTypeFont,
-               max_w: float) -> list[str]:
+def _words(text: str) -> list[str]:
+    """Thai words, so a line never breaks inside one.
+
+    Measured 2026-12-05 on the scheduled dharma cover: the cluster wrap cut
+    "ปล่อยวางความเครียด" into "ความเครี / ยดกังวล", and the cover read as a typo.
+    pythainlp knows the words; without it a paragraph is one token and the cluster
+    fallback still keeps marks with their consonant.
+    """
+    try:
+        from pythainlp.tokenize import word_tokenize
+        return word_tokenize(text, keep_whitespace=True)
+    except Exception:  # noqa: BLE001 - no dictionary must not stop a poster
+        return [text]
+
+
+def _cluster_lines(d: ImageDraw.ImageDraw, text: str, f: ImageFont.FreeTypeFont,
+                   max_w: float) -> list[str]:
     """Greedy character wrap that breaks only between Thai clusters.
 
     Thai has no word spaces, so wrapping on characters is right -- but a break is
     only legal between *clusters*. A line may not end with a leading vowel, and the
     next line may not start with a mark or a following vowel; when it would, the
-    last cluster moves down instead.
+    last cluster moves down instead. Used for a single word wider than the frame.
     """
     if not text:
         return []
     lines: list[str] = []
     cur = ""
     for ch in text:
-        if ch == "\n":
-            lines.append(cur)
-            cur = ""
-            continue
         if not cur or d.textlength(cur + ch, font=f) <= max_w:
             cur += ch
         else:
@@ -194,13 +205,48 @@ def wrap_lines(d: ImageDraw.ImageDraw, text: str, f: ImageFont.FreeTypeFont,
                 lines.append(keep)
                 cur = ch
             else:
-                # One cluster is wider than the frame; breaking it is the lesser
-                # evil, and fit_text() will shrink the font until it is not.
                 lines.append(cur)
                 cur = ch
     if cur or not lines:
         lines.append(cur)
     return lines
+
+
+def wrap_lines(d: ImageDraw.ImageDraw, text: str, f: ImageFont.FreeTypeFont,
+               max_w: float) -> list[str]:
+    """Wrap on Thai word boundaries, never inside a word.
+
+    A word that cannot fit on a line of its own is split between clusters, which is
+    the only break that keeps every glyph legal.
+    """
+    if not text:
+        return []
+    lines: list[str] = []
+    for para in text.split("\n"):
+        cur = ""
+        for tok in _words(para):
+            if not cur and tok.isspace():
+                continue
+            if not cur:
+                if d.textlength(tok, font=f) <= max_w:
+                    cur = tok
+                else:
+                    seg = _cluster_lines(d, tok, f, max_w)
+                    lines.extend(seg[:-1])
+                    cur = seg[-1]
+                continue
+            if d.textlength(cur + tok, font=f) <= max_w:
+                cur += tok
+                continue
+            lines.append(cur)
+            cur = "" if tok.isspace() else tok
+            if cur and d.textlength(cur, font=f) > max_w:
+                seg = _cluster_lines(d, cur, f, max_w)
+                lines.extend(seg[:-1])
+                cur = seg[-1]
+        if cur:
+            lines.append(cur)
+    return lines or [""]
 
 
 def fit_text(d: ImageDraw.ImageDraw, text: str, name: str, size: int,
