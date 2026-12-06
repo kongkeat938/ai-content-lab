@@ -1092,6 +1092,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "115": {
+      "video_id": "UpE4iBpfH2w",
+      "url": "https://youtu.be/UpE4iBpfH2w",
+      "title": "คุณมีสิทธิ์ปล่อยวางทุกเรื่องก่อนนอนเพื่อใจเบาสบาย #Shorts",
+      "posted_at": "2026-12-06T03:51:15+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/115/thumb_115.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }

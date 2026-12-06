@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/115/short_115.mp4",
+ "md5": "bdd0a116984816f46684d69b43110543",
+ "duration": 34.466667,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -13.8,
+ "motion": {
+  "frames": 34,
+  "mean_diff": 32.13,
+  "median_diff": 24.74,
+  "max_diff": 101.0,
+  "cuts": 16,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.9543496910299005,
+  "blur": 5.196552916943522,
+  "cambi": null,
+  "sharpness": 2331.175078444359,
+  "contrast": 228.0,
+  "lufs": -14.2,
+  "lra": 2.8,
+  "true_peak": -2.9,
+  "silence_ratio": 0.023303906931296837,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"music\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยและตรงกับเนื้อหา\", \"ตัวหนังสือภาษาไทยอ่านง่าย ไม่ล้นเฟรม\", \"เสียงดนตรีประกอบเข้ากับบรรยากาศการพักผ่อน\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "music",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยและตรงกับเนื้อหา",
+   "ตัวหนังสือภาษาไทยอ่านง่าย ไม่ล้นเฟรม",
+   "เสียงดนตรีประกอบเข้ากับบรรยากาศการพักผ่อน"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-06T03:51:03+00:00"
+}
