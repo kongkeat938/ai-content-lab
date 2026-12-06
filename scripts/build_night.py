@@ -67,25 +67,28 @@ def build_chapter_plan(work: str, info_path: str, images_dir: str,
         if not os.path.exists(dst):
             seed = int(hashlib.sha256(stem.encode()).hexdigest()[:8], 16)
             subj = (prompt + ", " if prompt else "") + label_for_piece(stem)
-            # The standard is a uniform photoreal set (the owner's reference look,
-            # docs/QA-VIDEO-STANDARD.md). gen_cover_image falls back to a procedural
-            # gradient when the free generator is rate-limited; a gradient chapter
-            # dropped into a photoreal video reads as broken, so retry, then FAIL
-            # rather than ship a mixed set. Never skip the chapter -- a generator
+            # The free generator caps near 1024px, so a 1280 card is a 3.75x upscale at
+            # 4K and the quality gate refuses it as an upscale. The knowledge channel
+            # draws its own seeded 4K art instead: native edges and grain, no upscale.
+            # Other styles keep the uniform photoreal set (docs/QA-VIDEO-STANDARD.md),
+            # where a procedural gradient dropped in would read as broken, so retry
+            # then FAIL rather than ship a mixed set. Never skip a chapter: a generator
             # that can drop a piece must fail, not write a partial plan.
+            native_4k = style == "knowledge"
+            size = (["--width", "3840", "--height", "2160", "--procedural"]
+                    if native_4k else ["--width", "1280", "--height", "720"])
             for attempt in range(3):
                 rc, log = run([sys.executable, os.path.join(HERE, "gen_cover_image.py"),
                                "--out", dst, "--style", style, "--seed", str(seed),
-                               "--prompt", subj, "--width", "1280", "--height", "720"])
-                if rc == 0 and os.path.exists(dst) and "procedural" not in log:
+                               "--prompt", subj, *size])
+                if rc == 0 and os.path.exists(dst) and (native_4k or "procedural" not in log):
                     break
                 if attempt < 2:
                     time.sleep(4)
             else:
                 raise SystemExit(
-                    f"no photoreal art for chapter {i + 1} ({stem}) after 3 tries; "
-                    "refusing to ship a mixed still set -- rerun when the free "
-                    "image generator is not rate-limited")
+                    f"no art for chapter {i + 1} ({stem}) after 3 tries; "
+                    "refusing to ship a partial or mixed still set")
         plan.append({"image": dst, "start": round(t, 3),
                      "end": round(t + dur, 3), "label": label_for_piece(stem)})
         t += dur
@@ -232,9 +235,13 @@ def main() -> int:
     # so a rebuild of the same set yields the same picture (the ledger stays
     # meaningful) while a different set yields a different one.
     def gen_image(dst: str, seed: int, prompt: str) -> int:
+        # The free generator caps near 1024px, so at 4K every card would be an
+        # upscale the quality gate refuses. Knowledge draws its own seeded 4K art.
+        extra = (["--width", "3840", "--height", "2160", "--procedural"]
+                 if a.image_style == "knowledge" else [])
         rc, log = run([sys.executable, os.path.join(HERE, "gen_cover_image.py"),
                        "--out", dst, "--style", a.image_style,
-                       "--seed", str(seed), "--prompt", prompt])
+                       "--seed", str(seed), "--prompt", prompt, *extra])
         sys.stdout.write(log)
         return rc
 

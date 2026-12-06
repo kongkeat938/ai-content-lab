@@ -30,8 +30,8 @@ BED_MAX_HEADROOM_DB = 30.0  # ...but not so far it is inaudible
 def probe(path: str) -> dict:
     r = subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries",
-         "format=duration:stream=codec_type,duration,color_range,color_space,"
-         "pix_fmt,width,height",
+         "format=duration,bit_rate:stream=codec_type,duration,color_range,color_space,"
+         "pix_fmt,width,height,bit_rate",
          "-of", "json", path], capture_output=True, text=True, check=True)
     return json.loads(r.stdout)
 
@@ -117,6 +117,15 @@ def main() -> int:
     # render blown up 2x -- YouTube never offered 2160p. A native 4K card at the
     # same CRF measured 3.3 Mbps, so anything under this floor is an upscale.
     kbps = int(streams["video"].get("bit_rate") or 0) / 1000.0
+    if not kbps:
+        # CRF encodes often omit the stream tag; the container average is the same
+        # measurement and the file size over duration is the last honest fallback.
+        kbps = int(meta.get("format", {}).get("bit_rate") or 0) / 1000.0
+    if not kbps:
+        try:
+            kbps = os.path.getsize(path) * 8 / vdur / 1000.0
+        except OSError:
+            kbps = 0.0
     print(f"video bitrate {kbps:.0f} kbps")
     if not kbps:
         # A missing bitrate must not read as "fine" -- that is how the 1080p

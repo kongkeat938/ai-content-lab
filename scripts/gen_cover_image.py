@@ -301,7 +301,8 @@ def from_procedural(seed: int, style: str, w: int, h: int) -> bytes:
     return buf.getvalue()
 
 
-def generate(style: str, prompt: str, seed: int, w: int, h: int) -> tuple[bytes | None, str]:
+def generate(style: str, prompt: str, seed: int, w: int, h: int,
+             procedural: bool = False) -> tuple[bytes | None, str]:
     """Pick one image for a video: the AI generator, else the branded gradient.
 
     A random Wikimedia photo is deliberately NOT used as a fallback (2026-11-12):
@@ -314,9 +315,10 @@ def generate(style: str, prompt: str, seed: int, w: int, h: int) -> tuple[bytes 
     """
     style_cues = STYLES.get(style, "")
     full = f"{prompt}, {style_cues}" if prompt else style_cues
-    data = from_pollinations(full, seed, w, h)
-    if data:
-        return data, "pollinations"
+    if not procedural:
+        data = from_pollinations(full, seed, w, h)
+        if data:
+            return data, "pollinations"
     return from_procedural(seed, style, w, h), "procedural"
 
 
@@ -329,9 +331,12 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--width", type=int, default=1280)
     ap.add_argument("--height", type=int, default=720)
+    ap.add_argument("--procedural", action="store_true",
+                    help="skip the AI generator and draw the seeded art at --width x --height")
     a = ap.parse_args()
 
-    data, src = generate(a.style, a.prompt, a.seed, a.width, a.height)
+    data, src = generate(a.style, a.prompt, a.seed, a.width, a.height,
+                         procedural=a.procedural)
     if not data:
         print("no image available", file=sys.stderr)
         return 1

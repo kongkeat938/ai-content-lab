@@ -62,26 +62,39 @@ def fake_run(result: tuple, write: bool):
     return _run
 
 
-def plan_for(tmp: str, result: tuple, write: bool) -> list:
+def plan_for(tmp: str, result: tuple, write: bool, style: str = "dharma") -> list:
     info = os.path.join(tmp, "info.json")
     json.dump(INFO, open(info, "w"))
     bn.run = fake_run(result, write)
     bn.time.sleep = lambda *_: None  # the retry backoff is not what this tests
-    return json.load(open(bn.build_chapter_plan(tmp, info, os.path.join(tmp, "img"))))
+    return json.load(open(bn.build_chapter_plan(tmp, info, os.path.join(tmp, "img"),
+                                                style=style)))
 
 
 def main() -> int:
-    tmp = tempfile.mkdtemp(prefix="chapter_plan_")
     try:
         # 1. generator error -> must raise, not return a short plan
+        tmp = tempfile.mkdtemp(prefix="chapter_plan_")
         expect_raise(lambda: plan_for(tmp, (1, "boom"), write=False),
                      "build_chapter_plan returned a plan even though art generation failed")
+        shutil.rmtree(tmp, ignore_errors=True)
 
-        # 2. procedural gradient -> must raise (no photoreal/gradient mix)
+        # 2. a procedural gradient in a photoreal style -> must raise (no mixed set)
+        tmp = tempfile.mkdtemp(prefix="chapter_plan_")
         expect_raise(lambda: plan_for(tmp, (0, "x.jpg (37 KB, procedural, md5 abcd)"), write=True),
-                     "build_chapter_plan accepted a procedural (gradient) chapter")
+                     "build_chapter_plan accepted a procedural (gradient) chapter in a photoreal style")
+        shutil.rmtree(tmp, ignore_errors=True)
+
+        # 2b. knowledge draws native 4K procedural art on purpose -> accept
+        tmp = tempfile.mkdtemp(prefix="chapter_plan_")
+        plan = plan_for(tmp, (0, "x.jpg (37 KB, procedural, md5 abcd)"), write=True,
+                        style="knowledge")
+        if len(plan) != 3:
+            raise Failed(f"knowledge procedural: expected 3 chapters, got {len(plan)}")
+        shutil.rmtree(tmp, ignore_errors=True)
 
         # 3. success -> every chapter present
+        tmp = tempfile.mkdtemp(prefix="chapter_plan_")
         plan = plan_for(tmp, (0, "x.jpg (40 KB, pollinations, md5 abcd)"), write=True)
         if len(plan) != 3:  # hook + 2 pieces, under the card ceiling
             raise Failed(f"expected 3 chapters, got {len(plan)}")
