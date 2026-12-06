@@ -1,0 +1,74 @@
+"""The long-form "4K" must carry 4K detail, and still fit the Release cap.
+
+Measured 2026-12-05 with the owner token (videos.list fileDetails) on the live
+uploads: every long-form was 3840x2160 but only 1.7-2.2 Mbps, because the card was
+rendered at 1920x1080 and blown up 2x before encoding. YouTube does not offer 2160p
+for that, which is K's "4K ไม่เห็นมีเลย". The card is now rendered at the video's own
+size, and the CRF is chosen from a measured probe so the finished file still fits
+in the 2 GB a GitHub Release allows.
+"""
+from __future__ import annotations
+
+import os
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import make_chapter_video as mcv  # noqa: E402
+import make_poster  # noqa: E402
+
+FAILS: list[str] = []
+
+
+def check(ok: bool, what: str) -> None:
+    print(("ok   " if ok else "FAIL ") + what)
+    if not ok:
+        FAILS.append(what)
+
+
+def main() -> int:
+    check(mcv.CARD_SCALE == 2.0, f"cards are rendered at 2x the 1080p design ({mcv.CARD_SCALE})")
+    check(mcv.SIZE_LIMIT_GB < 2.0,
+          f"the size limit leaves room under the 2 GB Release cap ({mcv.SIZE_LIMIT_GB})")
+
+    # The lowest CRF that fits wins, and the probe is not asked again.
+    asked = []
+
+    def probe(crf):
+        asked.append(crf)
+        return {20: 12_000_000, 22: 9_000_000, 24: 6_000_000, 26: 4_000_000}[crf] / 25
+
+    crf, gb = mcv.choose_crf(probe, 5400)
+    check(crf == 24 and gb <= mcv.SIZE_LIMIT_GB,
+          f"5400 s picks the lowest CRF that fits ({crf}, {gb:.2f} GB)")
+    check(asked == [20, 22, 24], f"it stops probing once the file fits ({asked})")
+
+    crf, gb = mcv.choose_crf(lambda c: 200_000, 5400)      # 1.6 Mbps -> 1.1 GB
+    check(crf == 20 and gb < mcv.SIZE_LIMIT_GB, "a light file keeps the best quality")
+
+    # A file that never fits still returns a decision instead of looping forever.
+    crf, gb = mcv.choose_crf(lambda c: 99_000_000, 5400)
+    check(crf == mcv.CRF_CHOICES[-1] and gb > mcv.SIZE_LIMIT_GB,
+          f"an impossible budget ends on the worst CRF and reports it ({crf}, {gb:.1f} GB)")
+
+    # A card built at the video's own size is a real 4K image, not an upscale.
+    with tempfile.TemporaryDirectory() as tmp:
+        out = os.path.join(tmp, "card.jpg")
+        make_poster.build("assets/images/img00_00.jpg", out,
+                          "ธรรมะก่อนนอน 90 นาที หลับลึกถึงเช้า", "", 3,
+                          scale=mcv.CARD_SCALE)
+        from PIL import Image
+        size = Image.open(out).size
+        check(size == (mcv.W, mcv.H), f"the card is {size}, the video's own size")
+
+    print()
+    if FAILS:
+        print(f"FAILED ({len(FAILS)} failure(s))")
+        return 1
+    print("PASS: long-form cards are native 4K and the file fits the Release")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

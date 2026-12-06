@@ -336,7 +336,7 @@ def main() -> int:
         return ("cover", [sys.executable, "-c",
                           f"import sys;sys.path.insert(0,{HERE!r});import make_poster;"
                           f"make_poster.build({image!r},{cover!r},{a.title!r},"
-                          f"{a.subtitle!r},3)"])
+                          f"{a.subtitle!r},3,scale=2)"])
 
     def run_step(name: str, cmd: list) -> int:
         print(f"== {name} ==", flush=True)

@@ -63,7 +63,9 @@ def build(audio: str, image: str, out: str, title: str, loop_seconds: float,
     try:
         card = cover or os.path.join(tmp, "cover.jpg")
         if cover is None:
-            make_poster.build(image, card, title, "", 6, "", "")
+            # Native 4K card: a 1080p card blown up 2x is what made the "4K"
+            # uploads soft (measured 2026-12-05).
+            make_poster.build(image, card, title, "", 6, "", "", scale=W / 1920)
         # A very slow push-in, 1.00 -> 1.035 across the loop. d=1 with an
         # explicit fps filter keeps the clip exactly loop_seconds long; a larger
         # d multiplies frames because the input is -loop 1.
@@ -73,13 +75,26 @@ def build(audio: str, image: str, out: str, title: str, loop_seconds: float,
                 f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
                 f"s={W}x{H}:fps={FPS}")
         loop = os.path.join(tmp, "loop.mp4")
-        run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", card,
-             "-vf", f"fps={FPS},{zoom},format=yuv420p",
-             "-t", f"{loop_seconds:.3f}", "-r", str(FPS),
-             "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
-             "-color_range", "tv", "-colorspace", "bt709",
-             "-color_primaries", "bt709", "-color_trc", "bt709",
-             "-pix_fmt", "yuv420p", loop])
+
+        def encode_loop(crf: int) -> float:
+            """Encode the loop at `crf`; return the projected size of the whole file."""
+            run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", card,
+                 "-vf", f"fps={FPS},{zoom},format=yuv420p",
+                 "-t", f"{loop_seconds:.3f}", "-r", str(FPS),
+                 "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf),
+                 "-color_range", "tv", "-colorspace", "bt709",
+                 "-color_primaries", "bt709", "-color_trc", "bt709",
+                 "-pix_fmt", "yuv420p", loop])
+            return os.path.getsize(loop) / loop_seconds * duration(audio) / 1e9
+
+        # The Release that carries the file caps it at 2 GB, so the CRF is the
+        # lowest one whose projected size fits.
+        crf, projected = 22, float("inf")
+        for candidate in (20, 22, 24, 26, 28, 30):
+            crf, projected = candidate, encode_loop(candidate)
+            if projected <= 1.80:
+                break
+        print(f"  loop crf {crf}, projected {projected:.2f} GB", file=sys.stderr)
 
         # `-stream_loop -1` makes the video input endless, and `-shortest` only
         # stops on a stream that *ends* -- so the output ran to 322 s against a
@@ -124,7 +139,8 @@ def build(audio: str, image: str, out: str, title: str, loop_seconds: float,
                 "video": f"{W}x{H}", "fps": FPS,
                 "loop_seconds": loop_seconds,
                 "audio_duration_sec": round(adur, 2),
-                "true_peak_dbfs": peak, "audio_gain_db": round(gain, 2)}
+                "true_peak_dbfs": peak, "audio_gain_db": round(gain, 2),
+                "crf": crf, "projected_gb": round(projected, 2)}
         json.dump(info, open(out + ".info.json", "w", encoding="utf-8"),
                   ensure_ascii=False, indent=2)
         return info

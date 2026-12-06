@@ -57,6 +57,31 @@ MAX_CARDS = 30
 # needs ~14 GB -- the 30-min build reached 15.9 GB, 83 MB available, then exited
 # 143 at the runner's shutdown. Above this many inputs the merge runs in passes.
 MAX_XFADE_INPUTS = 6
+# A GitHub Release caps one file at 2 GB, and the publish rail downloads the file
+# from there. Measured 2026-12-05 on the live uploads: a 4K card built at 1920x1080
+# and blown up 2x encoded to 1.7-2.2 Mbps (0.84 GB for 90 min) -- and YouTube never
+# offers 2160p for it, which is exactly K's "4K ไม่เห็นมีเลย". Native 4K cards cost
+# ~3.3 Mbps at the same CRF, so the CRF is now chosen from a measured probe so the
+# finished file still fits.
+SIZE_LIMIT_GB = 1.80
+CRF_CHOICES = (20, 22, 24, 26, 28, 30)
+CARD_SCALE = W / 1920          # render cards at the video's own size
+
+
+def choose_crf(probe, total_secs: float, limit_gb: float = SIZE_LIMIT_GB,
+               choices=CRF_CHOICES) -> tuple[int, float]:
+    """Lowest CRF whose projected full-length file still fits the Release cap.
+
+    `probe(crf)` returns bytes-per-second measured on a short encode of one card,
+    so the decision costs seconds instead of a second full render.
+    """
+    best = (choices[0], float("inf"))
+    for crf in choices:
+        rate = float(probe(crf))
+        best = (crf, rate * total_secs / 1e9)
+        if best[1] <= limit_gb:
+            return best
+    return best
 
 
 def run(cmd: list) -> None:
@@ -197,7 +222,7 @@ def _xfade_pass(clips: list, durs: list, fade: float, dst: str) -> None:
         prev = tag
     run(["ffmpeg", "-y", "-loglevel", "error", *inputs,
          "-filter_complex", ";".join(parts), "-map", prev,
-         "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+         "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf),
          "-pix_fmt", "yuv420p", dst])
 
 
@@ -243,12 +268,38 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
 
         # One Ken Burns clip per piece, sized to that piece's own duration plus a
         # little room so the xfade overlap does not shorten the whole timeline.
+        total_secs = sum(d for _, d in segs)
+
+        first_card = os.path.join(tmp, "probe.jpg")
+        make_poster.build(first, first_card, title, subtitle, 0,
+                          chapter=label_for(segs[0][0]), index="01",
+                          scale=CARD_SCALE)
+
+        def probe(crf: int) -> float:
+            """Bytes per second of a 12 s encode of the first card."""
+            out = os.path.join(tmp, f"probe_{crf}.mp4")
+            run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", first_card,
+                 "-vf", f"fps={FPS},scale={int(W * 1.10)}:{int(H * 1.10)},"
+                        f"zoompan=z='1.0+0.06*on/300':d=1:"
+                        f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
+                        f"s={W}x{H}:fps={FPS},format=yuv420p",
+                 "-t", "12", "-r", str(FPS), "-an",
+                 "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf),
+                 "-pix_fmt", "yuv420p", out])
+            size = os.path.getsize(out)
+            os.remove(out)
+            return size / 12.0
+
+        crf, projected_gb = choose_crf(probe, total_secs)
+        print(f"  card crf {crf}, projected {projected_gb:.2f} GB "
+              f"(limit {SIZE_LIMIT_GB:.2f})", file=sys.stderr)
+
         clips: list[str] = []
         for i, (name, dur) in enumerate(segs):
             src = ensure_image(images, name, style, prompt)
             card = os.path.join(tmp, f"card_{i:03d}.jpg")
             make_poster.build(src, card, title, subtitle, i, chapter=label_for(name),
-                              index=f"{i + 1:02d}")
+                              index=f"{i + 1:02d}", scale=CARD_SCALE)
             clip = os.path.join(tmp, f"clip_{i:03d}.mp4")
             clip_len = max(2.0, dur + (fade if i < len(segs) - 1 else 0.0))
             frames = int(clip_len * FPS)
@@ -265,7 +316,7 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
             run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", card,
                  "-vf", f"fps={FPS},{zoom},format=yuv420p",
                  "-t", f"{clip_len:.3f}", "-r", str(FPS),
-                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
+                 "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf),
                  "-color_range", "tv", "-colorspace", "bt709",
                  "-color_primaries", "bt709", "-color_trc", "bt709",
                  "-pix_fmt", "yuv420p", clip])
@@ -315,6 +366,9 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
 
         info_out = {"out": out, "duration_sec": round(duration(out), 2),
                     "video": f"{W}x{H}", "fps": FPS, "chapters": len(segs),
+                    "card_scale": CARD_SCALE, "crf": crf,
+                    "projected_gb": round(projected_gb, 2),
+                    "file_gb": round(os.path.getsize(out) / 1e9, 2),
                     "chapter_seconds": [round(d, 2) for _, d in segs],
                     "true_peak_dbfs": peak, "audio_gain_db": round(gain, 2)}
         json.dump(info_out, open(out + ".info.json", "w", encoding="utf-8"),
