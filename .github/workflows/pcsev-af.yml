@@ -89,6 +89,14 @@ jobs:
           fi
           echo "ok: ${MINUTES} min of content (~${NEED} min of runner)"
 
+      - name: Refuse to repeat a content set
+        if: ${{ inputs.key == '' }}
+        run: |
+          if grep -q "\"content\": \"$CONTENT\"" content/ch4_publish.json; then
+            echo "::error::$CONTENT is already published. Write a new set (ch4_solve_02, ...) before the next run."
+            exit 1
+          fi
+
       - name: Resolve the title
         if: ${{ inputs.key == '' }}
         env:

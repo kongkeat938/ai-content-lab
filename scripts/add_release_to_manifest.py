@@ -322,6 +322,7 @@ def main() -> int:
     entry = {
         "key": args.key,
         "state": "ready",
+        "content": args.content,
         "video_url": release_url(args.tag, "video.mp4"),
         "audio_url": release_url(args.tag, "compilation.mp3"),
         "thumbnail": make_cover(args.key, title, args.image, cfg["cover_dir"]),
