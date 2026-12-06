@@ -1497,6 +1497,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "200": {
+      "video_id": "s1sAUzLOl_0",
+      "url": "https://youtu.be/s1sAUzLOl_0",
+      "title": "คืนนี้ลองยกมือวางบนอกแล้วอโหสิกรรมตัวเอง #Shorts",
+      "posted_at": "2026-12-06T12:05:48+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/200/thumb_200.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }

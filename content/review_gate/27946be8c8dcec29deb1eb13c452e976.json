@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch2_shorts/200/short_200.mp4",
+ "md5": "27946be8c8dcec29deb1eb13c452e976",
+ "duration": 37.966667,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.8,
+ "motion": {
+  "frames": 38,
+  "mean_diff": 28.51,
+  "median_diff": 24.43,
+  "max_diff": 102.1,
+  "cuts": 18,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.222656272425249,
+  "blur": 5.969543913621263,
+  "cambi": null,
+  "sharpness": 508.9086131855101,
+  "contrast": 233.0,
+  "lufs": -14.2,
+  "lra": 2.1,
+  "true_peak": -2.9,
+  "silence_ratio": 0.2742356077766847,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยและตรงกับเนื้อหาการผ่อนคลาย\", \"ข้อความภาษาไทยอ่านง่ายและจัดวางเหมาะสม\", \"เสียงพูดชัดเจนและเข้ากับบรรยากาศ\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยและตรงกับเนื้อหาการผ่อนคลาย",
+   "ข้อความภาษาไทยอ่านง่ายและจัดวางเหมาะสม",
+   "เสียงพูดชัดเจนและเข้ากับบรรยากาศ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-06T12:05:41+00:00"
+}
