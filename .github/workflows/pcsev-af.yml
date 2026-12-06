@@ -89,6 +89,19 @@ jobs:
           fi
           echo "ok: ${MINUTES} min of content (~${NEED} min of runner)"
 
+      - name: Resolve the title
+        if: ${{ inputs.key == '' }}
+        env:
+          IN_TITLE: ${{ inputs.title }}
+        run: |
+          if [ -n "$IN_TITLE" ]; then
+            printf 'TITLE=%s\n' "$IN_TITLE" >> "$GITHUB_ENV"
+          else
+            N=$(ls "$CONTENT"/*.txt 2>/dev/null | wc -l)
+            printf 'TITLE=เกร็ดความรู้รอบตัว %s นาที %s เรื่อง ฟังก่อนนอน %s\n' \
+              "$MINUTES" "$N" "$(date -u +%Y-%m-%d)" >> "$GITHUB_ENV"
+          fi
+
       - name: Build the compilation
         if: ${{ inputs.key == '' }}
         env:
@@ -130,11 +143,11 @@ jobs:
           path: work/pcsev/*.mp4
           retention-days: 14
 
-      # The upload half has not been exercised yet: it needs a finished file on a Release
-      # before publish_batch can see it, and no AF build has reached that point. It stays
-      # behind an explicit `publish: true` dispatch so a build cannot post by accident.
+      # The weekly schedule must deliver, not just build: a 90-minute file that never
+      # reaches the channel cannot earn a single watch-hour. Manual runs still need an
+      # explicit `publish: true`, so a build cannot post by accident.
       - name: Upload to PCSEV
-        if: ${{ inputs.publish == 'true' }}
+        if: ${{ inputs.publish == 'true' || github.event_name == 'schedule' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
