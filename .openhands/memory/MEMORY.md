@@ -41,6 +41,8 @@
 - **MV/เนื้อเรื่อง:** `art_ledger_mv.json`, `content_ledger.json` (sha/บทซ้ำ = FAIL); gen ล่ม → procedural.
 
 ## 🧭 Traps still true (detail in `topics/` + daily logs)
+- **คลิปที่ YouTube จะปล่อยเองแต่ไม่มี manifest = ของนอก** → `orphan_scheduled.py` (ลบ ห้าม hide);
+  **"4K" วัดที่ bitrate ไม่ใช่ขนาด** — การ์ด 1080p ขยาย 2x = ไม่มี 2160p ให้ดู.
 - **"Rogue" = OURS** (`ax-workspace` auto-shorts) — rogue-guard ตัดทิ้ง 11-29; unrecorded live = orphan private → ลบ, ห้าม hide.
   **`videos.update` REPLACES the whole `snippet`/`status`** (`topics/05`).
 - **Repo is PUBLIC** (private halts the rails): never commit a credential/address.
