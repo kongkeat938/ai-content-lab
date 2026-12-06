@@ -7,11 +7,11 @@ name: pcsev-af
 # switch -- PCSEV is named there so no agent rail can produce for it -- and AF is not the
 # agent. scripts/test_channel_ownership.py enforces that split from both sides.
 #
-# Direction (AF, 2026-12-01). The channel died from 118 uploads at 0-2 views each. YPP
-# counts long-form watch hours, and watch hours are views x time-watched, so a 90-minute
-# "ฟังก่อนนอน" file is the only shape that turns a few thousand monthly views into hours:
-# 45 minutes watched on a 90-minute file = 0.75 h per view, against 0.033 h for a 10-minute
-# clip. The Shorts that used to be the product become the funnel pointing at this file.
+# Direction (K, 2026-12-06). The channel helps people solve problems and escape doubt and
+# ignorance with principles they can test at home: every piece asks a real question, states
+# the principle, gives a home experiment, names its limits, and applies it. Long-form is the
+# vehicle (YPP counts watch hours); the purpose is not views. A set is never rebuilt: each
+# manifest entry records its content dir and the rail refuses one already published.
 on:
   workflow_dispatch:
     inputs:
