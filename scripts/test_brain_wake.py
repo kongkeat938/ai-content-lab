@@ -47,6 +47,28 @@ def test_a_red_latest_run_is_a_fault():
     print("OK a red latest run is a fault; a fixed one is not")
 
 
+def test_failing_rails_are_not_asleep():
+    """A rail that ran and failed is 'failing', not 'asleep after a dispatch'.
+
+    Measured 2026-12-06: genx-longform and night-compilation failed on d17bd97.
+    heartbeat.py put them in `asleep`, so the keepalive reported 'rails still asleep
+    after a dispatch' every hour even though it deliberately did not dispatch them.
+    """
+    import brain_wake as b
+    real_hb, real_orphan = b.heartbeat_state, b.orphan_state
+    b.heartbeat_state = lambda: {"rails": [], "asleep": [], "failing": ["genx-longform.yml"]}
+    b.orphan_state = lambda: []
+    try:
+        snap = b.snapshot()
+        prompt = b.build_prompt(snap)
+    finally:
+        b.heartbeat_state, b.orphan_state = real_hb, real_orphan
+    assert snap["rails_asleep"] == [], snap
+    assert snap["rails_failing"] == ["genx-longform.yml"], snap
+    assert "snapshot is clean" not in prompt.lower(), prompt[:200]
+    print("OK failing rails are reported separately from asleep rails")
+
+
 def test_a_green_channel_that_publishes_nothing_is_a_fault():
     """Measured 2026-12-05: genx was quiet for 37.8h while every rail was green."""
     import tempfile
@@ -112,6 +134,12 @@ def main() -> int:
         test_a_red_latest_run_is_a_fault()
     except AssertionError as exc:
         fails.append("red-run detector: %s" % exc)
+
+    # 5. A failing rail is not an "asleep" rail; it must be reported separately.
+    try:
+        test_failing_rails_are_not_asleep()
+    except AssertionError as exc:
+        fails.append("failing/asleep split: %s" % exc)
 
     for f in fails:
         print("FAIL", f)

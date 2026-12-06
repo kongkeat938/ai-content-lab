@@ -68,9 +68,11 @@ def orphan_state() -> list[dict]:
 def snapshot() -> dict:
     hb = heartbeat_state()
     asleep = hb.get("asleep") or hb.get("sleeping") or []
+    failing = hb.get("failing") or []
     return {
         "measured_at": datetime.now(timezone.utc).isoformat(timespec="minutes"),
         "rails_asleep": asleep if isinstance(asleep, list) else [asleep],
+        "rails_failing": failing if isinstance(failing, list) else [failing],
         "heartbeat_error": hb.get("error"),
         "orphaned_clips": orphan_state(),
         "channels": sorted(ORPHAN.agent_channels()),
@@ -78,8 +80,8 @@ def snapshot() -> dict:
 
 
 def build_prompt(snap: dict) -> str:
-    clean = (not snap["rails_asleep"] and not snap["orphaned_clips"]
-             and not snap["heartbeat_error"])
+    clean = (not snap["rails_asleep"] and not snap.get("rails_failing")
+             and not snap["orphaned_clips"] and not snap["heartbeat_error"])
     body = json.dumps(snap, ensure_ascii=False, indent=2)
     if clean:
         task = ("The snapshot is clean. Reply 'ALL GREEN' with one sentence and stop. "
@@ -272,6 +274,8 @@ def main() -> int:
         faults = []
         if snap["rails_asleep"]:
             faults.append(f"rails still asleep after a dispatch: {snap['rails_asleep']}")
+        if snap["rails_failing"]:
+            faults.append(f"rails failing (fix needed, not a retry): {snap['rails_failing']}")
         if snap["orphaned_clips"]:
             faults.append(f"clips waiting with no rail to publish them: "
                           f"{[o['key'] for o in snap['orphaned_clips']]}")
@@ -352,9 +356,11 @@ def main() -> int:
         cid = ready.get("app_conversation_id") or res["id"]
     with open(LEDGER, "a", encoding="utf-8") as fh:
         fh.write(json.dumps({"at": snap["measured_at"], "conversation": cid,
-                             "clean": not snap["rails_asleep"] and not snap["orphaned_clips"],
+                             "clean": not snap["rails_asleep"] and not snap.get("rails_failing")
+                             and not snap["orphaned_clips"],
                              "snapshot": snap}, ensure_ascii=False) + "\n")
-    clean = not snap["rails_asleep"] and not snap["orphaned_clips"] and not snap["heartbeat_error"]
+    clean = (not snap["rails_asleep"] and not snap.get("rails_failing")
+             and not snap["orphaned_clips"] and not snap["heartbeat_error"])
     print(f"woke {cid} | clean={clean}")
     if cid:
         print(f"open: https://app.all-hands.dev/canvas/conversations/{cid}")

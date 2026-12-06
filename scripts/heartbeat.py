@@ -102,17 +102,24 @@ def main() -> int:
     if not TOKEN:
         print("BLIND: no GITHUB_TOKEN -- cannot see or wake anything")
         return 2
-    rows, dead = [], []
+    rows, asleep, failing = [], [], []
+    # A failing dispatch-only rail is never retried, so a landed fix cannot clear it.
+    # Compare the failed run's commit with the current HEAD: a newer commit is a fix
+    # candidate, and retrying once per new commit is safe (the next run shows running).
+    try:
+        head_sha = _api("/commits?per_page=1")[0]["sha"]
+    except Exception:
+        head_sha = None
     for wf, limit, why in RAILS:
         try:
             r = last_run(wf)
         except urllib.error.HTTPError as exc:
             rows.append({"workflow": wf, "state": f"unknown ({exc.code})"})
-            dead.append(wf)
+            asleep.append(wf)
             continue
         if not r:
             rows.append({"workflow": wf, "state": "never run", "why": why})
-            dead.append(wf)
+            asleep.append(wf)
             continue
         h = hours_since(r["created_at"])
         ok_run = last_success(wf)
@@ -132,21 +139,29 @@ def main() -> int:
         print(f"{state:8} {wf:26} last run {h:5.1f}h  last success "
               f"{'never' if h_ok is None else f'{h_ok:5.1f}h'} (limit {limit}h)  -- {why}")
         if state == "failing":
-            print(f"         {wf} ran and FAILED -- needs a fix, not a retry")
-            dead.append(wf)
+            retry = bool(head_sha and r.get("head_sha") and r["head_sha"] != head_sha)
+            if retry and a.dispatch and dispatch(wf):
+                rows[-1]["state"] = "woke"
+                print(f"         {wf} failed on an older commit; HEAD moved -> re-dispatched")
+            else:
+                failing.append(wf)
+                print(f"         {wf} ran and FAILED -- needs a fix, not a retry")
         elif overdue:
-            dead.append(wf)
+            asleep.append(wf)
             if a.dispatch and dispatch(wf):
                 rows[-1]["state"] = "woke"
                 print(f"         woke {wf}")
-    if dead:
-        print(f"\n{len(dead)} rail(s) asleep: {', '.join(dead)}")
-    else:
+    if asleep:
+        print(f"\n{len(asleep)} rail(s) asleep: {', '.join(asleep)}")
+    if failing:
+        print(f"{len(failing)} rail(s) failing: {', '.join(failing)}")
+    if not asleep and not failing:
         print("\nevery rail is within its cadence")
     if a.json:
         json.dump({"measured_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-                   "rails": rows, "asleep": dead}, open(a.json, "w"), ensure_ascii=False, indent=2)
-    return 1 if dead else 0
+                   "rails": rows, "asleep": asleep, "failing": failing},
+                  open(a.json, "w"), ensure_ascii=False, indent=2)
+    return 1 if (asleep or failing) else 0
 
 
 if __name__ == "__main__":
