@@ -1103,6 +1103,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "224": {
+      "video_id": "qAD-4spdOvE",
+      "url": "https://youtu.be/qAD-4spdOvE",
+      "title": "คุณมีสิทธิ์สร้างห้องลับที่สงบสุขไว้ในใจ #Shorts",
+      "posted_at": "2026-12-06T09:18:25+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/224/thumb_224.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
