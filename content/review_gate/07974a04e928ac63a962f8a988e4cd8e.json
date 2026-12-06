@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/151/short_151.mp4",
+ "md5": "07974a04e928ac63a962f8a988e4cd8e",
+ "duration": 40.176,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.7,
+ "motion": {
+  "frames": 40,
+  "mean_diff": 29.38,
+  "median_diff": 21.15,
+  "max_diff": 105.7,
+  "cuts": 18,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.9729890863787376,
+  "blur": 5.092597940199335,
+  "cambi": null,
+  "sharpness": 1154.0042918137203,
+  "contrast": 255.0,
+  "lufs": -14.2,
+  "lra": 2.2,
+  "true_peak": -3.0,
+  "silence_ratio": 0.2592157009159697,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": true,\n \"motion_visible\": true,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"mos\": 5,\n \"score\": 10,\n \"reasons\": [\n  \"ภาพสวยงามและสอดคล้องกับเนื้อหา\",\n  \"ข้อความภาษาไทยชัดเจน ให้อ่านง่าย ไม่ล้นเฟรม\",\n  \"เสียงพากย์ชัดเจน จังหวะและอารมณ์เข้ากับคลิป\"\n ],\n \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงามและสอดคล้องกับเนื้อหา",
+   "ข้อความภาษาไทยชัดเจน ให้อ่านง่าย ไม่ล้นเฟรม",
+   "เสียงพากย์ชัดเจน จังหวะและอารมณ์เข้ากับคลิป"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-06T18:19:09+00:00"
+}

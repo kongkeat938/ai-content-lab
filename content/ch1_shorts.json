@@ -1125,6 +1125,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "151": {
+      "video_id": "YN3bAbsG4fg",
+      "url": "https://youtu.be/YN3bAbsG4fg",
+      "title": "คุณมีสิทธิ์พูดคำว่าไม่เพื่อรักษาพลังชีวิต #Shorts",
+      "posted_at": "2026-12-06T18:19:23+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/151/thumb_151.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
