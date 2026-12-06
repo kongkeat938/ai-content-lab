@@ -1,3 +1,12 @@
+## 2026-12-06 · genx: 7 Shorts จองคิวที่ไม่มีใน manifest = ต้นตอ "ปล่อยของต่ำคุณภาพ"
+
+ตรวจช่อง genx สด: มี Short `private` + `publishAt` 7 ตัว (12-06 → 12-12) **1080x1920
+ยาว 20–26 วิ** และ **ไม่ปรากฏใน `content/*.json` เลย** — publisher ของเราทั้งสองตัวเรียก
+`verify_short` (บังคับ 2160x3840) จึงไม่ใช่ของเรา; เป็น auto-poster ภายนอกยัดคิวให้.
+ลบทั้ง 7 แล้ว (บันทึกใน `content/orphans_removed.json`) และเพิ่ม
+`scripts/orphan_scheduled.py` + `test_orphan_scheduled.py` ให้ดักคลิปที่ YouTube
+จะปล่อยเองโดยไม่มี manifest รับรอง.
+
 ## 2026-12-06 · "4K ไม่เห็นมีเลย" = จริง วัดได้
 
 `videos.list?part=fileDetails` บนคลิปที่อัปแล้ว: ทุกไฟล์เป็น 3840x2160 แต่ **1.7–2.2 Mbps**

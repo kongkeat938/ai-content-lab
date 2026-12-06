@@ -1,0 +1,46 @@
+{
+  "removed": [
+    {
+      "video_id": "4KI3yXWKOv8",
+      "channel": "genx",
+      "reason": "scheduled private, 1080x1920 20-26s, in no manifest (below the 4K/30-45s standard)",
+      "at": "2026-12-06T01:25:41Z"
+    },
+    {
+      "video_id": "GK5CCgc_VGU",
+      "channel": "genx",
+      "reason": "scheduled private, 1080x1920 20-26s, in no manifest (below the 4K/30-45s standard)",
+      "at": "2026-12-06T01:25:41Z"
+    },
+    {
+      "video_id": "kvcpeHxQmpU",
+      "channel": "genx",
+      "reason": "scheduled private, 1080x1920 20-26s, in no manifest (below the 4K/30-45s standard)",
+      "at": "2026-12-06T01:25:41Z"
+    },
+    {
+      "video_id": "hZngaeQDCYo",
+      "channel": "genx",
+      "reason": "scheduled private, 1080x1920 20-26s, in no manifest (below the 4K/30-45s standard)",
+      "at": "2026-12-06T01:25:41Z"
+    },
+    {
+      "video_id": "nbQCYLBn_Xo",
+      "channel": "genx",
+      "reason": "scheduled private, 1080x1920 20-26s, in no manifest (below the 4K/30-45s standard)",
+      "at": "2026-12-06T01:25:41Z"
+    },
+    {
+      "video_id": "nKCbG0JBmjk",
+      "channel": "genx",
+      "reason": "scheduled private, 1080x1920 20-26s, in no manifest (below the 4K/30-45s standard)",
+      "at": "2026-12-06T01:25:41Z"
+    },
+    {
+      "video_id": "otQE_7rtZW8",
+      "channel": "genx",
+      "reason": "scheduled private, 1080x1920 20-26s, in no manifest (below the 4K/30-45s standard)",
+      "at": "2026-12-06T01:25:41Z"
+    }
+  ]
+}
