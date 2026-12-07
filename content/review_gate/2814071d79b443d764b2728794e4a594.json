@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/133/short_133.mp4",
+ "md5": "2814071d79b443d764b2728794e4a594",
+ "duration": 39.7,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.7,
+ "motion": {
+  "frames": 40,
+  "mean_diff": 31.33,
+  "median_diff": 23.12,
+  "max_diff": 96.5,
+  "cuts": 18,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.9275265647840534,
+  "blur": 5.352529056478405,
+  "cambi": null,
+  "sharpness": 1899.4040061511046,
+  "contrast": 252.0,
+  "lufs": -14.2,
+  "lra": 2.4,
+  "true_peak": -2.9,
+  "silence_ratio": 0.25955390428211583,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยและตรงกับเนื้อหา\", \"ข้อความภาษาไทยอ่านง่ายและจัดวางสวยงาม\", \"มีเสียงพากย์ชัดเจนและเข้าใจง่าย\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยและตรงกับเนื้อหา",
+   "ข้อความภาษาไทยอ่านง่ายและจัดวางสวยงาม",
+   "มีเสียงพากย์ชัดเจนและเข้าใจง่าย"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-07T10:21:30+00:00"
+}
