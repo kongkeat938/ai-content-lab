@@ -1519,6 +1519,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "150": {
+      "video_id": "fTpjQqTrGks",
+      "url": "https://youtu.be/fTpjQqTrGks",
+      "title": "คืนนี้ลองบอกลาความเครียดแล้วปล่อยวางทุกเรื่องลง #Shorts",
+      "posted_at": "2026-12-07T03:21:00+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/150/thumb_150.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
