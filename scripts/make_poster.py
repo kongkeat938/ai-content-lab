@@ -10,6 +10,7 @@ Usage:
 """
 import argparse
 import math
+import hashlib
 import os
 import unicodedata
 from functools import lru_cache
@@ -138,6 +139,26 @@ LAYOUTS = [
 SAFE = 130            # min margin from either frame edge, px
 TITLE_MAX_LINES = 3
 SUB_MAX_LINES = 2
+
+
+# K, 2026-12-06: covers looked alike. Every cover used the same gold rule and
+# whatever layout the caller happened to pass, so two different stories read as
+# one channel template. Both are now derived from the title, which makes two
+# titles differ without anyone remembering to vary them.
+ACCENTS = [
+    (212, 175, 95),   # gold, the original
+    (232, 196, 140),  # warm sand
+    (176, 148, 196),  # dusk violet
+    (140, 186, 176),  # river green
+    (222, 152, 120),  # clay
+    (150, 176, 214),  # night blue
+]
+
+
+def variant_for(title: str) -> tuple[int, tuple]:
+    """(layout index, accent) for a title -- stable, but different per title."""
+    h = hashlib.sha256(title.strip().encode("utf-8")).digest()
+    return h[0] % len(LAYOUTS), ACCENTS[h[1] % len(ACCENTS)]
 
 
 def _halign(side: str) -> str:
@@ -314,6 +335,9 @@ def build(image_path: str, out: str, title: str, subtitle: str,
         # this per chapter: name the file instead of dying inside Pillow.
         raise SystemExit(f"make_poster: cannot read {image_path}: {exc}") from exc
 
+    auto_layout, accent = variant_for(title)
+    if layout < 0:
+        layout = auto_layout
     lay = text_layout(title, subtitle, layout, chapter, scale)
     w, h = int(lay["w"]), int(lay["h"])
     bar = int(BAR * scale)
@@ -336,11 +360,11 @@ def build(image_path: str, out: str, title: str, subtitle: str,
     # short rule above the title block
     ry = lay["top"] - int(34 * s)
     if ha == "m":
-        d.line([(x - 90 * s, ry), (x + 90 * s, ry)], fill=(212, 175, 95, 220), width=int(3 * s))
+        d.line([(x - 90 * s, ry), (x + 90 * s, ry)], fill=accent + (220,), width=int(3 * s))
     elif ha == "l":
-        d.line([(x, ry), (x + 180 * s, ry)], fill=(212, 175, 95, 220), width=int(3 * s))
+        d.line([(x, ry), (x + 180 * s, ry)], fill=accent + (220,), width=int(3 * s))
     else:
-        d.line([(x - 180 * s, ry), (x, ry)], fill=(212, 175, 95, 220), width=int(3 * s))
+        d.line([(x - 180 * s, ry), (x, ry)], fill=accent + (220,), width=int(3 * s))
 
     ty = lay["top"]
     for i, ln in enumerate(lay["title_lines"]):
@@ -358,7 +382,7 @@ def build(image_path: str, out: str, title: str, subtitle: str,
                       (170, 164, 154), anchor=f"{ha}m")
 
     if index:
-        d.text((w - int(60 * s), int(34 * s)), index, font=f_idx, fill=(212, 175, 95), anchor="ra")
+        d.text((w - int(60 * s), int(34 * s)), index, font=f_idx, fill=accent, anchor="ra")
 
     # subtle film grain so flat photos do not look like plain slides
     noise = Image.effect_noise((w, h), 12).convert("L")
