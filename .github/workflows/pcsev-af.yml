@@ -50,9 +50,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:
-      CONTENT: ${{ inputs.content || 'content/ch4_solve_02' }}
+      CONTENT: ${{ inputs.content || 'content/ch4_solve_03' }}
       MINUTES: ${{ inputs.minutes || '30' }}
-      TITLE: ${{ inputs.title || 'แก้ปัญหาอย่างมีหลักฐาน 30 นาที' }}
+      TITLE: ${{ inputs.title || 'แก้ปัญหาอย่างมีหลักฐาน 12 เรื่อง' }}
       KEY: ${{ inputs.key || format('pcsev_{0}', github.run_id) }}
       NARRATOR: ${{ inputs.narrator || 'auto' }}
     steps:
