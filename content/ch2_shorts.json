@@ -1530,6 +1530,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "215": {
+      "video_id": "pu02M2KFDsg",
+      "url": "https://youtu.be/pu02M2KFDsg",
+      "title": "คืนนี้ลองเหยียดขาให้สุดแล้วคลายกล้ามเนื้อ #Shorts",
+      "posted_at": "2026-12-07T10:20:45+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/215/thumb_215.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }

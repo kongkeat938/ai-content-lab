@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch2_shorts/215/short_215.mp4",
+ "md5": "2a6295590a9a6726e701548f9e1d9d85",
+ "duration": 37.272,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.8,
+ "motion": {
+  "frames": 37,
+  "mean_diff": 28.13,
+  "median_diff": 26.55,
+  "max_diff": 102.0,
+  "cuts": 19,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.216298262458472,
+  "blur": 5.911903717607974,
+  "cambi": null,
+  "sharpness": 476.21886786144864,
+  "contrast": 229.0,
+  "lufs": -14.2,
+  "lra": 1.9,
+  "true_peak": -3.0,
+  "silence_ratio": 0.25549900729770336,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n  \"picture_matches_topic\": true,\n  \"text_readable\": true,\n  \"motion_visible\": true,\n  \"audio_audible\": true,\n  \"audio_kind\": \"speech\",\n  \"mos\": 5,\n  \"score\": 10,\n  \"reasons\": [\n    \"ภาพและวิดีโอมีความคมชัด สวยงาม และสอดคล้องกับเนื้อเรื่อง\",\n    \"ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรม และจัดวางตำแหน่งได้ดี\",\n    \"มีการเคลื่อนไหวของภาพที่เหมาะสม ไม่ใช่นิ่งค้าง\",\n    \"เสียงพูดมีความชัดเจน ไม่มีเสียงรบกวน และเข้าคู่กับภาพได้ดีเยี่ยม\"\n  ],\n  \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพและวิดีโอมีความคมชัด สวยงาม และสอดคล้องกับเนื้อเรื่อง",
+   "ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรม และจัดวางตำแหน่งได้ดี",
+   "มีการเคลื่อนไหวของภาพที่เหมาะสม ไม่ใช่นิ่งค้าง",
+   "เสียงพูดมีความชัดเจน ไม่มีเสียงรบกวน และเข้าคู่กับภาพได้ดีเยี่ยม"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-07T10:20:38+00:00"
+}
