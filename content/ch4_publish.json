@@ -270,6 +270,34 @@
       "playlist": "PLU4aztRNvt28",
       "video_id": "mVAyEh9p0NA",
       "url": "https://youtu.be/mVAyEh9p0NA"
+    },
+    {
+      "key": "pcsev_47727347722",
+      "state": "published",
+      "content": "content/ch4_solve_01",
+      "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_47727347722/video.mp4",
+      "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_47727347722/compilation.mp3",
+      "thumbnail": "assets/branding/thumbs/pcsev_47727347722.jpg",
+      "duration_sec": 1800.0,
+      "title": "แก้ปัญหาอย่างมีหลักฐาน 30 นาที 12 เรื่อง 2026-12-06",
+      "description": "รวมบทเรียนแก้ปัญหาด้วยหลักการที่พิสูจน์ได้ 30 นาที — ทุกเรื่องเริ่มจากคำถามจริง อธิบายด้วยหลักการทางวิทยาศาสตร์ แล้วให้วิธีทดลองง่าย ๆ ที่บ้านเพื่อตรวจสอบด้วยตัวเอง\n\nไม่ต้องเชื่อเพราะเราบอก — ทำตามแล้วเห็นหลักฐานเองได้ ทุกตอนปิดท้ายด้วยข้อจำกัดและสิ่งที่ยังไม่รู้\n\nฟังต่อเป็นชุด ความรู้ไม่มีวันจบ: https://www.youtube.com/playlist?list=PLU4aztRNvt28\n\nตอนในคลิปนี้: ice · straw · soap · salt · fog · balloon · paperclip · egg · lemon · compass\n\nฝากกดติดตามช่อง PCSEV เพื่อรับบทเรียนใหม่ทุกสัปดาห์\n\n— ช่องพี่น้อง —\nFarmmer — ธรรมะก่อนนอน\nhttps://www.youtube.com/channel/UCM3QO5L_pmj34n1JVlbhh-w",
+      "tags": [
+        "เกร็ดความรู้",
+        "ความรู้รอบตัว",
+        "วิทยาศาสตร์",
+        "เรื่องน่ารู้",
+        "ทำไม",
+        "สาระน่ารู้",
+        "ความรู้ทั่วไป",
+        "คำถามคาใจ",
+        "เกร็ดความรู้วิทยาศาสตร์",
+        "ฟังเพลิน"
+      ],
+      "category_id": 27,
+      "privacy": "public",
+      "playlist": "PLU4aztRNvt28",
+      "video_id": "yzMHKq9o0I8",
+      "url": "https://youtu.be/yzMHKq9o0I8"
     }
   ]
 }
