@@ -341,9 +341,9 @@ def main() -> int:
                               "--style", a.image_style,
                               "--prompt", a.image_prompt])
         return ("cover", [sys.executable, "-c",
-                          f"import sys;sys.path.insert(0,{HERE!r});import make_poster;"
-                          f"make_poster.build({image!r},{cover!r},{a.title!r},"
-                          f"{a.subtitle!r},-1,scale=2)"])
+                          f"import sys;sys.path.insert(0,{HERE!r});import make_thumb;"
+                          f"make_thumb.build({image!r},{cover!r},{a.title!r},"
+                          f"{a.subtitle!r})"])
 
     def run_step(name: str, cmd: list) -> int:
         print(f"== {name} ==", flush=True)
@@ -363,9 +363,9 @@ def main() -> int:
         # thumbnail the upload reads (cover.jpg) would never be built.
         if a.chapters and not os.path.exists(cover):
             if run_step("cover", [sys.executable, "-c",
-                                  f"import sys;sys.path.insert(0,{HERE!r});import make_poster;"
-                                  f"make_poster.build({image!r},{cover!r},{a.title!r},"
-                                  f"{a.subtitle!r},-1,scale=2)"]) != 0:
+                                  f"import sys;sys.path.insert(0,{HERE!r});import make_thumb;"
+                                  f"make_thumb.build({image!r},{cover!r},{a.title!r},"
+                                  f"{a.subtitle!r})"]) != 0:
                 return 2
         # The legacy poster path needs a cover before the video; its video_step
         # returned the cover step, so run the actual poster video now.
