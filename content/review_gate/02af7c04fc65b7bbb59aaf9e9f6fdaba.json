@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch2_shorts/212/short_212.mp4",
+ "md5": "02af7c04fc65b7bbb59aaf9e9f6fdaba",
+ "duration": 38.833333,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.6,
+ "motion": {
+  "frames": 39,
+  "mean_diff": 26.26,
+  "median_diff": 26.37,
+  "max_diff": 98.6,
+  "cuts": 19,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.222554661129568,
+  "blur": 5.9648480664451835,
+  "cambi": null,
+  "sharpness": 521.4864158121708,
+  "contrast": 236.0,
+  "lufs": -14.2,
+  "lra": 2.4,
+  "true_peak": -2.9,
+  "silence_ratio": 0.2670176675280487,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": true,\n \"motion_visible\": true,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"mos\": 5,\n \"score\": 10,\n \"reasons\": [\n  \"ภาพตรงกับเนื้อหาที่เกี่ยวกับความรู้สึกผิดและการอโหสิกรรม\",\n  \"ข้อความภาษาไทยอ่านง่าย ชัดเจน ไม่ล้นเฟรม\",\n  \"ภาพมีการเคลื่อนไหวหลากหลายและน่าสนใจ\",\n  \"เสียงพูดชัดเจน ไม่มีเสียงแตกหรือเสียงรบกวน\"\n ],\n \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพตรงกับเนื้อหาที่เกี่ยวกับความรู้สึกผิดและการอโหสิกรรม",
+   "ข้อความภาษาไทยอ่านง่าย ชัดเจน ไม่ล้นเฟรม",
+   "ภาพมีการเคลื่อนไหวหลากหลายและน่าสนใจ",
+   "เสียงพูดชัดเจน ไม่มีเสียงแตกหรือเสียงรบกวน"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-07T19:19:52+00:00"
+}

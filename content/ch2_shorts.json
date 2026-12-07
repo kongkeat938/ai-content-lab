@@ -1541,6 +1541,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "212": {
+      "video_id": "ymcdRgU4RJY",
+      "url": "https://youtu.be/ymcdRgU4RJY",
+      "title": "คืนนี้ลองส่งกระแสจิตขออโหสิกรรมเรื่องที่พูดผิด #Shorts",
+      "posted_at": "2026-12-07T19:20:00+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/212/thumb_212.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
