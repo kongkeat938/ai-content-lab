@@ -138,6 +138,9 @@ jobs:
         if: ${{ inputs.key == '' }}
         run: |
           mkdir -p assets/branding/thumbs
+          if [ ! -f work/pcsev/cover.jpg ]; then
+            ffmpeg -y -loglevel error -ss 5 -i work/pcsev/video.mp4 -frames:v 1 work/pcsev/cover.jpg
+          fi
           cp work/pcsev/cover.jpg "assets/branding/thumbs/$KEY.jpg"
           git add "assets/branding/thumbs/$KEY.jpg"
           git -c user.name=openhands -c user.email=openhands@all-hands.dev \
