@@ -93,7 +93,7 @@ jobs:
         if: ${{ inputs.key == '' }}
         run: |
           if grep -q "\"content\": \"$CONTENT\"" content/ch4_publish.json; then
-            echo "::error::$CONTENT is already published. Write a new set (ch4_solve_02, ...) before the next run."
+            echo "::error::$CONTENT is already published. Write a new set (ch4_solve_04, ...) before the next run."
             exit 1
           fi
 
@@ -106,8 +106,10 @@ jobs:
             printf 'TITLE=%s\n' "$IN_TITLE" >> "$GITHUB_ENV"
           else
             N=$(ls "$CONTENT"/*.txt 2>/dev/null | wc -l)
-            printf 'TITLE=แก้ปัญหาอย่างมีหลักฐาน %s นาที %s เรื่อง %s\n' \
-              "$MINUTES" "$N" "$(date -u +%Y-%m-%d)" >> "$GITHUB_ENV"
+            # No minute claim: the real length depends on the pieces, and a title that
+            # overstates it is a false claim (2026-12-07: 12 pieces ~= 37 min, not 30).
+            printf 'TITLE=แก้ปัญหาอย่างมีหลักฐาน %s เรื่อง %s\n' \
+              "$N" "$(date -u +%Y-%m-%d)" >> "$GITHUB_ENV"
           fi
 
       - name: Build the compilation

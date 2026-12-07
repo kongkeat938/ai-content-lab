@@ -318,6 +318,11 @@ def main() -> int:
     title = unique_title(args.title, vids)
     if title != args.title:
         print(f"title already used, queued as {title!r}")
+    # The description states a length, so it must use the measured one when a receipt
+    # exists -- the target minutes are only a request (2026-12-07: 12 pieces came out
+    # ~37 min while the target was 30, and the text said 30).
+    duration_sec = duration_of(receipt, args.content, args.minutes)
+    shown_min = max(1, int(round(duration_sec / 60)))
     entry = {
         "key": args.key,
         "state": "ready",
@@ -325,9 +330,9 @@ def main() -> int:
         "video_url": release_url(args.tag, "video.mp4"),
         "audio_url": release_url(args.tag, "compilation.mp3"),
         "thumbnail": make_cover(args.key, title, args.image, cfg["cover_dir"]),
-        "duration_sec": round(duration_of(receipt, args.content, args.minutes), 1),
+        "duration_sec": round(duration_sec, 1),
         "title": title,
-        "description": cfg["desc"](title, args.minutes, args.content),
+        "description": cfg["desc"](title, shown_min, args.content),
         "tags": cfg["tags"],
         "category_id": cfg["category_id"],
         "privacy": args.privacy,
