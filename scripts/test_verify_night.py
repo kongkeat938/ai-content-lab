@@ -32,7 +32,10 @@ def build(path: str, *, w: int, h: int, pix_fmt: str, color_range: str) -> None:
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error",
                     "-f", "lavfi", "-i", f"testsrc2=size={w}x{h}:rate=30:duration=2",
                     "-f", "lavfi", "-i", "sine=frequency=300:duration=2",
-                    "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", pix_fmt,
+                    # A realistic 4K picture, not a 53 kbps still: the gate now
+                    # refuses a low bitrate as an upscale (measured 2026-12-05).
+                    "-c:v", "libx264", "-preset", "ultrafast", "-b:v", "4000k",
+                    "-maxrate", "4000k", "-pix_fmt", pix_fmt,
                     "-color_range", color_range, "-colorspace", "bt709",
                     "-color_primaries", "bt709", "-color_trc", "bt709",
                     "-c:a", "aac", "-shortest", path], check=True)
