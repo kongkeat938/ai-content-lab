@@ -283,3 +283,65 @@ paths missing).
 **A shallow graft also fakes divergence**: `git rev-list --count origin/main..HEAD` read 1
 and the merge-base pointed at our own HEAD. After `git fetch --unshallow` the truth was
 `ahead 0, behind 45`. Never read ahead/behind on a shallow clone.
+
+
+<!-- full trap list moved verbatim from MEMORY.md 2026-12-08 -->
+## 🧭 Traps still true (detail in `topics/` + daily logs)
+- **คลิปที่ YouTube จะปล่อยเองแต่ไม่มี manifest = ของนอก** → `orphan_scheduled.py` (ลบ ห้าม hide);
+  **"4K" วัดที่ bitrate ไม่ใช่ขนาด** — การ์ด 1080p ขยาย 2x = ไม่มี 2160p ให้ดู.
+- **"Rogue" = OURS** (`ax-workspace` auto-shorts) — rogue-guard ตัดทิ้ง 11-29; unrecorded live = orphan private → ลบ, ห้าม hide.
+  **`videos.update` REPLACES the whole `snippet`/`status`** (`topics/05`).
+- **Repo is PUBLIC** (private halts the rails): never commit a credential/address.
+- **Quota:** `videos.insert`; reset 08:00 UTC; Shorts: **ชื่อซ้ำ = refuse** (live read).
+- **Git/CI hygiene:** racing rails → one concurrency group/channel + the union driver; a
+  GENERATED `docs/` report needs ONE writer. **One duration parser** `yt_duration.py`.
+  `fetch-depth:1` → `pull --rebase` **128**=id lost after upload; deepen first (`git_push_retry.sh`).
+- **Long-form rails** (`topics/05`): `skip` ≠ `skip_pub`; gate before queue; ห้าม downgrade LIVE;
+  **pod render ตาย ~19 นาที → `longform-standard.yml`**; **xfade ≤6/pass**.
+- **cron ขาดได้จริง** (11-21..27 หยุด 3 build) → `health.py` นับ **run `schedule` เท่านั้น**
+  (manual ไม่ใช่ clock) + `longform-due.yml` เติมเองเมื่อ >84 h; `disabled_manually` ก็มี.
+- **TTS:** `PremwadeeNeural` refuses some texts → `speak()` uses VOICE.
+- **Reference look = MINIMUM bar**: long **3840x2160**, Shorts **2160x3840**, tv/bt709, -14 LUFS;
+  **ONE grade `video_grade.py`**.
+- **K 2026-11-23: "4K เท่านั้นถึงอัพ · ห้ามซ้ำ"** → ONE gate `upload_gate.py` (md5 ภาพ, bed id,
+  n-gram ≥45% = refused); ไม่มี ffprobe = exit 2 BLIND (`topics/05`).
+- **Shorts: meet the standard or NOT upload.** `short_standard.py` ≤60 s;
+  **`alimiter` limits SAMPLE peak** → `TP_WAV` = gate − AAC overshoot, never `TP+0.3`.
+- **rail ตายตอน IMPORT** → `test_workflow_deps.py`; stale tree = "missing" ปลอม (`git fetch`);
+  **stdin → SIGTTIN** → `stdin=DEVNULL`; vision grader ไม่ deterministic → ดู metric.
+- **คุณภาพวัดด้วยมาตรฐาน:** `av_quality.py` + reviewer ตอบ **ACR 5 ระดับ (P.910, 4=พื้น)**;
+  วัดไม่ได้ = BLIND; banding แก้ด้วย dither → `topics/07`.
+- **Push credential:** env/vault ตาย (401) → `gh_auth.py` ใช้ `gh auth token` ด้วย.
+- **Dead source read as "clean" = false pass**: RSS 404 → `UU<id>`; **2=BLIND**.
+- **Pausing drops a channel from a rail `matrix`; unpausing must PUT IT BACK** .
+- **ch4 = เกร็ดความรู้ "ทำไม"** (P/C/S/E/V, hook `_CURIOSITY`); slug `kongkeat-story`; title ตั้งใน
+  Studio; **paused 2026-11-27** (0 วิว/6 จาก 8) — PAUSED ต้องมีทั้ง `kongkeat` + `kongkeat-story`.
+- **Angle de-dup floor = 8** (`test_angle_pool.py`); **one live title = one video**.
+- **รูปซ้ำ = 3 ชั้น:** (1) `bg.jpg` เดียวทุกฉาก → **1 รูป/1 ประโยค** (`SCENE_ART`);
+  (2) AI art ตาย (pollinations 503, Gemini quota 0, Pexels/Pixabay 403) → **ฟุตเทจจริง Coverr
+  1080p** `make_reel.py` (1 ช็อต/บรรทัด, การ์ด 4:5, `broll_ledger_<ch>.json`, `REEL=0` ปิด);
+  (3) zoom เดียว = "ภาพนิ่ง" → **pan สลับทิศ**. long-form ยังการ์ดนิ่ง (`make_chapter_video`).
+- **PIL 2 กับดักเงียบ:** `ImageDraw.Draw(im)` เก่าหลัง `Image.blend/composite` → วาดลงภาพที่ถูกทิ้ง
+  (ไม่มี error); `Image.composite(white, im, mask≈128)` = ผสมขาว 50% ทั้งเฟรม → ใช้ `Image.blend`.
+- **CTA ซ้ำในคลิป:** 6 scripts จบ `lines` ด้วย CTA แล้ว `spoken_sequence` ต่ออีก → dedupe global;
+  guard `test_short_no_repeat_line.py` (ต้อง FAIL ได้).
+- **ตรวจคลิปที่อัพแล้ว:** yt-dlp/storyboard = **403** จาก pod; `i.ytimg.com/vi/<id>/maxresdefault.jpg`
+  = 200 → ดูเฟรมจริงได้.
+- **Thumb ผิดแนว → `--gen-art`**; **Thumb URL ≠ ของเรา** → เช็ค 8×8 diff (`matches_live()`).
+- **Animated still ต้องตรงเรื่อง**: `make_motion_short.py` แยกตาม `genre` → `publish_motion.py`.
+
+- **release = tag push** → ทุก `push:` ต้องมี `branches: [main]` (YAML guard).
+- **เงิน = สถานะ**: created→paid→delivered→approved; **CI `tests.yml`** + `restore_verify.py`.
+
+- **ขายตัดต่อ:** `proposal_draft.py` ไม่มี send path, ราคา `content/packages.json`; **edge-tts
+  คำขอถี่ = NoAudioReceived** → 1/คลิป + backoff.
+
+- **Wake 2 ชั้น:** มือ = rails (keepalive-long ต่อคิวตัวเอง, 21 dispatch/12ชม.) · สมอง = `brain-wake.yml`
+  (OpenHands automation `AK brain-wake (hourly)`, cron `0 * * * *` — **ไม่ต้องมี secret ใน GitHub**;
+  `brain_wake.py --dry-run` วัดก่อน; สะอาด = 2 tool calls แล้วหยุด ≈ $0.0027/ครั้ง).
+  **เทสต์ที่ไม่เรียก main() = พิสูจน์ไม่ได้ว่าโปรแกรมรันได้**
+  (motion-rail แดงเพราะ NameError ทั้งที่ 18 เคสผ่าน). INC-004/005 = ล้มเหลวแบบไม่มีเสียง →
+  `check_ready_publisher.py`, `check_build_asset.py`.
+
+- **spec → คลิป 8 นาที ≠ 90 นาที** (`longform-standard` 8.5 Mbps/493 วิ); 90 นาที = `make_compilation`;
+  **เกตใหม่ต้องแก้ fixture ของเทสต์ด้วย** ไม่งั้น rail หยุดที่ขั้น test.

@@ -168,7 +168,7 @@ def check_bounded_xfade(tmp: str, segs: list) -> None:
 
     mcv.run = record
     try:
-        merged = mcv.merge_clips(clips, durs, fade, tmp)
+        merged = mcv.merge_clips(clips, durs, fade, tmp, 20)
     finally:
         mcv.run = orig
     counts = [c.count("-i") for c in seen if "-filter_complex" in c]
@@ -187,7 +187,7 @@ def check_bounded_xfade(tmp: str, segs: list) -> None:
     seen.clear()
     mcv.run = record
     try:
-        mcv.merge_clips(clips, durs, fade, tmp, max_inputs=n)
+        mcv.merge_clips(clips, durs, fade, tmp, 20, max_inputs=n)
     finally:
         mcv.run = orig
     neg = [c.count("-i") for c in seen if "-filter_complex" in c]
