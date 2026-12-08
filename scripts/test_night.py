@@ -65,10 +65,13 @@ def make_voice(path: str) -> None:
     os.remove(raw)
 
 
-def make_card(path: str) -> None:
+def make_card(path: str, spec: str = "testsrc2=s=3840x2160:d=1") -> None:
+    # A flat solid colour carries no detail, so it encodes to a few dozen kbps
+    # even at 4K -- indistinguishable from a 1080p card blown up 2x. Real cards
+    # are photographs with texture, so the "good" fixture must be textured too.
     subprocess.run(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi",
-         "-i", "color=c=navy:s=320x180:d=1", "-frames:v", "1", path], check=True)
+         "-i", spec, "-frames:v", "1", path], check=True)
 
 
 def run_verify(path: str) -> tuple:
@@ -142,13 +145,26 @@ def main() -> int:
         rc, out = run_verify(good)
         check("verifier accepts a good file", rc == 0, f"exit={rc}\n{out}")
 
+        print("a flat card upscaled to 4K is refused as an upscale")
+        flat_card = os.path.join(tmp, "flat.jpg")
+        make_card(flat_card, spec="color=c=navy:s=320x180:d=1")
+        flat = os.path.join(tmp, "flat.mp4")
+        make_night_video.build(mastered, flat_card, flat, "", 3.0, cover=flat_card)
+        rc, out = run_verify(flat)
+        check("verifier refuses a flat upscaled card",
+              rc == 1 and "upscaled card" in out, f"exit={rc}\n{out}")
+
         print("a video longer than its audio is rejected for that reason")
         bad = os.path.join(tmp, "bad.mp4")
-        # Reproduce the original defect: endless video, no explicit -t.
+        # The original defect was endless video with no explicit -t. Bound the
+        # video longer than the audio explicitly so the mismatch is real on any
+        # ffmpeg version: -shortest's handling of a looped copy stream changed
+        # in ffmpeg 8, so relying on it made this guard version-dependent.
+        over = make_audio.duration(mastered) + 6.0
         subprocess.run(
             ["ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "-1",
-             "-i", good, "-i", mastered, "-map", "0:v", "-map", "1:a", "-shortest",
-             "-c:v", "copy", "-c:a", "aac", bad], check=True)
+             "-i", good, "-i", mastered, "-map", "0:v", "-map", "1:a",
+             "-t", f"{over:.3f}", "-c:v", "copy", "-c:a", "aac", bad], check=True)
         rc, out = run_verify(bad)
         check("verifier rejects the length mismatch",
               rc == 1 and "length differ" in out, f"exit={rc}")
