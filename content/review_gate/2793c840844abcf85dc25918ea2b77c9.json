@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/237/short_237.mp4",
+ "md5": "2793c840844abcf85dc25918ea2b77c9",
+ "duration": 40.32,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.7,
+ "motion": {
+  "frames": 40,
+  "mean_diff": 29.75,
+  "median_diff": 21.13,
+  "max_diff": 105.5,
+  "cuts": 17,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.971817780730897,
+  "blur": 5.09006530564784,
+  "cambi": null,
+  "sharpness": 1168.1352823473344,
+  "contrast": 255.0,
+  "lufs": -14.2,
+  "lra": 2.6,
+  "true_peak": -2.9,
+  "silence_ratio": 0.2602528521825397,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยงาม สื่อถึงความสงบและความสุขได้ดี\", \"ข้อความภาษาไทยชัดเจน อ่านง่าย ไม่ล้นเฟรม\", \"เสียงพูดชัดเจน จังหวะและน้ำเสียงเข้ากับเนื้อหาอย่างลงตัว\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงาม สื่อถึงความสงบและความสุขได้ดี",
+   "ข้อความภาษาไทยชัดเจน อ่านง่าย ไม่ล้นเฟรม",
+   "เสียงพูดชัดเจน จังหวะและน้ำเสียงเข้ากับเนื้อหาอย่างลงตัว"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-08T12:37:16+00:00"
+}

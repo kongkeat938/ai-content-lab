@@ -1180,6 +1180,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "237": {
+      "video_id": "Ok21F6WI2c8",
+      "url": "https://youtu.be/Ok21F6WI2c8",
+      "title": "คุณไม่ต้องรอให้โลกสงบลงก่อนจึงจะมีความสุข #Shorts",
+      "posted_at": "2026-12-08T12:37:23+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/237/thumb_237.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
