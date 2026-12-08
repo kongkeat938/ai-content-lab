@@ -16,8 +16,8 @@ on:
   workflow_dispatch:
     inputs:
       minutes:
-        description: "Target length in minutes (cap 120; the runner does ~2.33 min per content minute)"
-        default: "90"
+        description: "Target length in minutes (4K medium does ~6 min of runner per content minute, so ~50 is the ceiling)"
+        default: "30"
       content:
         description: "Directory of numbered .txt pieces (blank = the knowledge set already in the repo)"
         default: ""
@@ -81,10 +81,15 @@ jobs:
 
       - name: Refuse a length the runner cannot finish
         run: |
-          RATE=2.33
+          # 2.33 min/content-min was measured on veryfast. The picture standard is
+          # x264 medium now (measured 2026-12-08: 2.8x the encode time of veryfast, and
+          # a 6-minute 4K build spent 65+ min on a runner), so the honest rate is ~6.
+          # A gate that under-estimates is how a job gets killed at the 330-min wall
+          # after five hours of work instead of being refused in ten seconds.
+          RATE=6.0
           NEED=$(python3 -c "print(int($MINUTES*$RATE))")
           if [ "$MINUTES" -gt 120 ] || [ "$NEED" -gt 315 ]; then
-            echo "::error::${MINUTES} min needs ~${NEED} min of runner at the measured 2.33 min/content-min; cap is 120."
+            echo "::error::${MINUTES} min needs ~${NEED} min of runner at the measured 6.0 min/content-min (4K medium); the job wall is 330."
             exit 1
           fi
           echo "ok: ${MINUTES} min of content (~${NEED} min of runner)"

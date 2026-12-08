@@ -320,10 +320,17 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
                     f"zoompan=z='{z}':d=1:"
                     f"x='{x}':y='ih/2-(ih/zoom/2)':"
                     f"s={W}x{H}:fps={FPS}")
+            # The merge re-encodes this clip, so this pass is an intermediate: it only
+            # has to be lossless enough not to show. Encoding it at the final preset
+            # paid for `medium` twice (measured 2026-12-08: a 6-minute 4K build spent
+            # 60+ min on the runner); the final quality is set by the merge below.
+            clip_preset = "medium" if len(segs) == 1 else "veryfast"
+            clip_crf = crf if len(segs) == 1 else 16
             run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", card,
                  "-vf", f"fps={FPS},{zoom},format=yuv420p",
                  "-t", f"{clip_len:.3f}", "-r", str(FPS),
-                 "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), *X264_EXTRA,
+                 "-c:v", "libx264", "-preset", clip_preset, "-crf", str(clip_crf),
+                 *(["-x264-params", "aq-mode=3"] if clip_preset == "medium" else []),
                  "-color_range", "tv", "-colorspace", "bt709",
                  "-color_primaries", "bt709", "-color_trc", "bt709",
                  "-pix_fmt", "yuv420p", clip])
