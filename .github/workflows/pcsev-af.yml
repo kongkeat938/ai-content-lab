@@ -52,7 +52,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:
-      CONTENT: ${{ inputs.content || 'content/ch4_solve_04a' }}
+      CONTENT: ${{ inputs.content || 'content/ch4_solve_04' }}
       MINUTES: ${{ inputs.minutes || '14' }}
       TITLE: ${{ inputs.title || 'แก้ปัญหาอย่างมีหลักฐาน 12 เรื่อง' }}
       KEY: ${{ inputs.key || format('pcsev_{0}', github.run_id) }}
@@ -120,7 +120,7 @@ jobs:
           if [ ! -d "$DIR" ]; then
             echo "writing a fresh set: $CAT -> $DIR"
             python3 scripts/gen_knowledge_scripts.py \
-              --theme "$CAT" --category "$CAT" --auto-arc --count 6 --out "$DIR"
+              --theme "$CAT" --category "$CAT" --auto-arc --count 12 --out "$DIR"
             git add "$DIR" content/ch4_used_topics.json
             git -c user.name=openhands -c user.email=openhands@all-hands.dev \
               commit -m "pcsev: today's set $DIR ($CAT)" || true
