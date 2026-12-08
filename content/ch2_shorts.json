@@ -1563,6 +1563,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "208": {
+      "video_id": "uX3hZKllz_A",
+      "url": "https://youtu.be/uX3hZKllz_A",
+      "title": "คืนนี้ลองวางมือบนท้องแล้วหายใจเข้าลึกๆ สามครั้ง #Shorts",
+      "posted_at": "2026-12-08T12:40:19+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/208/thumb_208.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
