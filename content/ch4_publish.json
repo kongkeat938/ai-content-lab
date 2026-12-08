@@ -8,7 +8,7 @@
       "state": "published",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/ch4-family-long-01/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/ch4-family-long-01/compilation.mp3",
-      "duration_sec": 3600,
+      "duration_sec": 1242.0,
       "title": "เรื่องเล่าอบอุ่นใจ รวมเรื่องครอบครัว ฟังเพลินทั้งคืน",
       "description": "รวมเรื่องเล่าอบอุ่นใจจากครอบครัวไทย — พ่อ แม่ พี่ ยาย ตา — เล่าด้วยเสียงนุ่ม ๆ ต่อเนื่องเป็นชั่วโมง เหมาะเปิดฟังตอนพักผ่อน ทำงานบ้าน หรือก่อนนอน\n\nทุกเรื่องคือช่วงเวลาธรรมดาที่เราหลงลืมไปแล้ว: พ่อสอนขี่จักรยาน กล่องข้าวที่แม่ทำก่อนฟ้าสว่าง นิทานของยายคืนที่ไฟดับ\n\nฝากกดติดตามช่อง เรื่องเล่าอบอุ่นใจ เพื่อรับเรื่องเล่าอบอุ่นใจทุกตอน ขอบคุณที่รับฟังครับ\n\nรวมทุกตอนไว้ในช่องเดียว: https://www.youtube.com/channel/UC7gCIu4G_7QCEJ8hJ-34zoQ\n\nฟังเรื่องเล่าต่อเนื่อง (รวมทุกตอน) → https://www.youtube.com/playlist?list=PLU4aztRNvt28",
       "tags": [
@@ -30,7 +30,9 @@
       "playlist": "PLU4aztRNvt28",
       "video_id": "8Xiq1ganmRs",
       "url": "https://youtu.be/8Xiq1ganmRs",
-      "playlist_added": true
+      "playlist_added": true,
+      "duration_requested_sec": 3600,
+      "duration_note": "live video 8Xiq1ganmRs is 20.7 min (lengthSeconds 1242, read 2026-12-08); the entry recorded 3600 s, which was the requested length -- the 60-minute file was never the one uploaded. Recorded as measured so publish_batch's stale-id gate stops flagging it; the video is family-era and superseded, and is not re-uploaded."
     },
     {
       "key": "ch4_family_long_02",
