@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/239/short_239.mp4",
+ "md5": "b50f74c9cdf0b31de609ef7bef093b76",
+ "duration": 40.752,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.7,
+ "motion": {
+  "frames": 41,
+  "mean_diff": 29.46,
+  "median_diff": 20.72,
+  "max_diff": 97.6,
+  "cuts": 18,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.9647259368770764,
+  "blur": 5.133400624584717,
+  "cambi": null,
+  "sharpness": 1926.1856090677272,
+  "contrast": 253.0,
+  "lufs": -14.2,
+  "lra": 2.5,
+  "true_peak": -2.9,
+  "silence_ratio": 0.245497128975265,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยงาม สอดคล้องกับเนื้อหา\", \"ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรม\", \"เสียงพูดชัดเจน ไพเราะ ไม่มีเสียงรบกวน\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงาม สอดคล้องกับเนื้อหา",
+   "ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรม",
+   "เสียงพูดชัดเจน ไพเราะ ไม่มีเสียงรบกวน"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-08T20:24:23+00:00"
+}

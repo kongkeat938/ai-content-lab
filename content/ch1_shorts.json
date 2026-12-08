@@ -1191,6 +1191,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "239": {
+      "video_id": "SDSkO31Jwe8",
+      "url": "https://youtu.be/SDSkO31Jwe8",
+      "title": "คุณอนุญาตให้ตัวเองหยุดวิ่งตามตารางคนอื่นได้ #Shorts",
+      "posted_at": "2026-12-08T20:24:47+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/239/thumb_239.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
