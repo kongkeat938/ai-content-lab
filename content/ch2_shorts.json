@@ -1574,6 +1574,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "185": {
+      "video_id": "2mKjnaMWW7E",
+      "url": "https://youtu.be/2mKjnaMWW7E",
+      "title": "คืนนี้ลองหยุดเปรียบเทียบชีวิตตัวเองกับใครดู #Shorts",
+      "posted_at": "2026-12-08T20:23:34+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/185/thumb_185.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }

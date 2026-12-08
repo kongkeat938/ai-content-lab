@@ -1,0 +1,49 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch2_shorts/185/short_185.mp4",
+ "md5": "4b76461b0507bbe9136166474d4dcdc0",
+ "duration": 39.552,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.9,
+ "motion": {
+  "frames": 40,
+  "mean_diff": 28.41,
+  "median_diff": 22.79,
+  "max_diff": 96.1,
+  "cuts": 18,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.2237837940199334,
+  "blur": 5.875274252491694,
+  "cambi": null,
+  "sharpness": 919.696455077217,
+  "contrast": 250.0,
+  "lufs": -14.2,
+  "lra": 2.4,
+  "true_peak": -3.0,
+  "silence_ratio": 0.28906882079288027,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 4, \"score\": 8, \"reasons\": [\"ภาพและเสียงตรงกับเรื่องเกี่ยวกับการหยุดเปรียบเทียบชีวิตตัวเอง\", \"เสียงพูดชัดเจน ภาพเคลื่อนไหวเหมาะสม\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 4,
+  "score": 8,
+  "reasons": [
+   "ภาพและเสียงตรงกับเรื่องเกี่ยวกับการหยุดเปรียบเทียบชีวิตตัวเอง",
+   "เสียงพูดชัดเจน ภาพเคลื่อนไหวเหมาะสม"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-08T20:23:27+00:00"
+}

@@ -2,26 +2,6 @@
   "history": [
     {
       "allowed": true,
-      "verdict": "bad",
-      "last_shape": null,
-      "last_video_id": "E8XxcuvQYQ4",
-      "reason": "last post 0 views in 17.3h (0.0/h vs channel top-quarter 1.6/h) -> bad",
-      "hours_since_last": 17.34,
-      "stall": {
-        "stalled": false,
-        "flat": 3
-      },
-      "views": 0,
-      "likes": 0,
-      "comments": 0,
-      "engagement_per_1k": null,
-      "per_hour": 0.0,
-      "baseline_per_hour": 1.64,
-      "baseline_clips": 49,
-      "at": "2026-12-04T22:55:22+00:00"
-    },
-    {
-      "allowed": true,
       "verdict": "good",
       "last_shape": null,
       "last_video_id": "bNpY2xESySg",
@@ -999,26 +979,46 @@
       "baseline_per_hour": 6.09,
       "baseline_clips": 49,
       "at": "2026-12-08T12:23:07+00:00"
+    },
+    {
+      "allowed": true,
+      "verdict": "good",
+      "last_shape": null,
+      "last_video_id": "uX3hZKllz_A",
+      "reason": "last post 136 views in 7.4h (18.3/h vs channel top-quarter 5.3/h), likes 0 comments 0 (0.0/1k) -> good",
+      "hours_since_last": 7.42,
+      "stall": {
+        "stalled": false,
+        "flat": 0
+      },
+      "views": 136,
+      "likes": 0,
+      "comments": 0,
+      "engagement_per_1k": 0.0,
+      "per_hour": 18.34,
+      "baseline_per_hour": 5.25,
+      "baseline_clips": 49,
+      "at": "2026-12-08T20:05:20+00:00"
     }
   ],
   "latest": {
     "allowed": true,
-    "verdict": "bad",
+    "verdict": "good",
     "last_shape": null,
-    "last_video_id": "k0e_4ejb6NU",
-    "reason": "last post 24 views in 8.4h (2.9/h vs channel top-quarter 6.1/h), likes 0 comments 0 (0.0/1k) -> bad",
-    "hours_since_last": 8.38,
+    "last_video_id": "uX3hZKllz_A",
+    "reason": "last post 136 views in 7.4h (18.3/h vs channel top-quarter 5.3/h), likes 0 comments 0 (0.0/1k) -> good",
+    "hours_since_last": 7.42,
     "stall": {
       "stalled": false,
       "flat": 0
     },
-    "views": 24,
+    "views": 136,
     "likes": 0,
     "comments": 0,
     "engagement_per_1k": 0.0,
-    "per_hour": 2.86,
-    "baseline_per_hour": 6.09,
+    "per_hour": 18.34,
+    "baseline_per_hour": 5.25,
     "baseline_clips": 49,
-    "at": "2026-12-08T12:23:07+00:00"
+    "at": "2026-12-08T20:05:20+00:00"
   }
 }
