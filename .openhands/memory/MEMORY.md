@@ -99,6 +99,9 @@
   (motion-rail แดงเพราะ NameError ทั้งที่ 18 เคสผ่าน). INC-004/005 = ล้มเหลวแบบไม่มีเสียง →
   `check_ready_publisher.py`, `check_build_asset.py`.
 
+- **spec → คลิป 8 นาที ≠ 90 นาที** (`longform-standard` 8.5 Mbps/493 วิ); 90 นาที = `make_compilation`;
+  **เกตใหม่ต้องแก้ fixture ของเทสต์ด้วย** ไม่งั้น rail หยุดที่ขั้น test.
+
 ## 🗺️ Topic map (read on demand)
 - `topics/*.md` · `docs/DECISION-*`/`PANEL-*`/`HEALTH.md`.
 - **Rails = 10** (ตัด 30 ตัว 11-29: foreman/watchdog/rogue/packaging/ch4); cron ของ rail เองขับ. `STOP` หยุด publisher ด้วย.
