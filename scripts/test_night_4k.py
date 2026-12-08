@@ -37,12 +37,16 @@ def main() -> int:
 
     def probe(crf):
         asked.append(crf)
-        return {20: 12_000_000, 22: 9_000_000, 24: 6_000_000, 26: 4_000_000}[crf] / 25
+        # One step per CRF the ladder actually offers: the ladder is
+        # CRF_CHOICES, and a table missing a rung fails with KeyError instead of
+        # telling anyone which rung was asked for.
+        return {20: 12_000_000, 21: 10_500_000, 22: 9_000_000, 23: 7_500_000,
+                24: 6_000_000}[crf] / 25
 
     crf, gb = mcv.choose_crf(probe, 5400)
-    check(crf == 24 and gb <= mcv.SIZE_LIMIT_GB,
+    check(crf == 23 and gb <= mcv.SIZE_LIMIT_GB,
           f"5400 s picks the lowest CRF that fits ({crf}, {gb:.2f} GB)")
-    check(asked == [20, 22, 24], f"it stops probing once the file fits ({asked})")
+    check(asked == [20, 21, 22, 23], f"it stops probing once the file fits ({asked})")
 
     crf, gb = mcv.choose_crf(lambda c: 200_000, 5400)      # 1.6 Mbps -> 1.1 GB
     check(crf == 20 and gb < mcv.SIZE_LIMIT_GB, "a light file keeps the best quality")
