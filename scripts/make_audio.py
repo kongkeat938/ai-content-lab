@@ -190,8 +190,12 @@ def loudnorm2(src: str, dst: str, pad: float = 0.0) -> None:
     )
     if pad > 0:
         chain += f",apad=pad_dur={pad}"
-    run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-af", chain,
-         "-ar", "48000", "-ac", "2", dst])
+    # soxr resamples cleanly; the default swr leaves aliasing on a 24 kHz source.
+    # -q:a 0 is the best MP3 this intermediate can be -- it is decoded again for the
+    # mp4, so a lossy step here is paid twice.
+    run(["ffmpeg", "-y", "-loglevel", "error", "-i", src,
+         "-af", chain + ",aresample=resampler=soxr:precision=28",
+         "-ar", "48000", "-ac", "2", "-c:a", "libmp3lame", "-q:a", "0", dst])
 
 
 def measure(path: str) -> tuple:

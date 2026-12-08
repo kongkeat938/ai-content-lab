@@ -81,7 +81,8 @@ def build(audio: str, image: str, out: str, title: str, loop_seconds: float,
             run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", card,
                  "-vf", f"fps={FPS},{zoom},format=yuv420p",
                  "-t", f"{loop_seconds:.3f}", "-r", str(FPS),
-                 "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf),
+                 "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
+                 "-x264-params", "aq-mode=3",
                  "-color_range", "tv", "-colorspace", "bt709",
                  "-color_primaries", "bt709", "-color_trc", "bt709",
                  "-pix_fmt", "yuv420p", loop])
@@ -94,6 +95,10 @@ def build(audio: str, image: str, out: str, title: str, loop_seconds: float,
             crf, projected = candidate, encode_loop(candidate)
             if projected <= 1.80:
                 break
+        if crf > 24:
+            # Measured 2026-12-08: above CRF 24 a 4K gradient reads soft. Only the
+            # 2 GB Release cap can force it, so say which constraint won.
+            print(f"  WARNING crf {crf} > 24: the 1.80 GB cap forced it", file=sys.stderr)
         print(f"  loop crf {crf}, projected {projected:.2f} GB", file=sys.stderr)
 
         # `-stream_loop -1` makes the video input endless, and `-shortest` only

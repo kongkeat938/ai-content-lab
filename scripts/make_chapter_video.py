@@ -64,7 +64,12 @@ MAX_XFADE_INPUTS = 6
 # ~3.3 Mbps at the same CRF, so the CRF is now chosen from a measured probe so the
 # finished file still fits.
 SIZE_LIMIT_GB = 1.80
-CRF_CHOICES = (20, 22, 24, 26, 28, 30)
+# Measured 2026-12-08 on a native 4K card, 10 s, PSNR/SSIM vs a lossless reference:
+# veryfast/crf22 = 44.70 dB, medium/crf24 = 44.90, medium/crf23+aq-mode=3 = 46.12
+# (+1.4 dB, +59% bytes), slow adds 0.16 dB for +44% time. The preset and the aq mode
+# are part of the picture standard, and above CRF 24 a 4K gradient reads soft.
+CRF_CHOICES = (20, 21, 22, 23, 24)
+X264_EXTRA = ["-x264-params", "aq-mode=3"]   # biases bits into dark flat gradients: banding
 CARD_SCALE = W / 1920          # render cards at the video's own size
 
 
@@ -222,7 +227,7 @@ def _xfade_pass(clips: list, durs: list, fade: float, dst: str, crf: int) -> Non
         prev = tag
     run(["ffmpeg", "-y", "-loglevel", "error", *inputs,
          "-filter_complex", ";".join(parts), "-map", prev,
-         "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf),
+         "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), *X264_EXTRA,
          "-pix_fmt", "yuv420p", dst])
 
 
@@ -284,7 +289,7 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
                         f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
                         f"s={W}x{H}:fps={FPS},format=yuv420p",
                  "-t", "12", "-r", str(FPS), "-an",
-                 "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf),
+                 "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), *X264_EXTRA,
                  "-pix_fmt", "yuv420p", out])
             size = os.path.getsize(out)
             os.remove(out)
@@ -318,7 +323,7 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
             run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", card,
                  "-vf", f"fps={FPS},{zoom},format=yuv420p",
                  "-t", f"{clip_len:.3f}", "-r", str(FPS),
-                 "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf),
+                 "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), *X264_EXTRA,
                  "-color_range", "tv", "-colorspace", "bt709",
                  "-color_primaries", "bt709", "-color_trc", "bt709",
                  "-pix_fmt", "yuv420p", clip])
