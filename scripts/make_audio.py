@@ -336,37 +336,68 @@ def build_with_timing(script: str, out: str, voice: str, rate: str, pitch: str,
     text = prep(raw_text)
     tmp = out + ".raw.mp3"
     staged = out + ".staged.wav"
-    bounds = asyncio.run(synth_with_boundaries(text, voice, rate, pitch, tmp))
+    lines = text.split("\n")
+    estimated = os.environ.get("AF_TTS_FALLBACK") == "1"
+    bounds = []
+    if not estimated:
+        try:
+            bounds = asyncio.run(synth_with_boundaries(text, voice, rate, pitch, tmp))
+        except RuntimeError as exc:
+            # edge-tts is refused from GitHub runner IPs in bursts (measured 2026-12-01
+            # and again 2026-12-08: five attempts, then the whole 15-minute build died
+            # at part three). A daily rail that dies on one voice burst never publishes,
+            # so fall back to the keyless provider and SAY the timings are estimates.
+            print(f"  boundary synthesis failed ({str(exc)[:80]}); "
+                  f"falling back to gTTS with estimated line times", file=sys.stderr)
+            estimated = True
+    if estimated:
+        import tts_gtts
+        if not tts_gtts.available():
+            raise SystemExit("edge-tts refused this host and gTTS is unavailable; "
+                             "no voice can be produced")
+        tts_gtts.synth(text, tmp)
 
     # Map each prepared line to the moment the synthesiser starts speaking it.
     # The boundary events carry the spoken text, so we concatenate them into one
     # string, remember the time of every character, then locate each line in it.
     # This is exact — no chars/sec estimate (those have been wrong by 2x).
-    lines = text.split("\n")
-    spoken = "".join(b["text"] for b in bounds)
-    times = []
-    for b in bounds:
-        times.extend([b["offset_sec"]] * len(b["text"]))
-
     def norm(s: str) -> str:
         return re.sub(r"\s+", "", s)
 
-    starts, cursor = [], 0
-    for ln in lines:
-        key = norm(ln)
-        if not key:
-            starts.append(None)
-            continue
-        idx = spoken.find(key, cursor)
-        if idx < 0:
-            idx = spoken.find(key)
-        if idx < 0 or idx >= len(times):
-            starts.append(None)
-        else:
-            starts.append(times[idx])
-            cursor = idx + len(key)
-    matched = sum(1 for s in starts if s is not None)
-    print(f"  timing: {matched}/{len(lines)} lines matched", file=sys.stderr)
+    if estimated:
+        # Character share of the spoken time. It drifts against the voice on long
+        # lines, which is why it is the fallback and not the default.
+        total = duration(tmp)
+        weights = [len(norm(l)) for l in lines]
+        scale = total / (sum(weights) or 1)
+        starts, acc = [], 0.0
+        for w in weights:
+            starts.append(round(acc, 3))
+            acc += w * scale
+        matched = len([s for s in starts if s is not None])
+        print(f"  timing: {matched}/{len(lines)} lines ESTIMATED from characters",
+              file=sys.stderr)
+    else:
+        spoken = "".join(b["text"] for b in bounds)
+        times = []
+        for b in bounds:
+            times.extend([b["offset_sec"]] * len(b["text"]))
+        starts, cursor = [], 0
+        for ln in lines:
+            key = norm(ln)
+            if not key:
+                starts.append(None)
+                continue
+            idx = spoken.find(key, cursor)
+            if idx < 0:
+                idx = spoken.find(key)
+            if idx < 0 or idx >= len(times):
+                starts.append(None)
+            else:
+                starts.append(times[idx])
+                cursor = idx + len(key)
+        matched = sum(1 for s in starts if s is not None)
+        print(f"  timing: {matched}/{len(lines)} lines matched", file=sys.stderr)
 
     run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-af", CHAIN,
          "-ar", "48000", "-ac", "2", staged])
@@ -376,6 +407,7 @@ def build_with_timing(script: str, out: str, voice: str, rate: str, pitch: str,
     timing = {
         "duration_sec": round(dur, 3),
         "words": bounds,
+        "timing_estimated": estimated,
         "lines": [
             {"text": lines[i], "start": round(starts[i], 3) if starts[i] is not None else None}
             for i in range(len(lines))
@@ -389,6 +421,7 @@ def build_with_timing(script: str, out: str, voice: str, rate: str, pitch: str,
         "script": script, "out": out, "voice": voice, "rate": rate,
         "pitch": pitch, "chars": len(text), "lines": len(lines),
         "words": len(bounds), "duration_sec": round(dur, 2),
+        "timing_estimated": estimated,
         "lufs": lufs, "true_peak_dbfs": peak, "timing": timing_out,
     }
     for f in (tmp, staged):
