@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch2_shorts/201/short_201.mp4",
+ "md5": "dd089400ac86e75acb5512e77b04b17a",
+ "duration": 39.8,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.8,
+ "motion": {
+  "frames": 40,
+  "mean_diff": 29.19,
+  "median_diff": 27.26,
+  "max_diff": 97.8,
+  "cuts": 21,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.2327302059800664,
+  "blur": 5.984336202657807,
+  "cambi": null,
+  "sharpness": 936.0578598697522,
+  "contrast": 250.0,
+  "lufs": -14.3,
+  "lra": 2.1,
+  "true_peak": -3.0,
+  "silence_ratio": 0.2736615075376885,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยและตรงกับเนื้อหาการผ่อนคลายความกังวล\", \"ข้อความภาษาไทยอ่านง่าย ชัดเจน ไม่ล้นเฟรม\", \"เสียงพูดชัดเจนและเข้ากับบรรยากาศของคลิป\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยและตรงกับเนื้อหาการผ่อนคลายความกังวล",
+   "ข้อความภาษาไทยอ่านง่าย ชัดเจน ไม่ล้นเฟรม",
+   "เสียงพูดชัดเจนและเข้ากับบรรยากาศของคลิป"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-08T03:59:57+00:00"
+}

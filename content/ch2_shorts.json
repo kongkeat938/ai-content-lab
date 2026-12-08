@@ -1552,6 +1552,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "201": {
+      "video_id": "k0e_4ejb6NU",
+      "url": "https://youtu.be/k0e_4ejb6NU",
+      "title": "คืนนี้ลองคว่ำหน้าจอนาฬิกาแล้วเลิกกังวลเวลา #Shorts",
+      "posted_at": "2026-12-08T04:00:03+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/201/thumb_201.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
