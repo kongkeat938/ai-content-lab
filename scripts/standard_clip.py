@@ -200,8 +200,8 @@ def text_filter(title: str, subtitle: str) -> str:
 
 def mux_audio(video: str, audio: str, out: str) -> None:
     ff(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", video, "-i", audio,
-        "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-        "-ar", "48000", "-shortest", "-movflags", "+faststart", out])
+        "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k",
+        "-ar", "48000", "-ac", "2", "-shortest", "-movflags", "+faststart", out])
 
 
 def finish(picture: str, norm: str, title: str, subtitle: str, out: str, tmp: str) -> None:

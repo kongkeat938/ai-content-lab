@@ -134,6 +134,18 @@ def main() -> int:
     elif kbps < MIN_VIDEO_KBPS:
         fails.append(f"bitrate {kbps:.0f} kbps < {MIN_VIDEO_KBPS:.0f}: the picture is "
                      f"an upscaled card, not 4K")
+    # K, 2026-12-08: 4K in the sound too. A 192k/44.1k mono track reads as a
+    # phone recording next to a 4K picture, so the mix is measured, not assumed.
+    a = streams["audio"]
+    sr, ch = int(a.get("sample_rate") or 0), int(a.get("channels") or 0)
+    akbps = int(a.get("bit_rate") or 0) / 1000.0
+    print(f"audio {sr} Hz {ch}ch {akbps:.0f} kbps")
+    if sr and sr != 48000:
+        fails.append(f"audio {sr} Hz, not 48000")
+    if ch and ch != 2:
+        fails.append(f"audio {ch} channel(s), not stereo")
+    if akbps and akbps < 192:
+        fails.append(f"audio {akbps:.0f} kbps < 192")
     if streams["video"].get("pix_fmt") != "yuv420p":
         fails.append(f"pix_fmt is {streams['video'].get('pix_fmt')}, expected yuv420p")
     if streams["video"].get("color_space") not in ("bt709", None, "unknown"):

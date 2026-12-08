@@ -38,7 +38,7 @@ def build(path: str, *, w: int, h: int, pix_fmt: str, color_range: str) -> None:
                     "-maxrate", "4000k", "-pix_fmt", pix_fmt,
                     "-color_range", color_range, "-colorspace", "bt709",
                     "-color_primaries", "bt709", "-color_trc", "bt709",
-                    "-c:a", "aac", "-shortest", path], check=True)
+                    "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-ac", "2", "-shortest", path], check=True)
 
 
 def verify(path: str) -> str:

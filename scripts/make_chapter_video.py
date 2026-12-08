@@ -352,7 +352,7 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
             af = f"volume={gain_db:.2f}dB,{chain}" if gain_db else chain
             run(["ffmpeg", "-y", "-loglevel", "error", "-i", pic, "-i", audio,
                  "-map", "0:v", "-map", "1:a", "-t", f"{adur:.3f}", "-shortest",
-                 "-af", af, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                 "-af", af, "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-ac", "2",
                  "-movflags", "+faststart", dst])
 
         ceiling = TP_CEILING - TP_MARGIN

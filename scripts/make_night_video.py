@@ -118,7 +118,7 @@ def build(audio: str, image: str, out: str, title: str, loop_seconds: float,
                  "-i", loop, "-i", audio,
                  "-map", "0:v", "-map", "1:a", "-t", f"{adur:.3f}", "-shortest",
                  "-af", af,
-                 "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                 "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-ac", "2",
                  "-movflags", "+faststart", dst])
 
         # The mp3 was mastered to TP<=-3.0, but the AAC pass that the video
