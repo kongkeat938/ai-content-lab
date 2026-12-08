@@ -667,7 +667,7 @@ def main() -> int:
 
     out = os.path.join(d, f"motion_{sid}.mp4")
     MS.run(["ffmpeg", "-y", "-i", silent, "-i", norm, "-map", "0:v", "-map", "1:a",
-            "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", out])
+            "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-ac", "2", "-shortest", out])
     print(f"  {sid}: {MS.duration(out):.1f}s, {n} frames -> {out}")
     return 0
 

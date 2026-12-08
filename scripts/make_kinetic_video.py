@@ -371,7 +371,7 @@ def build(audio: str, timing_path: str | None, out: str, title: str = "",
             "-color_range", "tv", "-colorspace", "bt709",
             "-color_primaries", "bt709", "-color_trc", "bt709",
             "-r", str(FPS),
-            "-c:a", "aac", "-b:a", "192k", "-shortest",
+            "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-ac", "2", "-shortest",
             "-movflags", "+faststart", out]
     run(cmd)
 
