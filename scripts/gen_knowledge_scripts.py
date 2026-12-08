@@ -21,6 +21,13 @@ picks the set up unchanged.
         --out content/ch4_know_01 --count 12
     python3 scripts/gen_knowledge_scripts.py --theme "..." --dry-run
 
+    # A fresh set every day: the questions are asked of the model and recorded in
+    # a ledger, so tomorrow's run cannot repeat today's (K, 2026-12-08: at least one
+    # video a day, and never the same twelve questions twice).
+    python3 scripts/gen_knowledge_scripts.py --theme "วิทยาศาสตร์ในครัว" \
+        --category "อาหารและการทำครัว" --auto-arc --count 6 \
+        --out content/ch4_daily_20261209
+
 Needs GEMINI_API_KEY. Free tier; the lite models answer on this key.
 """
 from __future__ import annotations
@@ -92,6 +99,63 @@ def prompt_for(theme: str, name: str, question: str, angle: str) -> str:
 - ตอบเป็นเรื่องเล่าเท่านั้น ไม่ต้องมีคำอธิบาย"""
 
 
+ARC_PROMPT = """คุณเป็นคนวางแผนสารคดีความรู้สั้นภาษาไทยให้ช่อง "PCSEV"
+ต้องการคำถามวิทยาศาสตร์รอบตัว {n} ข้อ ในหมวด "{category}" ที่คนไทยทั่วไปสงสัยจริง
+คำถามแต่ละข้อต้องตอบได้ด้วยหลักวิทยาศาสตร์ และอธิบายได้ด้วยการทดลองง่าย ๆ ที่บ้าน
+
+ห้ามซ้ำกับคำถามที่เคยใช้แล้วต่อไปนี้:
+{used}
+
+ตอบเป็น JSON เท่านั้น รูปแบบ: [{{"name": "english_slug", "question": "...", "angle": "..."}}]
+- name: ภาษาอังกฤษ ตัวพิมพ์เล็ก ใช้ขีดล่าง ไม่เกินสองคำ
+- question: คำถามภาษาไทย ขึ้นต้นด้วย "ทำไม" หรือ "เกิดอะไรขึ้นถ้า"
+- angle: แนวทางการเล่าเป็นภาษาไทยสั้น ๆ หนึ่งประโยค
+ห้ามมีข้อความอื่นนอกจาก JSON"""
+
+
+def ask_arc(key: str, category: str, n: int, used: list[str]) -> list[tuple]:
+    """Fresh (name, question, angle) beats from the model, minus what was used."""
+    prompt = ARC_PROMPT.format(n=n, category=category,
+                               used="\n".join("- " + u for u in used[-200:]) or "- (ยังไม่มี)")
+    raw = ask(key, prompt)
+    start, end = raw.find("["), raw.rfind("]")
+    if start < 0 or end < start:
+        raise SystemExit(f"the model did not answer with a JSON array: {raw[:200]!r}")
+    try:
+        items = json.loads(raw[start:end + 1])
+    except json.JSONDecodeError as exc:
+        raise SystemExit(f"the model's arc is not JSON ({exc}): {raw[start:start + 200]!r}")
+    seen = {u.strip() for u in used}
+    beats, names = [], set()
+    for it in items:
+        q = str(it.get("question") or "").strip()
+        name = re.sub(r"[^a-z0-9_]", "", str(it.get("name") or "").lower().replace("-", "_"))
+        angle = str(it.get("angle") or "").strip()
+        if not q or not name or name in names or q in seen:
+            continue
+        names.add(name)
+        beats.append((name[:20], q, angle))
+    if len(beats) < n:
+        raise SystemExit(f"the model offered {len(beats)} usable questions, {n} needed")
+    return beats[:n]
+
+
+def load_used(path: str) -> list[str]:
+    if not os.path.exists(path):
+        return []
+    try:
+        data = json.load(open(path, encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    return [str(x) for x in data] if isinstance(data, list) else []
+
+
+def save_used(path: str, used: list[str], beats: list[tuple]) -> None:
+    out = used + [b[1] for b in beats]
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    json.dump(out, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
 def ask(key: str, prompt: str) -> str:
     body = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode()
     last = "no model answered"
@@ -135,13 +199,21 @@ def main() -> int:
     ap.add_argument("--count", type=int, default=len(ARC),
                     help=f"how many pieces (default {len(ARC)})")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--auto-arc", action="store_true",
+                    help="ask the model for fresh questions instead of the built-in ARC")
+    ap.add_argument("--category", default="วิทยาศาสตร์ในชีวิตประจำวัน",
+                    help="the subject area --auto-arc draws its questions from")
+    ap.add_argument("--used-ledger", default=os.path.join(ROOT, "content",
+                                                          "ch4_used_topics.json"),
+                    help="questions already produced, so a day cannot repeat an earlier one")
     a = ap.parse_args()
 
     key = (os.environ.get("GEMINI_API_KEY") or "").strip()
     if not key:
         raise SystemExit("Set GEMINI_API_KEY.")
 
-    beats = ARC[:a.count]
+    used = load_used(a.used_ledger) if a.auto_arc else []
+    beats = (ask_arc(key, a.category, a.count, used) if a.auto_arc else ARC[:a.count])
     pieces, skipped = [], []
     for i, (name, question, angle) in enumerate(beats, 1):
         # A piece that fails a gate is retried, not dropped on the first try: the
@@ -184,6 +256,9 @@ def main() -> int:
     for name, text in pieces:
         with open(os.path.join(a.out, name + ".txt"), "w", encoding="utf-8") as fh:
             fh.write(text.rstrip() + "\n")
+    if a.auto_arc:
+        save_used(a.used_ledger, used, beats)
+        print(f"recorded {len(beats)} questions in {a.used_ledger}")
     print(f"wrote {len(pieces)} pieces to {a.out}")
     return 0
 

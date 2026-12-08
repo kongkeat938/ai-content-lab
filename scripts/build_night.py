@@ -42,7 +42,7 @@ def label_for_piece(stem: str) -> str:
 
 def build_chapter_plan(work: str, info_path: str, images_dir: str,
                        style: str = "knowledge", prompt: str = "",
-                       max_cards: int = 24) -> str:
+                       max_cards: int = 24, beat_sec: float = 40.0) -> str:
     """Write a chapters.json mapping each narration beat to its own illustration.
 
     The panel's verdict (2026-11-16) was that a moving gradient with captions
@@ -60,12 +60,26 @@ def build_chapter_plan(work: str, info_path: str, images_dir: str,
     if not segs:
         raise SystemExit(f"{info_path} has no pieces; cannot plan chapters")
     os.makedirs(images_dir, exist_ok=True)
+    # A piece runs two to three minutes, and one picture held that long is the
+    # "boring slideshow" the review gate refused on 2026-12-08. Splitting each
+    # piece into beats of at most `beat_sec` gives the picture a reason to change
+    # while the narration moves, which is what the panel asked for.
+    beats = []
+    for name, dur in segs:
+        k = max(1, min(6, int(-(-dur // beat_sec))))
+        for b in range(k):
+            beats.append((name, b, dur / k))
+    if len(beats) > max_cards:
+        # Keep the order and thin evenly rather than dropping the tail.
+        step = len(beats) / max_cards
+        beats = [beats[int(i * step)] for i in range(max_cards)]
     plan, t = [], 0.0
-    for i, (name, dur) in enumerate(segs):
+    for i, (name, b, dur) in enumerate(beats):
         stem = os.path.splitext(os.path.basename(name))[0]
-        dst = os.path.join(images_dir, stem + ".jpg")
+        part = stem if b == 0 else f"{stem}_b{b + 1}"
+        dst = os.path.join(images_dir, part + ".jpg")
         if not os.path.exists(dst):
-            seed = int(hashlib.sha256(stem.encode()).hexdigest()[:8], 16)
+            seed = int(hashlib.sha256(part.encode()).hexdigest()[:8], 16)
             subj = (prompt + ", " if prompt else "") + label_for_piece(stem)
             # The free generator caps near 1024px, so a 1280 card is a 3.75x upscale at
             # 4K and the quality gate refuses it as an upscale. The knowledge channel

@@ -16,8 +16,8 @@ on:
   workflow_dispatch:
     inputs:
       minutes:
-        description: "Target length in minutes (4K medium does ~6 min of runner per content minute, so ~50 is the ceiling)"
-        default: "30"
+        description: "Target length in minutes (4K kinetic does ~10 min of runner per content minute, so ~30 is the ceiling)"
+        default: "14"
       content:
         description: "Directory of numbered .txt pieces (blank = the knowledge set already in the repo)"
         default: ""
@@ -34,9 +34,11 @@ on:
         description: "auto | fish (K's cloned voice) | gtts | edge — fish fails loud if unwired"
         default: "auto"
   schedule:
-    # Monday 09:17 Thai (02:17 UTC), one long-form a week. One file at a time on purpose:
-    # the 2026-11-10 stall came from volume, not from too few uploads.
-    - cron: "17 2 * * 1"
+    # Every day 09:17 Thai (02:17 UTC). K, 2026-12-08: at least one video a day, and
+    # never the same twelve questions twice -- so the schedule writes a fresh set from
+    # the model first (with a used-question ledger), then builds it. One file at a time
+    # on purpose: the 2026-11-10 stall came from volume, not from too few uploads.
+    - cron: "17 2 * * *"
 
 permissions:
   contents: write
@@ -50,8 +52,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:
-      CONTENT: ${{ inputs.content || 'content/ch4_solve_04' }}
-      MINUTES: ${{ inputs.minutes || '30' }}
+      CONTENT: ${{ inputs.content || 'content/ch4_solve_04a' }}
+      MINUTES: ${{ inputs.minutes || '14' }}
       TITLE: ${{ inputs.title || 'แก้ปัญหาอย่างมีหลักฐาน 12 เรื่อง' }}
       KEY: ${{ inputs.key || format('pcsev_{0}', github.run_id) }}
       NARRATOR: ${{ inputs.narrator || 'auto' }}
@@ -86,13 +88,47 @@ jobs:
           # a 6-minute 4K build spent 65+ min on a runner), so the honest rate is ~6.
           # A gate that under-estimates is how a job gets killed at the 330-min wall
           # after five hours of work instead of being refused in ten seconds.
-          RATE=6.0
+          # Kinetic 4K measured 2026-12-08 on the pod: 30 s of output in 129-148 s
+          # (~4.9x realtime); the runner's 4 vCPU is slower, so 9 is the honest rate.
+          RATE=9.0
           NEED=$(python3 -c "print(int($MINUTES*$RATE))")
           if [ "$MINUTES" -gt 120 ] || [ "$NEED" -gt 315 ]; then
-            echo "::error::${MINUTES} min needs ~${NEED} min of runner at the measured 6.0 min/content-min (4K medium); the job wall is 330."
+            echo "::error::${MINUTES} min needs ~${NEED} min of runner at the measured 9.0 min/content-min (4K kinetic); the job wall is 330."
             exit 1
           fi
           echo "ok: ${MINUTES} min of content (~${NEED} min of runner)"
+
+      # A daily rail that reuses yesterday's set is refused by the repeat guard, so the
+      # schedule writes its own set first: fresh questions from the model, in a category
+      # that rotates with the day, with every question kept in a ledger so it cannot
+      # come back. A manual run keeps using the set named in `content`.
+      - name: Write today's set (schedule only)
+        if: ${{ github.event_name == 'schedule' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -euo pipefail
+          DAY=$(date -u +%Y%m%d)
+          DOY=$(date -u +%j)
+          DIR="content/ch4_daily_$DAY"
+          CATS=("วิทยาศาสตร์ในร่างกาย" "วิทยาศาสตร์ในครัว" "วิทยาศาสตร์ในบ้าน" \
+                "ท้องฟ้าและอวกาศ" "ดินฟ้าอากาศ" "น้ำและของเหลว" "เสียงและการได้ยิน" \
+                "แสงและสี" "ไฟฟ้าและแม่เหล็ก" "พืชและต้นไม้" "สัตว์รอบตัวเรา" \
+                "วัสดุและของใช้")
+          IDX=$(( 10#$DOY % ${#CATS[@]} ))
+          CAT="${CATS[$IDX]}"
+          if [ ! -d "$DIR" ]; then
+            echo "writing a fresh set: $CAT -> $DIR"
+            python3 scripts/gen_knowledge_scripts.py \
+              --theme "$CAT" --category "$CAT" --auto-arc --count 6 --out "$DIR"
+            git add "$DIR" content/ch4_used_topics.json
+            git -c user.name=openhands -c user.email=openhands@all-hands.dev \
+              commit -m "pcsev: today's set $DIR ($CAT)" || true
+            bash scripts/git_push_retry.sh
+          else
+            echo "$DIR already exists; reusing it"
+          fi
+          printf 'CONTENT=%s\n' "$DIR" >> "$GITHUB_ENV"
 
       - name: Refuse to repeat a content set
         if: ${{ inputs.key == '' }}
@@ -132,6 +168,7 @@ jobs:
             --out work/pcsev \
             --minutes "$MINUTES" \
             --image-style knowledge \
+            --engine kinetic \
             --chapters \
             --title "$TITLE" \
             --subtitle "แก้ปัญหาด้วยหลักการที่พิสูจน์ได้ ทดลองเองได้ที่บ้าน" \

@@ -56,6 +56,13 @@ ILLUSTRATION_W, ILLUSTRATION_H = 3840, 2160   # 4K source (K, 2026-11-23)
 # The drift offsets below were tuned on a 1920-wide frame; the canvas is 4K
 # now, so they are scaled to keep the same relative movement (2026-11-24).
 DRIFT_SCALE = W / 1920
+# Lower third, so the illustration keeps the upper two thirds to itself.
+CAP_Y = int(H * 0.70)
+# Grain is the base layer's per-frame motion, and at 4K it is also the whole bitrate:
+# measured 2026-12-08, alls=14 (the 1080p value doubled) produced 132 Mbps and 496 MB for
+# 30 s. The knob exists so the rail can trade a little grain for a file that can be
+# uploaded; the captions and the drifting illustrations carry the visible motion.
+GRAIN = float(os.environ.get("AF_KINETIC_GRAIN", "7"))
 
 # The base pans: the gradient is generated this much larger than the frame and a
 # slowly moving window is cropped out of it. Measured 2026-11-24: the palette drift
@@ -128,7 +135,7 @@ def background_chain(seed: int = 0) -> str:
         f"crop={W}:{H}:"
         f"x='(iw-ow)/2+{PAN_AMP:g}*sin(2*PI*t/31)':"
         f"y='(ih-oh)/2+{PAN_AMP * 0.8:g}*cos(2*PI*t/37)',"
-        f"noise=alls={7 * DRIFT_SCALE:g}:allf=t+u,"
+        f"noise=alls={GRAIN * DRIFT_SCALE:g}:allf=t+u,"
         "hue=h=t*1.5:s=1.05,"
         "vignette=PI/4.5"
     )
@@ -215,8 +222,11 @@ def build_ass(lines: list[dict], total: float, title: str, brand: str) -> str:
         "ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, "
         "MarginL, MarginR, MarginV, Encoding\n"
         # &H00FFFFFF white, &H00000000 black outline; Alignment 2 = bottom-centre.
-        f"Style: Cap,{FONT},74,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,"
-        "1,0,0,0,100,100,0,0,1,4,2,2,140,140,150,1\n"
+        # 4K readability (measured 2026-12-08 on a 3840x2160 frame: 74 px is 3.4% of
+        # the height, which is a phone-sized caption on a TV-sized picture). 118 px
+        # is ~5.5% of the height, the size a broadcast lower-third uses.
+        f"Style: Cap,{FONT},118,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,"
+        "1,0,0,0,100,100,0,0,1,7,4,2,140,140,200,1\n"
         f"Style: Title,{FONT},96,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,"
         "1,0,0,0,100,100,0,0,1,5,3,5,120,120,120,1\n"
         f"Style: Brand,{FONT},40,&H60FFFFFF,&H60FFFFFF,&H00000000,&H00000000,"
@@ -259,7 +269,7 @@ def build_ass(lines: list[dict], total: float, title: str, brand: str) -> str:
         text_ass = (
             "{\\an5\\pos(%d,%d)\\fad(250,350)\\move(%d,%d,%d,%d,0,400)"
             "\\t(0,450,\\fscx100\\fscy100)}%s"
-            % (W // 2, 760, W // 2, 820, W // 2, 760, ass_escape(text))
+            % (W // 2, CAP_Y, W // 2, CAP_Y + 60, W // 2, CAP_Y, ass_escape(text))
         )
         out.append(f"Dialogue: 0,{_ts(start)},{_ts(end)},Cap,,0,0,0,,{text_ass}\n")
     return "".join(out)
