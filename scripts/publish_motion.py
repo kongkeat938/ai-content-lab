@@ -41,6 +41,7 @@ import pace                      # noqa: E402 - local module
 import publish_shorts as PS      # noqa: E402 - one source for every gate
 import short_standard            # noqa: E402
 import upload_gate               # noqa: E402 - watch and listen before upload
+import thumb_gate  # noqa: E402
 
 # A story's `genre` is the layer profile AND the channel it was written for.
 GENRE_CHANNEL = {"dharma": "dharma", "genx": "genx", "knowledge": "kongkeat"}
@@ -260,10 +261,17 @@ def main() -> int:
     vid = response["id"]
     posted_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     thumb_set = False
+    ok, why = thumb_gate.check(thumb, spec.get("channel_id", ""), thumb_gate.load())
+    if not ok:
+        print(f"  REFUSED cover: {why}", file=sys.stderr)
+        return 1
     try:
         yt.thumbnails().set(videoId=vid,
                             media_body=MediaFileUpload(thumb)).execute()
         thumb_set = True
+        thumb_gate.save(thumb_gate.load() + [{
+            "hash": thumb_gate.dhash(thumb), "channel": spec.get("channel_id", ""),
+            "video": vid, "image": os.path.basename(thumb)}])
         print("  thumbnail set")
     except HttpError as exc:
         print(f"  thumbnail deferred ({exc.status_code})", file=sys.stderr)
