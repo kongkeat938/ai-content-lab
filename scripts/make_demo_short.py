@@ -1,14 +1,17 @@
-"""A 45-second vertical short, built with the structure learned in docs/EFFECTS.md.
+"""Build a vertical short from real photographs, text as an overlay.
 
-hook (0-3 s) -> three escalating beats -> payoff that loops back. 4K vertical,
-calm palette, slow push on every card, voice plus a ducked bed.
+The first demo drew gradient cards, which looked like a slide, not a video.
+This version starts from photographs (fetched by scripts/fetch_images.py), adds
+a slow push, a warm grade and a lower-third caption over a scrim, and mixes a
+voice with a calm bed from assets/music.
 
-    python3 scripts/make_demo_short.py --out out/demo_short_4k.mp4
+    python3 scripts/make_demo_short.py --images /tmp/ref4k --size 1080x1920
 """
 from __future__ import annotations
 
 import argparse
 import asyncio
+import glob
 import os
 import shutil
 import subprocess
@@ -28,9 +31,10 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT_BOLD = os.path.join(ROOT, "assets", "fonts", "Kanit-Bold.ttf")
 FONT_REG = os.path.join(ROOT, "assets", "fonts", "Prompt-Regular.ttf")
-W, H, FPS = 2160, 3840, 30
+FF = shutil.which("ffmpeg") or (os.path.join(_STATIC, "bin", "linux", "ffmpeg") if _STATIC else "ffmpeg")
+FP = shutil.which("ffprobe") or (os.path.join(_STATIC, "bin", "linux", "ffprobe") if _STATIC else "ffprobe")
 
-CARDS = [
+LINES = [
     ("คุณไม่ได้อ่อนแอ", "แค่เหนื่อยมานาน"),
     ("คืนนี้ไม่ต้องแก้ปัญหาอะไร", "ไม่ต้องตัดสินตัวเอง"),
     ("วางมือลง แล้วหายใจเข้าลึก ๆ", "หนึ่งครั้งก็พอ"),
@@ -46,51 +50,39 @@ VOICE = [
 ]
 
 
-def gradient() -> Image.Image:
-    top, bottom = (9, 14, 30), (32, 46, 78)
-    im = Image.new("RGB", (W, H))
-    d = ImageDraw.Draw(im)
-    for y in range(H):
-        t = y / H
-        d.line([(0, y), (W, y)], fill=tuple(round(a + (b - a) * t) for a, b in zip(top, bottom)))
-    return im
-
-
-def card(title: str, sub: str, idx: int) -> Image.Image:
-    im = gradient()
-    d = ImageDraw.Draw(im, "RGBA")
-    # moon on the right third, mist bands across the lower third
-    mx, my, r = int(W * 0.66), int(H * 0.30), 150
-    for k in range(6, 0, -1):
-        d.ellipse([mx - r * k // 4, my - r * k // 4, mx + r * k // 4, my + r * k // 4],
-                  fill=(236, 228, 200, 6))
-    d.ellipse([mx - r, my - r, mx + r, my + r], fill=(240, 233, 208, 34))
-    for i in range(7):
-        y = int(H * 0.52) + i * 170
-        d.ellipse([-int(W * 0.5) + i * 40, y, int(W * 1.2), y + 260],
-                  fill=(120, 140, 180, 8 + i))
-    f1 = ImageFont.truetype(FONT_BOLD, 128)
-    f2 = ImageFont.truetype(FONT_REG, 76)
-
-    def mid(text: str, font, y: int, fill) -> None:
-        w = d.textlength(text, font=font)
-        d.text(((W - w) / 2, y), text, font=font, fill=fill)
-
-    mid(title, f1, int(H * 0.40), (245, 240, 228, 255))
-    mid(sub, f2, int(H * 0.40) + 190, (198, 208, 226, 230))
-    mid(f"{idx + 1}", f2, int(H * 0.86), (150, 165, 190, 120))
-    return im
-
-
-FF = shutil.which("ffmpeg") or (os.path.join(_STATIC, "bin", "linux", "ffmpeg") if _STATIC else "ffmpeg")
-FP = shutil.which("ffprobe") or (os.path.join(_STATIC, "bin", "linux", "ffprobe") if _STATIC else "ffprobe")
-
-
 def run(cmd: list) -> None:
     cmd = [FF if c == "ffmpeg" else FP if c == "ffprobe" else c for c in cmd]
     p = subprocess.run(cmd, capture_output=True, text=True)
     if p.returncode:
-        sys.exit(f"ffmpeg failed:\n{' '.join(cmd[:8])}...\n{p.stderr[-1500:]}")
+        sys.exit(f"ffmpeg failed:\n{' '.join(cmd[:10])}\n{p.stderr[-1200:]}")
+
+
+def frame(photo: str, title: str, sub: str, w: int, h: int, out: str) -> None:
+    """Cover-crop the photo to the frame, then draw the caption over a scrim."""
+    im = Image.open(photo).convert("RGB")
+    scale = max(w / im.width, h / im.height)
+    im = im.resize((max(w, int(im.width * scale)), max(h, int(im.height * scale))), Image.LANCZOS)
+    left, top = (im.width - w) // 2, (im.height - h) // 2
+    im = im.crop((left, top, left + w, top + h))
+
+    scrim = Image.new("L", (w, h), 0)
+    sd = ImageDraw.Draw(scrim)
+    start = int(h * 0.52)
+    for y in range(start, h):
+        sd.line([(0, y), (w, y)], fill=int(215 * (y - start) / (h - start)))
+    im = Image.composite(Image.new("RGB", (w, h), (4, 6, 12)), im, scrim)
+
+    d = ImageDraw.Draw(im, "RGBA")
+    f1 = ImageFont.truetype(FONT_BOLD, max(34, w // 20))
+    f2 = ImageFont.truetype(FONT_REG, max(24, w // 32))
+    y = int(h * 0.70)
+
+    def mid(text: str, font, yy: int, fill) -> None:
+        d.text(((w - d.textlength(text, font=font)) / 2, yy), text, font=font, fill=fill)
+
+    mid(title, f1, y, (247, 242, 232, 255))
+    mid(sub, f2, y + int(w // 16), (206, 214, 230, 235))
+    im.save(out)
 
 
 def narrate(texts: list, out: str) -> None:
@@ -99,8 +91,8 @@ def narrate(texts: list, out: str) -> None:
     async def one(text: str, path: str) -> None:
         await edge_tts.Communicate(text, "th-TH-NiwatNeural", rate="-10%").save(path)
 
-    parts = []
     tmp = tempfile.mkdtemp()
+    parts = []
     for i, t in enumerate(texts):
         p = os.path.join(tmp, f"v{i}.mp3")
         asyncio.run(one(t, p))
@@ -110,30 +102,38 @@ def narrate(texts: list, out: str) -> None:
         for p in parts:
             f.write(f"file '{p}'\n")
     run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", listing,
-         "-af", "apad=pad_dur=1.2", "-ar", "48000", "-ac", "2", out])
+         "-ar", "48000", "-ac", "2", out])
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default="out/demo_short_4k.mp4")
-    ap.add_argument("--seconds-per-card", type=float, default=9.0)
+    ap.add_argument("--images", required=True, help="directory of photographs")
+    ap.add_argument("--out", default="out/demo_short.mp4")
+    ap.add_argument("--size", default="2160x3840")
+    ap.add_argument("--seconds", type=float, default=8.0)
+    ap.add_argument("--bed", default="assets/music/bed-calm-ambient-space-texture.mp3")
     a = ap.parse_args()
+    w, h = (int(x) for x in a.size.split("x"))
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
+    photos = sorted(p for p in glob.glob(os.path.join(a.images, "*.jpg")))
+    if len(photos) < len(LINES):
+        photos = (photos * len(LINES))[: len(LINES)]
     tmp = tempfile.mkdtemp()
+    fps = 30
 
     segs = []
-    for i, (t, s) in enumerate(CARDS):
-        img = os.path.join(tmp, f"card{i}.png")
-        card(t, s, i).save(img)
-        seg = os.path.join(tmp, f"seg{i}.mp4")
-        frames = int(FPS * a.seconds_per_card)
-        run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", img,
-             "-vf", (f"zoompan=z='min(zoom+{0.12 / frames:.6f},1.12)'"
-                     f":x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
-                     f":d={frames}:s={W}x{H}:fps={FPS},"
-                     "noise=c0s=5:c0f=t+u:c1s=0:c2s=0,vignette=angle=0.5"),
-             "-t", f"{a.seconds_per_card}", "-c:v", "libx264", "-preset", "veryfast",
-             "-crf", "18", "-pix_fmt", "yuv420p", seg])
+    for i, (title, sub) in enumerate(LINES):
+        still = os.path.join(tmp, f"f{i}.png")
+        frame(photos[i % len(photos)], title, sub, w, h, still)
+        seg = os.path.join(tmp, f"s{i}.mp4")
+        frames = int(fps * a.seconds)
+        run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", still,
+             "-vf", (f"zoompan=z='min(zoom+{0.10 / frames:.6f},1.10)'"
+                     f":x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s={w}x{h}:fps={fps},"
+                     "noise=c0s=4:c0f=t+u:c1s=0:c2s=0,vignette=angle=0.45,"
+                     "eq=saturation=0.95:gamma=1.02,format=yuv420p"),
+             "-t", f"{a.seconds}", "-c:v", "libx264", "-preset", "veryfast",
+             "-crf", "19", seg])
         segs.append(seg)
 
     listing = os.path.join(tmp, "segs.txt")
@@ -141,27 +141,24 @@ def main() -> int:
         for s in segs:
             f.write(f"file '{s}'\n")
     silent = os.path.join(tmp, "silent.mp4")
-    run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", listing,
-         "-c", "copy", silent])
+    run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", listing, "-c", "copy", silent])
+    dur = float(subprocess.run([FP, "-v", "error", "-show_entries", "format=duration",
+                                "-of", "csv=p=0", silent], capture_output=True, text=True).stdout)
 
     voice = os.path.join(tmp, "voice.wav")
     try:
         narrate(VOICE, voice)
-    except Exception as exc:  # the free TTS service rate-limits; the bed still works
-        print(f"voice unavailable ({type(exc).__name__}); rendering with the bed only")
-        run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i",
-             f"anullsrc=r=48000:cl=stereo", "-t", f"{dur:.2f}", "-c:a", "pcm_s16le", voice])
-    dur = float(subprocess.run([FP, "-v", "error", "-show_entries", "format=duration",
-                                "-of", "csv=p=0", silent], capture_output=True, text=True).stdout)
-    mix = (f"[0:a]volume=1.6[vo];"
-           f"anoisesrc=color=brown:amplitude=0.05:duration={dur:.2f},lowpass=f=420,"
-           f"volume=0.35[bed];"
-           f"[vo][bed]amix=inputs=2:duration=longest:dropout_transition=0,apad,"
-           f"loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,"
-           f"aformat=channel_layouts=stereo[out]")
-    run(["ffmpeg", "-y", "-v", "error", "-i", voice, "-filter_complex", mix,
-         "-map", "[out]", "-t", f"{dur:.2f}", "-c:a", "pcm_s16le", "-ar", "48000",
-         "-ac", "2", os.path.join(tmp, "mix.wav")])
+    except Exception as exc:
+        print(f"voice unavailable ({type(exc).__name__}); bed only")
+        run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
+             "-t", f"{dur:.2f}", "-c:a", "pcm_s16le", voice])
+
+    mix = ("[0:a]volume=1.7,apad[vo];[1:a]volume=0.30,afade=t=in:st=0:d=2[bed];"
+           "[vo][bed]amix=inputs=2:duration=longest:dropout_transition=0,"
+           "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,aformat=channel_layouts=stereo[out]")
+    run(["ffmpeg", "-y", "-v", "error", "-i", voice, "-stream_loop", "-1", "-i", a.bed,
+         "-filter_complex", mix, "-map", "[out]", "-t", f"{dur:.2f}",
+         "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", os.path.join(tmp, "mix.wav")])
 
     run(["ffmpeg", "-y", "-v", "error", "-i", silent, "-i", os.path.join(tmp, "mix.wav"),
          "-map", "0:v", "-map", "1:a", "-t", f"{dur:.2f}", "-c:v", "copy",
