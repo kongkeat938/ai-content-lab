@@ -14,7 +14,7 @@ import shutil
 import subprocess
 import sys
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -39,6 +39,19 @@ LAYOUTS = [
 ]
 LAYOUT_LEDGER = os.path.join(ROOT, "content", "cover_layout_ledger.json")
 
+STYLES = [
+    dict(name="cream_gold", font="Kanit-Bold.ttf", head=(252, 248, 238, 255),
+         kick=(238, 196, 92, 255), effect="stroke"),
+    dict(name="ice_teal", font="Kanit-SemiBold.ttf", head=(236, 246, 250, 255),
+         kick=(120, 220, 205, 255), effect="glow"),
+    dict(name="pink_violet", font="Prompt-SemiBold.ttf", head=(255, 240, 246, 255),
+         kick=(214, 160, 255, 255), effect="shadow"),
+    dict(name="white_bar", font="NotoSansThai.ttf", head=(255, 255, 255, 255),
+         kick=(255, 214, 120, 255), effect="box"),
+    dict(name="mint_sun", font="Kanit-Bold.ttf", head=(240, 255, 245, 255),
+         kick=(255, 200, 120, 255), effect="gradient"),
+]
+
 
 def pick_layout(avoid: int = 3) -> tuple:
     """Rotate the type layout so consecutive uploads do not look the same."""
@@ -56,7 +69,8 @@ def pick_layout(avoid: int = 3) -> tuple:
     os.makedirs(os.path.dirname(LAYOUT_LEDGER), exist_ok=True)
     with open(LAYOUT_LEDGER, "w") as f:
         json.dump({"used": used[-40:]}, f, indent=2)
-    return lid, spec
+    style = STYLES[len(used) % len(STYLES)]
+    return lid, dict(spec, style=style)
 
 
 def cover(photo: str, w: int, h: int, out: str, layout: tuple) -> None:
@@ -75,22 +89,26 @@ def cover(photo: str, w: int, h: int, out: str, layout: tuple) -> None:
         rel = abs(y / h - anchor_y)
         scrim_v = max(0.0, 0.55 - rel) / 0.55
         d.line([(0, y), (w, y)], fill=int(205 * scrim_v))
-    im = Image.composite(Image.new("RGB", (w, h), (6, 8, 14)), im, scrim)
+    im = Image.composite(Image.new("RGB", (w, h), (6, 8, 14)), im, scrim).convert("RGBA")
 
     d = ImageDraw.Draw(im, "RGBA")
     stroke = max(3, h // 240)
 
-    def fit(text: str, start: int, limit: float) -> ImageFont.FreeTypeFont:
+    def fit(text: str, start: int, limit: float, fpath: str) -> ImageFont.FreeTypeFont:
         size = start
         while size > 24:
-            f = ImageFont.truetype(F_BOLD, size)
+            f = ImageFont.truetype(fpath, size)
             if d.textlength(text, font=f) + 2 * stroke <= limit:
                 return f
             size -= 4
         return ImageFont.truetype(F_BOLD, 24)
 
-    f_big = fit(HEADLINE, int(h * spec["size"]), w * 0.86)
-    f_kick = ImageFont.truetype(F_BOLD, max(22, int(f_big.size * 0.38)))
+    style = spec["style"]
+    fpath = os.path.join(ROOT, "assets", "fonts", style["font"])
+    if not os.path.exists(fpath):
+        fpath = F_BOLD
+    f_big = fit(HEADLINE, int(h * spec["size"]), w * 0.86, fpath)
+    f_kick = ImageFont.truetype(fpath, max(22, int(f_big.size * 0.38)))
 
     def place(text: str, font, yy: int, fill) -> None:
         tw = d.textlength(text, font=font)
@@ -100,17 +118,48 @@ def cover(photo: str, w: int, h: int, out: str, layout: tuple) -> None:
             x = int(w * spec["ax"]) - tw
         else:
             x = int(w * spec["ax"] - tw / 2)
+        effect = style["effect"]
+
+        if effect == "box":
+            pad = int(font.size * 0.18)
+            d.rounded_rectangle([x - pad, yy - pad, x + tw + pad, yy + font.size * 1.35 + pad],
+                                radius=int(font.size * 0.18), fill=(10, 12, 18, 190))
+            d.text((x, yy), text, font=font, fill=fill)
+            return
+        if effect == "shadow":
+            sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+            ImageDraw.Draw(sh).text((x + int(font.size * 0.05), yy + int(font.size * 0.05)),
+                                    text, font=font, fill=(0, 0, 0, 210))
+            im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(font.size * 0.08)))
+        if effect == "glow":
+            gl = Image.new("RGBA", im.size, (0, 0, 0, 0))
+            ImageDraw.Draw(gl).text((x, yy), text, font=font, fill=fill[:3] + (150,))
+            im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(font.size * 0.16)))
+        if effect == "gradient":
+            mask = Image.new("L", im.size, 0)
+            ImageDraw.Draw(mask).text((x, yy), text, font=font, fill=255,
+                                      stroke_width=stroke, stroke_fill=255)
+            grad = Image.new("RGB", im.size, fill[:3])
+            gd = ImageDraw.Draw(grad)
+            for gy in range(h):
+                k = gy / h
+                gd.line([(0, gy), (w, gy)], fill=tuple(
+                    int(c * (1.25 - 0.5 * k)) for c in fill[:3]))
+            im.paste(grad, (0, 0), mask)
+            d.text((x, yy), text, font=font, fill=None, stroke_width=stroke,
+                   stroke_fill=(0, 0, 0, 120))
+            return
         d.text((x, yy), text, font=font, fill=fill, stroke_width=stroke,
                stroke_fill=(0, 0, 0, 235))
 
     y = int(h * spec["ay"])
     if spec["kicker"] == "above":
-        place(KICKER, f_kick, y, (238, 196, 92, 255))
-        place(HEADLINE, f_big, y + int(f_kick.size * 1.35), (252, 248, 238, 255))
+        place(KICKER, f_kick, y, style["kick"])
+        place(HEADLINE, f_big, y + int(f_kick.size * 1.35), style["head"])
     else:
-        place(HEADLINE, f_big, y, (252, 248, 238, 255))
-        place(KICKER, f_kick, y + int(f_big.size * 1.22), (238, 196, 92, 255))
-    im.save(out)
+        place(HEADLINE, f_big, y, style["head"])
+        place(KICKER, f_kick, y + int(f_big.size * 1.22), style["kick"])
+    im.convert("RGB").save(out)
 
 
 def mock(video: str, out: str) -> None:
@@ -168,6 +217,7 @@ def main() -> int:
         "madeForKids": False,
         "duration_s": round(dur, 2),
         "cover_layout": layout[0],
+        "cover_style": layout[1]["style"]["name"],
         "thumbnail_16x9": "cover_1280x720.png",
         "thumbnail_9x16": "cover_1080x1920.png",
         "gates": {

@@ -2,6 +2,9 @@
   "used": [
     "bottom_left",
     "center_high",
-    "top_left"
+    "top_left",
+    "bottom_right",
+    "bottom_left",
+    "center_high"
   ]
 }
