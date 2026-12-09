@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch2_shorts/237/short_237.mp4",
+ "md5": "f4a5286f91374b25380ce7124651c903",
+ "duration": 37.733333,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.7,
+ "motion": {
+  "frames": 38,
+  "mean_diff": 28.23,
+  "median_diff": 24.88,
+  "max_diff": 96.1,
+  "cuts": 18,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.2184700465116283,
+  "blur": 5.939099883720931,
+  "cambi": null,
+  "sharpness": 515.5038791819046,
+  "contrast": 233.0,
+  "lufs": -14.2,
+  "lra": 2.2,
+  "true_peak": -2.9,
+  "silence_ratio": 0.2747879441235684,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n  \"picture_matches_topic\": true,\n  \"text_readable\": true,\n  \"motion_visible\": true,\n  \"audio_audible\": true,\n  \"audio_kind\": \"speech\",\n  \"mos\": 5,\n  \"score\": 10,\n  \"reasons\": [\n    \"ภาพสอดคล้องกับเนื้อหาเกี่ยวกับการปล่อยวางและพักผ่อน\",\n    \"ข้อความภาษาไทยอ่านง่ายและจัดวางในตำแหน่งที่เหมาะสม\",\n    \"มีการเคลื่อนไหวของภาพต่อเนื่อง ไม่นิ่งค้าง\",\n    \"เสียงพูดชัดเจน ไม่มีเสียงรบกวน\"\n  ],\n  \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสอดคล้องกับเนื้อหาเกี่ยวกับการปล่อยวางและพักผ่อน",
+   "ข้อความภาษาไทยอ่านง่ายและจัดวางในตำแหน่งที่เหมาะสม",
+   "มีการเคลื่อนไหวของภาพต่อเนื่อง ไม่นิ่งค้าง",
+   "เสียงพูดชัดเจน ไม่มีเสียงรบกวน"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-09T12:03:30+00:00"
+}
