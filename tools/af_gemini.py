@@ -34,17 +34,44 @@ def key() -> str:
     return k
 
 
-def _post(path: str, body: dict, timeout: int = 120) -> dict:
+def _post_raw(path: str, body: dict, timeout: int = 120) -> tuple[int, dict]:
     url = f"{BASE}/{path}?key={key()}"
     req = urllib.request.Request(
         url, data=json.dumps(body).encode(),
         headers={"Content-Type": "application/json"}, method="POST")
     try:
-        return json.load(urllib.request.urlopen(req, timeout=timeout))
+        return 200, json.load(urllib.request.urlopen(req, timeout=timeout))
     except urllib.error.HTTPError as e:
-        detail = e.read().decode("utf-8", "replace")[:300]
-        print(f"HTTP {e.code}: {detail}", file=sys.stderr)
+        try:
+            return e.code, json.loads(e.read().decode("utf-8", "replace"))
+        except Exception:
+            return e.code, {}
+
+
+def _post(path: str, body: dict, timeout: int = 120) -> dict:
+    code, d = _post_raw(path, body, timeout)
+    if code != 200:
+        print(f"HTTP {code}: {json.dumps(d, ensure_ascii=False)[:300]}", file=sys.stderr)
         raise SystemExit(4)
+    return d
+
+
+def probe(names: list[str]) -> list[dict]:
+    """Which of these models answer right now, and why not if they don't.
+
+    A model that is listed but answers 429 (quota) or 404 (retired for this key) is not
+    usable by the rail; picking one by name alone is how a build dies mid-way.
+    """
+    out = []
+    for n in names:
+        code, d = _post_raw(f"models/{n}:generateContent",
+                            {"contents": [{"parts": [{"text": "ping"}]}],
+                             "generationConfig": {"maxOutputTokens": 8}})
+        why = ""
+        if code != 200:
+            why = ((d.get("error") or {}).get("message") or "")[:120]
+        out.append({"model": n, "http": code, "ok": code == 200, "why": why})
+    return out
 
 
 def models() -> list[str]:
@@ -147,6 +174,10 @@ def main(argv: list[str]) -> int:
         print(r["answer"])
         for s in r["sources"]:
             print(f"source: {s['title']} {s['uri']}")
+        return 0
+    if cmd == "probe":
+        for r in probe(argv[2:]):
+            print(f"{r['http']} {r['model']} {r['why']}".rstrip())
         return 0
     if cmd == "models":
         for name in models():
