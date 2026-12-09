@@ -1224,6 +1224,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "241": {
+      "video_id": "T120YRJJqmA",
+      "url": "https://youtu.be/T120YRJJqmA",
+      "title": "คุณไม่ต้องฝืนยิ้มในวันที่ใจเหนื่อยล้าเต็มที #Shorts",
+      "posted_at": "2026-12-09T21:05:40+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/241/thumb_241.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
