@@ -52,3 +52,26 @@ claim can be answered.
 
 Each experiment changes one thing and is judged by the same two numbers, so the
 result is attributable rather than a guess.
+
+## 5. Sleep-content structure (learned 2026-12-09)
+
+Sources: meditation-production guides and long-form retention breakdowns.
+
+- **No long intro.** Two minutes maximum before the practice starts; viewers came to fall asleep, not to hear an origin story. This is the same conclusion our own curve reached (60–75% leave inside 60 s).
+- **Breath cue every 60–90 s** during quiet stretches ("just notice"). Without a cue, retention drops sharply around the 4-minute mark.
+- **Chapters every 2–3 minutes.** Chapters are described as the single biggest retention lever for long meditation content, and they cost nothing: `ffmpeg` writes the metadata, YouTube renders the list.
+- **Long silent tail** (5–15 minutes) at the end of sleep content — people fall asleep before the file ends, and the tail is what keeps them "watching".
+- **Slow beats dynamic.** Test for a bed: if you can watch the loop muted for five minutes without feeling restless, it works. If you want to know what happens next, it is too busy for sleep.
+- **Publish time**: sleep content at 20:00–22:00 local, morning practice at 06:00–07:00.
+
+What this changes for us: add chapters to every long-form (we already have chapter cards, the metadata is the missing part), keep the 60–90 s cue cadence, and stop ending the file right after the last line.
+
+## 6. Thumbnail and title (learned 2026-12-09)
+
+- **Text: 3–5 words, ideally 3.** Anything longer is unreadable at phone size; our covers currently draw a full title sentence.
+- **Thumbnail and title must not repeat each other.** The title carries the specifics; the cover carries tension, contrast or emotion. Same sentence twice wastes half the promise.
+- **One promise per video.** Not two, not five.
+- **Bold, high-contrast, readable in half a second**; stroke or shadow so text survives any background.
+- **Title under 60 characters** that matches real search intent; a click that does not deliver now costs more than a modest CTR that holds.
+
+Action for `make_poster.py`: draw a short 3-word hook (a new `hook` field in the spec) instead of the full title, and keep the full title only in the metadata. The cover gate already blocks repeats; this makes each cover readable as well.
