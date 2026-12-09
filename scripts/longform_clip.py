@@ -29,6 +29,7 @@ import clip_standard  # noqa: E402
 MIN_OUT_H = 2160
 import kill_switch  # noqa: E402
 import standard_clip as sc  # noqa: E402  (gen_scenes, narrate, music, mix, finish, ff, duration)
+import opening_hook  # noqa: E402
 
 FADE = 1.0
 
@@ -87,6 +88,13 @@ def main() -> int:
     kill_switch.require_running("longform_clip")
 
     spec = json.load(open(a.spec, encoding="utf-8"))
+    fails = opening_hook.audit(spec)
+    if fails and "content/standard" in os.path.abspath(a.spec):
+        # Hand-written specs are held to the opening rule; generated sets are
+        # reported but not blocked, or the rail would stall on a warning.
+        sys.exit("opening hook: " + "; ".join(fails))
+    for f in fails:
+        print(f"opening warning: {f}", file=sys.stderr)
     prompts = spec["prompts"]
     lines = spec["narration"]
     if len(prompts) < 2 or not lines:
