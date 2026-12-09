@@ -17,6 +17,8 @@ import sys
 import urllib.parse
 import urllib.request
 
+import yt_duration
+
 CHANNELS = (("dharma", "YT_CH2_REFRESH_TOKEN"), ("genx", "YT_CH1_REFRESH_TOKEN"))
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 ANALYTICS = "https://youtubeanalytics.googleapis.com/v2/reports"
@@ -38,15 +40,6 @@ def token(refresh: str) -> str:
 def get(url: str, tok: str) -> dict:
     req = urllib.request.Request(url, headers={"Authorization": f"Bearer {tok}"})
     return json.loads(urllib.request.urlopen(req, timeout=60).read())
-
-
-def seconds(iso: str) -> int:
-    import re
-    m = re.match(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", iso or "")
-    if not m:
-        return 0
-    h, mi, s = (int(x or 0) for x in m.groups())
-    return h * 3600 + mi * 60 + s
 
 
 def curve(tok: str, vid: str, start: str, end: str) -> list:
@@ -74,7 +67,7 @@ def analyse(channel: str, tok: str, start: str, end: str) -> list:
     for i in range(0, len(ids), 50):
         v = get(f"{DATA}?part=contentDetails,snippet&id={','.join(ids[i:i + 50])}", tok)
         for it in v["items"]:
-            meta[it["id"]] = (seconds(it["contentDetails"]["duration"]),
+            meta[it["id"]] = (yt_duration.seconds(it["contentDetails"]["duration"]),
                               it["snippet"]["title"][:60])
     out = []
     for vid, views, mins, avd, avp in rows:

@@ -58,6 +58,7 @@ prospect rail were all deleted with their guards (git history keeps them:
 | `counter-ledger.yml` | 04:43 | invariant counter | **the proof meter** |
 | `progress.yml` | 07:12 | distance to YPP | scoreboard |
 | `watch-hours.yml` | Mon 06:17 | long-form hours split | scoreboard |
+| `analyze_retention.py` (new 2026-12-09) | by hand: `python3 scripts/analyze_retention.py` | one row per long-form clip from YouTube Analytics -- keep at 60 s / 2 min / 50% / end, verdict against `TARGET_2MIN`; writes `docs/RETENTION.md`, duration via `yt_duration.seconds` | which clip opened badly, not the channel average |
 | `selftest.yml` | daily | drives the real paths headless | the machine can fail |
 | `tests.yml` | code push + daily 18:20 | the suite (narrowed from every push) | the net |
 | `content/STOP` | honoured by every builder **and the two publishers** (`test_kill_switch.py`) | kill switch | stop means stop |
