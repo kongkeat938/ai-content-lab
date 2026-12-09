@@ -30,7 +30,37 @@ HEADLINE = "ไม่ต้องแก้ปัญหาอะไร"
 CHANNEL = "Kongkeat · ธรรมะก่อนนอน"
 
 
-def cover(photo: str, w: int, h: int, out: str) -> None:
+LAYOUTS = [
+    ("bottom_left", dict(ax=0.06, ay=0.54, align="left", size=0.20, kicker="above")),
+    ("center_high", dict(ax=0.50, ay=0.34, align="center", size=0.17, kicker="above")),
+    ("top_left", dict(ax=0.06, ay=0.09, align="left", size=0.15, kicker="below")),
+    ("bottom_right", dict(ax=0.94, ay=0.58, align="right", size=0.18, kicker="above")),
+    ("center_low", dict(ax=0.50, ay=0.62, align="center", size=0.15, kicker="below")),
+]
+LAYOUT_LEDGER = os.path.join(ROOT, "content", "cover_layout_ledger.json")
+
+
+def pick_layout(avoid: int = 3) -> tuple:
+    """Rotate the type layout so consecutive uploads do not look the same."""
+    used = []
+    if os.path.exists(LAYOUT_LEDGER):
+        with open(LAYOUT_LEDGER) as f:
+            used = json.load(f).get("used", [])
+    recent = used[-avoid:]
+    for lid, spec in LAYOUTS:
+        if lid not in recent:
+            break
+    else:
+        lid, spec = LAYOUTS[len(used) % len(LAYOUTS)]
+    used.append(lid)
+    os.makedirs(os.path.dirname(LAYOUT_LEDGER), exist_ok=True)
+    with open(LAYOUT_LEDGER, "w") as f:
+        json.dump({"used": used[-40:]}, f, indent=2)
+    return lid, spec
+
+
+def cover(photo: str, w: int, h: int, out: str, layout: tuple) -> None:
+    lid, spec = layout
     im = Image.open(photo).convert("RGB")
     s = max(w / im.width, h / im.height)
     im = im.resize((int(im.width * s) + 1, int(im.height * s) + 1), Image.LANCZOS)
@@ -40,31 +70,46 @@ def cover(photo: str, w: int, h: int, out: str) -> None:
 
     scrim = Image.new("L", (w, h), 0)
     d = ImageDraw.Draw(scrim)
+    anchor_y = spec["ay"]
     for y in range(h):
-        d.line([(0, y), (w, y)], fill=int(200 * max(0.0, (y / h - 0.35)) / 0.65))
+        rel = abs(y / h - anchor_y)
+        scrim_v = max(0.0, 0.55 - rel) / 0.55
+        d.line([(0, y), (w, y)], fill=int(205 * scrim_v))
     im = Image.composite(Image.new("RGB", (w, h), (6, 8, 14)), im, scrim)
 
     d = ImageDraw.Draw(im, "RGBA")
+    stroke = max(3, h // 240)
 
     def fit(text: str, start: int, limit: float) -> ImageFont.FreeTypeFont:
         size = start
         while size > 24:
             f = ImageFont.truetype(F_BOLD, size)
-            stroke = max(3, h // 240)
             if d.textlength(text, font=f) + 2 * stroke <= limit:
                 return f
             size -= 4
         return ImageFont.truetype(F_BOLD, 24)
 
-    f_kick = ImageFont.truetype(F_BOLD, int(h * 0.075))
-    f_big = fit(HEADLINE, int(h * 0.20), w * 0.84)
+    f_big = fit(HEADLINE, int(h * spec["size"]), w * 0.86)
+    f_kick = ImageFont.truetype(F_BOLD, max(22, int(f_big.size * 0.38)))
 
-    x = int(w * 0.06)
-    y = int(h * 0.52)
-    d.text((x, y), KICKER, font=f_kick, fill=(238, 196, 92, 255),
-           stroke_width=max(2, h // 400), stroke_fill=(0, 0, 0, 220))
-    d.text((x, y + int(h * 0.09)), HEADLINE, font=f_big, fill=(252, 248, 238, 255),
-           stroke_width=max(3, h // 240), stroke_fill=(0, 0, 0, 235))
+    def place(text: str, font, yy: int, fill) -> None:
+        tw = d.textlength(text, font=font)
+        if spec["align"] == "left":
+            x = int(w * spec["ax"])
+        elif spec["align"] == "right":
+            x = int(w * spec["ax"]) - tw
+        else:
+            x = int(w * spec["ax"] - tw / 2)
+        d.text((x, yy), text, font=font, fill=fill, stroke_width=stroke,
+               stroke_fill=(0, 0, 0, 235))
+
+    y = int(h * spec["ay"])
+    if spec["kicker"] == "above":
+        place(KICKER, f_kick, y, (238, 196, 92, 255))
+        place(HEADLINE, f_big, y + int(f_kick.size * 1.35), (252, 248, 238, 255))
+    else:
+        place(HEADLINE, f_big, y, (252, 248, 238, 255))
+        place(KICKER, f_kick, y + int(f_big.size * 1.22), (238, 196, 92, 255))
     im.save(out)
 
 
@@ -100,8 +145,9 @@ def main() -> int:
     os.makedirs(a.out, exist_ok=True)
     shutil.copy(a.video, os.path.join(a.out, "short.mp4"))
 
-    cover(a.photo, 1280, 720, os.path.join(a.out, "cover_1280x720.png"))
-    cover(a.photo, 1080, 1920, os.path.join(a.out, "cover_1080x1920.png"))
+    layout = pick_layout()
+    cover(a.photo, 1280, 720, os.path.join(a.out, "cover_1280x720.png"), layout)
+    cover(a.photo, 1080, 1920, os.path.join(a.out, "cover_1080x1920.png"), layout)
     mock(a.video, os.path.join(a.out, "mock_watch_page.png"))
 
     ledger = thumb_gate.load()
@@ -121,6 +167,7 @@ def main() -> int:
         "privacy": "public",
         "madeForKids": False,
         "duration_s": round(dur, 2),
+        "cover_layout": layout[0],
         "thumbnail_16x9": "cover_1280x720.png",
         "thumbnail_9x16": "cover_1080x1920.png",
         "gates": {
