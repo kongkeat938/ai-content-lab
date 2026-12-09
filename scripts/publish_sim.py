@@ -50,14 +50,14 @@ def cover(photo: str, w: int, h: int, out: str) -> None:
         size = start
         while size > 24:
             f = ImageFont.truetype(F_BOLD, size)
-            if d.textlength(text, font=f) <= limit:
+            stroke = max(3, h // 240)
+            if d.textlength(text, font=f) + 2 * stroke <= limit:
                 return f
             size -= 4
         return ImageFont.truetype(F_BOLD, 24)
 
     f_kick = ImageFont.truetype(F_BOLD, int(h * 0.075))
-    f_big = fit(HEADLINE, int(h * 0.20), w * 0.88)
-    f_small = ImageFont.truetype(F_REG, int(h * 0.038))
+    f_big = fit(HEADLINE, int(h * 0.20), w * 0.84)
 
     x = int(w * 0.06)
     y = int(h * 0.52)
@@ -65,7 +65,6 @@ def cover(photo: str, w: int, h: int, out: str) -> None:
            stroke_width=max(2, h // 400), stroke_fill=(0, 0, 0, 220))
     d.text((x, y + int(h * 0.09)), HEADLINE, font=f_big, fill=(252, 248, 238, 255),
            stroke_width=max(3, h // 240), stroke_fill=(0, 0, 0, 235))
-    d.text((int(w * 0.06), int(h * 0.06)), CHANNEL, font=f_small, fill=(205, 212, 226, 210))
     im.save(out)
 
 
