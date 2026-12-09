@@ -40,8 +40,16 @@ jobs:
             gemini-2.5-flash-lite gemini-4-argon gemini-3.8-flash-tts gemini-3.1-flash-tts-preview \
             gemini-2.5-flash-preview-tts
 
-      - name: Can it answer
+      - name: Can it answer, with sources
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          python3 tools/af_gemini.py ask "ตอบหนึ่งบรรทัด: น้ำแข็งลอยน้ำได้เพราะอะไร" | head -5
+          python3 tools/af_gemini.py ask "ตอบสั้น ๆ 2 บรรทัด: ทำไมน้ำแข็งลอยน้ำได้" | head -12
+
+      - name: Can it speak
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          printf 'ทดสอบเสียงของช่องพีซีเซฟ หนึ่ง สอง สาม' > /tmp/line.txt
+          python3 tools/af_gemini.py tts /tmp/line.txt /tmp/line.wav
+          ffprobe -v error -show_entries stream=sample_rate,channels,codec_name -of default=nw=1 /tmp/line.wav 2>/dev/null || python3 -c "import wave;w=wave.open('/tmp/line.wav');print('rate',w.getframerate(),'ch',w.getnchannels(),'sec',round(w.getnframes()/w.getframerate(),2))"
