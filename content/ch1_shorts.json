@@ -1202,6 +1202,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "147": {
+      "video_id": "38Qu1u9mG48",
+      "url": "https://youtu.be/38Qu1u9mG48",
+      "title": "คุณมีสิทธิ์ปฏิเสธเรื่องที่ทำให้ใจต้องฝืน #Shorts",
+      "posted_at": "2026-12-09T04:15:07+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/147/thumb_147.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
