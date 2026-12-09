@@ -64,9 +64,13 @@ def probe(names: list[str]) -> list[dict]:
     """
     out = []
     for n in names:
-        code, d = _post_raw(f"models/{n}:generateContent",
-                            {"contents": [{"parts": [{"text": "ping"}]}],
-                             "generationConfig": {"maxOutputTokens": 8}})
+        try:
+            code, d = _post_raw(f"models/{n}:generateContent",
+                                {"contents": [{"parts": [{"text": "ping"}]}],
+                                 "generationConfig": {"maxOutputTokens": 8}}, timeout=40)
+        except Exception as e:  # a hang is an answer too: this model is not usable
+            out.append({"model": n, "http": 0, "ok": False, "why": type(e).__name__})
+            continue
         why = ""
         if code != 200:
             why = ((d.get("error") or {}).get("message") or "")[:120]
