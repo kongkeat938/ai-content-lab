@@ -21,7 +21,7 @@ import urllib.request
 import wave
 
 BASE = "https://generativelanguage.googleapis.com/v1beta"
-TEXT_MODEL = os.environ.get("GEMINI_TEXT_MODEL", "gemini-2.5-flash")
+TEXT_MODEL = os.environ.get("GEMINI_TEXT_MODEL", "gemini-3.5-flash")
 TTS_MODEL = os.environ.get("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts")
 VOICE = os.environ.get("GEMINI_TTS_VOICE", "Kore")
 
@@ -45,6 +45,17 @@ def _post(path: str, body: dict, timeout: int = 120) -> dict:
         detail = e.read().decode("utf-8", "replace")[:300]
         print(f"HTTP {e.code}: {detail}", file=sys.stderr)
         raise SystemExit(4)
+
+
+def models() -> list[str]:
+    """Every model this key can see, so a retired name costs one request, not a build."""
+    url = f"{BASE}/models?pageSize=200&key={key()}"
+    try:
+        d = json.load(urllib.request.urlopen(url, timeout=60))
+    except urllib.error.HTTPError as e:
+        print(f"HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:300]}", file=sys.stderr)
+        raise SystemExit(4)
+    return [m["name"].split("/", 1)[-1] for m in d.get("models", [])]
 
 
 def ask(question: str) -> dict:
@@ -136,6 +147,10 @@ def main(argv: list[str]) -> int:
         print(r["answer"])
         for s in r["sources"]:
             print(f"source: {s['title']} {s['uri']}")
+        return 0
+    if cmd == "models":
+        for name in models():
+            print(name)
         return 0
     if cmd == "search":
         q = argv[2] if len(argv) > 2 else sys.stdin.read()

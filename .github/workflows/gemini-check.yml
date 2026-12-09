@@ -26,6 +26,11 @@ jobs:
           fi
           echo "key present (length ${#GEMINI_API_KEY}, not printed)"
 
+      - name: Which models does the key see
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 tools/af_gemini.py models
+
       - name: Can it answer
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
