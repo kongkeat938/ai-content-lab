@@ -64,11 +64,15 @@ jobs:
         with:
           python-version: "3.12"
 
+      # 2026-12-09: a run sat in this step for 26 minutes on a slow apt mirror and never
+      # reached the build. Every command is bounded and retried once, so a bad mirror
+      # costs two minutes, not the whole window.
       - name: Install ffmpeg + Thai fonts + Python deps
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-tlwg-garuda fonts-tlwg-kinnari fonts-tlwg-norasi
-          pip install --quiet -r requirements.txt
+          sudo timeout 300 apt-get update -o Acquire::Retries=3 || sudo timeout 300 apt-get update -o Acquire::Retries=3
+          sudo timeout 420 apt-get install -y ffmpeg fonts-tlwg-garuda fonts-tlwg-kinnari fonts-tlwg-norasi \
+            || sudo timeout 420 apt-get install -y ffmpeg fonts-tlwg-garuda fonts-tlwg-kinnari fonts-tlwg-norasi
+          timeout 420 pip install --quiet -r requirements.txt
 
       - name: Guard the ownership split
         run: python3 scripts/test_channel_ownership.py
