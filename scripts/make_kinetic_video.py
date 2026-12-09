@@ -201,6 +201,45 @@ def _ts(sec: float) -> str:
     return f"{h}:{m:02d}:{s:05.2f}"
 
 
+# Above this many beats the one-input-per-illustration chain stops being affordable:
+# 48 inputs of 3840x2160 RGBA is ~1.6 GB of live frames, and the render was killed by the
+# OOM killer twice on 2026-12-08 (pod and runner). The concat demuxer plays the same
+# sequence from ONE input, so the beat count is free.
+SEQUENCE_AT = int(os.environ.get("AF_KINETIC_SEQUENCE_AT", "6"))
+
+
+def chapter_sequence(chapters: list[dict], tmp: str) -> str:
+    """A concat-demuxer list: each illustration held for its beat, one input."""
+    path = os.path.join(tmp, "seq.txt")
+    with open(path, "w", encoding="utf-8") as f:
+        for c in chapters:
+            d = max(0.04, float(c["end"]) - float(c["start"]))
+            f.write(f"file '{os.path.abspath(c['image'])}'\n")
+            f.write(f"duration {d:.3f}\n")
+        # The demuxer ignores the last duration unless the file is repeated.
+        f.write(f"file '{os.path.abspath(chapters[-1]['image'])}'\n")
+    return path
+
+
+def sequence_chain(seed: int) -> str:
+    """The illustration sequence, drifted and graded, as one filter chain.
+
+    The drift is a moving crop window over a slightly enlarged picture, the same
+    trick the gradient base uses, so the frame never freezes between beats.
+    """
+    return (
+        f"fps={FPS},"
+        f"scale={int(W * 1.08)}:{int(H * 1.08)}:force_original_aspect_ratio=increase,"
+        f"crop={W}:{H}:"
+        f"x='(iw-ow)/2+{int(24 * DRIFT_SCALE)}*sin(2*PI*t/23)':"
+        f"y='(ih-oh)/2+{int(18 * DRIFT_SCALE)}*cos(2*PI*t/29)',"
+        f"setsar=1,"
+        f"noise=alls={GRAIN * DRIFT_SCALE:g}:allf=t+u,"
+        "hue=h=t*1.5:s=1.05,"
+        "vignette=PI/4.5"
+    )
+
+
 def build_ass(lines: list[dict], total: float, title: str, brand: str) -> str:
     """A kinetic caption track from the narration's own line starts.
 
@@ -352,6 +391,15 @@ def build(audio: str, timing_path: str | None, out: str, title: str = "",
         base = broll_base(broll, os.path.dirname(os.path.abspath(out)) or ".")
         frags = [f"[0:v]{subs}[v]"]
         cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", base, "-i", audio,
+               "-filter_complex", ";".join(frags),
+               "-map", "[v]", "-map", "1:a:0"]
+    elif chapters and len(chapters) >= SEQUENCE_AT:
+        # Many beats: one input, no overlay chain (see SEQUENCE_AT).
+        seq = chapter_sequence(chapters, tmp)
+        frags = [f"[0:v]{sequence_chain(seed)},{subs}[v]"]
+        cmd = ["ffmpeg", "-y", "-loglevel", "error",
+               "-f", "concat", "-safe", "0", "-i", seq,
+               "-i", audio,
                "-filter_complex", ";".join(frags),
                "-map", "[v]", "-map", "1:a:0"]
     elif chapters:
