@@ -1,0 +1,33 @@
+name: gemini-check
+
+# Twenty seconds that answer one question: is GEMINI_API_KEY reachable from a runner?
+# It prints presence and the model's own reply, never the key. Kept separate from the
+# PCSEV rail so a broken key can be diagnosed without spending a build window.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Is the key there
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "key absent — secrets.GEMINI_API_KEY is empty for this repo"
+            exit 1
+          fi
+          echo "key present (length ${#GEMINI_API_KEY}, not printed)"
+
+      - name: Can it answer
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 tools/af_gemini.py ask "ตอบหนึ่งบรรทัด: น้ำแข็งลอยน้ำได้เพราะอะไร" | head -5
