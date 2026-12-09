@@ -1607,6 +1607,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "238": {
+      "video_id": "rOopfDMNiwQ",
+      "url": "https://youtu.be/rOopfDMNiwQ",
+      "title": "คืนนี้ลองสัมผัสรอยย่นบนใบหน้าด้วยความเข้าใจ #Shorts",
+      "posted_at": "2026-12-09T21:22:30+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/238/thumb_238.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }

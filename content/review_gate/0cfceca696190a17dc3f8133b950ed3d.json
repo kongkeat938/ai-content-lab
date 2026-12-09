@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch2_shorts/238/short_238.mp4",
+ "md5": "0cfceca696190a17dc3f8133b950ed3d",
+ "duration": 37.733333,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.7,
+ "motion": {
+  "frames": 38,
+  "mean_diff": 28.44,
+  "median_diff": 25.37,
+  "max_diff": 96.2,
+  "cuts": 19,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.219825262458472,
+  "blur": 5.960693212624585,
+  "cambi": null,
+  "sharpness": 530.629339871848,
+  "contrast": 238.0,
+  "lufs": -14.2,
+  "lra": 2.3,
+  "true_peak": -3.0,
+  "silence_ratio": 0.2735871225581901,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยงาม สอดคล้องกับเนื้อหา\", \"ตัวหนังสืออ่านง่าย อยู่ในเฟรม\", \"เสียงพูดชัดเจน ดนตรีประกอบเข้ากับบรรยากาศ\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงาม สอดคล้องกับเนื้อหา",
+   "ตัวหนังสืออ่านง่าย อยู่ในเฟรม",
+   "เสียงพูดชัดเจน ดนตรีประกอบเข้ากับบรรยากาศ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-09T21:22:23+00:00"
+}
