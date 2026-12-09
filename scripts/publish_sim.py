@@ -25,7 +25,8 @@ F_BOLD = os.path.join(ROOT, "assets", "fonts", "Kanit-Bold.ttf")
 F_REG = os.path.join(ROOT, "assets", "fonts", "Prompt-Regular.ttf")
 
 TITLE = "คืนนี้ไม่ต้องแก้ปัญหาอะไร"
-HOOK = "ฟัง 40 วิ ก่อนหลับ"
+KICKER = "คืนนี้"
+HEADLINE = "ไม่ต้องแก้ปัญหาอะไร"
 CHANNEL = "Kongkeat · ธรรมะก่อนนอน"
 
 
@@ -44,19 +45,27 @@ def cover(photo: str, w: int, h: int, out: str) -> None:
     im = Image.composite(Image.new("RGB", (w, h), (6, 8, 14)), im, scrim)
 
     d = ImageDraw.Draw(im, "RGBA")
-    size = int(h * 0.13)
-    while size > 24:
-        f1 = ImageFont.truetype(F_BOLD, size)
-        if d.textlength(TITLE, font=f1) <= w * 0.88:
-            break
-        size -= 4
-    f2 = ImageFont.truetype(F_REG, int(h * 0.055))
-    f3 = ImageFont.truetype(F_REG, int(h * 0.04))
-    d.text((int(w * 0.06), int(h * 0.55)), TITLE, font=f1, fill=(250, 245, 232, 255),
-           stroke_width=max(2, h // 300), stroke_fill=(0, 0, 0, 200))
-    d.text((int(w * 0.06), int(h * 0.55) + int(h * 0.15)), HOOK, font=f2,
-           fill=(232, 200, 120, 255))
-    d.text((int(w * 0.06), int(h * 0.06)), CHANNEL, font=f3, fill=(210, 216, 228, 220))
+
+    def fit(text: str, start: int, limit: float) -> ImageFont.FreeTypeFont:
+        size = start
+        while size > 24:
+            f = ImageFont.truetype(F_BOLD, size)
+            if d.textlength(text, font=f) <= limit:
+                return f
+            size -= 4
+        return ImageFont.truetype(F_BOLD, 24)
+
+    f_kick = ImageFont.truetype(F_BOLD, int(h * 0.075))
+    f_big = fit(HEADLINE, int(h * 0.20), w * 0.88)
+    f_small = ImageFont.truetype(F_REG, int(h * 0.038))
+
+    x = int(w * 0.06)
+    y = int(h * 0.52)
+    d.text((x, y), KICKER, font=f_kick, fill=(238, 196, 92, 255),
+           stroke_width=max(2, h // 400), stroke_fill=(0, 0, 0, 220))
+    d.text((x, y + int(h * 0.09)), HEADLINE, font=f_big, fill=(252, 248, 238, 255),
+           stroke_width=max(3, h // 240), stroke_fill=(0, 0, 0, 235))
+    d.text((int(w * 0.06), int(h * 0.06)), CHANNEL, font=f_small, fill=(205, 212, 226, 210))
     im.save(out)
 
 
@@ -103,7 +112,7 @@ def main() -> int:
                                 "-of", "csv=p=0", a.video], capture_output=True, text=True).stdout)
 
     meta = {
-        "title": f"{TITLE} | {HOOK}",
+        "title": f"{TITLE} | ธรรมะก่อนนอน",
         "description": ("คืนนี้ถ้าคุณยังลืมตาอยู่ ไม่ต้องแก้ปัญหาอะไร...\n\n"
                         "ฟัง 40 วินาที แล้วปล่อยให้ความเงียบทำงาน\n\n"
                         "#ธรรมะ #ก่อนนอน #ปล่อยวาง #shorts"),
