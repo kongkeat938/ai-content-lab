@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/244/short_244.mp4",
+ "md5": "d3cd66c68acde9f2fc87c07999da85a7",
+ "duration": 38.616,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.8,
+ "motion": {
+  "frames": 39,
+  "mean_diff": 31.94,
+  "median_diff": 22.41,
+  "max_diff": 97.1,
+  "cuts": 18,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.9735050830564784,
+  "blur": 5.15345499667774,
+  "cambi": null,
+  "sharpness": 1913.5399759741179,
+  "contrast": 253.0,
+  "lufs": -14.2,
+  "lra": 2.4,
+  "true_peak": -2.9,
+  "silence_ratio": 0.2712201419100891,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": true,\n \"motion_visible\": true,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"mos\": 5,\n \"score\": 10,\n \"reasons\": [\n  \"ภาพสวยและตรงกับเนื้อหาเกี่ยวกับความคาดหวังในครอบครัวและการดูแลตัวเอง\",\n  \"ข้อความภาษาไทยอ่านง่าย ชัดเจน และอยู่ในตำแหน่งที่เหมาะสมไม่ล้นเฟรม\",\n  \"มีการเคลื่อนไหวของวิดีโอต่อเนื่อง ไม่ใช่ภาพนิ่งค้าง\",\n  \"เสียงพูดชัดเจน จังหวะและน้ำเสียงเข้ากันได้ดีกับภาพและอารมณ์ของคลิป\"\n ],\n \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยและตรงกับเนื้อหาเกี่ยวกับความคาดหวังในครอบครัวและการดูแลตัวเอง",
+   "ข้อความภาษาไทยอ่านง่าย ชัดเจน และอยู่ในตำแหน่งที่เหมาะสมไม่ล้นเฟรม",
+   "มีการเคลื่อนไหวของวิดีโอต่อเนื่อง ไม่ใช่ภาพนิ่งค้าง",
+   "เสียงพูดชัดเจน จังหวะและน้ำเสียงเข้ากันได้ดีกับภาพและอารมณ์ของคลิป"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-09T12:04:24+00:00"
+}
