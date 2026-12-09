@@ -85,6 +85,29 @@ def frame(photo: str, title: str, sub: str, w: int, h: int, out: str) -> None:
     im.save(out)
 
 
+def depth_mask(w: int, h: int, out: str) -> None:
+    """White centre, black edges: keeps the middle sharp and softens the rim."""
+    import math
+
+    m = Image.new("L", (w, h), 0)
+    px = m.load()
+    cx, cy = w / 2, h / 2
+    r = min(w, h) * 0.62
+    for y in range(0, h, 2):
+        for x in range(0, w, 2):
+            d = math.hypot((x - cx) / 1.0, (y - cy) * 1.15)
+            v = max(0.0, min(1.0, 1.25 - (d / r) ** 2))
+            v = int(255 * v)
+            px[x, y] = v
+            if x + 1 < w:
+                px[x + 1, y] = v
+            if y + 1 < h:
+                px[x, y + 1] = v
+                if x + 1 < w:
+                    px[x + 1, y + 1] = v
+    m.save(out)
+
+
 def narrate(texts: list, out: str) -> None:
     import edge_tts
 
@@ -120,20 +143,32 @@ def main() -> int:
         photos = (photos * len(LINES))[: len(LINES)]
     tmp = tempfile.mkdtemp()
     fps = 30
+    mask = os.path.join(tmp, "mask.png")
+    depth_mask(2 * w, 2 * h, mask)
 
     segs = []
     for i, (title, sub) in enumerate(LINES):
         still = os.path.join(tmp, f"f{i}.png")
         frame(photos[i % len(photos)], title, sub, w, h, still)
         seg = os.path.join(tmp, f"s{i}.mp4")
-        frames = int(fps * a.seconds)
-        run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", still,
-             "-vf", (f"zoompan=z='min(zoom+{0.10 / frames:.6f},1.10)'"
-                     f":x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s={w}x{h}:fps={fps},"
-                     "noise=c0s=4:c0f=t+u:c1s=0:c2s=0,vignette=angle=0.45,"
-                     "eq=saturation=0.95:gamma=1.02,format=yuv420p"),
-             "-t", f"{a.seconds}", "-c:v", "libx264", "-preset", "veryfast",
-             "-crf", "19", seg])
+        # 60 fps at 2x, then downscaled: sub-pixel steps survive the rounding
+        # that makes a slow zoompan look shaky.
+        frames = int(60 * a.seconds)
+        step = 0.14 / frames
+        run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", still, "-loop", "1", "-i", mask,
+             "-filter_complex",
+             (f"[0:v]scale={2 * w}:{2 * h}:flags=lanczos,"
+              f"zoompan=z='min(zoom+{step:.8f},1.14)'"
+              f":x='iw/2-(iw/zoom/2)+sin(on/{frames / 3:.1f})*iw*0.006'"
+              f":y='ih/2-(ih/zoom/2)-on*ih*0.00018'"
+              f":d={frames}:s={2 * w}x{2 * h}:fps=60[big];"
+              "[big]split=2[sharp][soft0];[soft0]gblur=sigma=26:steps=2[soft];"
+              "[sharp][soft][1:v]maskedmerge,"
+              f"scale={w}:{h}:flags=lanczos,"
+              "noise=c0s=3:c0f=t+u:c1s=0:c2s=0,vignette=angle=0.42,"
+              "eq=saturation=0.96:gamma=1.01,format=yuv420p[v]"),
+             "-map", "[v]", "-t", f"{a.seconds}", "-c:v", "libx264",
+             "-preset", "veryfast", "-crf", "19", "-r", "30", seg])
         segs.append(seg)
 
     listing = os.path.join(tmp, "segs.txt")
