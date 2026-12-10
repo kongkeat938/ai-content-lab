@@ -33,7 +33,7 @@ FF = shutil.which("ffmpeg") or (os.path.join(_STATIC, "bin", "linux", "ffmpeg") 
 def frames(path: str, tmp: str, n: int = 40) -> list:
     out = os.path.join(tmp, "f%03d.png")
     subprocess.run([FF, "-y", "-v", "error", "-i", path, "-vf", "scale=540:-2",
-                    "-frames:v", str(n), out], check=True)
+                    "-frames:v", str(n), out], check=True, stdin=subprocess.DEVNULL)
     import glob
 
     return sorted(glob.glob(os.path.join(tmp, "f*.png")))

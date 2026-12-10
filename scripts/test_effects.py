@@ -58,7 +58,7 @@ def main() -> int:
         for name, graph in (("simple", simple), ("glow", g)):
             cmd = [ff, "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=320x180:d=1",
                    "-vf", graph, "-f", "null", "-"]
-            rc = subprocess.run(cmd, capture_output=True, text=True).returncode
+            rc = subprocess.run(cmd, capture_output=True, text=True, stdin=subprocess.DEVNULL).returncode
             check(rc == 0, f"ffmpeg accepts the {name} graph")
 
     print()

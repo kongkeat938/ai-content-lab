@@ -52,7 +52,7 @@ VOICE = [
 
 def run(cmd: list) -> None:
     cmd = [FF if c == "ffmpeg" else FP if c == "ffprobe" else c for c in cmd]
-    p = subprocess.run(cmd, capture_output=True, text=True)
+    p = subprocess.run(cmd, capture_output=True, text=True, stdin=subprocess.DEVNULL)
     if p.returncode:
         sys.exit(f"ffmpeg failed:\n{' '.join(cmd[:10])}\n{p.stderr[-1200:]}")
 
@@ -178,7 +178,8 @@ def main() -> int:
     silent = os.path.join(tmp, "silent.mp4")
     run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", listing, "-c", "copy", silent])
     dur = float(subprocess.run([FP, "-v", "error", "-show_entries", "format=duration",
-                                "-of", "csv=p=0", silent], capture_output=True, text=True).stdout)
+                                "-of", "csv=p=0", silent], capture_output=True, text=True,
+                                stdin=subprocess.DEVNULL).stdout)
 
     voice = os.path.join(tmp, "voice.wav")
     try:

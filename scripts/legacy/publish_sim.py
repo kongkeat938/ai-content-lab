@@ -169,7 +169,8 @@ def mock(video: str, out: str) -> None:
     d = ImageDraw.Draw(bg)
     tmp = out + ".frame.png"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", "12", "-i", video,
-                    "-frames:v", "1", "-vf", "scale=1080:-2", tmp], check=True)
+                    "-frames:v", "1", "-vf", "scale=1080:-2", tmp], check=True,
+                    stdin=subprocess.DEVNULL)
     shot = Image.open(tmp)
     shot = shot.crop((0, 0, 1080, min(shot.height, 1500)))
     bg.paste(shot, (0, 0))
@@ -203,7 +204,8 @@ def main() -> int:
     ok16, why16 = thumb_gate.check(os.path.join(a.out, "cover_1280x720.png"), "dharma", ledger)
     ok9, why9 = thumb_gate.check(os.path.join(a.out, "cover_1080x1920.png"), "dharma", ledger)
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
-                                "-of", "csv=p=0", a.video], capture_output=True, text=True).stdout)
+                                "-of", "csv=p=0", a.video], capture_output=True, text=True,
+                                stdin=subprocess.DEVNULL).stdout)
 
     meta = {
         "title": f"{TITLE} | ธรรมะก่อนนอน",
