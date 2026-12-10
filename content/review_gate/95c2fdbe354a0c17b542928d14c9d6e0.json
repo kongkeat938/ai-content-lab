@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/243/short_243.mp4",
+ "md5": "95c2fdbe354a0c17b542928d14c9d6e0",
+ "duration": 39.233333,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.6,
+ "motion": {
+  "frames": 39,
+  "mean_diff": 29.67,
+  "median_diff": 23.69,
+  "max_diff": 104.7,
+  "cuts": 17,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.9420674053156144,
+  "blur": 5.117509970099668,
+  "cambi": null,
+  "sharpness": 1899.0782917749912,
+  "contrast": 253.0,
+  "lufs": -14.2,
+  "lra": 2.7,
+  "true_peak": -3.0,
+  "silence_ratio": 0.2663970965709184,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยงาม สอดคล้องกับเนื้อหา\", \"ข้อความภาษาไทยถูกต้อง อ่านง่าย ไม่ล้นเฟรม\", \"มีเสียงบรรยายชัดเจน ดนตรีประกอบเข้ากันดี\", \"คุณภาพโดยรวมดีเยี่ยม ไม่มีข้อบกพร่อง\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงาม สอดคล้องกับเนื้อหา",
+   "ข้อความภาษาไทยถูกต้อง อ่านง่าย ไม่ล้นเฟรม",
+   "มีเสียงบรรยายชัดเจน ดนตรีประกอบเข้ากันดี",
+   "คุณภาพโดยรวมดีเยี่ยม ไม่มีข้อบกพร่อง"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-10T06:22:59+00:00"
+}
