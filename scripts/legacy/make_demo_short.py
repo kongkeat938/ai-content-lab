@@ -28,9 +28,9 @@ except Exception:
 
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FONT_BOLD = os.path.join(ROOT, "assets", "fonts", "Kanit-Bold.ttf")
-FONT_REG = os.path.join(ROOT, "assets", "fonts", "Prompt-Regular.ttf")
+FONT_REG = os.path.join(ROOT, "assets", "fonts", "Kanit-Regular.ttf")
 FF = shutil.which("ffmpeg") or (os.path.join(_STATIC, "bin", "linux", "ffmpeg") if _STATIC else "ffmpeg")
 FP = shutil.which("ffprobe") or (os.path.join(_STATIC, "bin", "linux", "ffprobe") if _STATIC else "ffprobe")
 
