@@ -1,0 +1,50 @@
+{
+ "video": "out/demo_short_4k.mp4",
+ "md5": "1f8c6a4278ead147f0025ba83aa4508d",
+ "duration": 40.0,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.6,
+ "motion": {
+  "frames": 40,
+  "mean_diff": 9.43,
+  "median_diff": 3.48,
+  "max_diff": 62.5,
+  "cuts": 4,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.6503436544850498,
+  "blur": 6.259780943521595,
+  "cambi": 0.6183176,
+  "sharpness": 297.7634343184655,
+  "contrast": 188.0,
+  "lufs": -14.7,
+  "lra": 7.7,
+  "true_peak": -1.8,
+  "silence_ratio": 0.0,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": true,\n \"motion_visible\": true,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"mos\": 5,\n \"score\": 95,\n \"reasons\": [\n  \"ภาพเข้ากับเนื้อหาเชิงให้กำลังใจและสงบ\",\n  \"ตัวอักษรภาษาไทยอ่านง่ายและจัดวางในตำแหน่งที่เหมาะสม\",\n  \"เสียงพูดชัดเจนและเข้ากับบรรยากาศของวิดีโอ\"\n ],\n \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 95,
+  "reasons": [
+   "ภาพเข้ากับเนื้อหาเชิงให้กำลังใจและสงบ",
+   "ตัวอักษรภาษาไทยอ่านง่ายและจัดวางในตำแหน่งที่เหมาะสม",
+   "เสียงพูดชัดเจนและเข้ากับบรรยากาศของวิดีโอ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-09T18:20:32+00:00"
+}

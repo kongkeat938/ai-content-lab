@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import random
 import os
 import shutil
 import subprocess
@@ -53,23 +54,24 @@ STYLES = [
 ]
 
 
-def pick_layout(avoid: int = 3) -> tuple:
-    """Rotate the type layout so consecutive uploads do not look the same."""
-    used = []
+def pick_layout(avoid: int = 1) -> tuple:
+    """Pick a layout and a type style at random, never repeating the last clip."""
+    data = {"used": [], "styles": []}
     if os.path.exists(LAYOUT_LEDGER):
         with open(LAYOUT_LEDGER) as f:
-            used = json.load(f).get("used", [])
-    recent = used[-avoid:]
-    for lid, spec in LAYOUTS:
-        if lid not in recent:
-            break
-    else:
-        lid, spec = LAYOUTS[len(used) % len(LAYOUTS)]
+            data.update(json.load(f))
+    used, styles_used = data["used"][-40:], data.get("styles", [])[-40:]
+
+    pool = [l for l in LAYOUTS if l[0] not in used[-avoid:]] or LAYOUTS
+    lid, spec = random.choice(pool)
+    style_pool = [s for s in STYLES if s["name"] not in styles_used[-avoid:]] or STYLES
+    style = random.choice(style_pool)
+
     used.append(lid)
+    styles_used.append(style["name"])
     os.makedirs(os.path.dirname(LAYOUT_LEDGER), exist_ok=True)
     with open(LAYOUT_LEDGER, "w") as f:
-        json.dump({"used": used[-40:]}, f, indent=2)
-    style = STYLES[len(used) % len(STYLES)]
+        json.dump({"used": used[-40:], "styles": styles_used[-40:]}, f, indent=2)
     return lid, dict(spec, style=style)
 
 

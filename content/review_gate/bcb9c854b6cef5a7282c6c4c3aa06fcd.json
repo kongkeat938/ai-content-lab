@@ -1,0 +1,51 @@
+{
+ "video": "out/demo_short_4k.mp4",
+ "md5": "bcb9c854b6cef5a7282c6c4c3aa06fcd",
+ "duration": 40.0,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [
+  "true peak -0.8 dBTP is above -1.0"
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.3,
+ "motion": {
+  "frames": 40,
+  "mean_diff": 9.43,
+  "median_diff": 3.48,
+  "max_diff": 62.5,
+  "cuts": 4,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.6503436544850498,
+  "blur": 6.259780943521595,
+  "cambi": 0.6183176,
+  "sharpness": 297.7634343184655,
+  "contrast": 188.0,
+  "lufs": -14.5,
+  "lra": 8.1,
+  "true_peak": -0.8,
+  "silence_ratio": 0.0,
+  "verdict": "REFUSE"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 95, \"reasons\": [\"ภาพสวยและสื่อความหมายตรงตามบทพูด ให้ความรู้สึกผ่อนคลายและปลอบประโลม\", \"ข้อความภาษาไทยชัดเจน อ่านง่าย ไม่ล้นเฟรม และมีการเคลื่อนไหวของภาพที่ดี เสียงพูดชัดเจน ไพเราะ และเข้ากับบรรยากาศ\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 95,
+  "reasons": [
+   "ภาพสวยและสื่อความหมายตรงตามบทพูด ให้ความรู้สึกผ่อนคลายและปลอบประโลม",
+   "ข้อความภาษาไทยชัดเจน อ่านง่าย ไม่ล้นเฟรม และมีการเคลื่อนไหวของภาพที่ดี เสียงพูดชัดเจน ไพเราะ และเข้ากับบรรยากาศ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "REFUSE",
+ "recorded_at": "2026-12-09T18:18:53+00:00"
+}

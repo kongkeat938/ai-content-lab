@@ -5,6 +5,20 @@
     "top_left",
     "bottom_right",
     "bottom_left",
-    "center_high"
+    "center_high",
+    "bottom_right",
+    "center_high",
+    "center_low",
+    "center_high",
+    "top_left",
+    "bottom_right"
+  ],
+  "styles": [
+    "mint_sun",
+    "white_bar",
+    "ice_teal",
+    "pink_violet",
+    "ice_teal",
+    "pink_violet"
   ]
 }

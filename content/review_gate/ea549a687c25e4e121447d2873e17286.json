@@ -1,0 +1,53 @@
+{
+ "video": "out/demo_short_4k.mp4",
+ "md5": "ea549a687c25e4e121447d2873e17286",
+ "duration": 40.0,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [
+  "loudness -17.4 LUFS is outside -14.0 +/- 1.5"
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -20.3,
+ "motion": {
+  "frames": 40,
+  "mean_diff": 9.43,
+  "median_diff": 3.48,
+  "max_diff": 62.5,
+  "cuts": 4,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.6503436544850498,
+  "blur": 6.259780943521595,
+  "cambi": 0.6183176,
+  "sharpness": 297.7634343184655,
+  "contrast": 188.0,
+  "lufs": -17.4,
+  "lra": 9.1,
+  "true_peak": -1.5,
+  "silence_ratio": 0.0,
+  "verdict": "REFUSE"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยและสื่อความหมายตรงตามบทพูด\", \"ตัวหนังสือไทยอ่านง่าย ไม่ล้นเฟรม\", \"มีภาพเคลื่อนไหวและเปลี่ยนซีนเหมาะสม\", \"เสียงพูดชัดเจน ไพเราะ ไม่มีเสียงรบกวน\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยและสื่อความหมายตรงตามบทพูด",
+   "ตัวหนังสือไทยอ่านง่าย ไม่ล้นเฟรม",
+   "มีภาพเคลื่อนไหวและเปลี่ยนซีนเหมาะสม",
+   "เสียงพูดชัดเจน ไพเราะ ไม่มีเสียงรบกวน"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "REFUSE",
+ "recorded_at": "2026-12-09T18:16:07+00:00"
+}

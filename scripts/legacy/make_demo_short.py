@@ -134,9 +134,11 @@ def main() -> int:
     ap.add_argument("--out", default="out/demo_short.mp4")
     ap.add_argument("--size", default="2160x3840")
     ap.add_argument("--seconds", type=float, default=8.0)
+    ap.add_argument("--ss", type=float, default=0.0, help="supersample factor (0 = auto)")
     ap.add_argument("--bed", default="assets/music/bed-calm-ambient-space-texture.mp3")
     a = ap.parse_args()
     w, h = (int(x) for x in a.size.split("x"))
+    ss = a.ss or (2.0 if w <= 1080 else 1.3)
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     photos = sorted(p for p in glob.glob(os.path.join(a.images, "*.jpg")))
     if len(photos) < len(LINES):
@@ -144,7 +146,7 @@ def main() -> int:
     tmp = tempfile.mkdtemp()
     fps = 30
     mask = os.path.join(tmp, "mask.png")
-    depth_mask(2 * w, 2 * h, mask)
+    depth_mask(int(w * ss), int(h * ss), mask)
 
     segs = []
     for i, (title, sub) in enumerate(LINES):
@@ -157,15 +159,15 @@ def main() -> int:
         step = 0.14 / frames
         run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", still, "-loop", "1", "-i", mask,
              "-filter_complex",
-             (f"[0:v]scale={2 * w}:{2 * h}:flags=lanczos,"
+             (f"[0:v]scale={int(w * ss)}:{int(h * ss)}:flags=lanczos+accurate_rnd,"
               f"zoompan=z='min(zoom+{step:.8f},1.14)'"
               f":x='iw/2-(iw/zoom/2)+sin(on/{frames / 3:.1f})*iw*0.006'"
               f":y='ih/2-(ih/zoom/2)-on*ih*0.00018'"
-              f":d={frames}:s={2 * w}x{2 * h}:fps=60[big];"
+              f":d={frames}:s={int(w * ss)}x{int(h * ss)}:fps=60[big];"
               "[big]split=2[sharp][soft0];[soft0]gblur=sigma=26:steps=2[soft];"
               "[sharp][soft][1:v]maskedmerge,"
               f"scale={w}:{h}:flags=lanczos,"
-              "noise=c0s=3:c0f=t+u:c1s=0:c2s=0,vignette=angle=0.42,"
+              "unsharp=5:5:0.7:5:5:0.0,noise=c0s=3:c0f=t+u:c1s=0:c2s=0,vignette=angle=0.42,"
               "eq=saturation=0.96:gamma=1.01,format=yuv420p[v]"),
              "-map", "[v]", "-t", f"{a.seconds}", "-c:v", "libx264",
              "-preset", "veryfast", "-crf", "19", "-r", "30", seg])
