@@ -11,7 +11,11 @@
     "center_low",
     "center_high",
     "top_left",
-    "bottom_right"
+    "bottom_right",
+    "top_left",
+    "bottom_left",
+    "center_low",
+    "top_left"
   ],
   "styles": [
     "mint_sun",
@@ -19,6 +23,10 @@
     "ice_teal",
     "pink_violet",
     "ice_teal",
-    "pink_violet"
+    "pink_violet",
+    "white_bar",
+    "ice_teal",
+    "pink_violet",
+    "ice_teal"
   ]
 }

@@ -1,0 +1,53 @@
+{
+ "video": "out/par4k.mp4",
+ "md5": "70c33b73f0002bd4693940858c288f41",
+ "duration": 31.583333,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [
+  "the reviewer refused: ภาพเป็นภาพนิ่งค้างตลอดทั้งคลิป ไม่มีโมชัน; เสียงพูดชัดเจนและเข้ากับเนื้อหา",
+  "the reviewer saw a still picture",
+  "the reviewer scored it 3/5 on the ACR scale (floor is 4 = Good)"
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.4,
+ "motion": {
+  "frames": 32,
+  "mean_diff": 0.2,
+  "median_diff": 0.2,
+  "max_diff": 0.2,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.4183531161825726,
+  "blur": 6.605136037344398,
+  "cambi": 0.004180527777777778,
+  "sharpness": 147.10189485480237,
+  "contrast": 170.0,
+  "lufs": -14.3,
+  "lra": 8.0,
+  "true_peak": -1.7,
+  "silence_ratio": 0.0,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": false,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 3, \"score\": 60, \"reasons\": [\"ภาพเป็นภาพนิ่งค้างตลอดทั้งคลิป ไม่มีโมชัน\", \"เสียงพูดชัดเจนและเข้ากับเนื้อหา\"], \"verdict\": \"REFUSE\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": false,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 3,
+  "score": 60,
+  "reasons": [
+   "ภาพเป็นภาพนิ่งค้างตลอดทั้งคลิป ไม่มีโมชัน",
+   "เสียงพูดชัดเจนและเข้ากับเนื้อหา"
+  ],
+  "verdict": "REFUSE"
+ },
+ "verdict": "REFUSE",
+ "recorded_at": "2026-12-10T14:32:04+00:00"
+}

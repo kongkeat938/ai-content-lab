@@ -1,0 +1,52 @@
+{
+ "video": "out/clip_genx_v1.mp4",
+ "md5": "836bb251db3eb7294d92a421c327e483",
+ "duration": 40.0,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [
+  "loudness -16.0 LUFS is outside -14.0 +/- 1.5"
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -19.2,
+ "motion": {
+  "frames": 40,
+  "mean_diff": 12.06,
+  "median_diff": 4.81,
+  "max_diff": 118.9,
+  "cuts": 4,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.0367532757475084,
+  "blur": 6.167032740863788,
+  "cambi": 0.17872274444444444,
+  "sharpness": 193.47573020819937,
+  "contrast": 215.0,
+  "lufs": -16.0,
+  "lra": 13.6,
+  "true_peak": -1.8,
+  "silence_ratio": 0.0,
+  "verdict": "REFUSE"
+ },
+ "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": true,\n \"motion_visible\": true,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"mos\": 5,\n \"score\": 95,\n \"reasons\": [\n  \"ภาพขาวดำสอดคล้องกับเนื้อหาสุดซึ้งและให้กำลังใจ\",\n  \"ข้อความภาษาไทยคมชัด ้อ่านง่าย ตำแหน่งสวยงาม\",\n  \"มีเสียงบรรยายชัดเจน น้ำเสียงนุ่มนวลเข้ากับบรรยากาศ\"\n ],\n \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 95,
+  "reasons": [
+   "ภาพขาวดำสอดคล้องกับเนื้อหาสุดซึ้งและให้กำลังใจ",
+   "ข้อความภาษาไทยคมชัด ้อ่านง่าย ตำแหน่งสวยงาม",
+   "มีเสียงบรรยายชัดเจน น้ำเสียงนุ่มนวลเข้ากับบรรยากาศ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "REFUSE",
+ "recorded_at": "2026-12-10T07:18:49+00:00"
+}

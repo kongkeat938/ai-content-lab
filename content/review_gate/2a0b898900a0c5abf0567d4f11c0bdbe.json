@@ -1,0 +1,50 @@
+{
+ "video": "out/v3_final.mp4",
+ "md5": "2a0b898900a0c5abf0567d4f11c0bdbe",
+ "duration": 30.0,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.4,
+ "motion": {
+  "frames": 30,
+  "mean_diff": 27.14,
+  "median_diff": 13.07,
+  "max_diff": 112.0,
+  "cuts": 9,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.4041663609958506,
+  "blur": 6.8074523278008305,
+  "cambi": 0.011386416666666666,
+  "sharpness": 181.10855900684666,
+  "contrast": 215.0,
+  "lufs": -14.3,
+  "lra": 8.0,
+  "true_peak": -1.7,
+  "silence_ratio": 0.0,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n  \"picture_matches_topic\": true,\n  \"text_readable\": true,\n  \"motion_visible\": true,\n  \"audio_audible\": true,\n  \"audio_kind\": \"speech\",\n  \"mos\": 5,\n  \"score\": 10,\n  \"reasons\": [\n    \"ภาพสวยงามคมชัดตรงกับเนื้อหาที่ให้กำลังใจ\",\n    \"เสียงพูดชัดเจน นุ่มนวล และเข้ากับบรรยากาศของภาพ\",\n    \"ไม่มีปัญหาเรื่องข้อความหรือความผิดพลาดทางเทคนิค\"\n  ],\n  \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงามคมชัดตรงกับเนื้อหาที่ให้กำลังใจ",
+   "เสียงพูดชัดเจน นุ่มนวล และเข้ากับบรรยากาศของภาพ",
+   "ไม่มีปัญหาเรื่องข้อความหรือความผิดพลาดทางเทคนิค"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-11T01:09:31+00:00"
+}

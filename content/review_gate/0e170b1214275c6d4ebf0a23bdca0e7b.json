@@ -1,0 +1,50 @@
+{
+ "video": "out/par4k_final.mp4",
+ "md5": "0e170b1214275c6d4ebf0a23bdca0e7b",
+ "duration": 30.0,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.4,
+ "motion": {
+  "frames": 30,
+  "mean_diff": 0.51,
+  "median_diff": 0.5,
+  "max_diff": 0.6,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.3834392987551867,
+  "blur": 6.668982452282157,
+  "cambi": 0.004624847222222222,
+  "sharpness": 151.48632329680936,
+  "contrast": 166.0,
+  "lufs": -14.3,
+  "lra": 8.0,
+  "true_peak": -1.7,
+  "silence_ratio": 0.0,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": true,\n \"motion_visible\": true,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"mos\": 5,\n \"score\": 95,\n \"reasons\": [\n  \"ภาพวิวทะเลสาบยามเช้าเข้ากับเนื้อหาเสียงพูดสร้างแรงบันดาลใจ\",\n  \"ไม่มีข้อความซ้อนทับแต่ภาพมีความเคลื่อนไหวและคุณภาพสูง\",\n  \"เสียงพูดชัดเจนและมีดนตรีประกอบไพเราะลงตัว\"\n ],\n \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 95,
+  "reasons": [
+   "ภาพวิวทะเลสาบยามเช้าเข้ากับเนื้อหาเสียงพูดสร้างแรงบันดาลใจ",
+   "ไม่มีข้อความซ้อนทับแต่ภาพมีความเคลื่อนไหวและคุณภาพสูง",
+   "เสียงพูดชัดเจนและมีดนตรีประกอบไพเราะลงตัว"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-10T14:55:31+00:00"
+}
