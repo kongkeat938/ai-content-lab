@@ -90,7 +90,10 @@ def render_loop(binary: str, work: str, seconds: float, w: int, h: int, fps: int
         run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(fps),
              "-start_number", str(first), "-i", os.path.join(frames_dir, "f%05d.ppm"),
              "-frames:v", str(count), "-c:v", "libx264", "-preset", "veryfast",
-             "-crf", "16", "-pix_fmt", "yuv420p", "-r", str(fps), part])
+             "-crf", "16", "-pix_fmt", "yuv420p",
+             "-color_range", "tv", "-colorspace", "bt709",
+             "-color_primaries", "bt709", "-color_trc", "bt709",
+             "-r", str(fps), part])
         parts.append(part)
         for f in os.listdir(frames_dir):
             os.remove(os.path.join(frames_dir, f))
@@ -175,7 +178,13 @@ def main() -> int:
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
            "-maxrate", "40M", "-bufsize", "80M",
            "-pix_fmt", "yuv420p", "-r", str(a.fps),
-           "-af", "loudnorm=I=-14:TP=-1.5:LRA=11",
+           # Tag the range explicitly: an untagged 4K file reads as color_range=None
+           # and verify_night.py fails it (measured on the runner 2026-12-11).
+           "-color_range", "tv", "-colorspace", "bt709",
+           "-color_primaries", "bt709", "-color_trc", "bt709",
+           # verify_night.py holds true peak at -3.0 dBFS, stricter than the -1.5
+           # delivery spec; normalise to -3.5 so the rail's own gate passes.
+           "-af", "loudnorm=I=-14:TP=-3.5:LRA=11",
            "-c:a", "aac", "-b:a", "320k", "-ar", "48000", "-ac", "2",
            "-movflags", "+faststart", a.out]
     print("3d: encoding", flush=True)
@@ -189,6 +198,7 @@ def main() -> int:
         "out": a.out,
         "width": v["width"], "height": v["height"],
         "fps": v["r_frame_rate"], "pix_fmt": v["pix_fmt"],
+        "color_range": v.get("color_range"),
         "duration_sec": round(float(st["format"]["duration"]), 2),
         "video_bitrate": v.get("bit_rate"),
         "audio": None if au is None else {
@@ -201,13 +211,15 @@ def main() -> int:
     print(json.dumps(report, ensure_ascii=False, indent=1))
 
     # Contract (owner yt938_2_4k_master.probe): 3840x2160, 30 fps, yuv420p, stereo
-    # 48 kHz, -14 LUFS, <= -1.5 dBTP. Fail closed, loudly.
+    # 48 kHz, -14 LUFS, <= -3.0 dBFS true peak (verify_night.py TP_MAX). Fail closed.
     problems = []
     if (a.w, a.h) == (3840, 2160):
         if v["width"] != 3840 or v["height"] != 2160:
             problems.append(f"not 4K: {v['width']}x{v['height']}")
     if v["pix_fmt"] != "yuv420p":
         problems.append(f"pix_fmt {v['pix_fmt']}")
+    if v.get("color_range") not in ("tv", "limited"):
+        problems.append(f"color_range {v.get('color_range')}")
     if v["r_frame_rate"] not in ("30/1", "30000/1001"):
         problems.append(f"fps {v['r_frame_rate']}")
     if au is None or au["channels"] != 2 or au["sample_rate"] != "48000":
@@ -217,8 +229,8 @@ def main() -> int:
         tp = float(loud.get("input_tp"))
         if not (-15.5 <= i <= -12.5):
             problems.append(f"loudness {i} LUFS")
-        if tp > -1.0:
-            problems.append(f"true peak {tp} dBTP")
+        if tp > -3.0:
+            problems.append(f"true peak {tp} dBFS (verify_night.py holds -3.0)")
     except (TypeError, ValueError):
         problems.append("loudness could not be measured")
     if problems:
