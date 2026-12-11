@@ -201,7 +201,7 @@ def main() -> int:
                     help="use REAL stock footage (one clip per piece, via the free "
                          "keyless Coverr API) as the kinetic engine's base -- the "
                          "owner's reference look (docs/QA-VIDEO-STANDARD.md)")
-    ap.add_argument("--engine", default="poster", choices=["poster", "kinetic"],
+    ap.add_argument("--engine", default="poster", choices=["poster", "kinetic", "3d"],
                     help="poster = the still card (legacy); kinetic = an "
                          "always-moving background with captions synced to the "
                          "narration (the ch4 pivot, see make_kinetic_video.py)")
@@ -274,7 +274,9 @@ def main() -> int:
     # narration moves to the next beat. The seed varies per piece but stays tied
     # to the piece name, so a rebuild reproduces the same set.
     images_dir = os.path.join(a.work, "images")
-    if a.chapters and not a.skip_video:
+    # The 3D engine never shows these cards, so generating them would only add
+    # minutes to the run (the picture is the tunnel).
+    if a.chapters and not a.skip_video and a.engine != "3d":
         os.makedirs(images_dir, exist_ok=True)
         for i, fn in enumerate(parts):
             stem = os.path.splitext(fn)[0]
@@ -302,7 +304,7 @@ def main() -> int:
                    *(["--hook", hook_text] if hook_text else []),
                    *(["--bed-file", a.bed_file] if a.bed_file else []),
                    *(["--bed-ledger", a.bed_ledger] if a.bed_ledger else []),
-                   *(["--timing"] if a.engine == "kinetic" else []),
+                   *(["--timing"] if a.engine in ("kinetic", "3d") else []),
                    "--key", a.key or os.path.basename(a.content)]),
     ]
 
@@ -316,6 +318,18 @@ def main() -> int:
         eager version printed "no audio info.json; skipping per-chapter art" and
         shipped the plain gradient).
         """
+        if a.engine == "3d":
+            # K, 2026-12-11: the channel's picture is 3D motion. The renderer owns the
+            # picture (ray-marched tunnel); captions and audio come from the same
+            # timing/mp3 the kinetic engine uses, so nothing else in the rail changes.
+            return ("video", [sys.executable,
+                              os.path.join(HERE, "make_3d_video.py"),
+                              "--audio", mp3,
+                              *(["--timing", mp3 + ".timing.json"]
+                                if os.path.exists(mp3 + ".timing.json") else []),
+                              "--out", mp4, "--title", a.title,
+                              "--loop-seconds", str(a.loop_seconds),
+                              "--work", os.path.join(a.work, "work3d")])
         if a.engine == "kinetic":
             # The ch4 pivot: a picture that moves the whole time, with captions
             # timed to the narration, instead of one still card. With --chapters

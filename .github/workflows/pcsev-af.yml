@@ -33,6 +33,9 @@ on:
       narrator:
         description: "auto | fish (K's cloned voice) | gtts | edge — fish fails loud if unwired"
         default: "auto"
+      engine:
+        description: "3d (K 2026-12-11: the picture is 3D motion) | kinetic (the old gradient base)"
+        default: "3d"
   schedule:
     # Every day 09:17 Thai (02:17 UTC). K, 2026-12-08: at least one video a day, and
     # never the same twelve questions twice -- so the schedule writes a fresh set from
@@ -160,6 +163,8 @@ jobs:
       - name: Build the compilation
         if: ${{ inputs.key == '' }}
         env:
+          # schedule has no inputs, so ENGINE is empty there and the 3d default applies.
+          ENGINE: ${{ inputs.engine }}
           # auto = cloned voice (if the key exists) -> gTTS -> edge-tts. edge-tts is refused
           # from runner IPs (measured 2026-12-01: three 3-minute builds died at synthesis
           # after 5 attempts each).
@@ -172,7 +177,7 @@ jobs:
             --out work/pcsev \
             --minutes "$MINUTES" \
             --image-style knowledge \
-            --engine kinetic \
+            --engine "${ENGINE:-3d}" \
             --chapters \
             --title "$TITLE" \
             --subtitle "แก้ปัญหาด้วยหลักการที่พิสูจน์ได้ ทดลองเองได้ที่บ้าน" \
