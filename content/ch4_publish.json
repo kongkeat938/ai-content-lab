@@ -417,7 +417,9 @@
       "privacy": "public",
       "playlist": "PLU4aztRNvt28",
       "video_id": "slV9LDgruRQ",
-      "url": "https://youtu.be/slV9LDgruRQ"
+      "url": "https://youtu.be/slV9LDgruRQ",
+      "thumbnail_set": true,
+      "playlist_added": true
     }
   ]
 }
