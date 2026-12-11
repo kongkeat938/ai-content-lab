@@ -1,0 +1,51 @@
+{
+ "video": "out/v8.mp4",
+ "md5": "7e88fc464f500976e420cec07896861c",
+ "duration": 38.0,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -22.2,
+ "motion": {
+  "frames": 38,
+  "mean_diff": 15.43,
+  "median_diff": 8.98,
+  "max_diff": 82.1,
+  "cuts": 4,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.127001846473029,
+  "blur": 5.06397213692946,
+  "cambi": 3.0416666666666666e-06,
+  "sharpness": 1037.1148805440314,
+  "contrast": 203.0,
+  "lufs": -15.2,
+  "lra": 19.6,
+  "true_peak": -1.2,
+  "silence_ratio": 0.04849123684210527,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n  \"picture_matches_topic\": true,\n  \"text_readable\": true,\n  \"motion_visible\": true,\n  \"audio_audible\": true,\n  \"audio_kind\": \"speech\",\n  \"mos\": 5,\n  \"score\": 95,\n  \"reasons\": [\n    \"ภาพธรรมชาติสวยงาม สอดคล้องกับข้อความสร้างแรงบันดาลใจและเสียงพูด\",\n    \"ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรม และจัดวางตำแหน่งได้ดี\",\n    \"วิดีโอมีการเคลื่อนไหวแบบสอดคล้องกับเนื้อหา\",\n    \"เสียงพูดชัดเจน น้ำเสียงนุ่มนวล เข้ากับบรรยากาศของคลิปอย่างลงตัว ไม่มีเสียงรบกวน\"\n  ],\n  \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 95,
+  "reasons": [
+   "ภาพธรรมชาติสวยงาม สอดคล้องกับข้อความสร้างแรงบันดาลใจและเสียงพูด",
+   "ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรม และจัดวางตำแหน่งได้ดี",
+   "วิดีโอมีการเคลื่อนไหวแบบสอดคล้องกับเนื้อหา",
+   "เสียงพูดชัดเจน น้ำเสียงนุ่มนวล เข้ากับบรรยากาศของคลิปอย่างลงตัว ไม่มีเสียงรบกวน"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-11T12:14:04+00:00"
+}
