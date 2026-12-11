@@ -52,7 +52,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:
-      CONTENT: ${{ inputs.content || 'content/ch4_solve_04' }}
+      CONTENT: ${{ inputs.content || 'content/ch4_solve_05' }}
       MINUTES: ${{ inputs.minutes || '14' }}
       TITLE: ${{ inputs.title || 'แก้ปัญหาอย่างมีหลักฐาน 12 เรื่อง' }}
       KEY: ${{ inputs.key || format('pcsev_{0}', github.run_id) }}
@@ -138,7 +138,7 @@ jobs:
         if: ${{ inputs.key == '' }}
         run: |
           if grep -q "\"content\": \"$CONTENT\"" content/ch4_publish.json; then
-            echo "::error::$CONTENT is already published. Write a new set (ch4_solve_04, ...) before the next run."
+            echo "::error::$CONTENT is already published. Write a new set (ch4_solve_05, ...) before the next run."
             exit 1
           fi
 
