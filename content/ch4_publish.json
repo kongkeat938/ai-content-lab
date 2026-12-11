@@ -390,6 +390,34 @@
       "url": "https://youtu.be/18czSGFZVPY",
       "thumbnail_set": true,
       "playlist_added": true
+    },
+    {
+      "key": "pcsev_48797233178",
+      "state": "published",
+      "content": "content/ch4_solve_05",
+      "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_48797233178/video.mp4",
+      "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_48797233178/compilation.mp3",
+      "thumbnail": "assets/branding/thumbs/pcsev_48797233178.jpg",
+      "duration_sec": 840.0,
+      "title": "แก้ปัญหาอย่างมีหลักฐาน 12 เรื่อง",
+      "description": "รวมบทเรียนแก้ปัญหาด้วยหลักการที่พิสูจน์ได้ 14 นาที — ทุกเรื่องเริ่มจากคำถามจริง อธิบายด้วยหลักการทางวิทยาศาสตร์ แล้วให้วิธีทดลองง่าย ๆ ที่บ้านเพื่อตรวจสอบด้วยตัวเอง\n\nไม่ต้องเชื่อเพราะเราบอก — ทำตามแล้วเห็นหลักฐานเองได้ ทุกตอนปิดท้ายด้วยข้อจำกัดและสิ่งที่ยังไม่รู้\n\nฟังต่อเป็นชุด ความรู้ไม่มีวันจบ: https://www.youtube.com/playlist?list=PLU4aztRNvt28\n\nตอนในคลิปนี้: mosquito_after_sport · wet_hair_darker · hot_water_grease · ears_ring_after_concert · sealed_bottle_squeeze · dim_mirror_button · phone_gets_hot · tea_bag_color · fabric_fades_sun · droplet_skitters_pan\n\nฝากกดติดตามช่อง PCSEV เพื่อรับบทเรียนใหม่ทุกสัปดาห์\n\n— ช่องพี่น้อง —\nFarmmer — ธรรมะก่อนนอน\nhttps://www.youtube.com/channel/UCM3QO5L_pmj34n1JVlbhh-w",
+      "tags": [
+        "เกร็ดความรู้",
+        "ความรู้รอบตัว",
+        "วิทยาศาสตร์",
+        "เรื่องน่ารู้",
+        "ทำไม",
+        "สาระน่ารู้",
+        "ความรู้ทั่วไป",
+        "คำถามคาใจ",
+        "เกร็ดความรู้วิทยาศาสตร์",
+        "ฟังเพลิน"
+      ],
+      "category_id": 27,
+      "privacy": "public",
+      "playlist": "PLU4aztRNvt28",
+      "video_id": "slV9LDgruRQ",
+      "url": "https://youtu.be/slV9LDgruRQ"
     }
   ]
 }
