@@ -54,6 +54,16 @@ def _api(path: str) -> dict:
     return json.load(urllib.request.urlopen(req, timeout=30))
 
 
+def _workflow_states() -> dict:
+    """Live GitHub state per workflow file. A `disabled_manually` rail has no clock,
+    so its silence measures the pause, not the pipeline."""
+    try:
+        d = _api("/actions/workflows?per_page=100")
+    except Exception:
+        return {}
+    return {w["path"].split("/")[-1]: w["state"] for w in d.get("workflows") or []}
+
+
 def last_run(workflow: str, n: int = 10) -> dict | None:
     d = _api(f"/actions/workflows/{workflow}/runs?per_page={n}")
     runs = d.get("workflow_runs") or []
@@ -110,7 +120,12 @@ def main() -> int:
         head_sha = _api("/commits?per_page=1")[0]["sha"]
     except Exception:
         head_sha = None
+    states = _workflow_states()
     for wf, limit, why in RAILS:
+        if states.get(wf) == "disabled_manually":
+            rows.append({"workflow": wf, "state": "disabled", "why": why})
+            print(f"{'disabled':8} {wf:26} paused in GitHub (no clock)  -- {why}")
+            continue
         try:
             r = last_run(wf)
         except urllib.error.HTTPError as exc:
