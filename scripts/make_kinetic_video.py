@@ -240,6 +240,50 @@ def sequence_chain(seed: int) -> str:
     )
 
 
+def wrap_caption(text: str, max_chars: int) -> list[str]:
+    """Split a caption into lines libass can actually show.
+
+    Thai is written without spaces, so WrapStyle: 2 never finds a break and a long
+    line is clipped at both edges (measured on a 4K frame 2026-12-11: ~95 chars,
+    the first and last words cut off). English still breaks on spaces; anything
+    without them is cut by character count, which is where Thai may break.
+    """
+    text = " ".join(text.split())
+    words = text.split(" ")
+    if len(words) > 1 and max(len(w) for w in words) <= max_chars:
+        lines, cur = [], ""
+        for w in words:
+            if cur and len(cur) + 1 + len(w) > max_chars:
+                lines.append(cur)
+                cur = w
+            else:
+                cur = f"{cur} {w}".strip()
+        if cur:
+            lines.append(cur)
+        return lines
+    # Never cut a Thai cluster in half: a combining mark belongs to the character
+    # before it, and a leading vowel (เ แ โ ใ ไ) belongs to the one after.
+    marks = set("\u0e30\u0e32\u0e33\u0e31\u0e34\u0e35\u0e36\u0e37\u0e38\u0e39\u0e3a"
+                "\u0e47\u0e48\u0e49\u0e4a\u0e4b\u0e4c\u0e4d\u0e4e")
+    leading = set("\u0e40\u0e41\u0e42\u0e43\u0e44")
+    lines, i = [], 0
+    while i < len(text):
+        j = min(i + max_chars, len(text))
+        while i < j < len(text) and (text[j] in marks or text[j - 1] in leading):
+            j -= 1
+        if j <= i:
+            j = min(i + max_chars, len(text))
+        lines.append(text[i:j])
+        i = j
+    return lines
+
+
+def _caption_text(text: str, fontsize: int, margin: int = 140) -> str:
+    """Escaped caption with explicit ASS line breaks for the frame width."""
+    max_chars = max(12, int((W - 2 * margin) / (fontsize * 0.62)))
+    return "\\N".join(ass_escape(c) for c in wrap_caption(text, max_chars))
+
+
 def build_ass(lines: list[dict], total: float, title: str, brand: str) -> str:
     """A kinetic caption track from the narration's own line starts.
 
@@ -287,7 +331,7 @@ def build_ass(lines: list[dict], total: float, title: str, brand: str) -> str:
         out.append(
             f"Dialogue: 0,{_ts(0)},{_ts(min(6.0, total))},Title,,0,0,0,,"
             f"{{\\an5\\pos({W // 2},{H // 2})\\fad(400,600)\\fscx90\\fscy90"
-            f"\\t(0,500,\\fscx100\\fscy100)}}{ass_escape(title)}\n"
+            f"\\t(0,500,\\fscx100\\fscy100)}}{_caption_text(title, 96, 120)}\n"
         )
 
     for n, (_, line) in enumerate(starts):
@@ -308,7 +352,8 @@ def build_ass(lines: list[dict], total: float, title: str, brand: str) -> str:
         text_ass = (
             "{\\an5\\pos(%d,%d)\\fad(250,350)\\move(%d,%d,%d,%d,0,400)"
             "\\t(0,450,\\fscx100\\fscy100)}%s"
-            % (W // 2, CAP_Y, W // 2, CAP_Y + 60, W // 2, CAP_Y, ass_escape(text))
+            % (W // 2, CAP_Y, W // 2, CAP_Y + 60, W // 2, CAP_Y,
+               _caption_text(text, 118))
         )
         out.append(f"Dialogue: 0,{_ts(start)},{_ts(end)},Cap,,0,0,0,,{text_ass}\n")
     return "".join(out)
