@@ -1,0 +1,56 @@
+name: clip-report
+
+# Every published clip gets measured daily until we can say whether viewers liked it
+# and whether it brought subscribers. A single reading the day of publication always
+# shows zero -- Analytics lags 24-72h -- so this runs on a schedule and keeps history.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: clip-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Measure each watched clip
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH1_REFRESH_TOKEN: ${{ secrets.YT_CH1_REFRESH_TOKEN }}
+          YT_CH2_REFRESH_TOKEN: ${{ secrets.YT_CH2_REFRESH_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, sys
+          clips = json.load(open("content/clip_reports/watchlist.json"))["clips"]
+          failed = 0
+          for c in clips:
+              r = subprocess.run([sys.executable, "scripts/clip_report.py",
+                                  "--video", c["video"], "--channel", c["channel"]])
+              failed += r.returncode != 0
+          sys.exit(1 if failed else 0)
+          PY
+
+      - name: Commit the readings
+        run: |
+          git config user.name "clip-report"
+          git config user.email "clip-report@users.noreply.github.com"
+          git add content/clip_reports
+          git diff --cached --quiet || git commit -m "clip-report: daily reading"
+          git pull --rebase --autostash origin main
+          git push

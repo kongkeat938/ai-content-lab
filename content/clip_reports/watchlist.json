@@ -1,0 +1,6 @@
+{
+ "_comment": "Clips published for real; the daily report appends their reach/reaction/subscriber numbers. Analytics lags 24-72h, so a fresh clip reads zero.",
+ "clips": [
+  {"video": "_8Kq3mtZZIg", "channel": "ch1", "published": "2026-12-05", "kind": "short_parallax_4k"}
+ ]
+}
