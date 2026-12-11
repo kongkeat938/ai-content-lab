@@ -1,0 +1,53 @@
+{
+ "video": "out/v6_up.mp4",
+ "md5": "c2d0f4bfd38aa7b1a273bce1c41470bd",
+ "duration": 38.0,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [
+  "true peak -0.0 dBTP is above -1.0",
+  "the reviewer refused: ข้อความภาษาไทยมีปัญหาการแสดงผล (ตัวอักษรซ้อนทับกัน อ่านยากและไม่ชัดเจน); คุณภาพข้อความในวิดีโอมีตำหนิชัดเจน รบกวนการรับชม",
+  "the reviewer scored it 2/5 on the ACR scale (floor is 4 = Good)"
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -16.2,
+ "motion": {
+  "frames": 38,
+  "mean_diff": 15.45,
+  "median_diff": 8.54,
+  "max_diff": 82.3,
+  "cuts": 4,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.1458672157676348,
+  "blur": 5.144453755186722,
+  "cambi": 5.734722222222222e-05,
+  "sharpness": 1013.8154302077975,
+  "contrast": 204.0,
+  "lufs": -13.5,
+  "lra": 5.2,
+  "true_peak": -0.0,
+  "silence_ratio": 0.0,
+  "verdict": "REFUSE"
+ },
+ "model_text": "```json\n{\n  \"picture_matches_topic\": true,\n  \"text_readable\": false,\n  \"motion_visible\": true,\n  \"audio_audible\": true,\n  \"audio_kind\": \"speech\",\n  \"mos\": 2,\n  \"score\": 40,\n  \"reasons\": [\n    \"ข้อความภาษาไทยมีปัญหาการแสดงผล (ตัวอักษรซ้อนทับกัน อ่านยากและไม่ชัดเจน)\",\n    \"คุณภาพข้อความในวิดีโอมีตำหนิชัดเจน รบกวนการรับชม\"\n  ],\n  \"verdict\": \"REFUSE\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": false,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 2,
+  "score": 40,
+  "reasons": [
+   "ข้อความภาษาไทยมีปัญหาการแสดงผล (ตัวอักษรซ้อนทับกัน อ่านยากและไม่ชัดเจน)",
+   "คุณภาพข้อความในวิดีโอมีตำหนิชัดเจน รบกวนการรับชม"
+  ],
+  "verdict": "REFUSE"
+ },
+ "verdict": "REFUSE",
+ "recorded_at": "2026-12-11T09:14:44+00:00"
+}

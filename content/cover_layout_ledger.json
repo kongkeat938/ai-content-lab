@@ -15,7 +15,8 @@
     "top_left",
     "bottom_left",
     "center_low",
-    "top_left"
+    "top_left",
+    "bottom_right"
   ],
   "styles": [
     "mint_sun",
@@ -27,6 +28,7 @@
     "white_bar",
     "ice_teal",
     "pink_violet",
-    "ice_teal"
+    "ice_teal",
+    "cream_gold"
   ]
 }

@@ -1,0 +1,51 @@
+{
+ "video": "out/v6_pk.mp4",
+ "md5": "f6627743d60399af21246159d1e06d01",
+ "duration": 38.005,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.2,
+ "motion": {
+  "frames": 38,
+  "mean_diff": 15.46,
+  "median_diff": 8.64,
+  "max_diff": 82.3,
+  "cuts": 4,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.1417436680497923,
+  "blur": 5.078705253112033,
+  "cambi": 4.625000000000001e-06,
+  "sharpness": 1013.926708170439,
+  "contrast": 204.0,
+  "lufs": -14.5,
+  "lra": 5.1,
+  "true_peak": -2.0,
+  "silence_ratio": 0.0,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": true,\n \"motion_visible\": true,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"mos\": 5,\n \"score\": 95,\n \"reasons\": [\n  \"ภาพทิวทัศน์สวยงามและสอดคล้องกับข้อความให้กำลังใจ\",\n  \"ข้อความภาษาไทยคมชัด ้อ่านง่าย และอยู่ในกรอบเฟรม\",\n  \"มีการเคลื่อนไหวของภาพอย่างราบรื่น ไม่นิ่งค้าง\",\n  \"เสียงพูดชัดเจนและเข้าคู่กับบรรยากาศของภาพได้ดี\"\n ],\n \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 95,
+  "reasons": [
+   "ภาพทิวทัศน์สวยงามและสอดคล้องกับข้อความให้กำลังใจ",
+   "ข้อความภาษาไทยคมชัด ้อ่านง่าย และอยู่ในกรอบเฟรม",
+   "มีการเคลื่อนไหวของภาพอย่างราบรื่น ไม่นิ่งค้าง",
+   "เสียงพูดชัดเจนและเข้าคู่กับบรรยากาศของภาพได้ดี"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-11T09:36:12+00:00"
+}
