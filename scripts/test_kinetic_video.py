@@ -119,3 +119,24 @@ if __name__ == "__main__":
             fn()
             print(f"ok {name}")
     print("OK: kinetic renderer stays in motion and its captions stay synced")
+
+
+def test_long_thai_caption_wraps_without_cutting_a_cluster() -> None:
+    """A 95-character Thai line is clipped at both edges if libass cannot break it.
+
+    Measured on a 4K frame 2026-12-11: the caption ran edge to edge and lost its
+    first and last words, because Thai has no spaces for WrapStyle 2 to find.
+    """
+    text = ("ข้อจำกัดคือความยับในห้องและอุณหภูมิไม่นิ่งหลายและการวัดด้วยสายตา"
+            "บอกได้เพียงว่าหน้าที่ หรือน้อยไม่ใช่ปริมาณที่เท่ากันในทุกครั้ง")
+    lines = mk.wrap_caption(text, 48)
+    assert len(lines) > 1
+    assert "".join(lines) == text
+    assert all(len(l) <= 48 for l in lines)
+    # A break may not orphan a combining mark or a following vowel.
+    no_break_before = set("ะาำัิีึืุู็่้๊๋์ํ๎")
+    for l in lines[1:]:
+        assert l[0] not in no_break_before, l
+    leading = set("เแโใไ")
+    for l in lines[:-1]:
+        assert l[-1] not in leading, l
