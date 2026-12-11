@@ -53,6 +53,7 @@
 - **cron ขาดได้จริง** (11-21..27 หยุด 3 build) → `health.py` นับ **run `schedule` เท่านั้น**
   (manual ไม่ใช่ clock) + `longform-due.yml` เติมเองเมื่อ >84 h; `disabled_manually` ก็มี.
 - **TTS:** `PremwadeeNeural` refuses some texts → `speak()` uses VOICE.
+- **ไทยบนจอ:** ffmpeg `drawtext` ไม่จัดรูปสระ/วรรณยุกต์ → ใช้ `.ass` + `subtitles` (libass); `alimiter` ต้อง `level=0`; `out/bed.m4a` มีเสียงคน → bed เพลงอยู่ใน `assets/music/`.
 - **Reference look = MINIMUM bar**: long **3840x2160**, Shorts **2160x3840**, tv/bt709, -14 LUFS;
   **ONE grade `video_grade.py`**.
 - **K 2026-11-23: "4K เท่านั้นถึงอัพ · ห้ามซ้ำ"** → ONE gate `upload_gate.py` (md5 ภาพ, bed id,
