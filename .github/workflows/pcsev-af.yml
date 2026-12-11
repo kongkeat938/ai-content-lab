@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       minutes:
-        description: "Target length in minutes (4K kinetic does ~10 min of runner per content minute, so ~30 is the ceiling)"
+        description: "Target length in minutes (4K 3D: ~45 min render for the loop + ~1 min encode per content minute; 14 is the tested default)"
         default: "14"
       content:
         description: "Directory of numbered .txt pieces (blank = the knowledge set already in the repo)"
@@ -55,7 +55,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:
-      CONTENT: ${{ inputs.content || 'content/ch4_solve_05' }}
+      CONTENT: ${{ inputs.content || 'content/ch4_solve_06' }}
       MINUTES: ${{ inputs.minutes || '14' }}
       TITLE: ${{ inputs.title || 'แก้ปัญหาอย่างมีหลักฐาน 12 เรื่อง' }}
       KEY: ${{ inputs.key || format('pcsev_{0}', github.run_id) }}

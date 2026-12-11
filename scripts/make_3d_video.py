@@ -100,9 +100,12 @@ def render_loop(binary: str, work: str, seconds: float, w: int, h: int, fps: int
 
     loop = os.path.join(work, "loop3d.mp4")
     listing = os.path.join(work, "loop3d_parts.txt")
+    # The concat demuxer resolves entries relative to the LIST's directory, so a
+    # relative path is silently prefixed twice and nothing opens (measured on the
+    # runner 2026-12-11: "Impossible to open .../work3d/work/pcsev/...").
     with open(listing, "w") as f:
         for p in parts:
-            f.write(f"file '{p}'\n")
+            f.write(f"file '{os.path.abspath(p)}'\n")
     run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
          "-i", listing, "-c", "copy", loop])
     for p in parts:
