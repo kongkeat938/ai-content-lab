@@ -187,6 +187,9 @@ def hook_piece(text: str, work: str, voice: str = VOICE,
     return info
 
 
+AUDIO_PEAK_MAX = -3.3
+
+
 def sequence_to_length(parts: list, target_seconds: float) -> tuple:
     """Repeat the piece list until it reaches the target, with a longer breath
     between cycles than between pieces.
@@ -207,11 +210,10 @@ def sequence_to_length(parts: list, target_seconds: float) -> tuple:
     if one <= 0:
         return list(parts), 1
     # A whole cycle is the unit -- a partial cycle would cut the set in half -- but
-    # rounding every fraction up doubles the file when the body already fills most of
-    # the target. Measured 2026-12-12: a 14 min ask became 24.2 min of voice and 24
-    # cards, and the runner died at 90 min. So take the nearest cycle, and let a tie
-    # go up: 45 s against an 18 s body must still reach 45 s, not stop at 36 s.
-    cycles = max(1, int(target_seconds / one + 0.5))
+    # rounding up doubles the file when the body already fills most of the target.
+    # Measured 2026-12-12: a 14 min ask became 24.2 min of voice and 24 cards, and the
+    # runner died at 90 min. The nearest cycle keeps the ask and the file together.
+    cycles = max(1, int(round(target_seconds / one)))
     n = len(parts)
     seq = []
     for c in range(cycles):
@@ -378,6 +380,12 @@ def main() -> None:
     # Final master to the YouTube target, folded into one encode.
     make_audio.loudnorm2(mixed, a.out)
     lufs, peak = make_audio.measure(a.out)
+    # The mux re-encodes to AAC and verify_night.py refuses anything above -3.0 dBTP,
+    # so the audio has to be proven here, before an 80 minute 4K render. Measured
+    # 2026-12-12: a -3.0 target came out at -2.98 and the build died after the render.
+    if float(peak) > AUDIO_PEAK_MAX:
+        sys.exit(f"audio peak {peak} dBFS exceeds {AUDIO_PEAK_MAX}: the mux and "
+                 f"verify_night both need headroom below -3.0")
     info = {
         "out": a.out,
         "pieces": [{"name": i["name"], "duration_sec": i["duration_sec"]}
