@@ -36,6 +36,9 @@ on:
       engine:
         description: "3d (K 2026-12-11: the picture is 3D motion) | kinetic (the old gradient base)"
         default: "3d"
+      privacy:
+        description: "public | unlisted | private. K reviews unlisted first (2026-12-12)"
+        default: "public"
   schedule:
     # Every day 09:17 Thai (02:17 UTC). K, 2026-12-08: at least one video a day, and
     # never the same twelve questions twice -- so the schedule writes a fresh set from
@@ -58,6 +61,7 @@ jobs:
       CONTENT: ${{ inputs.content || 'content/ch4_solve_06' }}
       MINUTES: ${{ inputs.minutes || '14' }}
       TITLE: ${{ inputs.title || 'แก้ปัญหาอย่างมีหลักฐาน 12 เรื่อง' }}
+      PRIVACY: ${{ inputs.privacy || 'public' }}
       KEY: ${{ inputs.key || format('pcsev_{0}', github.run_id) }}
       NARRATOR: ${{ inputs.narrator || 'auto' }}
     steps:
@@ -244,7 +248,8 @@ jobs:
               --key "$KEY" \
               --content "$CONTENT" \
               --minutes "$MINUTES" \
-              --title "$TITLE"
+              --title "$TITLE" \
+              --privacy "$PRIVACY"
           fi
           # publish_batch exits 1 when a recorded entry no longer matches the live video. The
           # upload itself has already happened and publish_batch pushes the id, but the
@@ -253,7 +258,8 @@ jobs:
           # live) made the step red after a successful publish, so the flags were dropped on
           # every run. Push the bookkeeping first, then fail with publish_batch's own code.
           rc=0
-          python3 scripts/publish_batch.py --manifest content/ch4_publish.json --owner af --only "$KEY" || rc=$?
+          python3 scripts/publish_batch.py --manifest content/ch4_publish.json --owner af \
+            --only "$KEY" --privacy "$PRIVACY" || rc=$?
           git add content/ch4_publish.json
           # publish_batch already commits the manifest; a second commit finds nothing to do
           # and returns 1, which failed the 2026-12-05 upload after the video was live.
