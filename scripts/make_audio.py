@@ -148,7 +148,10 @@ async def synth(text: str, voice: str, rate: str, pitch: str, out: str,
 
 # --- mastering -------------------------------------------------------------
 
-TARGET_I, TARGET_TP, TARGET_LRA = -14.0, -3.0, 11.0
+# The master is re-encoded to AAC by the mux and verify_night.py refuses anything
+# above -3.0 dBTP, so the audio target keeps half a dB of headroom. Measured
+# 2026-12-12: a -3.0 target came back as -2.98 and an 86 minute build was thrown away.
+TARGET_I, TARGET_TP, TARGET_LRA = -14.0, -3.5, 11.0
 
 # Warm, even, with a hint of room. The 3.2 kHz cut removes the harsh band
 # edge-tts is known for; the compressor evens out the level between lines.
