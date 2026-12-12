@@ -143,6 +143,8 @@ def main() -> int:
     ap.add_argument("--w", type=int, default=W)
     ap.add_argument("--h", type=int, default=H)
     ap.add_argument("--fps", type=int, default=FPS)
+    ap.add_argument("--chapters", default=None,
+                    help="JSON plan from build_night: one card per narration beat")
     ap.add_argument("--no-captions", action="store_true")
     ap.add_argument("--keep-loop", action="store_true")
     a = ap.parse_args()
@@ -195,8 +197,22 @@ def main() -> int:
            "-af", "loudnorm=I=-14:TP=-3.5:LRA=11",
            "-c:a", "aac", "-b:a", "320k", "-ar", "48000", "-ac", "2",
            "-movflags", "+faststart", a.out]
-    print("3d: encoding", flush=True)
-    run(cmd)
+    chapters = []
+    if a.chapters and os.path.exists(a.chapters):
+        chapters = [c for c in json.load(open(a.chapters, encoding="utf-8"))
+                    if os.path.exists(c.get("image", ""))]
+    print(f"3d: encoding at <= {video_kbps} kbps for {total:.0f}s "
+          f"({len(chapters)} chapter cards)", flush=True)
+    if chapters:
+        # One picture owner: the kinetic build owns captions and the chapter
+        # layer, the 3D render only supplies the moving base. A bare loop scored
+        # 3/5 with the channel's review gate ("does not match the content");
+        # cards on the tunnel keep the beat-by-beat tie-in that scored 4+.
+        mkv.build(a.audio, a.timing or None, a.out, a.title, BRAND,
+                  crf=20, chapters=chapters, base_video=loop,
+                  max_kbps=video_kbps)
+    else:
+        run(cmd)
 
     st = probe(a.out)
     v = next(s for s in st["streams"] if s["codec_type"] == "video")
