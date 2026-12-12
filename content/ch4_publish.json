@@ -420,6 +420,32 @@
       "url": "https://youtu.be/slV9LDgruRQ",
       "thumbnail_set": true,
       "playlist_added": true
+    },
+    {
+      "key": "pcsev_48930782053",
+      "state": "held_unwatched",
+      "content": "content/ch4_solve_06",
+      "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_48930782053/video.mp4",
+      "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_48930782053/compilation.mp3",
+      "thumbnail": "assets/branding/thumbs/pcsev_48930782053.jpg",
+      "duration_sec": 840.0,
+      "title": "แก้ปัญหาอย่างมีหลักฐาน 12 เรื่อง ภาค 6",
+      "description": "รวมบทเรียนแก้ปัญหาด้วยหลักการที่พิสูจน์ได้ 14 นาที — ทุกเรื่องเริ่มจากคำถามจริง อธิบายด้วยหลักการทางวิทยาศาสตร์ แล้วให้วิธีทดลองง่าย ๆ ที่บ้านเพื่อตรวจสอบด้วยตัวเอง\n\nไม่ต้องเชื่อเพราะเราบอก — ทำตามแล้วเห็นหลักฐานเองได้ ทุกตอนปิดท้ายด้วยข้อจำกัดและสิ่งที่ยังไม่รู้\n\nฟังต่อเป็นชุด ความรู้ไม่มีวันจบ: https://www.youtube.com/playlist?list=PLU4aztRNvt28\n\nตอนในคลิปนี้: bread_stale_fridge · steam_burns_worse · onion_makes_cry · coffee_ring_stain · mirror_steams_shower · apple_turns_brown · tomato_salt_better · tires_warm_highway · old_books_smell · ice_cracks_in_drink\n\nฝากกดติดตามช่อง PCSEV เพื่อรับบทเรียนใหม่ทุกสัปดาห์\n\n— ช่องพี่น้อง —\nFarmmer — ธรรมะก่อนนอน\nhttps://www.youtube.com/channel/UCM3QO5L_pmj34n1JVlbhh-w",
+      "tags": [
+        "เกร็ดความรู้",
+        "ความรู้รอบตัว",
+        "วิทยาศาสตร์",
+        "เรื่องน่ารู้",
+        "ทำไม",
+        "สาระน่ารู้",
+        "ความรู้ทั่วไป",
+        "คำถามคาใจ",
+        "เกร็ดความรู้วิทยาศาสตร์",
+        "ฟังเพลิน"
+      ],
+      "category_id": 27,
+      "privacy": "public",
+      "playlist": "PLU4aztRNvt28"
     }
   ]
 }
