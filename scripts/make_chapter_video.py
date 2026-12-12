@@ -185,9 +185,13 @@ def ensure_image(images: str, name: str, style: str, prompt: str) -> str:
         return dst
     os.makedirs(images, exist_ok=True)
     seed = int(hashlib.sha256(stem.encode()).hexdigest()[:8], 16)
+    # Ask for the card's own size: a 1280x720 still is a 3x upscale at 4K, and the
+    # generator redraws procedurally rather than hand back something smaller.
     subprocess.run([sys.executable, os.path.join(HERE, "gen_cover_image.py"),
                     "--out", dst, "--style", style, "--seed", str(seed),
-                    "--prompt", prompt], check=True, capture_output=True)
+                    "--prompt", prompt, "--width", str(W), "--height", str(H),
+                    "--min-width", str(W), "--min-height", str(H)],
+                   check=True, capture_output=True)
     return dst
 
 
@@ -319,7 +323,7 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
         first_card = os.path.join(tmp, "probe.jpg")
         make_poster.build(first, first_card, title, subtitle, 0,
                           chapter=label_for(segs[0][0]), index="01",
-                          scale=CARD_SCALE)
+                          scale=CARD_SCALE, require_native=True)
 
         def probe(crf: int) -> float:
             """Bytes per second of a 12 s encode of the first card."""
@@ -346,7 +350,8 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
             src = ensure_image(images, name, style, prompt)
             card = os.path.join(tmp, f"card_{i:03d}.jpg")
             make_poster.build(src, card, title, subtitle, i, chapter=label_for(name),
-                              index=f"{i + 1:02d}", scale=CARD_SCALE)
+                              index=f"{i + 1:02d}", scale=CARD_SCALE,
+                              require_native=True)
             cards.append(card)
             # Alternate the push direction so consecutive cards do not drift the
             # same way, which is what made the old single-card loop feel static.

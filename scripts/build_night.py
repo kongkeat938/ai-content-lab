@@ -82,20 +82,17 @@ def build_chapter_plan(work: str, info_path: str, images_dir: str,
             seed = int(hashlib.sha256(part.encode()).hexdigest()[:8], 16)
             subj = (prompt + ", " if prompt else "") + label_for_piece(stem)
             # The free generator caps near 1024px, so a 1280 card is a 3.75x upscale at
-            # 4K and the quality gate refuses it as an upscale. The knowledge channel
-            # draws its own seeded 4K art instead: native edges and grain, no upscale.
-            # Other styles keep the uniform photoreal set (docs/QA-VIDEO-STANDARD.md),
-            # where a procedural gradient dropped in would read as broken, so retry
-            # then FAIL rather than ship a mixed set. Never skip a chapter: a generator
-            # that can drop a piece must fail, not write a partial plan.
-            native_4k = style == "knowledge"
-            size = (["--width", "3840", "--height", "2160", "--procedural"]
-                    if native_4k else ["--width", "1280", "--height", "720"])
+            # 4K -- and K's rule is true 4K only (2026-11-23). Ask for the card's own
+            # size and let the generator redraw its seeded art when the AI still is
+            # too small: native edges and grain, no upscale. Never skip a chapter: a
+            # generator that can drop a piece must fail, not write a partial plan.
+            size = ["--width", "3840", "--height", "2160",
+                    "--min-width", "3840", "--min-height", "2160"]
             for attempt in range(3):
                 rc, log = run([sys.executable, os.path.join(HERE, "gen_cover_image.py"),
                                "--out", dst, "--style", style, "--seed", str(seed),
                                "--prompt", subj, *size])
-                if rc == 0 and os.path.exists(dst) and (native_4k or "procedural" not in log):
+                if rc == 0 and os.path.exists(dst):
                     break
                 if attempt < 2:
                     time.sleep(4)
@@ -249,10 +246,10 @@ def main() -> int:
     # so a rebuild of the same set yields the same picture (the ledger stays
     # meaningful) while a different set yields a different one.
     def gen_image(dst: str, seed: int, prompt: str) -> int:
-        # The free generator caps near 1024px, so at 4K every card would be an
-        # upscale the quality gate refuses. Knowledge draws its own seeded 4K art.
-        extra = (["--width", "3840", "--height", "2160", "--procedural"]
-                 if a.image_style == "knowledge" else [])
+        # Ask for the card's own size: the generator redraws its seeded art when the
+        # AI still is smaller than 4K, so no card is ever an upscale (K, 2026-11-23).
+        extra = ["--width", "3840", "--height", "2160",
+                 "--min-width", "3840", "--min-height", "2160"]
         rc, log = run([sys.executable, os.path.join(HERE, "gen_cover_image.py"),
                        "--out", dst, "--style", a.image_style,
                        "--seed", str(seed), "--prompt", prompt, *extra])

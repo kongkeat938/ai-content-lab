@@ -20,7 +20,12 @@ import video_grade  # noqa: E402  -- the one grade source (W, H)
 
 LUFS_MIN, LUFS_MAX = -16.0, -12.0
 # Measured 2026-12-05: native 4K card 3.3 Mbps, 1080p card upscaled 2.4 Mbps.
-MIN_VIDEO_KBPS = 2900.0
+# But a 90-minute file cannot reach 2900: the Release cap is 1.8 GB, which over
+# 5075 s is 2837 kbps for video AND audio together (measured 2026-12-12: a native
+# 4K card build at crf 23 = 2210 kbps, refused after 3.5 h). So this floor only
+# catches a picture with no detail at all (a 320x180 card blown up = 54 kbps);
+# the upscale itself is now refused at the source, by make_poster(require_native).
+MIN_VIDEO_KBPS = 1500.0
 TP_MAX = -3.0
 DUR_TOL = 1.0
 BED_MIN_HEADROOM_DB = 6.0   # bed must sit at least this far under the voice
@@ -132,8 +137,8 @@ def main() -> int:
         # upscales shipped as 4K.
         fails.append("no video bitrate in the file: cannot tell 4K from an upscale")
     elif kbps < MIN_VIDEO_KBPS:
-        fails.append(f"bitrate {kbps:.0f} kbps < {MIN_VIDEO_KBPS:.0f}: the picture is "
-                     f"an upscaled card, not 4K")
+        fails.append(f"bitrate {kbps:.0f} kbps < {MIN_VIDEO_KBPS:.0f}: the picture has "
+                     f"no detail -- an upscaled card, not 4K")
     # K, 2026-12-08: 4K in the sound too. A 192k/44.1k mono track reads as a
     # phone recording next to a 4K picture, so the mix is measured, not assumed.
     a = streams["audio"]

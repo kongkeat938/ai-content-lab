@@ -66,6 +66,27 @@ def main() -> int:
         size = Image.open(out).size
         check(size == (mcv.W, mcv.H), f"the card is {size}, the video's own size")
 
+        # The still must be as big as the card. A 1280x720 still blown up to 4K is
+        # the defect the bitrate gate used to catch only after a 3.5 h encode
+        # (measured 2026-12-12), so the refusal has to happen before any frame.
+        small = os.path.join(tmp, "small.jpg")
+        Image.new("RGB", (1280, 720), (20, 30, 50)).save(small)
+        try:
+            make_poster.build(small, os.path.join(tmp, "bad.jpg"), "ทดสอบ", "", 3,
+                              scale=mcv.CARD_SCALE, require_native=True)
+            refused = False
+        except SystemExit as exc:
+            refused = "upscale" in str(exc)
+        check(refused, "a 1280x720 still is refused for a 4K card")
+
+        big = os.path.join(tmp, "big.jpg")
+        Image.new("RGB", (mcv.W, mcv.H), (20, 30, 50)).save(big)
+        ok = os.path.join(tmp, "native.jpg")
+        make_poster.build(big, ok, "ทดสอบ", "", 3, scale=mcv.CARD_SCALE,
+                          require_native=True)
+        check(Image.open(ok).size == (mcv.W, mcv.H),
+              "a native 4K still builds a 4K card")
+
     print()
     if FAILS:
         print(f"FAILED ({len(FAILS)} failure(s))")

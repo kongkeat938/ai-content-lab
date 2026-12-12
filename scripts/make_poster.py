@@ -326,7 +326,7 @@ def text_layout(title: str, subtitle: str, layout: int, chapter: str = "",
 
 def build(image_path: str, out: str, title: str, subtitle: str,
           layout: int, chapter: str = "", index: str = "",
-          scale: float = 1.0) -> None:
+          scale: float = 1.0, require_native: bool = False) -> None:
     try:
         src = Image.open(image_path)
         src.load()
@@ -340,6 +340,16 @@ def build(image_path: str, out: str, title: str, subtitle: str,
         layout = auto_layout
     lay = text_layout(title, subtitle, layout, chapter, scale)
     w, h = int(lay["w"]), int(lay["h"])
+    # K's rule (2026-11-23): true 4K only, no upscaling. A 1280x720 still blown up
+    # to a 3840x2160 card is exactly that, and it is invisible until the bitrate
+    # gate refuses the finished 90-minute build (measured 2026-12-12: 29 KB
+    # pollinations stills, 2210 kbps, refused after 3.5 h of encoding). Refuse the
+    # still here instead, before a single frame is drawn.
+    if require_native and (src.width < w or src.height < h):
+        raise SystemExit(
+            f"make_poster: source {os.path.basename(image_path)} is "
+            f"{src.width}x{src.height}, the card is {w}x{h} -- that is an upscale; "
+            f"fetch or draw the art at the card's own size")
     bar = int(BAR * scale)
     s = scale
 

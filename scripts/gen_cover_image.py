@@ -333,10 +333,26 @@ def main() -> int:
     ap.add_argument("--height", type=int, default=720)
     ap.add_argument("--procedural", action="store_true",
                     help="skip the AI generator and draw the seeded art at --width x --height")
+    ap.add_argument("--min-width", type=int, default=0,
+                    help="refuse an AI still smaller than this (draw it instead)")
+    ap.add_argument("--min-height", type=int, default=0,
+                    help="refuse an AI still smaller than this (draw it instead)")
     a = ap.parse_args()
 
     data, src = generate(a.style, a.prompt, a.seed, a.width, a.height,
                          procedural=a.procedural)
+    # The free generator caps near 1024 px, so a 4K card built from its output is a
+    # 3x upscale -- which K's rule forbids and the build only discovers after hours
+    # of encoding (measured 2026-12-12: 2210 kbps, refused). When a minimum is
+    # asked for, draw the art at the requested size instead of shipping the upscale.
+    if data and (a.min_width or a.min_height):
+        from PIL import Image
+        got = Image.open(io.BytesIO(data)).size
+        if got[0] < a.min_width or got[1] < a.min_height:
+            print(f"  {src} still is {got[0]}x{got[1]} < "
+                  f"{a.min_width}x{a.min_height}: drawing it instead", file=sys.stderr)
+            data, src = generate(a.style, a.prompt, a.seed, a.width, a.height,
+                                 procedural=True)
     if not data:
         print("no image available", file=sys.stderr)
         return 1
