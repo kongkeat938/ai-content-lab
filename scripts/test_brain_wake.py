@@ -83,7 +83,17 @@ def test_a_green_channel_that_publishes_nothing_is_a_fault():
         with open(os.path.join(base, ch + "_shorts.json"), "w", encoding="utf-8") as fh:
             json.dump(body, fh)
 
-    with tempfile.TemporaryDirectory() as td:
+    real = b.live_last_upload
+    b.live_last_upload = lambda key: None   # this test is about the ledger alone
+    try:
+        _run_ledger_cases(td=tempfile.TemporaryDirectory(), ledger=ledger, b=b)
+    finally:
+        b.live_last_upload = real
+    print("OK a quiet channel is a fault; a fresh one is not; a missing ledger is BLIND")
+
+
+def _run_ledger_cases(td, ledger, b):
+    with td as td:
         ledger(td, "ch1", 30)   # quiet
         ledger(td, "ch2", 2)    # fine
         got = b.channel_silences(content=td)
@@ -95,7 +105,44 @@ def test_a_green_channel_that_publishes_nothing_is_a_fault():
         os.remove(os.path.join(td, "ch2_shorts.json"))  # cannot read = blind, not clean
         got = b.channel_silences(content=td)
         assert any("BLIND" in g for g in got), got
-    print("OK a quiet channel is a fault; a fresh one is not; a missing ledger is BLIND")
+
+
+def test_live_upload_beats_a_stale_ledger():
+    """Measured 2026-12-12: both ledgers were 52h old while the Shorts were live."""
+    import tempfile
+    from datetime import datetime, timedelta, timezone
+    import brain_wake as b
+
+    now = datetime.now(timezone.utc)
+
+    def ledger(base, ch, age_hours):
+        body = {"shorts": {"k": {"posted_at": (now - timedelta(hours=age_hours))
+                                 .isoformat(timespec="seconds")}}}
+        with open(os.path.join(base, ch + "_shorts.json"), "w", encoding="utf-8") as fh:
+            json.dump(body, fh)
+
+    real = b.live_last_upload
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            ledger(td, "ch1", 52)
+            ledger(td, "ch2", 1)
+            b.live_last_upload = lambda key: now - timedelta(hours=1) if key == "ch1" else None
+            got = b.channel_silences(content=td)
+            assert any("genx ledger is stale" in g for g in got), got
+            assert not any("has not published" in g for g in got), got
+
+            # Live and ledger both old: the silence itself is the fault, said plainly.
+            b.live_last_upload = lambda key: now - timedelta(hours=40)
+            got = b.channel_silences(content=td)
+            assert any("genx has not published a Short in 40h" in g for g in got), got
+
+            # No live view: fall back to the ledger, never to "clean".
+            b.live_last_upload = lambda key: None
+            got = b.channel_silences(content=td)
+            assert any("genx has not published a Short in 52h" in g for g in got), got
+    finally:
+        b.live_last_upload = real
+    print("OK a live upload clears a stale ledger; a quiet live channel stays a fault")
 
 
 def main() -> int:
@@ -128,6 +175,12 @@ def main() -> int:
         test_a_green_channel_that_publishes_nothing_is_a_fault()
     except AssertionError as exc:
         fails.append("silence detector: %s" % exc)
+
+    # 4c. A live upload must clear a stale ledger, and a stale ledger must still be named.
+    try:
+        test_live_upload_beats_a_stale_ledger()
+    except AssertionError as exc:
+        fails.append("live-vs-ledger detector: %s" % exc)
 
     # 4. A rail whose latest run is red is a fault; one that was fixed and re-run green is not.
     try:

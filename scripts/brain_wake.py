@@ -102,9 +102,44 @@ def build_prompt(snap: dict) -> str:
 
 CHANNELS = {"ch1": "genx", "ch2": "dharma"}
 SILENCE_HOURS = 24.0
+LEDGER_SLACK_HOURS = 2.0
 
 
-def channel_silences(hours: float = SILENCE_HOURS, content: str | None = None) -> list[str]:
+def live_last_upload(key: str) -> datetime | None:
+    """Newest public upload on the channel, straight from YouTube.
+
+    Measured 2026-12-12: both ledgers were two days stale while the Shorts were live, so a
+    ledger-only check called two healthy channels quiet. None means we cannot see it.
+    """
+    refresh = os.environ.get(f"YT_{key.upper()}_REFRESH_TOKEN")
+    client_id, secret = os.environ.get("YT_CLIENT_ID"), os.environ.get("YT_CLIENT_SECRET")
+    if not (refresh and client_id and secret):
+        return None
+    try:
+        body = urllib.parse.urlencode({
+            "client_id": client_id, "client_secret": secret,
+            "refresh_token": refresh, "grant_type": "refresh_token"}).encode()
+        with urllib.request.urlopen("https://oauth2.googleapis.com/token", data=body, timeout=30) as r:
+            token = json.load(r)["access_token"]
+        auth = {"Authorization": f"Bearer {token}"}
+
+        def get(url: str) -> dict:
+            return json.load(urllib.request.urlopen(
+                urllib.request.Request(url, headers=auth), timeout=30))
+
+        chan = get("https://www.googleapis.com/youtube/v3/channels"
+                   "?part=contentDetails&mine=true")["items"][0]
+        uploads = chan["contentDetails"]["relatedPlaylists"]["uploads"]
+        items = get("https://www.googleapis.com/youtube/v3/playlistItems"
+                    f"?part=contentDetails&maxResults=1&playlistId={uploads}").get("items") or []
+        stamp = items[0]["contentDetails"]["videoPublishedAt"] if items else None
+        return datetime.fromisoformat(stamp.replace("Z", "+00:00")) if stamp else None
+    except Exception:  # noqa: BLE001 - unreadable live state is "cannot see", not "quiet"
+        return None
+
+
+def channel_silences(hours: float = SILENCE_HOURS, content: str | None = None,
+                     live: bool = True) -> list[str]:
     """A rail can run green every hour and publish nothing. Measured 2026-12-05: genx had
     been silent for 37.8 hours while every rail reported success -- cadence and colour both
     said 'fine'. The ledger is the only place that knows whether a clip actually went out."""
@@ -128,7 +163,16 @@ def channel_silences(hours: float = SILENCE_HOURS, content: str | None = None) -
         if not stamps:
             faults.append(f"BLIND: {name} has no dated Short at all")
             continue
-        age = (now - max(stamps)).total_seconds() / 3600
+        newest = max(stamps)
+        age = (now - newest).total_seconds() / 3600
+        seen = live_last_upload(key) if live else None
+        if seen:
+            live_age = (now - seen).total_seconds() / 3600
+            if live_age + LEDGER_SLACK_HOURS < age:
+                faults.append(f"{name} ledger is stale: newest entry {age:.0f}h old but YouTube "
+                              f"shows an upload {live_age:.0f}h ago -- run scripts/record_short.py "
+                              f"or the rails will re-publish a duplicate")
+            age = min(age, live_age)
         if age > hours:
             faults.append(f"{name} has not published a Short in {age:.0f}h "
                           f"(limit {hours:.0f}h) -- the rails are green but the channel is quiet")
