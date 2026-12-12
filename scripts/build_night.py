@@ -274,9 +274,10 @@ def main() -> int:
     # narration moves to the next beat. The seed varies per piece but stays tied
     # to the piece name, so a rebuild reproduces the same set.
     images_dir = os.path.join(a.work, "images")
-    # The 3D engine never shows these cards, so generating them would only add
-    # minutes to the run (the picture is the tunnel).
-    if a.chapters and not a.skip_video and a.engine != "3d":
+    # The 3D engine shows these cards over the tunnel: the channel's review gate
+    # refused a bare loop ("does not match the content", 3/5 on 2026-12-12), and a
+    # card per beat is what ties the picture to the narration.
+    if a.chapters and not a.skip_video:
         os.makedirs(images_dir, exist_ok=True)
         for i, fn in enumerate(parts):
             stem = os.path.splitext(fn)[0]
@@ -322,6 +323,17 @@ def main() -> int:
             # K, 2026-12-11: the channel's picture is 3D motion. The renderer owns the
             # picture (ray-marched tunnel); captions and audio come from the same
             # timing/mp3 the kinetic engine uses, so nothing else in the rail changes.
+            # The chapter cards ride on the tunnel (see make_3d_video --chapters).
+            chap_args = []
+            if a.chapters:
+                info_path = mp3 + ".info.json"
+                if os.path.exists(info_path):
+                    chap_args = ["--chapters", build_chapter_plan(
+                        a.work, info_path, os.path.join(a.work, "images"),
+                        style=a.image_style, prompt=a.image_prompt)]
+                else:
+                    print("3d --chapters: no audio info.json; skipping chapter cards",
+                          file=sys.stderr)
             return ("video", [sys.executable,
                               os.path.join(HERE, "make_3d_video.py"),
                               "--audio", mp3,
@@ -329,6 +341,7 @@ def main() -> int:
                                 if os.path.exists(mp3 + ".timing.json") else []),
                               "--out", mp4, "--title", a.title,
                               "--loop-seconds", str(a.loop_seconds),
+                              *chap_args,
                               "--work", os.path.join(a.work, "work3d")])
         if a.engine == "kinetic":
             # The ch4 pivot: a picture that moves the whole time, with captions
