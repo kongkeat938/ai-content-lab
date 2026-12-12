@@ -12,7 +12,9 @@ UA = {"User-Agent": "ai-content-lab/1.0 (dharma channel art)"}
 def search(query, limit, min_width, thumb_width):
     params = dict(action="query", generator="search", gsrsearch=f"filetype:bitmap {query}",
                   gsrnamespace="6", gsrlimit=str(limit * 3), prop="imageinfo",
-                  iiprop="url|size|extmetadata", iiurlwidth=str(thumb_width), format="json")
+                  iiprop="url|size|extmetadata", format="json")
+    if thumb_width > 0:
+        params["iiurlwidth"] = str(thumb_width)
     req = urllib.request.Request(API + "?" + urllib.parse.urlencode(params), headers=UA)
     pages = json.load(urllib.request.urlopen(req, timeout=60)).get("query", {}).get("pages", {})
     out = []
@@ -20,7 +22,9 @@ def search(query, limit, min_width, thumb_width):
         info = page["imageinfo"][0]
         if info["width"] < min_width:
             continue
-        out.append(dict(title=page["title"], url=info.get("thumburl") or info["url"],
+        # The original, not a thumbnail: a 3840px thumbnail cannot fill a
+        # 2160x3840 portrait crop without upscaling.
+        out.append(dict(title=page["title"], url=info["url"] if thumb_width <= 0 else (info.get("thumburl") or info["url"]),
                         width=info["width"], height=info["height"],
                         license=info.get("extmetadata", {}).get("LicenseShortName", {}).get("value", "?"),
                         page=info.get("descriptionurl", "")))

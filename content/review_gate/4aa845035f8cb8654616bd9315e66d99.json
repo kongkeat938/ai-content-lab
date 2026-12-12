@@ -1,0 +1,50 @@
+{
+ "video": "out/ch2_final.mp4",
+ "md5": "4aa845035f8cb8654616bd9315e66d99",
+ "duration": 38.0,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -20.4,
+ "motion": {
+  "frames": 38,
+  "mean_diff": 9.27,
+  "median_diff": 4.03,
+  "max_diff": 79.0,
+  "cuts": 3,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.1805662323651451,
+  "blur": 4.5939444273858925,
+  "cambi": 0.016959472222222223,
+  "sharpness": 844.9905604541605,
+  "contrast": 192.0,
+  "lufs": -14.3,
+  "lra": 20.4,
+  "true_peak": -1.3,
+  "silence_ratio": 0.014221500000000002,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยงาม สอดคล้องกับธีมกล่อมใจก่อนนอนและธรรมชาติ\", \"เสียงพูดชัดเจนและดนตรีประกอบเข้ากันได้ดี ไม่มีเสียงรบกวน\", \"ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรม และจังหวะการแสดงผลเหมาะสม\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงาม สอดคล้องกับธีมกล่อมใจก่อนนอนและธรรมชาติ",
+   "เสียงพูดชัดเจนและดนตรีประกอบเข้ากันได้ดี ไม่มีเสียงรบกวน",
+   "ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรม และจังหวะการแสดงผลเหมาะสม"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-12T15:09:11+00:00"
+}
