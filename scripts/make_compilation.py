@@ -22,6 +22,7 @@ import argparse
 import glob
 import importlib.util
 import json
+import math
 import os
 import random
 import subprocess
@@ -212,8 +213,10 @@ def sequence_to_length(parts: list, target_seconds: float) -> tuple:
     # A whole cycle is the unit -- a partial cycle would cut the set in half -- but
     # rounding up doubles the file when the body already fills most of the target.
     # Measured 2026-12-12: a 14 min ask became 24.2 min of voice and 24 cards, and the
-    # runner died at 90 min. The nearest cycle keeps the ask and the file together.
-    cycles = max(1, int(round(target_seconds / one)))
+    # runner died at 90 min. The nearest cycle keeps the ask and the file together,
+    # and a tie rounds up so the file never comes in under the length in its title
+    # (45 s asked, 18 s a cycle: 2.5 rounds to 3, not to 2 -- Python's round() gives 2).
+    cycles = max(1, int(math.floor(target_seconds / one + 0.5)))
     n = len(parts)
     seq = []
     for c in range(cycles):
