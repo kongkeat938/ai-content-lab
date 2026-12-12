@@ -11,6 +11,9 @@ on:
       privacy:
         description: "public | unlisted | private"
         default: "public"
+      title:
+        description: "optional: replace the title (empty keeps it)"
+        default: ""
   workflow_call:
     inputs:
       video_id:
@@ -18,6 +21,9 @@ on:
         type: string
       privacy:
         default: "public"
+        type: string
+      title:
+        default: ""
         type: string
 
 permissions:
@@ -39,4 +45,8 @@ jobs:
           YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
           VIDEO_ID: ${{ inputs.video_id }}
           PRIVACY: ${{ inputs.privacy || 'public' }}
-        run: python3 scripts/set_privacy.py --video-id "$VIDEO_ID" --privacy "$PRIVACY"
+          TITLE: ${{ inputs.title }}
+        run: |
+          args=(--video-id "$VIDEO_ID" --privacy "$PRIVACY")
+          if [ -n "$TITLE" ]; then args+=(--title "$TITLE"); fi
+          python3 scripts/set_privacy.py "${args[@]}"
