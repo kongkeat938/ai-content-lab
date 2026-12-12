@@ -140,8 +140,18 @@ jobs:
       - name: Refuse to repeat a content set
         if: ${{ inputs.key == '' }}
         run: |
-          if grep -q "\"content\": \"$CONTENT\"" content/ch4_publish.json; then
-            echo "::error::$CONTENT is already published. Write a new set (ch4_solve_05, ...) before the next run."
+          # A held clip is not published: the review gate refused it and it never
+          # reached YouTube, so its set must stay available (measured 2026-12-12:
+          # one refusal burned ch4_solve_06 and the next run died in 10 seconds).
+          if python3 -c "
+import json, sys
+d = json.load(open('content/ch4_publish.json'))
+items = d if isinstance(d, list) else d.get('entries', [])
+sys.exit(0 if any(e.get('content') == sys.argv[1] and
+                  e.get('state') not in ('held', 'held_unwatched', 'blocked')
+                  for e in items) else 1)
+" "$CONTENT"; then
+            echo "::error::$CONTENT is already live. Write a new set (ch4_solve_07, ...) before the next run."
             exit 1
           fi
 
