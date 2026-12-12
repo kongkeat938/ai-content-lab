@@ -39,3 +39,9 @@ LUFS −14 ±1.5 · TP ≤ −1 dBTP · เงียบ ≤ 35% · `MIN_MOS 4`
 ## ตัวพิสูจน์
 `scripts/test_av_quality.py` สร้างคลิปสะอาด 4K + คลิปเสียจากตัวสร้างจริง แล้ว fail ถ้าแยกไม่ออก
 หรือถ้า proxy (เครื่องไม่มี libvmaf) แยกไม่ออก.
+
+## Measured 2026-12-12
+- Thai on screen: ffmpeg `drawtext` does not shape Thai vowels/tone marks; use `.ass` +
+  `subtitles` (libass). `alimiter` must run `level=0`. `out/bed.m4a` carries a voice, so music
+  beds live in `assets/music/`.
+- A `drawtext`-free card still needs `fade-in 1 s` (4 s buried the hook; +12 dB measured 11-12).

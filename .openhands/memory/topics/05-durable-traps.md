@@ -345,3 +345,25 @@ and the merge-base pointed at our own HEAD. After `git fetch --unshallow` the tr
 
 - **spec → คลิป 8 นาที ≠ 90 นาที** (`longform-standard` 8.5 Mbps/493 วิ); 90 นาที = `make_compilation`;
   **เกตใหม่ต้องแก้ fixture ของเทสต์ด้วย** ไม่งั้น rail หยุดที่ขั้น test.
+
+## Long-form rails: the 330-minute wall (2026-12-12)
+Measured on the 4-core pod (a GitHub runner is the same size): 4K x264 `medium` runs at
+**0.44x realtime** and a zoompan adds ~20%, so **one** pass over a 90-min timeline is ~215 min.
+`make_chapter_video.merge_clips` used to re-encode the whole timeline once per xfade level
+(30 cards / 6 inputs = 3 levels) = ~7 h, so every long rail was cancelled at the 330-min wall:
+genx-longform 12-09/10/11, night-compilation 12-08..12-11 — five days with no long-form on either
+channel. The workflow guard used RATE=2.75 min-per-content-min, taken from the very build it was
+approving, so it printed "ok: 90 min (~247 min)" every time (a false pass).
+Fix: groups of <=6 cards are drawn+panned+dissolved in ONE ffmpeg pass straight from the card
+images (no intermediate clip encode), then joined with `-c copy`. Guard = 2.6, CAP=290.
+`test_chapter_video.check_bounded_xfade` counts the passes (one per group) and proves the
+over-cap control fires.
+
+## Other measured fixes (2026-12-12)
+- `av_audit` hum: a hum must be a **line**, not a slope — the strongest bin in the ±3 Hz band has
+  to hold >=25% of the band. Pink noise has the same 50/100 Hz slope and a valid 4K fixture was
+  refused as "mains hum 10.2 dB" (`test_quality_gate`).
+- `make_compilation.sequence_to_length`: nearest cycle, **ties round up** (45 s ask, 18 s cycle:
+  2.5 -> 3). Python's `round()` gave 2 and the title would overstate the file.
+- A `test_*.py` that imports pytest asserts **nothing** when `run_tests.py` executes it as a file
+  (`test_yt3d_raymarch.py` exited 0 without running). Give it a `main()`.

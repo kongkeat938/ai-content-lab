@@ -33,14 +33,15 @@
 - **A gate whose floor came from the same demo it approved cannot detect drift** — a test must
   feed it a file that fails.
 - **A guard must be able to FAIL;** never hardcode what it sweeps (`topics/05`);
-  `403 gate + || echo 0` = **false pass**.
+  `403 gate + || echo 0` = **false pass**; test ที่ import pytest = **asserts nothing** เมื่อรันเป็นไฟล์;
+  **hum = เส้น** (strongest bin ±3 Hz ≥25% ของ band; pink noise เคยถูกหาว่า hum).
 - **Pod:** reset → `pip -r requirements.txt` + static-ffmpeg; secret injects เมื่อชื่ออยู่ในคำสั่ง;
   push = `x-access-token:$GITHUB_TOKEN`; **pull --rebase ก่อนเสมอ**; ออกจาก pod = `durability_guard.py`.
 
 - **MV/เนื้อเรื่อง:** `art_ledger_mv.json`, `content_ledger.json` (sha/บทซ้ำ = FAIL); gen ล่ม → procedural.
 
 ## 🧭 Traps still true (detail in `topics/` + daily logs)
-- **"Rogue" = OURS** (`ax-workspace` auto-shorts) — rogue-guard ตัดทิ้ง 11-29 เพราะมันซ่อน long-form 15 นาทีของเรา; unrecorded live = orphan private → ลบ, ห้าม hide.
+- **"Rogue" = OURS** (`ax-workspace` auto-shorts); unrecorded live = orphan private → ลบ, ห้าม hide.
   **`videos.update` REPLACES the whole `snippet`/`status`** (`topics/05`).
 - **Repo is PUBLIC** (private halts the rails): never commit a credential/address.
 - **Quota:** `videos.insert`; reset 08:00 UTC; Shorts: **ชื่อซ้ำ = refuse** (live read).
@@ -48,20 +49,20 @@
   GENERATED `docs/` report needs ONE writer. **One duration parser** `yt_duration.py`.
   `fetch-depth:1` → `pull --rebase` **128**=id lost after upload; deepen first (`git_push_retry.sh`).
 - **Long-form rails** (`topics/05`): `skip` ≠ `skip_pub`; gate before queue; ห้าม downgrade LIVE;
-  **pod render ตาย ~19 นาที → `longform-standard.yml`**; **xfade ≤6/pass**.
+  **pod render ตาย ~19 นาที → `longform-standard.yml`**; **xfade ≤6/pass**;
+  **4K medium 0.44x → encode timeline ครั้งเดียว (group ≤6 + `-c copy`), guard 2.6/cap 290**.
 - **cron ขาดได้จริง** (11-21..27 หยุด 3 build) → `health.py` นับ **run `schedule` เท่านั้น**
   (manual ไม่ใช่ clock) + `longform-due.yml` เติมเองเมื่อ >84 h; `disabled_manually` ก็มี.
 - **TTS:** `PremwadeeNeural` refuses some texts → `speak()` uses VOICE.
-- **ไทยบนจอ:** ffmpeg `drawtext` ไม่จัดรูปสระ/วรรณยุกต์ → ใช้ `.ass` + `subtitles` (libass); `alimiter` ต้อง `level=0`; `out/bed.m4a` มีเสียงคน → bed เพลงอยู่ใน `assets/music/`.
+- **ไทยบนจอ:** `drawtext` ไม่จัดสระ/วรรณยุกต์ → `.ass` + `subtitles`; `alimiter level=0` (`topics/07`).
 - **Reference look:** long 3840x2160, Shorts 2160x3840, tv/bt709, -14 LUFS; `video_grade.py`.
 - **K 2026-11-23: "4K เท่านั้นถึงอัพ · ห้ามซ้ำ"** → ONE gate `upload_gate.py` (md5 ภาพ, bed id,
   n-gram ≥45% = refused); ไม่มี ffprobe = exit 2 BLIND (`topics/05`).
 - **Shorts: meet the standard or NOT upload.** `short_standard.py` ≤60 s;
   **`alimiter` limits SAMPLE peak** → `TP_WAV` = gate − AAC overshoot, never `TP+0.3`.
 - **rail ตายตอน IMPORT** → `test_workflow_deps.py`; stale tree = "missing" ปลอม (`git fetch`);
-  **stdin → SIGTTIN** → `stdin=DEVNULL`; vision grader ไม่ deterministic → ดู metric.
-- **คุณภาพวัดด้วยมาตรฐาน:** `av_quality.py` + reviewer ตอบ **ACR 5 ระดับ (P.910, 4=พื้น)**;
-  วัดไม่ได้ = BLIND; banding แก้ด้วย dither → `topics/07`.
+  **stdin → SIGTTIN** → `stdin=DEVNULL`; vision grader → ดู metric.
+- **คุณภาพวัดด้วยมาตรฐาน:** `av_quality.py` + ACR 5 ระดับ (P.910); วัดไม่ได้ = BLIND (`topics/07`).
 - **Push credential:** env/vault ตาย (401) → `gh_auth.py` ใช้ `gh auth token` ด้วย.
 - **Dead source read as "clean" = false pass**: RSS 404 → `UU<id>`; 2=BLIND.
 - **Pausing drops a channel from a rail `matrix`; unpausing must PUT IT BACK** .
