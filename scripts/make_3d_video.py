@@ -48,7 +48,8 @@ FONT_DIR = os.path.join(ROOT, "assets", "fonts")
 
 
 def run(cmd: list, **kw) -> subprocess.CompletedProcess:
-    p = subprocess.run(cmd, capture_output=True, text=True, **kw)
+    p = subprocess.run(cmd, capture_output=True, text=True,
+                       stdin=subprocess.DEVNULL, **kw)
     if p.returncode != 0:
         raise RuntimeError(f"command failed ({p.returncode}): {' '.join(cmd)}\n{p.stderr[-3000:]}")
     return p
@@ -135,7 +136,7 @@ def measure_loudness(path: str) -> dict:
     p = subprocess.run(
         ["ffmpeg", "-hide_banner", "-nostats", "-i", path,
          "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
-        capture_output=True, text=True)
+        capture_output=True, text=True, stdin=subprocess.DEVNULL)
     txt = p.stderr
     start = txt.rfind("{")
     end = txt.rfind("}")

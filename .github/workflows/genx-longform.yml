@@ -25,7 +25,7 @@ on:
   workflow_dispatch:
     inputs:
       minutes:
-        description: "Target length in minutes, max 90 (measured 2026-12-02: 120 was cancelled at the 330-min job wall; 90 takes ~209 min of runner)"
+        description: "Target length in minutes, max 90 (measured 2026-12-02: 120 was cancelled at the 330-min job wall; 90 takes ~230 min of runner)"
         default: "90"
       content:
         description: "Content directory (blank = generate a fresh set)"
@@ -76,11 +76,18 @@ jobs:
         # finished (209 minutes of runner on 2026-11-29).
         run: |
           MIN="${{ inputs.minutes || '90' }}"
-          RATE=2.75
-          CAP=300
+          # Measured 2026-12-12 on a 4-core runner: 4K x264 at `medium` is 0.44x
+          # realtime and a zoompan adds ~20%, so one pass over the timeline is
+          # ~2.4 runner-min per content-min; the mux, the loudness pass and the
+          # verify add ~20 min. The old 2.75 rate came from the same 2026-11-29
+          # build it was approving: every 90-min run since 12-09 was cancelled at
+          # the 330-min wall (genx 3 runs, dharma night-compilation 4 runs) while
+          # this guard printed "ok".
+          RATE=2.6
+          CAP=290            # the 330-min job minus setup, mux and upload margin
           NEED=$(python3 -c "print(int($MIN*$RATE))")
           if [ "$MIN" -gt 90 ] || [ "$NEED" -gt "$CAP" ]; then
-            echo "::error::${MIN} min needs ~${NEED} min of runner at the measured 2.75 min/content-min; the cap is 90 min of content."
+            echo "::error::${MIN} min needs ~${NEED} min of runner at the measured 2.6 min/content-min; the cap is 90 min of content."
             exit 1
           fi
           echo "ok: ${MIN} min of content (~${NEED} min of runner) inside the 330-min job"

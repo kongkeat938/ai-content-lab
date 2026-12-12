@@ -66,7 +66,7 @@ def main() -> int:
         cmd += ["-i", a.audio, "-map", "0:v:0", "-map", "3:a:0", "-c:a", "aac", "-b:a", "256k", "-shortest"]
     cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p",
             "-movflags", "+faststart", a.out]
-    subprocess.run(cmd, check=True)
+    subprocess.run(cmd, check=True, stdin=subprocess.DEVNULL)
     print("wrote", a.out)
     return 0
 

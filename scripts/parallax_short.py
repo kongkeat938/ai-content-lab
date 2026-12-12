@@ -92,7 +92,8 @@ def main() -> int:
 
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-framerate", str(a.fps),
                     "-i", os.path.join(tmp, "%05d.png"), "-c:v", "libx264",
-                    "-pix_fmt", "yuv420p", "-crf", "16", a.out], check=True)
+                    "-pix_fmt", "yuv420p", "-crf", "16", a.out], check=True,
+                   stdin=subprocess.DEVNULL)
     print("wrote", a.out)
     return 0
 

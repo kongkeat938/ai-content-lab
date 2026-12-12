@@ -116,29 +116,27 @@ def main() -> int:
 
 
 def check_bounded_xfade(tmp: str, segs: list) -> None:
-    """No filtergraph may carry more than MAX_XFADE_INPUTS 4K streams.
+    """Each pass carries at most MAX_XFADE_INPUTS 4K streams, and the picture is
+    encoded exactly once.
 
     Measured 2026-11-28 (runner, 16 GB): 2 inputs peak at 2.1 GB, 8 at 4.6 GB --
-    ~0.41 GB per extra 4K input. The 30-input single chain reached 15.9 GB, 83 MB
-    available, and the job died with exit 143. This test counts the inputs of the
-    actual ffmpeg command and fails on the one-chain shape.
+    ~0.41 GB per extra 4K input; a 30-input chain reached 15.9 GB and died. And
+    measured 2026-12-12: one 4K pass over 90 min is ~215 min at `medium`, so the
+    old merge -- one pass per level, three levels -- could never finish, and every
+    long rail was cancelled at the 330-min wall. This test counts the passes.
     """
     n = 8
     if n <= mcv.MAX_XFADE_INPUTS:
         fail("fixture is too small to exercise more than one pass")
-    plan = mcv.xfade_levels(n, mcv.MAX_XFADE_INPUTS)
-    if max(max(g) for g in plan[1:]) > mcv.MAX_XFADE_INPUTS:
-        fail(f"xfade plan puts {max(max(g) for g in plan[1:])} streams in one "
-             f"graph, over the {mcv.MAX_XFADE_INPUTS} cap")
-    if plan[-1] != [len(plan[-2])]:
-        fail(f"the last xfade pass does not fold all {len(plan[-2])} streams into "
-             f"one file: {plan[-1]}")
-    if len(plan) < 3:
-        fail(f"{n} clips under a {mcv.MAX_XFADE_INPUTS}-input cap needs two "
-             f"merge passes, plan has {len(plan) - 1}")
-    long_plan = mcv.xfade_levels(130, mcv.MAX_XFADE_INPUTS)
-    if max(max(g) for g in long_plan[1:]) > mcv.MAX_XFADE_INPUTS:
-        fail("a 130-card file would still build one unbounded xfade chain")
+    sizes = mcv.group_sizes(n, mcv.MAX_XFADE_INPUTS)
+    if max(sizes) > mcv.MAX_XFADE_INPUTS:
+        fail(f"a merge pass would carry {max(sizes)} streams, over the "
+             f"{mcv.MAX_XFADE_INPUTS} cap")
+    if sum(sizes) != n or min(sizes) < 2:
+        fail(f"group sizes {sizes} do not cover {n} cards in passes of two or more")
+    long_sizes = mcv.group_sizes(130, mcv.MAX_XFADE_INPUTS)
+    if max(long_sizes) > mcv.MAX_XFADE_INPUTS or sum(long_sizes) != 130:
+        fail("a 130-card file would still build an unbounded xfade chain")
 
     fade = 0.4
     clips, durs = [], []
@@ -149,7 +147,6 @@ def check_bounded_xfade(tmp: str, segs: list) -> None:
         fail("the build left no card images to cut the fixture from")
     for i in range(n):
         clip = os.path.join(tmp, f"m{i:02d}.mp4")
-        # Same contract as build(): every clip but the last carries the fade room.
         length = 1.0 + (fade if i < n - 1 else 0.0)
         run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i",
              imgs[i % len(imgs)],
@@ -171,12 +168,17 @@ def check_bounded_xfade(tmp: str, segs: list) -> None:
         merged = mcv.merge_clips(clips, durs, fade, tmp, 20)
     finally:
         mcv.run = orig
-    counts = [c.count("-i") for c in seen if "-filter_complex" in c]
-    if not counts:
+    passes = [c.count("-i") for c in seen if "-filter_complex" in c]
+    if not passes:
         fail("merge_clips ran no xfade pass at all")
-    if max(counts) > mcv.MAX_XFADE_INPUTS:
-        fail(f"an xfade pass used {max(counts)} inputs, over the "
+    if max(passes) > mcv.MAX_XFADE_INPUTS:
+        fail(f"an xfade pass used {max(passes)} inputs, over the "
              f"{mcv.MAX_XFADE_INPUTS} cap")
+    if len(passes) != len(sizes):
+        fail(f"{n} cards were encoded in {len(passes)} passes, not {len(sizes)} -- "
+             "a timeline pass was added back")
+    if not any("-f" in c and "concat" in c for c in seen):
+        fail("the groups were not joined with the concat demuxer")
     got = mcv.duration(merged)
     want = sum(durs)
     if abs(got - want) > 1.5:
@@ -193,7 +195,7 @@ def check_bounded_xfade(tmp: str, segs: list) -> None:
     neg = [c.count("-i") for c in seen if "-filter_complex" in c]
     if max(neg) <= mcv.MAX_XFADE_INPUTS:
         fail("the input counter did not see the over-cap graph it was given")
-    print(f"xfade passes: {counts} inputs (cap {mcv.MAX_XFADE_INPUTS}), "
+    print(f"merge passes: {passes} inputs (cap {mcv.MAX_XFADE_INPUTS}), "
           f"merged {got:.1f}s; over-cap control saw {max(neg)}")
 
 

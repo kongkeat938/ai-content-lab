@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       minutes:
-        description: "Target length in minutes, max 90 (measured 2026-12-02: a 120-min build was CANCELLED at the 330-min job wall after 5 h 30 min; the 90-min 4K build took 209 min and is the longest this rail has finished)"
+        description: "Target length in minutes, max 90 (measured 2026-12-02: a 120-min build was CANCELLED at the 330-min job wall after 5 h 30 min; one 90-min 4K pass now costs ~230 min of runner (measured 2026-12-12))"
         default: "90"
       content:
         description: "Content directory (blank = pick/generate)"
@@ -107,11 +107,18 @@ jobs:
         # length this rail has actually completed.
         run: |
           MIN="${{ inputs.minutes || '90' }}"
-          RATE=2.75
-          CAP=300            # the 330-min job minus setup and upload margin
+          # Measured 2026-12-12 on a 4-core runner: 4K x264 at `medium` is 0.44x
+          # realtime and a zoompan adds ~20%, so one pass over the timeline is
+          # ~2.4 runner-min per content-min; the mux, the loudness pass and the
+          # verify add ~20 min. The old 2.75 rate came from the same 2026-11-29
+          # build it was approving: every 90-min run since 12-09 was cancelled at
+          # the 330-min wall (genx 3 runs, dharma night-compilation 4 runs) while
+          # this guard printed "ok".
+          RATE=2.6
+          CAP=290            # the 330-min job minus setup, mux and upload margin
           NEED=$(python3 -c "print(int($MIN*$RATE))")
           if [ "$MIN" -gt 90 ] || [ "$NEED" -gt "$CAP" ]; then
-            echo "::error::${MIN} min needs ~${NEED} min of runner at the measured 2.75 min/content-min; the cap is 90 min of content (measured 2026-12-02: 120 was cancelled at the 330-min wall)."
+            echo "::error::${MIN} min needs ~${NEED} min of runner at the measured 2.6 min/content-min; the cap is 90 min of content."
             exit 1
           fi
           echo "ok: ${MIN} min of content (~${NEED} min of runner) inside the 330-min job"

@@ -16,8 +16,7 @@ import os
 import shutil
 import subprocess
 import sys
-
-import pytest
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "yt3d_raymarch.c")
@@ -33,22 +32,45 @@ def _ppm_stats(path):
     return w, h, data
 
 
-@pytest.mark.skipif(shutil.which("gcc") is None, reason="gcc not installed")
-def test_raymarch_renders_bright_moving_frames(tmp_path):
-    binary = tmp_path / "yt3d"
-    subprocess.run(["gcc", "-O2", "-fopenmp", "-o", str(binary), SRC, "-lm"],
-                   check=True, capture_output=True)
-    frames = tmp_path / "frames"
-    frames.mkdir()
-    subprocess.run([str(binary), "--out", str(frames), "--w", "96", "--h", "54",
+def test_raymarch_renders_bright_moving_frames(tmp: str) -> None:
+    binary = os.path.join(tmp, "yt3d")
+    subprocess.run(["gcc", "-O2", "-fopenmp", "-o", binary, SRC, "-lm"],
+                   check=True, capture_output=True, stdin=subprocess.DEVNULL)
+    frames = os.path.join(tmp, "frames")
+    os.makedirs(frames)
+    subprocess.run([binary, "--out", frames, "--w", "96", "--h", "54",
                     "--fps", "30", "--seconds", "4", "--first", "0", "--count", "31"],
-                   check=True, capture_output=True)
+                   check=True, capture_output=True, stdin=subprocess.DEVNULL)
 
-    w, h, first = _ppm_stats(frames / "f00000.ppm")
+    w, h, first = _ppm_stats(os.path.join(frames, "f00000.ppm"))
     assert (w, h) == (96, 54)
-    _, _, later = _ppm_stats(frames / "f00030.ppm")
+    _, _, later = _ppm_stats(os.path.join(frames, "f00030.ppm"))
 
     mean = sum(first) / len(first)
     assert mean > 20, f"frame is too dark for the audit floor: mean {mean:.1f}/255"
     assert len(set(first)) > 8, "frame has no tonal range"
-    assert first != later, "frames 1s apart are identical — the picture does not move"
+    assert first != later, "frames 1s apart are identical - the picture does not move"
+
+
+def main() -> int:
+    """Run the checks without pytest, so `run_tests.py` actually executes them.
+
+    A pytest-only file imported by this suite passes without running anything
+    (measured 2026-12-12: the file failed on `import pytest` and, once pytest was
+    installed, exited 0 having asserted nothing).
+    """
+    if shutil.which("gcc") is None:
+        print("SKIP: gcc not installed")
+        return 0
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            test_raymarch_renders_bright_moving_frames(tmp)
+    except AssertionError as exc:
+        print(f"FAIL: {exc}")
+        return 1
+    print("OK: the ray-marched frame is bright, has tonal range, and moves")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

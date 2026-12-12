@@ -175,10 +175,23 @@ def audio_metrics(path: str) -> dict:
         # Mains hum is a harmonic series, not one tone: the fundamental AND its second
         # harmonic both stand out. A bass note or room rumble raises the fundamental alone,
         # and refusing those would refuse legitimate music beds.
+        def line_share(f0: float) -> float:
+            """How much of the +/-3 Hz band sits in its strongest bin.
+
+            A mains hum is a line: one bin holds most of the band. Pink noise has
+            the same slope at 50 Hz and 100 Hz but spreads across the band, so the
+            level test alone called a pink-noise bed "hum" (measured 2026-12-12:
+            10.2 dB at 50 Hz on a noise fixture).
+            """
+            band = (freqs >= f0 - 3) & (freqs <= f0 + 3)
+            total_band = float(ps[band].sum())
+            return float(ps[band].max()) / total_band if total_band > 0 else 0.0
+
         hum = 0.0
         for f0 in (50.0, 60.0):
             fund, second = tone_over_local(f0), tone_over_local(2 * f0)
-            if fund >= 10.0 and second >= 6.0:
+            if (fund >= 10.0 and second >= 6.0
+                    and line_share(f0) >= 0.25 and line_share(2 * f0) >= 0.25):
                 hum = max(hum, fund)
         m["hum_db_over_local"] = round(hum, 1)
         total = float(ps.sum()) or 1e-20

@@ -52,5 +52,6 @@ jobs:
           git config user.email "clip-report@users.noreply.github.com"
           git add content/clip_reports
           git diff --cached --quiet || git commit -m "clip-report: daily reading"
-          git pull --rebase --autostash origin main
-          git push
+          # Every rail writes to main; a bare pull+push loses the race (see the
+          # helper). It rebases and retries, and fails the step if it cannot push.
+          bash scripts/git_push_retry.sh

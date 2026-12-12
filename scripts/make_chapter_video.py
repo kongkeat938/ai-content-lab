@@ -191,72 +191,113 @@ def ensure_image(images: str, name: str, style: str, prompt: str) -> str:
     return dst
 
 
-def xfade_levels(n: int, max_inputs: int = MAX_XFADE_INPUTS) -> list[list[int]]:
-    """Group sizes per merge pass, so no filtergraph ever carries `n` streams.
+def group_sizes(n: int, max_inputs: int = MAX_XFADE_INPUTS) -> list[int]:
+    """How many cards each merge pass carries.
 
-    Level 0 is the leaf (one clip each); every later level consumes the previous
-    level's outputs, at most `max_inputs` at a time, until one file is left.
+    At most `max_inputs` 4K streams per filtergraph (memory), and never a group of
+    one -- a lone card would need an encode pass of its own for nothing.
     """
     if n <= 0:
         return []
     if max_inputs < 2:
         raise ValueError("an xfade needs at least two inputs")
-    levels = [[1] * n]
-    while len(levels[-1]) > 1:
-        left, sizes = len(levels[-1]), []
-        while left:
-            k = min(max_inputs, left)
-            sizes.append(k)
-            left -= k
-        levels.append(sizes)
-    return levels
+    sizes, left = [], n
+    while left:
+        k = min(max_inputs, left)
+        if left - k == 1:
+            k += 1
+        sizes.append(k)
+        left -= k
+    return sizes
 
 
-def _xfade_pass(clips: list, durs: list, fade: float, dst: str, crf: int) -> None:
-    inputs = []
-    for c in clips:
-        inputs += ["-i", c]
-    parts = []
-    prev = "[0:v]"
+IMG_EXT = (".jpg", ".jpeg", ".png", ".webp")
+
+
+def _xfade_pass(parts: list, durs: list, fade: float, dst: str, crf: int,
+                zooms: list | None = None) -> None:
+    """One ffmpeg pass: draw, pan and dissolve this group, encode once.
+
+    A part may be a card image (looped and given its Ken Burns move here) or an
+    already-encoded clip. Images are what a long build uses: see merge_clips.
+    """
+    inputs, filters = [], []
+    prev = "[v0]"
+    for i, p in enumerate(parts):
+        is_img = str(p).lower().endswith(IMG_EXT)
+        length = float(durs[i]) + (fade if i < len(parts) - 1 else 0.0)
+        if is_img:
+            inputs += ["-loop", "1", "-t", f"{length:.3f}", "-i", p]
+            move = zooms[i] if zooms else "zoompan=z='1.0':d=1"
+            filters.append(f"[{i}:v]fps={FPS},{move},format=yuv420p[v{i}]")
+        else:
+            inputs += ["-i", p]
+            filters.append(f"[{i}:v]format=yuv420p[v{i}]")
     offset = 0.0
-    for i in range(1, len(clips)):
+    for i in range(1, len(parts)):
         offset += float(durs[i - 1])
-        tag = f"[v{i}]"
-        parts.append(f"{prev}[{i}:v]xfade=transition=fade:duration={fade}:"
-                     f"offset={offset:.3f}{tag}")
+        tag = f"[x{i}]"
+        filters.append(f"{prev}[v{i}]xfade=transition=fade:duration={fade}:"
+                       f"offset={offset:.3f}{tag}")
         prev = tag
+    filters.append(f"{prev}null[out]")
     run(["ffmpeg", "-y", "-loglevel", "error", *inputs,
-         "-filter_complex", ";".join(parts), "-map", prev,
+         "-filter_complex", ";".join(filters), "-map", "[out]",
+         "-t", f"{sum(float(d) for d in durs):.3f}",
          "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), *X264_EXTRA,
+         "-color_range", "tv", "-colorspace", "bt709",
+         "-color_primaries", "bt709", "-color_trc", "bt709",
          "-pix_fmt", "yuv420p", dst])
 
 
-def merge_clips(clips: list, durs: list, fade: float, tmp: str, crf: int,
-                max_inputs: int = MAX_XFADE_INPUTS) -> str:
-    """xfade every clip in order, in passes of at most `max_inputs` streams.
+def _concat(parts: list, dst: str) -> None:
+    """Join finished groups without touching the picture (`-c copy`)."""
+    lst = dst + ".txt"
+    with open(lst, "w", encoding="utf-8") as fh:
+        fh.write("".join(f"file '{p}'\n" for p in parts))
+    run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
+         "-i", lst, "-c", "copy", dst])
 
-    `durs` are content durations: each clip is `dur + fade` long except the last,
-    the extra room paying for the dissolve. A merge output lasts `sum(durs)` and
-    keeps the trailing room of its own last clip, so the next pass has frames to
-    fade into.
+
+def merge_clips(clips: list, durs: list, fade: float, tmp: str, crf: int,
+                max_inputs: int = MAX_XFADE_INPUTS, zooms: list | None = None) -> str:
+    """Dissolve the cards in groups of at most `max_inputs`, then join the groups.
+
+    Measured 2026-12-12 on a 4-core runner: 4K x264 at `medium` runs at 0.44x
+    realtime and a zoompan costs ~20% more, so ONE pass over a 90-min timeline is
+    ~215 min. The old merge re-encoded the whole timeline once per xfade level --
+    three passes, ~7 h -- and every long rail was cancelled at the 330-min wall
+    (genx 12-09/10/11, dharma night-compilation 12-08..12-11): no long-form went
+    out for five days. Groups are joined with `-c copy`, so the picture is encoded
+    exactly once and a group boundary is a cut between two cards.
     """
-    cur_c, cur_d = list(clips), [float(d) for d in durs]
-    for depth, sizes in enumerate(xfade_levels(len(clips), max_inputs)[1:], start=1):
-        nxt_c, nxt_d = [], []
-        i = 0
-        for k in sizes:
-            grp_c, grp_d = cur_c[i:i + k], cur_d[i:i + k]
-            i += k
-            if k == 1:
-                nxt_c.append(grp_c[0])
-                nxt_d.append(grp_d[0])
-                continue
-            dst = os.path.join(tmp, f"mix_{depth}_{len(nxt_c):03d}.mp4")
-            _xfade_pass(grp_c, grp_d, fade, dst, crf)
-            nxt_c.append(dst)
-            nxt_d.append(sum(grp_d))
-        cur_c, cur_d = nxt_c, nxt_d
-    return cur_c[0]
+    if not clips:
+        raise ValueError("nothing to merge")
+    if max_inputs < 2:
+        raise ValueError("an xfade needs at least two inputs")
+    if len(clips) == 1:
+        src = clips[0]
+        if str(src).lower().endswith(IMG_EXT):
+            raise ValueError("a single card still needs its own encode pass")
+        dst = os.path.join(tmp, "picture.mp4")
+        run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-c:v", "copy",
+             "-an", dst])
+        return dst
+    groups, i = [], 0
+    for k in group_sizes(len(clips), max_inputs):
+        groups.append((clips[i:i + k], [float(d) for d in durs[i:i + k]],
+                       (zooms[i:i + k] if zooms else None)))
+        i += k
+    outs = []
+    for gi, (gc, gd, gz) in enumerate(groups):
+        dst = os.path.join(tmp, f"mix_{gi:03d}.mp4")
+        _xfade_pass(gc, gd, fade, dst, crf, gz)
+        outs.append(dst)
+    if len(outs) == 1:
+        return outs[0]
+    dst = os.path.join(tmp, "picture.mp4")
+    _concat(outs, dst)
+    return dst
 
 
 def build(audio: str, info: dict, images: str, out: str, title: str,
@@ -299,55 +340,44 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
         print(f"  card crf {crf}, projected {projected_gb:.2f} GB "
               f"(limit {SIZE_LIMIT_GB:.2f})", file=sys.stderr)
 
-        clips: list[str] = []
+        cards: list[str] = []
+        zooms: list[str] = []
         for i, (name, dur) in enumerate(segs):
             src = ensure_image(images, name, style, prompt)
             card = os.path.join(tmp, f"card_{i:03d}.jpg")
             make_poster.build(src, card, title, subtitle, i, chapter=label_for(name),
                               index=f"{i + 1:02d}", scale=CARD_SCALE)
-            clip = os.path.join(tmp, f"clip_{i:03d}.mp4")
-            clip_len = max(2.0, dur + (fade if i < len(segs) - 1 else 0.0))
-            frames = int(clip_len * FPS)
+            cards.append(card)
             # Alternate the push direction so consecutive cards do not drift the
             # same way, which is what made the old single-card loop feel static.
+            frames = int((max(2.0, dur) + fade) * FPS)
             if i % 2 == 0:
                 z = f"1.0+0.25*on/{frames}"
                 x = f"(iw-iw/zoom)*on/{frames}"
             else:
                 z = f"1.25-0.25*on/{frames}"
                 x = f"(iw-iw/zoom)*(1-on/{frames})"
-            zoom = (f"scale={int(W * 1.10)}:{int(H * 1.10)},"
-                    f"zoompan=z='{z}':d=1:"
-                    f"x='{x}':y='ih/2-(ih/zoom/2)':"
-                    f"s={W}x{H}:fps={FPS}")
-            # The merge re-encodes this clip, so this pass is an intermediate: it only
-            # has to be lossless enough not to show. Encoding it at the final preset
-            # paid for `medium` twice (measured 2026-12-08: a 6-minute 4K build spent
-            # 60+ min on the runner); the final quality is set by the merge below.
-            clip_preset = "medium" if len(segs) == 1 else "veryfast"
-            clip_crf = crf if len(segs) == 1 else 16
-            run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", card,
-                 "-vf", f"fps={FPS},{zoom},format=yuv420p",
-                 "-t", f"{clip_len:.3f}", "-r", str(FPS),
-                 "-c:v", "libx264", "-preset", clip_preset, "-crf", str(clip_crf),
-                 *(["-x264-params", "aq-mode=3"] if clip_preset == "medium" else []),
-                 "-color_range", "tv", "-colorspace", "bt709",
-                 "-color_primaries", "bt709", "-color_trc", "bt709",
-                 "-pix_fmt", "yuv420p", clip])
-            clips.append(clip)
+            zooms.append(f"scale={int(W * 1.10)}:{int(H * 1.10)},"
+                         f"zoompan=z='{z}':d=1:x='{x}':y='ih/2-(ih/zoom/2)':"
+                         f"s={W}x{H}:fps={FPS}")
 
         # xfade chains the cards; the audio is muxed in a second pass so a long
         # chain never re-encodes the narration. Long chains go through
         # merge_clips, which keeps each filtergraph to MAX_XFADE_INPUTS streams.
-        pic = os.path.join(tmp, "picture.mp4")
-        if len(clips) == 1:
-            run(["ffmpeg", "-y", "-loglevel", "error", "-i", clips[0],
-                 "-c:v", "copy", "-an", pic])
+        if len(cards) == 1:
+            one = os.path.join(tmp, "picture.mp4")
+            run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", cards[0],
+                 "-vf", f"fps={FPS},{zooms[0]},format=yuv420p",
+                 "-t", f"{max(2.0, segs[0][1]):.3f}", "-r", str(FPS),
+                 "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
+                 *X264_EXTRA, "-pix_fmt", "yuv420p", one])
+            pic = one
         else:
-            print(f"  xfade {len(clips)} card(s) in "
-                  f"{len(xfade_levels(len(clips))) - 1} pass(es) of at most "
-                  f"{MAX_XFADE_INPUTS}", file=sys.stderr)
-            pic = merge_clips(clips, [d for _, d in segs], fade, tmp, crf)
+            sizes = group_sizes(len(cards))
+            print(f"  xfade {len(cards)} card(s) in {len(sizes)} pass(es) of at most "
+                  f"{max(sizes)}, then joined with -c copy", file=sys.stderr)
+            pic = merge_clips(cards, [d for _, d in segs], fade, tmp, crf,
+                              zooms=zooms)
 
         adur = duration(audio)
 

@@ -175,6 +175,14 @@ All rails are GitHub Actions only (the pod is recycled when idle). Kill switch =
     **PC1 is retired (2026-11-29)** — it has no NVENC and an i5-2400, so it never was a throughput
     answer: `docs/DECISION-2026-11-29-autonomy.md`.
     Stories ready: `content/motion/01-04.json` (dharma×2, genx, knowledge).
+  - **Depth-layered camera move (2026-12-10, not yet on a rail):** `scripts/parallax_short.py`
+    (splits one photo into far/near layers and dollies between them, 1080x1920) and
+    `scripts/parallax_ffmpeg.py` (the same move as a single ffmpeg `maskedmerge` pass, 4K).
+    Built for the 3D look K asked for on 2026-12-11; nothing calls them yet, so they are
+    named here rather than archived.
+  - **4K stills source:** `scripts/fetch_commons.py` pulls Wikimedia Commons originals
+    (Openverse proxies at ~1024 px, which cannot fill a 2160x3840 crop). Standalone CLI
+    for now: `python3 scripts/fetch_commons.py --query "..." --out work/stills`.
 - **The cap experiment (2026-11-28):** `docs/DECISION-2026-11-28-cap-experiment.md` — dharma runs
   2 posts/24 h while genx keeps 3 as the control; `daily_cap()` in `publish_shorts.py` reads the
   channel's own number (guard `test_publish_shorts_cap.py`). Decision rule and baseline inside.
