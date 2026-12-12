@@ -1,0 +1,42 @@
+name: pcsev-privacy
+
+# K reviews a clip as unlisted and then approves it; this flips the recorded
+# video to public without a second upload. Owner: scripts/set_privacy.py.
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: "YouTube video id (from the unlisted link)"
+        required: true
+      privacy:
+        description: "public | unlisted | private"
+        default: "public"
+  workflow_call:
+    inputs:
+      video_id:
+        required: true
+        type: string
+      privacy:
+        default: "public"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set the privacy
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
+          VIDEO_ID: ${{ inputs.video_id }}
+          PRIVACY: ${{ inputs.privacy || 'public' }}
+        run: python3 scripts/set_privacy.py --video-id "$VIDEO_ID" --privacy "$PRIVACY"
