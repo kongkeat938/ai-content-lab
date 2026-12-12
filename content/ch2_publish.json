@@ -927,6 +927,17 @@
       "playlist_added": true,
       "removed_at": "2026-12-06T01:29:26Z",
       "video_id": "3ktmh37ofsE"
+    },
+    {
+      "key": "short_parallax_night_field_20261212",
+      "state": "published",
+      "video_id": "bHjpCLQqonw",
+      "video_url": "https://youtu.be/bHjpCLQqonw",
+      "thumbnail": "out/ch2_cover.png",
+      "duration_sec": 38.0,
+      "title": "คืนนี้ลองจินตนาการว่าตัวเองเป็นทุ่งนาที่ได้พักผ่อน #Shorts",
+      "kind": "short_parallax_4k_38s_synced_subs",
+      "published_at": "2026-12-12"
     }
   ]
 }
