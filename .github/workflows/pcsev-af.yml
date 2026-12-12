@@ -61,7 +61,9 @@ jobs:
       CONTENT: ${{ inputs.content || 'content/ch4_solve_06' }}
       MINUTES: ${{ inputs.minutes || '14' }}
       TITLE: ${{ inputs.title || 'แก้ปัญหาอย่างมีหลักฐาน 12 เรื่อง' }}
-      PRIVACY: ${{ inputs.privacy || 'public' }}
+      # K reviews every clip before it is public (2026-12-12): a scheduled run,
+      # which has no input, must produce a draft, not a release.
+      PRIVACY: ${{ inputs.privacy || 'unlisted' }}
       KEY: ${{ inputs.key || format('pcsev_{0}', github.run_id) }}
       NARRATOR: ${{ inputs.narrator || 'auto' }}
     steps:
