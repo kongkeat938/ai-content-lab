@@ -68,6 +68,19 @@ def build_marcher(work: str) -> str:
     return binary
 
 
+def reusable_loop(loop: str, params: dict, src: str) -> bool:
+    """A loop is reusable only if the renderer and every parameter match."""
+    side = loop + ".json"
+    if not (os.path.exists(loop) and os.path.exists(side)):
+        return False
+    if os.path.getmtime(loop) < os.path.getmtime(src):
+        return False
+    try:
+        return json.load(open(side)) == params
+    except (OSError, ValueError):
+        return False
+
+
 def render_loop(binary: str, work: str, seconds: float, w: int, h: int, fps: int,
                 chunk: int = 40) -> str:
     """Render the loop in chunks, encoding each chunk, so disk stays bounded.
@@ -113,6 +126,8 @@ def render_loop(binary: str, work: str, seconds: float, w: int, h: int, fps: int
          "-i", listing, "-c", "copy", loop])
     for p in parts:
         os.remove(p)
+    with open(loop + ".json", "w") as f:
+        json.dump({"seconds": seconds, "w": w, "h": h, "fps": fps}, f)
     return loop
 
 
@@ -157,8 +172,14 @@ def main() -> int:
 
     print(f"3d: building the marcher", flush=True)
     binary = build_marcher(work)
-    print(f"3d: rendering {a.loop_seconds:g}s loop at {a.w}x{a.h} {a.fps}fps", flush=True)
-    loop = render_loop(binary, work, a.loop_seconds, a.w, a.h, a.fps)
+    loop = os.path.join(work, "loop3d.mp4")
+    params = {"seconds": a.loop_seconds, "w": a.w, "h": a.h, "fps": a.fps}
+    if reusable_loop(loop, params, os.path.join(HERE, "yt3d_raymarch.c")):
+        print(f"3d: reusing the rendered loop "
+              f"({os.path.getsize(loop) // 2 ** 20} MB, same source and params)", flush=True)
+    else:
+        print(f"3d: rendering {a.loop_seconds:g}s loop at {a.w}x{a.h} {a.fps}fps", flush=True)
+        loop = render_loop(binary, work, a.loop_seconds, a.w, a.h, a.fps)
 
     filters = []
     if not a.no_captions:
@@ -263,7 +284,9 @@ def main() -> int:
         print("3D CONTRACT FAILED: " + "; ".join(problems), file=sys.stderr)
         return 1
     if not a.keep_loop:
-        shutil.rmtree(work, ignore_errors=True)
+        # The loop is the expensive part (45 min at 4K) and it is a pure function of
+        # the C source and the params, so it outlives the build and the cache saves it.
+        shutil.rmtree(os.path.join(work, "frames3d"), ignore_errors=True)
     return 0
 
 
