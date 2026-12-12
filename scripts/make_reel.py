@@ -37,6 +37,7 @@ ROOT = os.path.dirname(HERE)
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import fetch_broll  # noqa: E402
+import thai_text  # noqa: E402  -- the one Thai line breaker
 import video_grade  # noqa: E402  -- the one approved b-roll grade
 
 FONT_BOLD = os.path.join(ROOT, "assets", "fonts", "Prompt-Bold.ttf")
@@ -76,43 +77,61 @@ def dur(path: str) -> float:
     return float(r.stdout.strip())
 
 
-def wrap(draw: ImageDraw.ImageDraw, text: str, font, max_w: int) -> list[str]:
-    lines, cur = [], ""
-    for ch in text:
-        if draw.textlength(cur + ch, font=font) <= max_w or not cur:
-            cur += ch
-        else:
-            lines.append(cur)
-            cur = ch
-    if cur:
-        lines.append(cur)
-    return lines
+wrap = thai_text.wrap
+
+
+def caption_layout(text: str, w: int, h: int, vertical: bool) -> dict:
+    """The font, lines and plate geometry for one caption.
+
+    Shared by caption_png() and test_reel.py, so the test measures the geometry
+    that is actually drawn instead of a copy of it.
+    """
+    probe = Image.new("RGBA", (1, 1))
+    d = ImageDraw.Draw(probe)
+    size = int(w * (0.062 if vertical else 0.038))
+    floor = int(w * (0.040 if vertical else 0.026))
+    max_w = int(w * (0.84 if vertical else 0.62))
+    f = ImageFont.truetype(FONT_BOLD, size)
+    inset = int(size * 0.2)
+    lines = thai_text.wrap(d, text, f, max_w - inset)
+    # The whole line goes on screen: shrink the type until it fits in three lines
+    # rather than dropping the tail (measured 2026-12-12: the tail was dropped).
+    while len(lines) > 3 and size > floor:
+        size -= max(1, size // 10)
+        f = ImageFont.truetype(FONT_BOLD, size)
+        inset = int(size * 0.2)
+        lines = thai_text.wrap(d, text, f, max_w - inset)
+    lh = int(size * 1.42)
+    pad = int(size * 0.62)
+    widest = max((d.textlength(l, font=f) for l in lines), default=0)
+    box_w = int(widest) + inset + pad * 2
+    box_h = pad * 2 + lh * len(lines)
+    return {"font": f, "size": size, "lines": lines, "lh": lh, "pad": pad,
+            "inset": inset, "widest": widest, "box_w": box_w, "box_h": box_h,
+            "left": max(0, (w - box_w) // 2),
+            "top": int(h * 0.80) if vertical else int(h - box_h - h * 0.10)}
 
 
 def caption_png(text: str, path: str, w: int, h: int, vertical: bool) -> None:
-    """Thai caption over a soft dark plate. No clipped text: it wraps to fit."""
+    """Thai caption over a soft dark plate: word-wrapped, never cut off.
+
+    Measured 2026-12-12: this renderer still broke between characters while
+    make_short had learned better, so a shipped Short read "อธิบายค / วามรู้สึก"
+    and the reviewer refused it (2/5).
+    """
+    lay = caption_layout(text, w, h, vertical)
+    f, lines, lh, pad = lay["font"], lay["lines"], lay["lh"], lay["pad"]
+    inset, box_w, box_h = lay["inset"], lay["box_w"], lay["box_h"]
+    left, top, size = lay["left"], lay["top"], lay["size"]
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    size = int(w * (0.062 if vertical else 0.038))
-    f = ImageFont.truetype(FONT_BOLD, size)
-    max_w = int(w * (0.84 if vertical else 0.62))
-    lines = wrap(d, text, f, max_w)[:3]
-    lh = int(size * 1.42)
-    pad = int(size * 0.62)
-    box_h = pad * 2 + lh * len(lines)
-    widths = [d.textlength(l, font=f) for l in lines]
-    box_w = int(max(widths)) + pad * 2
-    left = (w - box_w) // 2
-    # Vertical: in the fill under the 4:5 band. Landscape: lower third.
-    top = int(h * 0.80) if vertical else int(h - box_h - h * 0.10)
     d.rounded_rectangle((left, top, left + box_w, top + box_h), int(size * 0.35),
                         fill=(8, 10, 22, 196))
     d.rectangle((left, top + int(size * 0.3), left + int(size * 0.16),
                  top + box_h - int(size * 0.3)), fill=(255, 196, 92, 255))
     y = top + pad
     for l in lines:
-        d.text((left + pad + int(size * 0.2), y), l, font=f,
-               fill=(255, 255, 255, 255))
+        d.text((left + pad + inset, y), l, font=f, fill=(255, 255, 255, 255))
         y += lh
     im.save(path, "PNG")
 

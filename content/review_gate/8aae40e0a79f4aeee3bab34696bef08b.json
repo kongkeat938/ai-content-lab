@@ -1,0 +1,52 @@
+{
+ "video": "/workspace/project/work/ch1_shorts/173/short_173.mp4",
+ "md5": "8aae40e0a79f4aeee3bab34696bef08b",
+ "duration": 39.9,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [
+  "the reviewer refused: มีคำบรรยายไทยซ้อนทับกันอ่านไม่ออกในหลายช่วง; ข้อความบางคำถูกตัดขาดขอบล่าง",
+  "the reviewer scored it 3/5 on the ACR scale (floor is 4 = Good)"
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -13.4,
+ "motion": {
+  "frames": 40,
+  "mean_diff": 29.77,
+  "median_diff": 20.18,
+  "max_diff": 105.3,
+  "cuts": 17,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.966626637873754,
+  "blur": 4.988601890365449,
+  "cambi": 0.7302018444444444,
+  "sharpness": 1150.2578871165754,
+  "contrast": 255.0,
+  "lufs": -14.1,
+  "lra": 1.5,
+  "true_peak": -3.0,
+  "silence_ratio": 0.0,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": false, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 3, \"score\": 5, \"reasons\": [\"มีคำบรรยายไทยซ้อนทับกันอ่านไม่ออกในหลายช่วง\", \"ข้อความบางคำถูกตัดขาดขอบล่าง\"], \"verdict\": \"REFUSE\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": false,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 3,
+  "score": 5,
+  "reasons": [
+   "มีคำบรรยายไทยซ้อนทับกันอ่านไม่ออกในหลายช่วง",
+   "ข้อความบางคำถูกตัดขาดขอบล่าง"
+  ],
+  "verdict": "REFUSE"
+ },
+ "verdict": "REFUSE",
+ "recorded_at": "2026-12-12T16:40:31+00:00"
+}

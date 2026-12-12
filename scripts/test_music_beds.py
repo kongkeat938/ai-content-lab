@@ -69,7 +69,28 @@ def measure(path: str) -> dict:
     return m
 
 
+def check_no_bed_is_overwritten() -> None:
+    """A new download must take a free name, never replace a used bed.
+
+    Measured 2026-12-12: two tracks slugged to one filename and the second
+    overwrote a bed a published video already used, so the ledger pointed at audio
+    that no longer existed in the file.
+    """
+    import tempfile
+    sys.path.insert(0, HERE)
+    import fetch_music
+    with tempfile.TemporaryDirectory() as td:
+        taken = os.path.join(td, "bed-calm-x.mp3")
+        open(taken, "w").close()
+        if fetch_music.free_dest(taken) == taken:
+            sys.exit("fetch_music would overwrite an existing bed")
+        if not fetch_music.free_dest(os.path.join(td, "bed-calm-new.mp3")):
+            sys.exit("fetch_music refused a free filename")
+    print("OK: a new bed never replaces an existing one")
+
+
 def main() -> int:
+    check_no_bed_is_overwritten()
     beds = sorted(glob.glob(os.path.join(MUSIC, "bed-*.mp3")))
     if not beds:
         sys.exit("no beds in assets/music/")

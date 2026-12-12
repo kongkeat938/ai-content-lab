@@ -115,6 +115,36 @@ def main() -> int:
     alpha = im.getchannel("A")
     if alpha.getbbox() is None:
         fail("caption drew nothing")
+
+    # Measured 2026-12-12: this renderer broke Thai between characters and dropped
+    # every line past the third, so a shipped Short read "อธิบายค / วามรู้สึก".
+    import thai_text  # noqa: E402
+    MARK_BEFORE = thai_text.MARK_BEFORE
+    for text in (long_line,
+                 "คุณไม่ต้องหาเหตุผลมาอธิบายความรู้สึกตัวเอง",
+                 "บางวันเราแค่อ่อนแอโดยไม่มีสาเหตุชัดเจน แต่สังคมกลับบอกให้เราต้องเข้มแข็งตลอดเวลา"):
+        lay = MR.caption_layout(text, 1080, 1920, vertical=True)
+        flat = "".join(lay["lines"]).replace(" ", "")
+        if flat != text.replace(" ", ""):
+            fail(f"caption dropped text: {text!r} -> {lay['lines']!r}")
+        if lay["box_w"] > 1080 or lay["left"] < 0:
+            fail(f"caption plate is wider than the frame: {lay['box_w']}px")
+        if lay["left"] + lay["pad"] + lay["inset"] + lay["widest"] > 1080:
+            fail("caption text runs past the frame edge")
+        for line in lay["lines"]:
+            if line[:1] in MARK_BEFORE:
+                fail(f"caption line starts with a mark: {line!r}")
+        # A character wrap splits "ความ" into "ค|วาม"; the break must fall between
+        # words, which is the difference between this renderer and a broken one.
+        bounds, acc = set(), 0
+        for w in thai_text.words(text):
+            acc += len(w)
+            bounds.add(acc)
+        acc = 0
+        for line in lay["lines"][:-1]:
+            acc += len(line)
+            if acc not in bounds:
+                fail(f"caption broke inside a Thai word at {acc}: {lay['lines']!r}")
     print("test_reel: PASS")
     return 0
 

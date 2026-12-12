@@ -1,0 +1,50 @@
+{
+ "video": "/workspace/project/work/ch1_shorts/173/short_173.mp4",
+ "md5": "059aee9a9258846d5320fe9541658cae",
+ "duration": 39.9,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -13.6,
+ "motion": {
+  "frames": 40,
+  "mean_diff": 30.06,
+  "median_diff": 20.16,
+  "max_diff": 106.5,
+  "cuts": 17,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.9672927840531562,
+  "blur": 4.994849262458472,
+  "cambi": 0.7179139222222222,
+  "sharpness": 1155.4759779452231,
+  "contrast": 255.0,
+  "lufs": -14.2,
+  "lra": 1.5,
+  "true_peak": -2.9,
+  "silence_ratio": 0.0,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": true,\n \"motion_visible\": true,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"mos\": 5,\n \"score\": 10,\n \"reasons\": [\n  \"ภาพสวยงามและมีความเคลื่อนไหวสอดคล้องกับเนื้อหา\",\n  \"ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรม และจัดวางตำแหน่งได้ดี\",\n  \"เสียงพูดชัดเจน ดนตรีประกอบเข้ากับบรรยากาศ ไม่มีเสียงรบกวน\"\n ],\n \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงามและมีความเคลื่อนไหวสอดคล้องกับเนื้อหา",
+   "ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรม และจัดวางตำแหน่งได้ดี",
+   "เสียงพูดชัดเจน ดนตรีประกอบเข้ากับบรรยากาศ ไม่มีเสียงรบกวน"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-12T16:54:34+00:00"
+}

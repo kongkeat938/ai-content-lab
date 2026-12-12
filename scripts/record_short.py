@@ -49,6 +49,22 @@ def read_video(token: str, video_id: str) -> dict:
     return item
 
 
+def find_elsewhere(channel: str, video_id: str) -> str | None:
+    """The manifest that already carries this id, if any.
+
+    Measured 2026-12-12: a Short recorded here was already in <ch>_publish.json, and
+    test_manifest_ids refuses an id that two manifests both count.
+    """
+    for name in (f"{channel}_publish.json", f"{channel}_shorts.json"):
+        path = os.path.join(ROOT, "content", name)
+        if not os.path.exists(path):
+            continue
+        blob = json.dumps(json.load(open(path, encoding="utf-8")))
+        if video_id in blob:
+            return name
+    return None
+
+
 def record(channel: str, video_id: str, path: str, item: dict) -> tuple[bool, str]:
     """Append unless already there; return (changed, message)."""
     data = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {"shorts": {}}
@@ -75,6 +91,10 @@ def main() -> int:
     path = os.path.join(ROOT, "content", f"{args.channel}_shorts.json")
     if args.dry_run:
         print("would record:", args.channel, args.video, item["snippet"]["publishedAt"])
+        return 0
+    elsewhere = find_elsewhere(args.channel, args.video)
+    if elsewhere:
+        print(f"no change: {args.video} is already in content/{elsewhere}")
         return 0
     changed, said = record(args.channel, args.video, path, item)
     print(("recorded: " if changed else "no change: ") + said)

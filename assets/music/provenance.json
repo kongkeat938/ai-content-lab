@@ -606,6 +606,132 @@
    "creator": "ak / scripts/make_bed.py --variant rich",
    "source": "generated in-repo",
    "license": "own work"
+  },
+  {
+   "file": "bed-calm-cyberpunk-alleyway-flac.mp3",
+   "id": "bed-calm-0",
+   "mood": "calm",
+   "title": "cyberpunk_alleyway.flac",
+   "creator": "Bertsz",
+   "source": "https://freesound.org/people/Bertsz/sounds/672780",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "bed-calm-selo4-wav.mp3",
+   "id": "bed-calm-1",
+   "mood": "calm",
+   "title": "selo4.wav",
+   "creator": "levelclearer",
+   "source": "https://freesound.org/people/levelclearer/sounds/321573",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "bed-calm-cinematic-handpan-100bpm-wav.mp3",
+   "id": "bed-calm-2",
+   "mood": "calm",
+   "title": "Cinematic Handpan 100bpm.wav",
+   "creator": "Johnnie_Holiday",
+   "source": "https://freesound.org/people/Johnnie_Holiday/sounds/568142",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "bed-warm-60s-style-rock-loop-wav.mp3",
+   "id": "bed-warm-0",
+   "mood": "warm",
+   "title": "60s Style Rock Loop.wav",
+   "creator": "BaDoink",
+   "source": "https://freesound.org/people/BaDoink/sounds/532829",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "bed-warm-acoustic-country-waltz-cfg-w.mp3",
+   "id": "bed-warm-1",
+   "mood": "warm",
+   "title": "Acoustic Country Waltz -CFG.wav",
+   "creator": "BaDoink",
+   "source": "https://freesound.org/people/BaDoink/sounds/541895",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "bed-warm-andrey-psyche-chill-instrume.mp3",
+   "id": "bed-warm-2",
+   "mood": "warm",
+   "title": "Andrey Psyche chill instrumental",
+   "creator": "AlmightyPsyche",
+   "source": "https://freesound.org/people/AlmightyPsyche/sounds/555722",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "bed-mystic-recuperatio.mp3",
+   "id": "bed-mystic-0",
+   "mood": "mystic",
+   "title": "Recuperatio",
+   "creator": "Vrymaa",
+   "source": "https://freesound.org/people/Vrymaa/sounds/722381",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "bed-mystic-mystical-pluck-140-bb-minor-.mp3",
+   "id": "bed-mystic-1",
+   "mood": "mystic",
+   "title": "mystical pluck (140 Bb minor).wav",
+   "creator": "idlechild",
+   "source": "https://freesound.org/people/idlechild/sounds/557217",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "bed-epic-orchestral-score-violin-solo.mp3",
+   "id": "bed-epic-0",
+   "mood": "epic",
+   "title": "Orchestral Score - Violin Solo 1.wav",
+   "creator": "WelvynZPorterSamples",
+   "source": "https://freesound.org/people/WelvynZPorterSamples/sounds/621852",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "bed-epic-the-devils-etude-piano-conce.mp3",
+   "id": "bed-epic-1",
+   "mood": "epic",
+   "title": "The Devils Etude Piano Concerto - NOT mastered.wav",
+   "creator": "WelvynZPorterSamples",
+   "source": "https://freesound.org/people/WelvynZPorterSamples/sounds/621383",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "bed-epic-the-devils-etude-piano-conce.mp3",
+   "id": "bed-epic-2",
+   "mood": "epic",
+   "title": "The Devils Etude Piano Concerto - Mastered.wav",
+   "creator": "WelvynZPorterSamples",
+   "source": "https://freesound.org/people/WelvynZPorterSamples/sounds/621384",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "bed-epic-harp-f-3-ksharp-g3-mf-wav.mp3",
+   "id": "bed-epic-0",
+   "mood": "epic",
+   "title": "Harp - F#3 (KSHarp_G3_mf.wav)",
+   "creator": "Samulis",
+   "source": "https://freesound.org/people/Samulis/sounds/373572",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "bed-epic-cello-section-vibrato-sustai.mp3",
+   "id": "bed-epic-1",
+   "mood": "epic",
+   "title": "Cello Section - vibrato sustain - F#4 (susvib_G3_v3_1.wav)",
+   "creator": "Samulis",
+   "source": "https://freesound.org/people/Samulis/sounds/372840",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "bed-epic-violin-section-vibrato-susta.mp3",
+   "id": "bed-epic-2",
+   "mood": "epic",
+   "title": "Violin Section - vibrato sustain - D4 (VlnEns_susVib_D3_v1.wav)",
+   "creator": "sgossner",
+   "source": "https://freesound.org/people/sgossner/sounds/374582",
+   "license": "CC0-1.0"
   }
  ]
 }

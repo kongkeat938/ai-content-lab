@@ -1258,11 +1258,16 @@
    "shape": "cue",
    "privacy": "public"
   },
-  "157": {
-   "video_id": "Lqs6pXr7Fxo",
-   "url": "https://youtu.be/Lqs6pXr7Fxo",
-   "title": "คุณมีสิทธิ์เริ่มวันใหม่ด้วยใจที่สงบ #Shorts",
-   "posted_at": "2026-12-11T12:18:06Z"
+  "173": {
+   "video_id": "qWb_bMFg4j0",
+   "url": "https://youtu.be/qWb_bMFg4j0",
+   "title": "คุณไม่ต้องหาเหตุผลมาอธิบายความรู้สึกตัวเอง #Shorts",
+   "posted_at": "2026-12-12T16:54:38+00:00",
+   "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+   "thumbnail": "work/ch1_shorts/173/thumb_173.jpg",
+   "thumbnail_set": true,
+   "shape": "cue",
+   "privacy": "public"
   }
  }
 }

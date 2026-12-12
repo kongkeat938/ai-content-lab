@@ -96,6 +96,23 @@ def to_bed(src: str, out: str, seconds: float = 50.0) -> bool:
     return True
 
 
+def free_dest(dest: str) -> str | None:
+    """A name that is not already taken.
+
+    Measured 2026-12-12: two different tracks slugged to the same filename and the
+    second download silently replaced a bed that a published video had already
+    used -- the ledger then described audio that was no longer in the file.
+    """
+    if not os.path.exists(dest):
+        return dest
+    stem, ext = os.path.splitext(dest)
+    for i in range(2, 100):
+        cand = f"{stem}-{i}{ext}"
+        if not os.path.exists(cand):
+            return cand
+    return None
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out-dir", default="assets/music")
@@ -147,8 +164,8 @@ def main() -> int:
                 print(f"   download failed: {str(e)[:70]}", file=sys.stderr)
                 continue
             slug = re.sub(r"[^a-z0-9]+", "-", str(r.get("title", mood)).lower()).strip("-")[:28]
-            dest = os.path.join(args.out_dir, f"bed-{mood}-{slug or kept}.mp3")
-            if not to_bed(raw, dest, args.seconds):
+            dest = free_dest(os.path.join(args.out_dir, f"bed-{mood}-{slug or kept}.mp3"))
+            if not dest or not to_bed(raw, dest, args.seconds):
                 continue
             try:
                 m = measure(dest)
