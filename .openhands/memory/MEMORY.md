@@ -14,8 +14,8 @@
   **Cadence: step up, don't jump** ("repetitious").
 - **2 นาทีแรกผูกผล** (dharma 28.9%@2%, เป้า ≥40%); fade-in 4s→1s = **+12 dB**. **Shorts >48 วิ อ่อน**
   → เป้า 30–45 วิ; `prefer_short` สั้นก่อน.
-- **ฟอร์แมตชนะ (2026-11-21):** niche **85.7 นาที**, ชื่อ = ปัญหา+เวลา+ผล; spec
-  `content/standard/*_story_*.json`; 90 นาที = `make_compilation.py --minutes 90`.
+- **ฟอร์แมตชนะ:** niche 85.7 นาที, ชื่อ = ปัญหา+เวลา+ผล; `content/standard/*_story_*.json`;
+  90 นาที = `make_compilation.py --minutes 90`.
 
 ## 🔑 Durable principles (K)
 - **PCSEV.** Verify **live**: live API > output file (ffprobe/ebur128) > a test that FAILs > a doc;
@@ -34,9 +34,8 @@
   feed it a file that fails.
 - **A guard must be able to FAIL;** never hardcode what it sweeps (`topics/05`);
   `403 gate + || echo 0` = **false pass**.
-- **Pod env:** reset → `pip -r requirements.txt` + static-ffmpeg; **secret injects เฉพาะเมื่อชื่ออยู่ในคำสั่ง**;
-  **push:** `x-access-token:$GITHUB_TOKEN` (วันนี้ผ่าน; gh_auth vault ว่าง, KONGKEAT_GH_TOKEN ตาย);
-  **pull --rebase ก่อนเสมอ**; งานต้องออกจาก pod = `durability_guard.py`.
+- **Pod:** reset → `pip -r requirements.txt` + static-ffmpeg; secret injects เมื่อชื่ออยู่ในคำสั่ง;
+  push = `x-access-token:$GITHUB_TOKEN`; **pull --rebase ก่อนเสมอ**; ออกจาก pod = `durability_guard.py`.
 
 - **MV/เนื้อเรื่อง:** `art_ledger_mv.json`, `content_ledger.json` (sha/บทซ้ำ = FAIL); gen ล่ม → procedural.
 
@@ -54,8 +53,7 @@
   (manual ไม่ใช่ clock) + `longform-due.yml` เติมเองเมื่อ >84 h; `disabled_manually` ก็มี.
 - **TTS:** `PremwadeeNeural` refuses some texts → `speak()` uses VOICE.
 - **ไทยบนจอ:** ffmpeg `drawtext` ไม่จัดรูปสระ/วรรณยุกต์ → ใช้ `.ass` + `subtitles` (libass); `alimiter` ต้อง `level=0`; `out/bed.m4a` มีเสียงคน → bed เพลงอยู่ใน `assets/music/`.
-- **Reference look = MINIMUM bar**: long **3840x2160**, Shorts **2160x3840**, tv/bt709, -14 LUFS;
-  **ONE grade `video_grade.py`**.
+- **Reference look:** long 3840x2160, Shorts 2160x3840, tv/bt709, -14 LUFS; `video_grade.py`.
 - **K 2026-11-23: "4K เท่านั้นถึงอัพ · ห้ามซ้ำ"** → ONE gate `upload_gate.py` (md5 ภาพ, bed id,
   n-gram ≥45% = refused); ไม่มี ffprobe = exit 2 BLIND (`topics/05`).
 - **Shorts: meet the standard or NOT upload.** `short_standard.py` ≤60 s;
@@ -65,7 +63,7 @@
 - **คุณภาพวัดด้วยมาตรฐาน:** `av_quality.py` + reviewer ตอบ **ACR 5 ระดับ (P.910, 4=พื้น)**;
   วัดไม่ได้ = BLIND; banding แก้ด้วย dither → `topics/07`.
 - **Push credential:** env/vault ตาย (401) → `gh_auth.py` ใช้ `gh auth token` ด้วย.
-- **Dead source read as "clean" = false pass**: RSS 404 → `UU<id>`; **2=BLIND**.
+- **Dead source read as "clean" = false pass**: RSS 404 → `UU<id>`; 2=BLIND.
 - **Pausing drops a channel from a rail `matrix`; unpausing must PUT IT BACK** .
 - **ch4 = เกร็ดความรู้ "ทำไม"** (P/C/S/E/V, hook `_CURIOSITY`); slug `kongkeat-story`; title ตั้งใน
   Studio; **paused 2026-11-27** (0 วิว/6 จาก 8) — PAUSED ต้องมีทั้ง `kongkeat` + `kongkeat-story`.
