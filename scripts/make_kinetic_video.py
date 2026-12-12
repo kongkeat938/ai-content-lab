@@ -369,7 +369,9 @@ def load_lines(timing_path: str | None, total: float) -> list[dict]:
     return []
 
 
-def chapter_overlay_chain(chapters: list[dict], seed: int = 0) -> tuple[list[str], str]:
+def chapter_overlay_chain(chapters: list[dict], seed: int = 0,
+                          base_chain: str | None = None,
+                          card_scale: float = 1.0) -> tuple[list[str], str]:
     """Filter graph that lays one illustration per chapter over the moving base.
 
     The panel's verdict (2026-11-16, five advisors) was that a moving gradient
@@ -382,7 +384,7 @@ def chapter_overlay_chain(chapters: list[dict], seed: int = 0) -> tuple[list[str
     Returns (filter fragments, output label). The caller supplies the chapter
     images as inputs 1..N in the same order; input 0 is the gradient base.
     """
-    frags = [f"[0:v]{background_chain(seed)}[bg]"]
+    frags = [f"[0:v]{base_chain or background_chain(seed)}[bg]"]
     prev = "[bg]"
     for i, ch in enumerate(chapters):
         start = float(ch["start"])
@@ -391,8 +393,10 @@ def chapter_overlay_chain(chapters: list[dict], seed: int = 0) -> tuple[list[str
         # a hard cut (a cut reads as a glitch to a half-watching listener).
         fade = min(0.6, max(0.2, (end - start) / 6.0))
         fo = max(start, end - fade)
+        cw = int(ILLUSTRATION_W * card_scale) // 2 * 2
+        ch_ = int(ILLUSTRATION_H * card_scale) // 2 * 2
         frags.append(
-            f"[{i + 1}:v]scale={ILLUSTRATION_W}:{ILLUSTRATION_H}:"
+            f"[{i + 1}:v]scale={cw}:{ch_}:"
             f"force_original_aspect_ratio=decrease,format=rgba,"
             f"fade=t=in:st={start:.3f}:d={fade:.3f}:alpha=1,"
             f"fade=t=out:st={fo:.3f}:d={fade:.3f}:alpha=1[il{i}]")
@@ -411,7 +415,9 @@ def chapter_overlay_chain(chapters: list[dict], seed: int = 0) -> tuple[list[str
 def build(audio: str, timing_path: str | None, out: str, title: str = "",
           brand: str = "", seed: int = 0, crf: int = 24,
           preset: str = "veryfast", chapters: list[dict] | None = None,
-          broll: list[dict] | None = None) -> dict:
+          broll: list[dict] | None = None,
+          base_video: str | None = None,
+          max_kbps: int | None = None) -> dict:
     total = duration(audio)
     lines = load_lines(timing_path, total)
     tmp = tempfile.mkdtemp(prefix="kinetic_")
@@ -448,16 +454,33 @@ def build(audio: str, timing_path: str | None, out: str, title: str = "",
                "-filter_complex", ";".join(frags),
                "-map", "[v]", "-map", "1:a:0"]
     elif chapters:
-        frags, last = chapter_overlay_chain(chapters, seed)
+        # A rendered loop (the 3D tunnel) can stand in for the gradient: it is
+        # looped under the same chapter/caption layer, so the picture keeps the
+        # content tie-in the review gate scores.
+        base_in = (["-stream_loop", "-1", "-i", base_video] if base_video else
+                   ["-f", "lavfi", "-i", gradient_source(seed, total)])
+        base_chain = (f"scale={W}:{H}:force_original_aspect_ratio=increase,"
+                      f"crop={W}:{H},fps={FPS},setsar=1" if base_video else None)
+        # A card smaller than the frame keeps the moving base visible around it;
+        # at full size it hides the picture the 3D engine exists for.
+        frags, last = chapter_overlay_chain(chapters, seed, base_chain,
+                                            card_scale=0.74 if base_video else 1.0)
         frags.append(f"{last}{subs}[v]")
-        cmd = ["ffmpeg", "-y", "-loglevel", "error",
-               "-f", "lavfi", "-i", gradient_source(seed, total)]
+        cmd = ["ffmpeg", "-y", "-loglevel", "error", *base_in]
         for c in chapters:
             cmd += ["-loop", "1", "-framerate", str(FPS), "-t", f"{total:.3f}",
                     "-i", c["image"]]
         cmd += ["-i", audio,
                 "-filter_complex", ";".join(frags),
                 "-map", "[v]", "-map", f"{len(chapters) + 1}:a:0"]
+    elif base_video:
+        vf = (f"scale={W}:{H}:force_original_aspect_ratio=increase,"
+              f"crop={W}:{H},fps={FPS},setsar=1,{subs}")
+        cmd = ["ffmpeg", "-y", "-loglevel", "error",
+               "-stream_loop", "-1", "-i", base_video,
+               "-i", audio,
+               "-filter_complex", f"[0:v]{vf}[v]",
+               "-map", "[v]", "-map", "1:a:0"]
     else:
         vf = f"{background_chain(seed)},{subs}"
         cmd = ["ffmpeg", "-y", "-loglevel", "error",
@@ -467,6 +490,8 @@ def build(audio: str, timing_path: str | None, out: str, title: str = "",
                "-map", "[v]", "-map", "1:a:0"]
 
     cmd += ["-c:v", "libx264", "-preset", preset, "-crf", str(crf),
+            *(["-maxrate", f"{max_kbps}k", "-bufsize", f"{max_kbps * 2}k"]
+              if max_kbps else []),
             "-pix_fmt", "yuv420p",
             # verify_night requires a limited-range picture (tv). Without these
             # libx264 tags the output pc/full-range, which fails the rail's own
@@ -504,6 +529,8 @@ def main() -> int:
     ap.add_argument("--chapters", default=None,
                     help="JSON file: [{\"image\",\"start\",\"end\"}, ...] -- one "
                          "illustration per narration beat, over the moving base")
+    ap.add_argument("--base-video", default=None,
+                    help="moving base (e.g. the 3D loop) instead of the gradient")
     ap.add_argument("--broll", default=None,
                     help="JSON file: [{\"clip\",\"start\",\"end\"}, ...] -- real "
                          "stock footage as the base (the reference look)")
