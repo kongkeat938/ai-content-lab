@@ -206,7 +206,11 @@ def sequence_to_length(parts: list, target_seconds: float) -> tuple:
     one = sum(duration(p) for p in parts)
     if one <= 0:
         return list(parts), 1
-    cycles = max(1, int(target_seconds // one) + (1 if target_seconds % one else 0))
+    # A whole cycle is the unit -- a partial cycle would cut the set in half -- but
+    # rounding up doubles the file when the body already fills most of the target.
+    # Measured 2026-12-12: a 14 min ask became 24.2 min of voice and 24 cards, and the
+    # runner died at 90 min. The nearest cycle keeps the ask and the file together.
+    cycles = max(1, int(round(target_seconds / one)))
     n = len(parts)
     seq = []
     for c in range(cycles):
