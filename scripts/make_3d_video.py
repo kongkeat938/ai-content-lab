@@ -169,14 +169,22 @@ def main() -> int:
         filters.append(f"subtitles='{ass_arg}':fontsdir='{fonts}'")
     vf = ",".join(filters) if filters else "null"
 
+    # The master ships as a GitHub release asset, and that API refuses anything at
+    # or above 2 GiB ("size must be less than 2147483648", measured 2026-12-12 on a
+    # 2.9 GB 4K file). Cap the bitrate from the real duration so a longer set can
+    # never silently outgrow the rail.
+    cap_bytes = 1_900_000_000
+    video_kbps = max(2500, int(cap_bytes * 8 / total / 1000) - 400)
+    print(f"3d: encoding at <= {video_kbps} kbps for {total:.0f}s", flush=True)
+
     # One pass of loudnorm in dynamic mode, then a measured check below: the check
     # is what makes the claim, not the filter's intention.
     cmd = ["ffmpeg", "-y", "-loglevel", "error",
            "-stream_loop", "-1", "-i", loop, "-i", a.audio,
            "-map", "0:v:0", "-map", "1:a:0", "-t", f"{total:.3f}",
            "-vf", vf,
-           "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
-           "-maxrate", "40M", "-bufsize", "80M",
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+           "-maxrate", f"{video_kbps}k", "-bufsize", f"{video_kbps * 2}k",
            "-pix_fmt", "yuv420p", "-r", str(a.fps),
            # Tag the range explicitly: an untagged 4K file reads as color_range=None
            # and verify_night.py fails it (measured on the runner 2026-12-11).
@@ -233,6 +241,8 @@ def main() -> int:
             problems.append(f"true peak {tp} dBFS (verify_night.py holds -3.0)")
     except (TypeError, ValueError):
         problems.append("loudness could not be measured")
+    if os.path.getsize(a.out) >= 2 ** 31:
+        problems.append(f"{os.path.getsize(a.out)} bytes will not fit a release asset")
     if problems:
         print("3D CONTRACT FAILED: " + "; ".join(problems), file=sys.stderr)
         return 1
