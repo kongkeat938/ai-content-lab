@@ -39,14 +39,18 @@ def fetch(url: str, attempts: int = 3) -> str:
             return urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
         except urllib.error.HTTPError as exc:
             last = exc
-            if exc.code != 429:
+            if exc.code != 429 and exc.code < 500:
                 raise
             time.sleep(5 * (i + 1) + random.uniform(0, 3))
     raise last  # type: ignore[misc]
 
 
 def channel_videos() -> list[str]:
-    xml = fetch(f"https://www.youtube.com/feeds/videos.xml?channel_id={CHANNEL}")
+    try:
+        xml = fetch(f"https://www.youtube.com/feeds/videos.xml?channel_id={CHANNEL}")
+    except urllib.error.HTTPError as exc:
+        print(f"  channel feed: http {exc.code}", file=sys.stderr)
+        return []
     return [e.findtext("yt:videoId", namespaces=NS)
             for e in ET.fromstring(xml).findall("a:entry", NS)]
 
