@@ -473,7 +473,9 @@
       "privacy": "unlisted",
       "playlist": "PLU4aztRNvt28",
       "video_id": "oicmSkEwYSE",
-      "url": "https://youtu.be/oicmSkEwYSE"
+      "url": "https://youtu.be/oicmSkEwYSE",
+      "thumbnail_set": true,
+      "playlist_added": true
     }
   ]
 }
