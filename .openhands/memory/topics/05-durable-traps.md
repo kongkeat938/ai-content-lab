@@ -367,3 +367,39 @@ over-cap control fires.
   2.5 -> 3). Python's `round()` gave 2 and the title would overstate the file.
 - A `test_*.py` that imports pytest asserts **nothing** when `run_tests.py` executes it as a file
   (`test_yt3d_raymarch.py` exited 0 without running). Give it a `main()`.
+
+## The gate floor and the platform cap must agree (2026-12-12)
+`night-compilation` 12-12 encoded for 3.5 h, then `verify_night` refused the finished file:
+`bitrate 2210 kbps < 2900: the picture is an upscaled card`. Two separate defects, one symptom:
+- **The stills were 1280x720.** The free generator caps near 1024 px, so every dharma card was a
+  3x upscale into a 3840x2160 canvas — invisible until the bitrate gate saw the finished file.
+  `build_night` only drew native 4K art for `style == "knowledge"`; dharma kept 720p stills.
+- **The floor was unreachable by construction.** The Release asset cap is 1.8 GB; over a 5075 s
+  build that is 2837 kbps for video *and* audio, so a 2900 kbps **video** floor refuses every
+  compliant long build, no matter how good the picture is.
+Fix: `make_poster.build(..., require_native=True)` refuses a still smaller than the card *before
+any frame is drawn* (`make_chapter_video` passes it); `gen_cover_image --min-width/--min-height`
+redraws procedurally at the requested size when the AI still is too small; `MIN_VIDEO_KBPS` is
+1500, which catches a detail-free picture (a 320x180 card = 54 kbps), not the compression level
+the size cap dictates.
+**Measured dead end:** a Laplacian round-trip ratio (sharpness vs down-to-1080p-and-back) gives
+native card 2.74, 1080p upscale 1.48, 720p upscale 1.39 — but a *soft native* 4K card measures
+1.57, so the metric cannot separate a legitimately soft photo from an upscale. Do not gate on it;
+prevent the upscale at the source instead.
+
+## 2026-12-05: 38 h of silence (moved from the index)
+- **38 ชม. เงียบ = gate ที่ไม่มีทางผ่าน + model quota หมด + ภาพนิ่ง**: 3 ชั้นพังต่อกัน
+  (1) gate ปฏิเสธคลิปที่ไม่มีรีวิว แต่ไม่มีใครสร้างรีวิว → publisher ต้องรัน reviewer เองก่อน
+  (2) Gemini free tier = **500 req/วัน "ต่อโมเดล"** (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`)
+  → ต้องไล่ chain หลายโมเดล, ข้ามโมเดลที่ PerDay ทันที (ไม่รอ), retry 6s ถ้าเป็น burst
+  (3) `make_short.py` ใส่ภาพนิ่ง loop → median frame change 0.0 → ต้อง `zoompan` (จริง: 2.26 บน art จริง)
+  และ **wrap ภาษาไทยต้องตัดที่คำ** (pythainlp) ไม่ใช่ตัดทีละตัวอักษร ("ค-/วามสงบ")
+  **บทเรียน:** gate ที่ fail-closed + ไม่มีคนผลิตสิ่งที่มันต้องการ = ช่องตายเงียบ. ทุก gate
+  ต้องมี "ใครสร้าง input ให้มัน" และ run ที่ HELD ต้อง **แดง** ไม่ใช่เขียว.
+- **K ล็อกอินเองได้ด้วย device flow (มือถือ)**: `(sleep 3; printf '\n') | gh auth login --hostname
+  github.com --git-protocol https --web --skip-ssh-key` → พิมพ์ code → K เปิด
+  `github.com/login/device` → Authorize. **push ต่อด้วย** `GIT_CONFIG_COUNT=1
+  GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic
+  $(printf 'x-access-token:%s' "$(gh auth token)"|base64 -w0)"` เพราะ credential helper ถามรหัส.
+- **วัด Actions ได้โดยไม่ต้องมี token**: หน้า HTML สาธารณะของ workflow + `react-app.embeddedData`
+  ให้ run id/สถานะ; log ต้องมี auth. **issue สาธารณะ** บอกได้ว่าสมองเตือนอะไรไปแล้ว.

@@ -51,6 +51,9 @@
 - **Long-form rails** (`topics/05`): `skip` ≠ `skip_pub`; gate before queue; ห้าม downgrade LIVE;
   **pod render ตาย ~19 นาที → `longform-standard.yml`**; **xfade ≤6/pass**;
   **4K medium 0.44x → encode timeline ครั้งเดียว (group ≤6 + `-c copy`), guard 2.6/cap 290**.
+- **Gate floor ต้องไม่ขัด platform cap:** 1.8 GB/90 นาที = ≤2837 kbps ⇒ floor 2900 ปฏิเสธทุก
+  long build (12-12 เสีย 3.5 ชม.); **upscale ปฏิเสธที่ต้นทาง** `make_poster(require_native=True)`,
+  art `gen_cover_image --min-width`; detail-ratio แยกภาพนุ่มจริง vs upscale ไม่ได้ (`topics/05`).
 - **cron ขาดได้จริง** (11-21..27 หยุด 3 build) → `health.py` นับ **run `schedule` เท่านั้น**
   (manual ไม่ใช่ clock) + `longform-due.yml` เติมเองเมื่อ >84 h; `disabled_manually` ก็มี.
 - **TTS:** `PremwadeeNeural` refuses some texts → `speak()` uses VOICE.
@@ -101,19 +104,7 @@
 - **Accounts:** 1 ช่อง = 1 Google account; **delegation:** genx+dharma → `ch3@example.invalid`.
 - **Comment writes need `force-ssl`** (pinned Short CTA 403s).
 
-## 🔑 2026-12-05 (บทเรียนแพง)
-- **38 ชม. เงียบ = gate ที่ไม่มีทางผ่าน + model quota หมด + ภาพนิ่ง**: 3 ชั้นพังต่อกัน
-  (1) gate ปฏิเสธคลิปที่ไม่มีรีวิว แต่ไม่มีใครสร้างรีวิว → publisher ต้องรัน reviewer เองก่อน
-  (2) Gemini free tier = **500 req/วัน "ต่อโมเดล"** (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`)
-  → ต้องไล่ chain หลายโมเดล, ข้ามโมเดลที่ PerDay ทันที (ไม่รอ), retry 6s ถ้าเป็น burst
-  (3) `make_short.py` ใส่ภาพนิ่ง loop → median frame change 0.0 → ต้อง `zoompan` (จริง: 2.26 บน art จริง)
-  และ **wrap ภาษาไทยต้องตัดที่คำ** (pythainlp) ไม่ใช่ตัดทีละตัวอักษร ("ค-/วามสงบ")
-  **บทเรียน:** gate ที่ fail-closed + ไม่มีคนผลิตสิ่งที่มันต้องการ = ช่องตายเงียบ. ทุก gate
-  ต้องมี "ใครสร้าง input ให้มัน" และ run ที่ HELD ต้อง **แดง** ไม่ใช่เขียว.
-- **K ล็อกอินเองได้ด้วย device flow (มือถือ)**: `(sleep 3; printf '\n') | gh auth login --hostname
-  github.com --git-protocol https --web --skip-ssh-key` → พิมพ์ code → K เปิด
-  `github.com/login/device` → Authorize. **push ต่อด้วย** `GIT_CONFIG_COUNT=1
-  GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic
-  $(printf 'x-access-token:%s' "$(gh auth token)"|base64 -w0)"` เพราะ credential helper ถามรหัส.
-- **วัด Actions ได้โดยไม่ต้องมี token**: หน้า HTML สาธารณะของ workflow + `react-app.embeddedData`
-  ให้ run id/สถานะ; log ต้องมี auth. **issue สาธารณะ** บอกได้ว่าสมองเตือนอะไรไปแล้ว.
+## 🔑 2026-12-05 (บทเรียนแพง → `topics/05`)
+**38 ชม. เงียบ = gate ที่ไม่มีทางผ่าน + model quota หมด + ภาพนิ่ง** (3 ชั้นพังต่อกัน).
+บทเรียน: gate fail-closed ที่ไม่มีใครผลิต input ให้ = ช่องตายเงียบ; run ที่ HELD ต้อง **แดง**.
+K ล็อกอินเองได้ด้วย device flow (มือถือ); วัด Actions จาก HTML สาธารณะได้โดยไม่ต้องมี token.
