@@ -1,0 +1,49 @@
+{
+ "video": "out/ch2_v2.mp4",
+ "md5": "a08f2fee4d6c833d62382475d92fbbd6",
+ "duration": 39.416667,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -20.6,
+ "motion": {
+  "frames": 39,
+  "mean_diff": 11.51,
+  "median_diff": 3.95,
+  "max_diff": 97.5,
+  "cuts": 4,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.8178055166666667,
+  "blur": 4.8487763305439335,
+  "cambi": 0.14779234722222223,
+  "sharpness": 1185.7373068028496,
+  "contrast": 197.0,
+  "lufs": -14.4,
+  "lra": 19.5,
+  "true_peak": -1.1,
+  "silence_ratio": 0.04922780508052597,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยงาม สอดคล้องกับธีมกล่อมใจก่อนนอนและทุ่งนาอย่างสมบูรณ์แบบ\", \"ข้อความภาษาไทยอ่านง่าย ชัดเจน ไม่ล้นเฟรม และจังหวะการเปลี่ยนภาพสมูท\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงาม สอดคล้องกับธีมกล่อมใจก่อนนอนและทุ่งนาอย่างสมบูรณ์แบบ",
+   "ข้อความภาษาไทยอ่านง่าย ชัดเจน ไม่ล้นเฟรม และจังหวะการเปลี่ยนภาพสมูท"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-12T15:21:36+00:00"
+}
