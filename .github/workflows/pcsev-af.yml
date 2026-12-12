@@ -177,6 +177,15 @@ jobs:
               "$N" "$(date -u +%Y-%m-%d)" >> "$GITHUB_ENV"
           fi
 
+      # The 4K loop is 45 of the ~90 minutes this job takes and it is a pure function
+      # of the renderer and its params, so it is cached across runs (2026-12-12).
+      - name: Restore the rendered 3D loop
+        if: ${{ inputs.key == '' && (inputs.engine == '3d' || inputs.engine == '') }}
+        uses: actions/cache@v4
+        with:
+          path: work/pcsev/work3d
+          key: loop3d-${{ hashFiles('scripts/yt3d_raymarch.c') }}-24s-3840x2160-30fps
+
       - name: Build the compilation
         if: ${{ inputs.key == '' }}
         env:
