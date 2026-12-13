@@ -162,11 +162,54 @@ def _gh(path: str) -> dict:
         return json.load(fh)
 
 
+def _gh_post(path: str) -> dict:
+    req = urllib.request.Request(f"https://api.github.com{path}", data=b"{}", method="POST",
+                                 headers={"Authorization": f"token {TOKEN}",
+                                          "Accept": "application/vnd.github+json",
+                                          "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as fh:
+        body = fh.read()
+    return json.loads(body or b"{}")
+
+
 def _workflow_id(target: str = TARGET) -> int:
     for w in _gh(f"/repos/{REPO}/actions/workflows?per_page=100").get("workflows", []):
         if w.get("name") == target:
             return int(w["id"])
     raise SystemExit(f"{target} is not a workflow in {REPO}")
+
+
+def run_timeout_minutes(path: str) -> int:
+    """The longest `timeout-minutes:` in a workflow, or a generous default."""
+    try:
+        text = open(path, encoding="utf-8").read()
+    except OSError:
+        return 360
+    vals = [int(m) for m in re.findall(r"timeout-minutes:\s*(\d+)", text)]
+    return max(vals) if vals else 360
+
+
+def stale_runs(active: list[dict], timeout_min: int, now: datetime,
+               buffer_min: int = 20) -> list[tuple[dict, float]]:
+    """Runs still `in_progress` past their own timeout: GitHub should have killed them.
+
+    Measured 2026-12-13: genx-longform (timeout 330 min) sat `in_progress` for 10 h
+    and the rail was silently stalled -- `cancel-in-progress: false` means the zombie
+    holds the concurrency group and every later dispatch queues behind it, while
+    rail-due sees "a build is running" and dispatches nothing. Nothing reaps it.
+    """
+    out = []
+    for run in active:
+        if run.get("status") != "in_progress":
+            continue
+        try:
+            started = datetime.fromisoformat(run["created_at"].replace("Z", "+00:00"))
+        except (KeyError, ValueError):
+            continue
+        age_min = (now - started).total_seconds() / 60
+        if age_min > timeout_min + buffer_min:
+            out.append((run, age_min))
+    return out
 
 
 def _state(wid: int) -> tuple[datetime | None, bool]:
@@ -193,6 +236,18 @@ def check(target: str, dispatch: bool) -> int:
         return 0
     wid = _workflow_id(target)
     last, running = _state(wid)
+    active = [r for r in _gh(f"/repos/{REPO}/actions/workflows/{wid}/runs?per_page=20")
+              .get("workflow_runs", []) if r.get("status") != "completed"]
+    zombies = stale_runs(active, run_timeout_minutes(os.path.join(WORKFLOWS, f"{target}.yml")),
+                         datetime.now(timezone.utc))
+    for run, age_min in zombies:
+        if dispatch:
+            _gh_post(f"/repos/{REPO}/actions/runs/{run['id']}/cancel")
+            print(f"{target}: cancelled stale run {run['id']} ({age_min / 60:.1f} h, past its timeout)")
+        else:
+            print(f"{target}: STALE run {run['id']} ({age_min / 60:.1f} h, past its timeout) -- would cancel")
+    if zombies:
+        running = False
     due, why = should_dispatch(last, datetime.now(timezone.utc), running, table,
                                grace_min=conf["grace"])
     print(f"{target}: {'DUE' if due else 'ok'} -- {why}")
