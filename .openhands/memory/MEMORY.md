@@ -116,3 +116,7 @@ K ล็อกอินเองได้ด้วย device flow (มือถ�
 - **run รอ concurrency = `pending`** ไม่ใช่ `queued`; นับ `status != completed` เป็น busy ไม่งั้น dispatch ทับ → GitHub ยกเลิก pending → วน.
 - `build_chapter_plan` รับ procedural card ได้ทุก style (ฉาก 4K จริง) — test เดิมล้าสมัย.
 - `mux_guarded()` วัด TP หลัง mux แล้วลด ceiling ตาม AAC overshoot; gate 40–60 วิผ่าน.
+
+- **Thumb 9:16 = `short_{sid}.jpg`** (build จาก art/shot สะอาด): อย่าสร้างจาก frame
+  ที่มี caption → hook ซ้ำ 2 ชั้น; live Short cover อ่านที่ `shortsAspectRatio`/`sardefault`
+  ไม่ใช่ `maxres` (16:9 auto frame) — 205 `zKX2DB71ENw`, 235 `r_369YvzPms` แก้แล้ว.
