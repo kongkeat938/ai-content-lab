@@ -44,6 +44,9 @@
   final **CRF 18 fast + grain 2 + tune grain**; **PNG cards**; word-aware Thai wrap (no one-char line).
   Measured 60 s: block 3.09, CAMBI 4.08.
 - **PCSEV job timeout 90 → 150** (the length gate budgets 126 min); run 49072056002 was cancelled at 90.
+- **PCSEV live 2026-12-13:** 4K 12:10 unlisted `OEQdKdtfFSQ`; build verify 3840x2160,
+  -14.0 LUFS, 729.633/729.621 s; manifest had 840 → fixed 729.6; pass `--receipt` to
+  `add_release_to_manifest`; live description 14 → 12.
 - **PCSEV duration/cards:** `-shortest` does not trim a `-stream_loop` base → explicit **`-t`** audio;
   cards native **2688x1512** procedurally (2 s each), not 4K AI (100 min).
 
