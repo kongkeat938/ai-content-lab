@@ -195,6 +195,26 @@ jobs:
           path: work/pcsev/work3d
           key: loop3d-${{ hashFiles('scripts/yt3d_raymarch.c') }}-24s-3840x2160-30fps
 
+      # The cache key IS hashFiles(scripts/yt3d_raymarch.c), so a restored loop
+      # provably came from this source: stamp it so the reuse check can see that
+      # instead of comparing mtimes a fresh checkout always defeats.
+      - name: Stamp the restored loop with its source hash
+        if: ${{ inputs.key == '' && (inputs.engine == '3d' || inputs.engine == '') }}
+        continue-on-error: true
+        run: |
+          python3 -c "
+import hashlib, json, os
+p = 'work/pcsev/work3d/loop3d.mp4.json'
+if not os.path.exists(p):
+    raise SystemExit(0)
+d = json.load(open(p))
+if d.get('src_sha256'):
+    raise SystemExit(0)
+d['src_sha256'] = hashlib.sha256(open('scripts/yt3d_raymarch.c', 'rb').read()).hexdigest()
+json.dump(d, open(p, 'w'))
+print('stamped the restored loop with', d['src_sha256'][:12])
+"
+
       - name: Build the compilation
         if: ${{ inputs.key == '' }}
         env:
