@@ -76,6 +76,26 @@ def main() -> int:
           "a re-render of 126 may reuse its own picture")
     check(ug.image_problems(["cccc3333"], art, sid="191") == [], "a fresh picture passes")
 
+    # The md5 check cannot see two procedural scenes from one template: their
+    # bytes differ while the composition is the same (2026-12-13). The 16x16
+    # dHash must refuse the near-copy and let a different structure through.
+    import numpy as np
+    from PIL import Image
+    p1 = os.path.join(tmp, "scene1.jpg")
+    p2 = os.path.join(tmp, "scene2.jpg")
+    Image.fromarray(np.tile(np.arange(96, dtype=np.uint8)[None, :, None],
+                            (96, 1, 3))).save(p1)
+    Image.fromarray(np.tile(np.arange(96, dtype=np.uint8)[:, None, None],
+                            (1, 96, 3))).save(p2)
+    ph_ledger = {"phash": {ug.phash(p1): "126"}}
+    check(len(ug.phash(p1)) == 64, "a phash is 64 hex chars (16x16)")
+    check(ug.image_problems([], ph_ledger, sid="191", images=[p1]) != [],
+          "a near-identical picture is refused")
+    check(ug.image_problems([], ph_ledger, sid="126", images=[p1]) == [],
+          "a re-render of 126 may reuse its own picture")
+    check(ug.image_problems([], ph_ledger, sid="191", images=[p2]) == [],
+          "a structurally different picture passes")
+
     beds = {"beds": {"bed-calm.mp3": "126"}}
     check(ug.music_problems("bed-calm.mp3", beds, sid="191") != [],
           "a bed already under 126 is refused")

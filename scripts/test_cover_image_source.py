@@ -58,6 +58,24 @@ def main() -> int:
     check("different seed -> different bytes", a != c)
     check("the gradient is a real JPEG", a[:2] == b"\xff\xd8")
 
+    print("the prompt picks a different structure, not the same night scene")
+    scenes = {
+        "ภูเขา": "mountain", "ป่า": "forest", "ทะเล": "sea", "หน้าต่าง": "window",
+        "เทียน": "candle", "เมือง": "city", "ทะเลทราย": "desert", "สวน": "garden",
+    }
+    for word, want in scenes.items():
+        got = G.pick_scene(word, 1)
+        check(f"{word} -> {want}", got == want, got)
+    # K saw the same night-mountain picture on two channels (2026-12-13). Two
+    # prompts that name different places must not land on one composition.
+    import upload_gate as ug
+    a = G.from_procedural(5, "dharma", 720, 1280, "ภูเขา")
+    b = G.from_procedural(5, "dharma", 720, 1280, "ทะเล")
+    d = ug.hamming(ug.phash_bytes(a), ug.phash_bytes(b))
+    check("mountain and sea are structurally different", d > ug.PHASH_NEAR, f"{d}/256")
+    check("the phash is a 16x16 dHash", len(ug.phash_bytes(a)) == 64,
+          f"{len(ug.phash_bytes(a))} hex chars")
+
     print("from_commons still exists (a future on-theme source) but is out of the chain")
     check("from_commons is callable", callable(G.from_commons))
 

@@ -35,6 +35,10 @@ import sys
 # K's bar, per orientation. A file must MEET it; there is no tolerance band.
 FOUR_K = {"long": (3840, 2160), "short": (2160, 3840)}
 DUP_THRESHOLD = 0.45          # share of 4-gram overlap that counts as the same script
+PHASH_NEAR = 64               # 16x16 dHash bits; 0 = identical, 256 = unrelated.
+                              # Measured 2026-12-13: two clips built from the old
+                              # night-mountain template sat at 61/256, while
+                              # unrelated scenes measured 75-152.
 
 
 def probe(path: str) -> tuple[int, int, str | None]:
@@ -191,7 +195,36 @@ def md5_of(path: str) -> str:
     return h.hexdigest()
 
 
-def image_problems(md5s: list[str], ledger: dict, sid: str | None = None) -> list[str]:
+def phash_bytes(data: bytes, n: int = 16) -> str:
+    """A 16x16 difference hash: the picture's structure, not its exact bytes.
+
+    The md5 ledger only catches a byte-identical file. Two procedural scenes from
+    the same template differ in hue and grain, so their md5s differ while the
+    composition is the same; this is the hash that catches that (2026-12-13).
+    """
+    import io
+    from PIL import Image
+    im = Image.open(io.BytesIO(data)).convert("L").resize((n + 1, n), Image.LANCZOS)
+    px = list(im.getdata())
+    bits = 0
+    for r in range(n):
+        row = r * (n + 1)
+        for c in range(n):
+            bits = (bits << 1) | (px[row + c] < px[row + c + 1])
+    return f"{bits:0{n * n // 4}x}"
+
+
+def phash(path: str) -> str:
+    with open(path, "rb") as fh:
+        return phash_bytes(fh.read())
+
+
+def hamming(a: str, b: str) -> int:
+    return bin(int(a, 16) ^ int(b, 16)).count("1")
+
+
+def image_problems(md5s: list[str], ledger: dict, sid: str | None = None,
+                   images=()) -> list[str]:
     """A picture that already carried another video is a repeat."""
     used = ledger.get("md5", {}) if isinstance(ledger, dict) else {}
     out = []
@@ -199,6 +232,20 @@ def image_problems(md5s: list[str], ledger: dict, sid: str | None = None) -> lis
         owner = used.get(m)
         if owner and str(owner) != str(sid):
             out.append(f"picture {m[:8]} already used by {owner}")
+    seen = ledger.get("phash", {}) if isinstance(ledger, dict) else {}
+    for path in images:
+        try:
+            h = phash(path)
+        except OSError:
+            continue
+        for other, owner in seen.items():
+            if str(owner) == str(sid):
+                continue
+            d = hamming(h, other)
+            if d <= PHASH_NEAR:
+                out.append(f"picture {os.path.basename(path)} is {d}/256 bits from "
+                           f"{owner}'s -- too close to reuse")
+                break
     return out
 
 
@@ -352,14 +399,14 @@ def review_problems(video: str, reviews_dir: str | None = None,
 
 def check(kind: str, video: str | None = None, *, md5s=(), art_ledger=None, bed=None,
           bed_ledger=None, sid=None, narration=None, published=(),
-          reviews_dir: str | None = None) -> tuple[bool, list[str]]:
+          reviews_dir: str | None = None, images=()) -> tuple[bool, list[str]]:
     """Every rule at once. Empty reason list means the upload may go."""
     reasons: list[str] = []
     if video:
         reasons += resolution_problems(video, kind)
         reasons += review_problems(video, reviews_dir=reviews_dir)
     if art_ledger is not None:
-        reasons += image_problems(list(md5s), art_ledger, sid)
+        reasons += image_problems(list(md5s), art_ledger, sid, images)
     if bed_ledger is not None:
         reasons += music_problems(bed, bed_ledger, sid)
     if narration:
@@ -381,7 +428,8 @@ def main() -> int:
     art = json.load(open(args.art_ledger, encoding="utf-8")) if args.art_ledger else None
     beds = json.load(open(args.bed_ledger, encoding="utf-8")) if args.bed_ledger else None
     ok, reasons = check(args.kind, args.video, md5s=[md5_of(p) for p in args.image],
-                        art_ledger=art, bed=args.bed, bed_ledger=beds, sid=args.sid)
+                        art_ledger=art, bed=args.bed, bed_ledger=beds, sid=args.sid,
+                        images=args.image)
     print(json.dumps({"verdict": "pass" if ok else "fail", "reasons": reasons}, indent=1,
                      ensure_ascii=False))
     return 0 if ok else 1

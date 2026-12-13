@@ -1235,7 +1235,8 @@ def main() -> int:
                 "short", out, md5s=art_md5s,
                 art_ledger=_read_json(art_ledger_path(args.channel)),
                 bed=bed_name, bed_ledger=_read_json(bed_ledger_path(args.channel)),
-                sid=sid, narration=upload_gate.script_text(s), published=published)
+                sid=sid, narration=upload_gate.script_text(s), published=published,
+                images=[art_path] if os.path.exists(art_path) else [])
         except Exception as exc:                       # noqa: BLE001
             gok, greasons = False, [f"upload gate error: {exc}"]
         if not gok:

@@ -1278,7 +1278,8 @@
       "thumbnail": "work/ch1_shorts/153/thumb_153.jpg",
       "thumbnail_set": true,
       "shape": "cue",
-      "privacy": "public"
+      "privacy": "private",
+      "note": "private 2026-12-13: repeated the night-mountain scene"
     },
     "256": {
       "video_id": "JwpDVavSHec",

@@ -157,16 +157,479 @@ def _commons_license_ok(info: dict) -> bool:
     return any(t in text for t in _COMMONS_OK)
 
 
-def from_procedural(seed: int, style: str, w: int, h: int) -> bytes:
-    """Last-resort art that never fails: a designed night scene, seeded per clip.
+SCENES = ("mountain", "forest", "sea", "window", "candle", "city", "desert", "garden")
+
+# The prompt is Thai; these are the object words that actually name a place. A
+# word like "คืน" (night) must not pick a scene -- every bedtime script says it,
+# which is how one night-mountain template ended up on every clip (2026-12-13).
+_SCENE_WORDS = (
+    ("mountain", ("ภูเขา", "ดอย", "หุบเขา", "หน้าผา")),
+    ("forest", ("ป่า", "ต้นไม้", "ใบไม้", "ธรรมชาติ")),
+    # desert before sea: "ทะเล" is a substring of "ทะเลทราย"
+    ("desert", ("ทะเลทราย", "ทราย", "เนิน")),
+    ("sea", ("ทะเล", "คลื่น", "ชายหาด", "แม่น้ำ", "ลำธาร")),
+    # candle before window: a candle scene is also in a room
+    ("candle", ("เทียน", "ไฟ", "แสง", "โคม")),
+    ("window", ("หน้าต่าง", "มือถือ", "โต๊ะ", "เตียง", "ฝน")),
+    ("city", ("เมือง", "ตึก", "ถนน", "รถ", "ผู้คน")),
+    ("garden", ("สวน", "ดอกไม้", "หญ้า", "บัว")),
+)
+
+
+def pick_scene(prompt: str, seed: int) -> str:
+    """The scene the prompt asks for, else a seeded one of the eight."""
+    text = prompt or ""
+    for name, words in _SCENE_WORDS:
+        if any(w in text for w in words):
+            return name
+    return SCENES[seed % len(SCENES)]
+
+
+def _stars(im, rnd, w: int, h: int, count=(70, 150), top_frac: float = 0.58):
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(im)
+    for _ in range(rnd.randint(*count)):
+        sx, sy = rnd.randint(0, w - 1), rnd.randint(0, int(h * top_frac))
+        sr = rnd.choice((1, 1, 1, 2, 2, 3))
+        v = rnd.randint(120, 235)
+        d.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], fill=(v, v, min(255, v + 18)))
+    return im
+
+
+def _lift_horizon(im, rnd, w: int, h: int, glow_c, tone):
+    """A broad horizon light, so the darker scenes still clear the contrast bar.
+
+    Measured 2026-12-13 on the genx palette: sea/city/desert/garden sat at a
+    p5..p95 spread of 23-28 against the meter's floor of 40. The light is wide
+    and soft (a real sky glow), not a flat overlay.
+    """
+    from PIL import Image, ImageDraw, ImageFilter
+    gy = int(h * rnd.uniform(0.46, 0.60))
+    band = Image.new("RGB", (w, h), (0, 0, 0))
+    bd = ImageDraw.Draw(band)
+    for k in range(3, 0, -1):
+        rw = int(w * (0.45 + 0.20 * k))
+        rh = int(h * (0.10 + 0.05 * k))
+        bd.ellipse([w * 0.5 - rw, gy - rh, w * 0.5 + rw, gy + rh],
+                   fill=tone(glow_c, 0.15 + 0.10 * (3 - k)))
+    band = band.filter(ImageFilter.GaussianBlur(w * 0.12))
+    return Image.blend(im, Image.composite(band, im, band.convert("L").point(
+        lambda v: min(255, v * 3))), 0.7)
+
+
+def _scene_mountain(im, rnd, w, h, top, bot, glow_c, ridge_far, ridge_near, tone):
+    from PIL import Image, ImageDraw, ImageFilter
+    hy = int(h * rnd.uniform(0.60, 0.70))
+    band = Image.new("RGB", (w, h), (0, 0, 0))
+    bd = ImageDraw.Draw(band)
+    for k in range(3, 0, -1):
+        rr = int(w * (0.35 + 0.28 * k))
+        bd.ellipse([w * 0.5 - rr, hy - rr * 0.45, w * 0.5 + rr, hy + rr * 0.45],
+                   fill=tone(glow_c, 0.18 + 0.12 * (4 - k)))
+    band = band.filter(ImageFilter.GaussianBlur(w * 0.10))
+    im = Image.blend(im, Image.composite(band, im, band.convert("L").point(
+        lambda v: min(255, v * 3))), 0.8)
+
+    mx = int(w * rnd.choice((0.24, 0.32, 0.68, 0.76)))
+    my = int(h * rnd.uniform(0.16, 0.30))
+    mr = int(w * rnd.uniform(0.055, 0.085))
+    halo = Image.new("RGB", (w, h), (0, 0, 0))
+    hd = ImageDraw.Draw(halo)
+    for k in (3, 2, 1):
+        rr = int(mr * (1.8 + k * 1.5))
+        hd.ellipse([mx - rr, my - rr, mx + rr, my + rr], fill=tone(glow_c, 0.10 + 0.05 * (4 - k)))
+    halo = halo.filter(ImageFilter.GaussianBlur(mr * 1.2))
+    im = Image.blend(im, Image.composite(halo, im, halo.convert("L").point(
+        lambda v: min(255, v * 3))), 0.85)
+    md = ImageDraw.Draw(im)
+    md.ellipse([mx - mr, my - mr, mx + mr, my + mr], fill=tone(glow_c, 0.92))
+
+    sd = ImageDraw.Draw(im)
+    for _ in range(rnd.randint(70, 150)):
+        sx, sy = rnd.randint(0, w - 1), rnd.randint(0, int(h * 0.58))
+        sr = rnd.choice((1, 1, 1, 2, 2, 3))
+        v = rnd.randint(120, 235)
+        sd.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], fill=(v, v, min(255, v + 18)))
+
+    d = ImageDraw.Draw(im)
+    for depth, (colour, k_rim) in enumerate(((ridge_far, 0.55), (ridge_near, 0.38))):
+        base_y = hy + int(h * (0.02 + 0.10 * depth)) + rnd.randint(-int(h * 0.02), int(h * 0.02))
+        jag = h * (0.06 if depth == 0 else 0.09)
+        step = max(3, w // rnd.randint(6, 12))
+        pts, top_pts = [(0, h)], []
+        for x in range(0, w + step, step):
+            yv = base_y - int(jag * rnd.random() ** 1.5)
+            pts.append((x, yv))
+            top_pts.append((x, yv))
+        pts += [(w, h)]
+        d.polygon(pts, fill=tone(colour, 1.0 if depth == 0 else 0.62))
+        d.line(top_pts, fill=tone(glow_c, k_rim * 0.5), width=max(2, w // 400))
+        if depth == 1:
+            near_sky = top_pts
+
+    sky = {x: y for x, y in near_sky}
+    xs = sorted(sky)
+    td = ImageDraw.Draw(im)
+    for x0 in range(int(w * 0.02), int(w * 0.99), max(14, w // 90)):
+        base = sky[min(xs, key=lambda v: abs(v - x0))]
+        th = int(h * rnd.uniform(0.018, 0.045))
+        tw = max(6, int(th * rnd.uniform(0.26, 0.38)))
+        top_y = base - th
+        td.polygon([(x0 - tw, base + 2), (x0, top_y), (x0 + tw, base + 2)],
+                   fill=tone(ridge_near, 0.42))
+        td.line([(x0, top_y), (x0, base + 2)], fill=tone(ridge_near, 0.30), width=2)
+
+    water_top = int(h * rnd.uniform(0.80, 0.86))
+    wd = ImageDraw.Draw(im)
+    wd.rectangle([0, water_top, w, h], fill=tone(ridge_near, 0.34))
+    for k in range(int((h - water_top) / max(3, h // 260))):
+        yy = water_top + k * max(3, h // 260)
+        spread = w * (0.035 + 0.010 * k)
+        dash = max(3, w // 260)
+        for dx in range(-int(spread), int(spread), dash * 3):
+            if rnd.random() < 0.55:
+                wd.line([(mx + dx, yy), (mx + dx + dash, yy)],
+                        fill=tone(glow_c, 0.55 - 0.10 * k), width=max(1, h // 900))
+    return im
+
+
+def _scene_forest(im, rnd, w, h, top, bot, glow_c, ridge_far, ridge_near, tone):
+    from PIL import Image, ImageDraw, ImageFilter
+    hy = int(h * rnd.uniform(0.52, 0.62))
+    mist = Image.new("RGB", (w, h), (0, 0, 0))
+    md = ImageDraw.Draw(mist)
+    md.rectangle([0, hy - int(h * 0.08), w, hy + int(h * 0.08)], fill=tone(glow_c, 0.32))
+    mist = mist.filter(ImageFilter.GaussianBlur(w * 0.08))
+    im = Image.blend(im, Image.composite(mist, im, mist.convert("L").point(
+        lambda v: min(255, v * 3))), 0.65)
+
+    d = ImageDraw.Draw(im)
+    for depth, (colour, k) in enumerate(((ridge_far, 0.90), (ridge_near, 0.55))):
+        base = hy + int(h * (0.03 + 0.08 * depth))
+        pts, step = [(0, h)], max(4, w // rnd.randint(5, 9))
+        for x in range(0, w + step, step):
+            pts.append((x, base - int(h * 0.05 * rnd.random())))
+        pts.append((w, h))
+        d.polygon(pts, fill=tone(colour, k))
+
+    cx = w // 2 + rnd.randint(-w // 10, w // 10)
+    near, far = w // 5, max(8, w // 40)
+    d = ImageDraw.Draw(im)
+    d.polygon([(cx - near, h), (cx + near, h), (cx + far, hy), (cx - far, hy)],
+              fill=tone(glow_c, 0.20))
+
+    d = ImageDraw.Draw(im)
+    for i in range(rnd.randint(10, 16)):
+        x = rnd.randint(0, w - 1)
+        if abs(x - cx) < near * 0.9:
+            x = rnd.choice((rnd.randint(0, max(1, cx - near)),
+                            rnd.randint(min(w - 1, cx + near), w - 1)))
+        top_y = int(h * rnd.uniform(0.02, 0.20))
+        tw = max(6, int(w * rnd.uniform(0.008, 0.022)))
+        lean = rnd.randint(-tw, tw)
+        d.polygon([(x - tw, h), (x + tw, h),
+                   (x + lean + tw // 2, top_y), (x + lean - tw // 2, top_y)],
+                  fill=tone(ridge_near, 0.30 if i % 2 else 0.42))
+        for _ in range(rnd.randint(2, 5)):
+            by = int(top_y + (h - top_y) * rnd.uniform(0.15, 0.75))
+            bl = int(w * rnd.uniform(0.03, 0.10)) * rnd.choice((-1, 1))
+            d.line([(x + lean, by), (x + lean + bl, by - int(h * rnd.uniform(0.01, 0.04)))],
+                   fill=tone(ridge_near, 0.35), width=max(2, w // 900))
+
+    d = ImageDraw.Draw(im)
+    for _ in range(rnd.randint(6, 10)):
+        cxx = rnd.choice((rnd.randint(0, w // 4), rnd.randint(3 * w // 4, w)))
+        cyy = rnd.randint(0, int(h * 0.15))
+        rr = int(w * rnd.uniform(0.08, 0.18))
+        d.ellipse([cxx - rr, cyy - rr, cxx + rr, cyy + rr], fill=tone(ridge_near, 0.18))
+
+    d = ImageDraw.Draw(im)
+    for _ in range(rnd.randint(80, 140)):
+        gx, gy = rnd.randint(0, w - 1), rnd.randint(int(h * 0.78), h)
+        gl = int(h * rnd.uniform(0.01, 0.03))
+        d.line([(gx, gy), (gx + rnd.randint(-w // 60, w // 60), gy - gl)],
+               fill=tone(ridge_near, 0.45), width=max(2, w // 700))
+    for _ in range(rnd.randint(8, 18)):
+        fx, fy = rnd.randint(0, w - 1), rnd.randint(int(h * 0.45), int(h * 0.85))
+        fr = max(2, w // 300)
+        d.ellipse([fx - fr, fy - fr, fx + fr, fy + fr], fill=tone(glow_c, 0.9))
+    return im
+
+
+def _scene_sea(im, rnd, w, h, top, bot, glow_c, ridge_far, ridge_near, tone):
+    from PIL import Image, ImageDraw, ImageFilter
+    hy = int(h * rnd.uniform(0.50, 0.58))
+    mx = int(w * rnd.uniform(0.25, 0.75))
+    mr = int(w * rnd.uniform(0.04, 0.07))
+    halo = Image.new("RGB", (w, h), (0, 0, 0))
+    hd = ImageDraw.Draw(halo)
+    for k in (3, 2, 1):
+        rr = int(mr * (2 + k * 2))
+        hd.ellipse([mx - rr, hy - rr, mx + rr, hy + rr], fill=tone(glow_c, 0.08 + 0.04 * k))
+    halo = halo.filter(ImageFilter.GaussianBlur(mr * 1.5))
+    im = Image.blend(im, Image.composite(halo, im, halo.convert("L").point(
+        lambda v: min(255, v * 3))), 0.8)
+    d = ImageDraw.Draw(im)
+    d.ellipse([mx - mr, hy - mr, mx + mr, hy + mr], fill=tone(glow_c, 0.95))
+
+    for _ in range(rnd.randint(4, 8)):
+        cy = rnd.randint(int(h * 0.10), int(h * 0.40))
+        cx = rnd.randint(0, w)
+        cw, ch = int(w * rnd.uniform(0.15, 0.35)), int(h * rnd.uniform(0.01, 0.025))
+        d.ellipse([cx - cw, cy - ch, cx + cw, cy + ch], fill=tone(glow_c, 0.12))
+
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, hy, w, h], fill=tone(ridge_near, 0.30))
+    for k in range(int((h - hy) / max(3, h // 300))):
+        yy = hy + k * max(3, h // 300)
+        for _ in range(rnd.randint(6, 14)):
+            x = rnd.randint(0, w - 1)
+            ln = int(w * rnd.uniform(0.01, 0.05))
+            d.line([(x, yy), (x + ln, yy)], fill=tone(glow_c, 0.25 if k % 3 else 0.45),
+                   width=max(1, h // 1000))
+    for k in range(int((h - hy) / max(3, h // 260))):
+        yy = hy + k * max(3, h // 260)
+        spread = w * (0.03 + 0.012 * k)
+        dash = max(3, w // 260)
+        for dx in range(-int(spread), int(spread), dash * 3):
+            if rnd.random() < 0.5:
+                d.line([(mx + dx, yy), (mx + dx + dash, yy)],
+                       fill=tone(glow_c, 0.55 - 0.08 * k), width=max(1, h // 900))
+
+    by = int(h * rnd.uniform(0.84, 0.90))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, by, w, h], fill=tone(ridge_far, 0.55))
+    for _ in range(rnd.randint(20, 40)):
+        px, py = rnd.randint(0, w - 1), rnd.randint(by, h - 1)
+        pr = max(2, w // 250)
+        d.ellipse([px - pr, py - pr, px + pr, py + pr], fill=tone(ridge_near, 0.35))
+    return im
+
+
+def _scene_window(im, rnd, w, h, top, bot, glow_c, ridge_far, ridge_near, tone):
+    from PIL import Image, ImageDraw, ImageFilter
+    im = Image.new("RGB", (w, h), tone(top, 0.22))
+    x0, x1 = int(w * 0.12), int(w * 0.88)
+    y0, y1 = int(h * 0.10), int(h * 0.66)
+    win = Image.new("RGB", (x1 - x0, y1 - y0), top)
+    wd = ImageDraw.Draw(win)
+    for y in range(y1 - y0):
+        t = (y / (y1 - y0)) ** 1.1
+        wd.line([(0, y), (x1 - x0, y)], fill=tuple(
+            int(top[i] * (1 - t) + glow_c[i] * t * 0.5) for i in range(3)))
+    for _ in range(6):
+        tx = rnd.randint(0, x1 - x0)
+        tw = int((x1 - x0) * rnd.uniform(0.10, 0.30))
+        th = int((y1 - y0) * rnd.uniform(0.30, 0.60))
+        wd.ellipse([tx - tw, y1 - y0 - th, tx + tw, y1 - y0], fill=tone(ridge_far, 0.35))
+    win = win.filter(ImageFilter.GaussianBlur(w * 0.008))
+    im.paste(win, (x0, y0))
+
+    d = ImageDraw.Draw(im)
+    for _ in range(rnd.randint(120, 220)):
+        rx, ry = rnd.randint(x0, x1), rnd.randint(y0, y1)
+        ln = int(h * rnd.uniform(0.01, 0.04))
+        d.line([(rx, ry), (rx - int(w * 0.006), ry + ln)], fill=tone(glow_c, 0.45),
+               width=max(1, w // 900))
+    bar = max(6, w // 70)
+    d = ImageDraw.Draw(im)
+    d.rectangle([x0, y0, x1, y1], outline=tone(ridge_near, 0.55), width=bar)
+    d.line([(w // 2, y0), (w // 2, y1)], fill=tone(ridge_near, 0.55), width=bar)
+    d.line([(x0, (y0 + y1) // 2), (x1, (y0 + y1) // 2)], fill=tone(ridge_near, 0.55), width=bar)
+
+    sy = y1 + int(h * 0.02)
+    d.rectangle([int(w * 0.06), sy, int(w * 0.94), sy + int(h * 0.03)], fill=tone(ridge_near, 0.45))
+    d.rectangle([int(w * 0.55), sy - int(h * 0.035), int(w * 0.63), sy], fill=tone(glow_c, 0.25))
+    d.arc([int(w * 0.63), sy - int(h * 0.03), int(w * 0.68), sy - int(h * 0.005)],
+          270, 90, fill=tone(glow_c, 0.25), width=max(3, w // 300))
+
+    glow = Image.new("RGB", (w, h), (0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    gd.ellipse([-w * 0.2, -h * 0.1, w * 0.5, h * 0.7], fill=tone(glow_c, 0.12))
+    glow = glow.filter(ImageFilter.GaussianBlur(w * 0.12))
+    im = Image.blend(im, Image.composite(glow, im, glow.convert("L").point(
+        lambda v: min(255, v * 3))), 0.5)
+    return im
+
+
+def _scene_candle(im, rnd, w, h, top, bot, glow_c, ridge_far, ridge_near, tone):
+    from PIL import Image, ImageDraw, ImageFilter
+    im = Image.new("RGB", (w, h), tone(top, 0.18))
+    ty = int(h * rnd.uniform(0.70, 0.78))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, ty, w, h], fill=tone(ridge_near, 0.35))
+    d.line([(0, ty), (w, ty)], fill=tone(glow_c, 0.25), width=max(3, w // 500))
+
+    for i in range(rnd.randint(2, 3)):
+        cx = int(w * (0.25 + 0.25 * i) + rnd.randint(-w // 20, w // 20))
+        cw = int(w * rnd.uniform(0.06, 0.09))
+        ch = int(h * rnd.uniform(0.10, 0.18))
+        base = ty + int(h * 0.02)
+        top_y = base - ch
+        d = ImageDraw.Draw(im)
+        d.rounded_rectangle([cx - cw, top_y, cx + cw, base], radius=cw // 3,
+                            fill=tone(glow_c, 0.35))
+        d.rectangle([cx - cw // 2, top_y, cx + cw // 2, top_y + int(ch * 0.15)],
+                    fill=tone(glow_c, 0.5))
+        fh, fw = int(h * 0.045), int(w * 0.018)
+        d.ellipse([cx - fw, top_y - fh, cx + fw, top_y], fill=tone(glow_c, 1.0))
+        d.ellipse([cx - fw // 2, top_y - fh * 0.6, cx + fw // 2, top_y - fh * 0.1],
+                  fill=(255, 240, 200))
+        halo = Image.new("RGB", (w, h), (0, 0, 0))
+        hd = ImageDraw.Draw(halo)
+        hr = int(w * 0.12)
+        hd.ellipse([cx - hr, top_y - fh - hr, cx + hr, top_y - fh + hr],
+                   fill=tone(glow_c, 0.18))
+        halo = halo.filter(ImageFilter.GaussianBlur(w * 0.05))
+        im = Image.blend(im, Image.composite(halo, im, halo.convert("L").point(
+            lambda v: min(255, v * 3))), 0.7)
+
+    d = ImageDraw.Draw(im)
+    for _ in range(rnd.randint(20, 40)):
+        ex, ey = rnd.randint(0, w - 1), rnd.randint(int(h * 0.35), ty)
+        er = max(1, w // 500)
+        d.ellipse([ex - er, ey - er, ex + er, ey + er], fill=tone(glow_c, 0.8))
+    return im
+
+
+def _scene_city(im, rnd, w, h, top, bot, glow_c, ridge_far, ridge_near, tone):
+    from PIL import ImageDraw
+    mx = int(w * rnd.uniform(0.15, 0.85))
+    my = int(h * rnd.uniform(0.10, 0.25))
+    mr = int(w * rnd.uniform(0.03, 0.05))
+    d = ImageDraw.Draw(im)
+    d.ellipse([mx - mr, my - mr, mx + mr, my + mr], fill=tone(glow_c, 0.9))
+    _stars(im, rnd, w, h, (40, 90), 0.45)
+
+    d = ImageDraw.Draw(im)
+    horizon = int(h * rnd.uniform(0.62, 0.72))
+    x = 0
+    while x < w:
+        bw = int(w * rnd.uniform(0.05, 0.12))
+        bh = int(h * rnd.uniform(0.10, 0.35))
+        top_y = horizon - bh
+        d.rectangle([x, top_y, x + bw, horizon], fill=tone(ridge_far, 0.55))
+        cols = max(2, bw // max(8, w // 70))
+        rows = max(3, bh // max(10, h // 60))
+        for c in range(cols):
+            for r in range(rows):
+                if rnd.random() < 0.45:
+                    wx = x + int((c + 0.3) * bw / cols)
+                    wy = top_y + int((r + 0.3) * bh / rows)
+                    ww, wh = max(2, bw // cols // 3), max(2, bh // rows // 3)
+                    d.rectangle([wx, wy, wx + ww, wy + wh], fill=tone(glow_c, 0.85))
+        if rnd.random() < 0.3:
+            ax = x + bw // 2
+            d.line([(ax, top_y), (ax, top_y - int(h * 0.05))],
+                   fill=tone(ridge_near, 0.5), width=max(2, w // 800))
+        x += bw + int(w * rnd.uniform(0.005, 0.02))
+
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, horizon, w, h], fill=tone(ridge_near, 0.30))
+    for _ in range(rnd.randint(30, 60)):
+        rx, ry = rnd.randint(0, w - 1), rnd.randint(horizon, h - 1)
+        ln = int(w * rnd.uniform(0.02, 0.06))
+        d.line([(rx, ry), (rx + ln, ry)], fill=tone(glow_c, 0.25),
+               width=max(1, h // 1000))
+    return im
+
+
+def _scene_desert(im, rnd, w, h, top, bot, glow_c, ridge_far, ridge_near, tone):
+    import math
+    from PIL import Image, ImageDraw, ImageFilter
+    sx = int(w * rnd.uniform(0.20, 0.80))
+    sy = int(h * rnd.uniform(0.20, 0.35))
+    sr = int(w * rnd.uniform(0.06, 0.10))
+    halo = Image.new("RGB", (w, h), (0, 0, 0))
+    hd = ImageDraw.Draw(halo)
+    for k in (3, 2, 1):
+        rr = int(sr * (1.6 + k * 1.4))
+        hd.ellipse([sx - rr, sy - rr, sx + rr, sy + rr], fill=tone(glow_c, 0.08 + 0.04 * k))
+    halo = halo.filter(ImageFilter.GaussianBlur(sr * 1.4))
+    im = Image.blend(im, Image.composite(halo, im, halo.convert("L").point(
+        lambda v: min(255, v * 3))), 0.8)
+    d = ImageDraw.Draw(im)
+    d.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], fill=tone(glow_c, 0.95))
+
+    # a wide haze band above the first dune: the desert's bright sky, and the
+    # part that lifts p95 above the meter's 40-point floor
+    hy = int(h * 0.50)
+    haze = Image.new("RGB", (w, h), (0, 0, 0))
+    hz = ImageDraw.Draw(haze)
+    hz.rectangle([0, hy - int(h * 0.07), w, hy + int(h * 0.03)], fill=tone(glow_c, 0.45))
+    haze = haze.filter(ImageFilter.GaussianBlur(w * 0.05))
+    im = Image.blend(im, Image.composite(haze, im, haze.convert("L").point(
+        lambda v: min(255, v * 3))), 0.7)
+    d = ImageDraw.Draw(im)
+
+    for depth in range(5):
+        base = int(h * (0.55 + 0.09 * depth))
+        amp = int(h * (0.05 + 0.01 * depth))
+        phase = rnd.uniform(0, 6.28)
+        freq = rnd.uniform(1.0, 2.0)
+        pts, step = [(0, h)], max(4, w // rnd.randint(3, 6))
+        for x in range(0, w + step, step):
+            yy = base - int(amp * (0.5 + 0.5 * math.sin(x / w * math.pi * freq + phase)))
+            pts.append((x, yy))
+        pts.append((w, h))
+        d.polygon(pts, fill=tone(ridge_near if depth % 2 else ridge_far, 0.35 + 0.08 * depth))
+        d.line(pts[1:-1], fill=tone(glow_c, 0.25), width=max(2, w // 600))
+
+    for _ in range(rnd.randint(30, 60)):
+        gx, gy = rnd.randint(0, w - 1), rnd.randint(int(h * 0.80), h)
+        gl = int(h * rnd.uniform(0.01, 0.03))
+        d.line([(gx, gy), (gx + rnd.randint(-w // 50, w // 50), gy - gl)],
+               fill=tone(ridge_near, 0.5), width=max(2, w // 800))
+    return im
+
+
+def _scene_garden(im, rnd, w, h, top, bot, glow_c, ridge_far, ridge_near, tone):
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(im)
+    for depth, (colour, k) in enumerate(((ridge_far, 0.90), (ridge_near, 0.55))):
+        base = int(h * (0.52 + 0.08 * depth))
+        pts, step = [(0, h)], max(4, w // rnd.randint(4, 7))
+        for x in range(0, w + step, step):
+            pts.append((x, base - int(h * 0.04 * rnd.random())))
+        pts.append((w, h))
+        d.polygon(pts, fill=tone(colour, k))
+
+    py = int(h * rnd.uniform(0.68, 0.76))
+    d = ImageDraw.Draw(im)
+    d.ellipse([-w * 0.1, py, w * 1.1, h * 1.05], fill=tone(ridge_near, 0.30))
+    for _ in range(rnd.randint(5, 10)):
+        lx, ly = rnd.randint(0, w - 1), rnd.randint(py + int(h * 0.03), int(h * 0.95))
+        lr = int(w * rnd.uniform(0.03, 0.07))
+        d.ellipse([lx - lr, ly - lr // 2, lx + lr, ly + lr // 2], fill=tone(ridge_far, 0.45))
+
+    for _ in range(rnd.randint(40, 80)):
+        fx, fy = rnd.randint(0, w - 1), rnd.randint(int(h * 0.80), h)
+        fh = int(h * rnd.uniform(0.02, 0.05))
+        d.line([(fx, fy), (fx, fy - fh)], fill=tone(ridge_near, 0.5),
+               width=max(2, w // 800))
+        fr = max(2, w // 250)
+        d.ellipse([fx - fr, fy - fh - fr, fx + fr, fy - fh + fr], fill=tone(glow_c, 0.8))
+
+    lx = int(w * rnd.uniform(0.10, 0.90))
+    ly = int(h * rnd.uniform(0.72, 0.82))
+    lw, lh = int(w * 0.05), int(h * 0.10)
+    d.rectangle([lx - lw, ly - lh, lx + lw, ly], fill=tone(ridge_near, 0.5))
+    d.rectangle([lx - lw * 1.4, ly - lh - int(h * 0.02), lx + lw * 1.4, ly - lh],
+                fill=tone(ridge_near, 0.55))
+    return im
+
+
+def from_procedural(seed: int, style: str, w: int, h: int, prompt: str = "",
+                    scene: str | None = None) -> bytes:
+    """Last-resort art that never fails: a designed scene, seeded per clip.
 
     Both AI sources are unavailable on a free key (pollinations answers 503
     "Classic API at its limit", the Gemini image models answer 429 quota), so this
-    is what every clip actually gets. It used to be a gradient with soft blobs,
-    which flattened into beige fog once backdrop() levelled it -- the owner looked
-    at a 4K frame on 2026-12-05 and said so. Now it draws a scene with structure:
-    a deep sky, a low glow, layered ridges, stars and a vignette. The seed turns
-    the hue, the glow position and the ridge heights, so no two clips are alike.
+    is what every clip actually gets. It used to be one night-mountain scene for
+    every clip -- the owner saw the same picture on two channels and called it a
+    repeat (2026-12-13). Now the prompt picks one of eight structures and the seed
+    varies its hue, glow, ridge heights and placement, so two clips do not share a
+    composition. The scene is drawn at native width: crisp edges, not an upscale.
     """
     import random
     from PIL import Image, ImageDraw, ImageFilter
@@ -196,100 +659,18 @@ def from_procedural(seed: int, style: str, w: int, h: int) -> bytes:
         t = (y / h) ** 1.15
         d.line([(0, y), (w, y)], fill=tuple(int(top[i] * (1 - t) + bot[i] * t) for i in range(3)))
 
-    # horizon glow: the sky lifts just above the ridge line, so the silhouette reads
-    hy = int(h * rnd.uniform(0.60, 0.70))
-    band = Image.new("RGB", (w, h), (0, 0, 0))
-    bd = ImageDraw.Draw(band)
-    for k in range(3, 0, -1):
-        rr = int(w * (0.35 + 0.28 * k))
-        bd.ellipse([w * 0.5 - rr, hy - rr * 0.45, w * 0.5 + rr, hy + rr * 0.45],
-                   fill=tone(glow_c, 0.18 + 0.12 * (4 - k)))
-    band = band.filter(ImageFilter.GaussianBlur(w * 0.10))
-    im = Image.blend(im, Image.composite(band, im, band.convert("L").point(
-        lambda v: min(255, v * 3))), 0.8)
+    scene = scene or pick_scene(prompt, seed)
+    im = globals()[f"_scene_{scene}"](im, rnd, w, h, top, bot, glow_c,
+                                      ridge_far, ridge_near, tone)
+    if scene in ("sea", "city", "desert", "garden", "forest"):
+        im = _lift_horizon(im, rnd, w, h, glow_c, tone)
 
-    # the moon: a crisp disc with a halo, placed away from the centre
-    mx = int(w * rnd.choice((0.24, 0.32, 0.68, 0.76)))
-    my = int(h * rnd.uniform(0.16, 0.30))
-    mr = int(w * rnd.uniform(0.055, 0.085))
-    halo = Image.new("RGB", (w, h), (0, 0, 0))
-    hd = ImageDraw.Draw(halo)
-    for k in (3, 2, 1):
-        rr = int(mr * (1.8 + k * 1.5))
-        hd.ellipse([mx - rr, my - rr, mx + rr, my + rr], fill=tone(glow_c, 0.10 + 0.05 * (4 - k)))
-    halo = halo.filter(ImageFilter.GaussianBlur(mr * 1.2))
-    im = Image.blend(im, Image.composite(halo, im, halo.convert("L").point(
-        lambda v: min(255, v * 3))), 0.85)
-    md = ImageDraw.Draw(im)
-    md.ellipse([mx - mr, my - mr, mx + mr, my + mr], fill=tone(glow_c, 0.92))
-
-    # stars, upper half only, sized to survive the 2x upscale
-    sd = ImageDraw.Draw(im)
-    for _ in range(rnd.randint(70, 150)):
-        sx, sy = rnd.randint(0, w - 1), rnd.randint(0, int(h * 0.58))
-        sr = rnd.choice((1, 1, 1, 2, 2, 3))
-        v = rnd.randint(120, 235)
-        sd.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], fill=(v, v, min(255, v + 18)))
-
-    # two ridges, each with a rim light so the edge is visible against the sky.
-    # The draw handle must be rebuilt: every blend above returned a new image, and
-    # a stale handle painted the ridges onto a discarded one (found 2026-12-05).
-    d = ImageDraw.Draw(im)
-    for depth, (colour, k_rim) in enumerate(((ridge_far, 0.55), (ridge_near, 0.38))):
-        base_y = hy + int(h * (0.02 + 0.10 * depth)) + rnd.randint(-int(h * 0.02), int(h * 0.02))
-        jag = h * (0.06 if depth == 0 else 0.09)
-        step = max(3, w // rnd.randint(6, 12))
-        pts, top_pts = [(0, h)], []
-        for x in range(0, w + step, step):
-            yv = base_y - int(jag * rnd.random() ** 1.5)
-            pts.append((x, yv))
-            top_pts.append((x, yv))
-        pts += [(w, h)]
-        d.polygon(pts, fill=tone(colour, 1.0 if depth == 0 else 0.62))
-        d.line(top_pts, fill=tone(glow_c, k_rim * 0.5), width=max(2, w // 400))
-        if depth == 1:
-            near_sky = top_pts
-
-    # A pine treeline on the near ridge. Without it every frame is a smooth gradient and
-    # a 4K file measures as "no patch carries detail" (measured 2026-11-30: sharpest
-    # patch 75 against 300 for a picture with real detail). Trees are drawn crisp at
-    # native width -- real edges, not an upscale.
-    sky = {x: y for x, y in near_sky}
-    xs = sorted(sky)
-    td = ImageDraw.Draw(im)
-    for x0 in range(int(w * 0.02), int(w * 0.99), max(14, w // 90)):
-        base = sky[min(xs, key=lambda v: abs(v - x0))]
-        th = int(h * rnd.uniform(0.018, 0.045))
-        tw = max(6, int(th * rnd.uniform(0.26, 0.38)))
-        top_y = base - th
-        td.polygon([(x0 - tw, base + 2), (x0, top_y), (x0 + tw, base + 2)],
-                   fill=tone(ridge_near, 0.42))
-        td.line([(x0, top_y), (x0, base + 2)], fill=tone(ridge_near, 0.30), width=2)
-
-    # still water: a dark band with the moon's reflection broken into crisp dashes, which
-    # also gives the lower third real edges instead of another gradient
-    water_top = int(h * rnd.uniform(0.80, 0.86))
-    wd = ImageDraw.Draw(im)
-    wd.rectangle([0, water_top, w, h], fill=tone(ridge_near, 0.34))
-    for k in range(int((h - water_top) / max(3, h // 260))):
-        yy = water_top + k * max(3, h // 260)
-        spread = w * (0.035 + 0.010 * k)
-        dash = max(3, w // 260)
-        for dx in range(-int(spread), int(spread), dash * 3):
-            if rnd.random() < 0.55:
-                wd.line([(mx + dx, yy), (mx + dx + dash, yy)],
-                        fill=tone(glow_c, 0.55 - 0.10 * k), width=max(1, h // 900))
-
-    # vignette: darken the corners, keep the centre open
     mask = Image.new("L", (w, h), 0)
     md = ImageDraw.Draw(mask)
     md.ellipse([-w * 0.25, -h * 0.10, w * 1.25, h * 1.10], fill=255)
     mask = mask.filter(ImageFilter.GaussianBlur(w * 0.12))
     im = Image.composite(im, Image.new("RGB", (w, h), tone(top, 0.45)), mask)
 
-    # fine grain so the flat areas are not plastic. Seeded from the clip seed, because
-    # Image.effect_noise has its own RNG and two calls with the same seed stopped
-    # producing identical bytes (caught by test_gen_cover_image in CI, 2026-12-05).
     import numpy as np
     arr = np.asarray(im).astype(np.int16)
     grain = np.random.default_rng(seed & 0xFFFFFFFF).integers(-7, 8, size=arr.shape,
@@ -302,8 +683,8 @@ def from_procedural(seed: int, style: str, w: int, h: int) -> bytes:
 
 
 def generate(style: str, prompt: str, seed: int, w: int, h: int,
-             procedural: bool = False) -> tuple[bytes | None, str]:
-    """Pick one image for a video: the AI generator, else the branded gradient.
+             procedural: bool = False, scene: str | None = None) -> tuple[bytes | None, str]:
+    """Pick one image for a video: the AI generator, else a designed scene.
 
     A random Wikimedia photo is deliberately NOT used as a fallback (2026-11-12):
     a five-advisor panel was unanimous that an off-theme stock photo reads as
@@ -319,7 +700,7 @@ def generate(style: str, prompt: str, seed: int, w: int, h: int,
         data = from_pollinations(full, seed, w, h)
         if data:
             return data, "pollinations"
-    return from_procedural(seed, style, w, h), "procedural"
+    return from_procedural(seed, style, w, h, prompt, scene), "procedural"
 
 
 def main() -> int:

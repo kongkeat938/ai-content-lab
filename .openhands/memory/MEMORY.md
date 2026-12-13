@@ -71,6 +71,8 @@
 - **Pausing drops a channel from a rail `matrix`; unpausing must PUT IT BACK** .
 - **ch4 = เกร็ดความรู้ "ทำไม"** (P/C/S/E/V, hook `_CURIOSITY`); slug `kongkeat-story`; title ตั้งใน
   Studio; **paused 2026-11-27** (0 วิว/6 จาก 8) — PAUSED ต้องมีทั้ง `kongkeat` + `kongkeat-story`.
+- **คลิปซ้ำ = โครงภาพ ไม่ใช่ md5:** `from_procedural` 8 ฉากตาม prompt + `phash` ledger
+  (`upload_gate`, ≤64/256 = refuse); ปิด dharma 148 + genx 153 (2026-12-13).
 - **Angle de-dup floor = 8** (`test_angle_pool.py`); **one live title = one video**.
 - **รูปซ้ำ = 3 ชั้น:** (1) `bg.jpg` เดียวทุกฉาก → **1 รูป/1 ประโยค** (`SCENE_ART`);
   (2) AI art ตาย (pollinations 503, Gemini 429) → `from_procedural()` ต้องเป็น **ฉากจริง**,

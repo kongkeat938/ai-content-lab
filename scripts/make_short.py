@@ -41,6 +41,7 @@ if HERE not in sys.path:
 
 import short_standard as std  # noqa: E402  (needs HERE on sys.path first)
 import thai_text  # noqa: E402  -- the one Thai line breaker
+import upload_gate  # noqa: E402  -- the perceptual duplicate check
 FONTS = os.path.join(ROOT, "assets", "fonts")
 VOICE = "th-TH-NiwatNeural"      # calm male narrator, the channel's voice
 # The changed voice a withheld channel comes back with (2026-11-10). A five-advisor
@@ -864,30 +865,48 @@ def unique_art(d: str, sid: str, hook: str, art_style: str | None,
         return pick_art(art_dir, sid) if variant == 0 else None
     import gen_cover_image as G
     seed0 = int(hashlib.sha256(sid.encode("utf-8")).hexdigest()[:8], 16) + variant
-    used = {}
+    used, used_ph = {}, {}
     if ledger_path and os.path.exists(ledger_path):
         try:
             with open(ledger_path, encoding="utf-8") as fh:
-                used = json.load(fh).get("md5", {})
+                ledger = json.load(fh)
+            used = ledger.get("md5", {})
+            used_ph = ledger.get("phash", {})
         except (OSError, ValueError):
-            used = {}
-    for bump in range(8):
-        data, source = G.generate(art_style, hook or "", seed0 + bump, W, H)
+            used, used_ph = {}, {}
+    # The first three attempts vary the seed inside the prompt's scene; after
+    # that, force the next archetype. A prompt like "เทียน" would otherwise
+    # keep drawing candles and the no-repeat rule would have no way out.
+    base_scene = G.pick_scene(hook or "", seed0)
+    scenes = list(G.SCENES)
+    for bump in range(12):
+        scene = None
+        if bump >= 3:
+            scene = scenes[(scenes.index(base_scene) + bump - 2) % len(scenes)]
+        data, source = G.generate(art_style, hook or "", seed0 + bump, W, H,
+                                  procedural=bump > 0, scene=scene)
         if not data:
             continue
         md5 = hashlib.md5(data).hexdigest()
-        if used.get(md5, sid) == sid:      # unused, or already ours
+        ph = upload_gate.phash_bytes(data)
+        close = any(str(owner) != str(sid)
+                    and upload_gate.hamming(ph, other) <= upload_gate.PHASH_NEAR
+                    for other, owner in used_ph.items())
+        if used.get(md5, sid) == sid and not close:
             os.makedirs(d, exist_ok=True)
             with open(cache, "wb") as fh:
                 fh.write(data)
             if ledger_path:
                 used[md5] = sid
+                used_ph[ph] = sid
                 tmp = ledger_path + ".part"
                 os.makedirs(os.path.dirname(ledger_path), exist_ok=True)
                 with open(tmp, "w", encoding="utf-8") as fh:
-                    json.dump({"md5": used}, fh, ensure_ascii=False, indent=2)
+                    json.dump({"md5": used, "phash": used_ph}, fh,
+                              ensure_ascii=False, indent=2)
                 os.replace(tmp, ledger_path)
-            print(f"  art {sid}: {source} seed {seed0 + bump} md5 {md5[:8]}")
+            print(f"  art {sid}: {source} scene {scene or base_scene} "
+                  f"seed {seed0 + bump} md5 {md5[:8]} ph {ph[:8]}")
             return cache
     return pick_art(art_dir, sid) if variant == 0 else None
 

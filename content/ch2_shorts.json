@@ -1663,7 +1663,8 @@
       "thumbnail": "work/ch2_shorts/148/thumb_148.jpg",
       "thumbnail_set": true,
       "shape": "cue",
-      "privacy": "public"
+      "privacy": "private",
+      "note": "private 2026-12-13: repeated the night-mountain scene of 208"
     },
     "162": {
       "video_id": "IcrCjy7wVkU",
