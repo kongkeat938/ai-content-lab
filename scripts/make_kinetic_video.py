@@ -475,16 +475,25 @@ def build(audio: str, timing_path: str | None, out: str, title: str = "",
             # The card is drifted and graded at CARD size, not at 4K: the same work
             # at 3840x2160 plus a per-frame noise and a boxblur pushed one encode
             # past 53 min and the runner was evicted mid-render (2026-12-13, twice).
+            # Decode the 24 stills into a card video ONCE. Fed straight to the
+            # concat demuxer, a 3840x2160 JPEG is decoded again for every frame
+            # (21,900 decodes for a 730 s set) and two such encodes in a row died
+            # with the runner's shutdown signal at 53 and 70 minutes (2026-12-13).
+            cards = os.path.join(tmp, "cards.mp4")
+            run(["ffmpeg", "-y", "-loglevel", "error",
+                 "-f", "concat", "-safe", "0", "-i", seq,
+                 "-vf", card_chain(cw, ch_, seed),
+                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+                 "-pix_fmt", "yuv420p", "-r", str(FPS), cards])
             frags = [
                 f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,"
                 f"crop={W}:{H},fps={FPS},setsar=1[bg]",
-                f"[1:v]{card_chain(cw, ch_, seed)},"
-                f"pad=iw+{bw * 2}:ih+{bw * 2}:{bw}:{bw}:color=0xEDE7DA[card]",
+                f"[1:v]pad=iw+{bw * 2}:ih+{bw * 2}:{bw}:{bw}:color=0xEDE7DA[card]",
                 f"[bg][card]overlay=(W-w)/2:(H-h)/2:shortest=1,{subs}[v]",
             ]
             cmd = ["ffmpeg", "-y", "-loglevel", "error",
                    "-stream_loop", "-1", "-i", base_video,
-                   "-f", "concat", "-safe", "0", "-i", seq,
+                   "-i", cards,
                    "-i", audio,
                    "-filter_complex", ";".join(frags),
                    "-map", "[v]", "-map", "2:a:0"]
