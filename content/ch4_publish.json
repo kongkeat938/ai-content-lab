@@ -498,12 +498,13 @@
         "ฟังเพลิน"
       ],
       "category_id": 27,
-      "privacy": "unlisted",
+      "privacy": "public",
       "playlist": "PLU4aztRNvt28",
       "video_id": "OEQdKdtfFSQ",
       "url": "https://youtu.be/OEQdKdtfFSQ",
       "thumbnail_set": true,
-      "playlist_added": true
+      "playlist_added": true,
+      "privacy_changed_at": "2026-12-13T11:31:47Z"
     }
   ]
 }
