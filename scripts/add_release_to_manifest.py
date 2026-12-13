@@ -101,13 +101,47 @@ def make_cover(key: str, title: str, image: str, cover_dir: str) -> str:
         return ""
 
 
-def description_for(title: str, minutes: int, content: str) -> str:
+QUESTION_PREFIXES = ("เคยสงสัยไหมว่าทำไม", "เคยสงสัยไหมว่า", "เคยสงสัยไหม")
+
+
+def _topic_from_text(path: str) -> str:
+    """The Thai subject of one piece: its opening question without the lead-in.
+
+    Descriptions used to print the file slug (bread_stale_fridge), which a Thai
+    viewer cannot read or search and which looks broken on a Thai channel page.
+    """
+    try:
+        with open(path, encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                for pre in QUESTION_PREFIXES:
+                    if line.startswith(pre):
+                        return line[len(pre):].strip(" ?؟.…")
+    except OSError:
+        pass
+    return ""
+
+
+def topic_names(content: str) -> list:
     names = []
     if os.path.isdir(content):
         for f in sorted(os.listdir(content)):
-            if f.endswith(".txt"):
-                names.append(re.sub(r"^\d+_", "", f[:-4]))
-    topics = " · ".join(names[:10])
+            if not f.endswith(".txt"):
+                continue
+            names.append(_topic_from_text(os.path.join(content, f))
+                         or re.sub(r"^\d+_", "", f[:-4]).replace("_", " "))
+    return names
+
+
+def topics_line(content: str, limit: int = 6) -> str:
+    names = topic_names(content)
+    head = " · ".join(names[:limit])
+    extra = len(names) - limit
+    return head + (f" · และอีก {extra} เรื่องในคลิป" if extra > 0 else "")
+
+
+def description_for(title: str, minutes: int, content: str) -> str:
+    topics = topics_line(content)
     return (f"ฟังเสียงบรรยายธรรมะก่อนนอน {minutes} นาที ช่วยกล่อมจิตใจให้สงบ "
             f"ปล่อยวางเรื่องกังวลและความเครียดสะสมทั้งวัน เหมาะกับคนที่นอนไม่หลับและคิดมากตอนกลางคืน\n\n"
             f"เปิดทิ้งไว้ได้ทั้งคืน ไม่ต้องเพ่ง ไม่ต้องตั้งใจ แค่หลับตาฟังเสียงเบา ๆ ไปพร้อมลมหายใจ\n\n"
@@ -119,12 +153,7 @@ def description_for(title: str, minutes: int, content: str) -> str:
 
 
 def knowledge_description(title: str, minutes: int, content: str) -> str:
-    names = []
-    if os.path.isdir(content):
-        for f in sorted(os.listdir(content)):
-            if f.endswith(".txt"):
-                names.append(re.sub(r"^\d+_", "", f[:-4]))
-    topics = " · ".join(names[:10])
+    topics = topics_line(content)
     return (f"รวมบทเรียนแก้ปัญหาด้วยหลักการที่พิสูจน์ได้ {minutes} นาที — ทุกเรื่องเริ่มจากคำถามจริง "
             f"อธิบายด้วยหลักการทางวิทยาศาสตร์ แล้วให้วิธีทดลองง่าย ๆ ที่บ้านเพื่อตรวจสอบด้วยตัวเอง\n\n"
             f"ไม่ต้องเชื่อเพราะเราบอก — ทำตามแล้วเห็นหลักฐานเองได้ ทุกตอนปิดท้ายด้วยข้อจำกัดและสิ่งที่ยังไม่รู้\n\n"
@@ -140,12 +169,7 @@ def knowledge_description(title: str, minutes: int, content: str) -> str:
 
 
 def philosophy_description(title: str, minutes: int, content: str) -> str:
-    names = []
-    if os.path.isdir(content):
-        for f in sorted(os.listdir(content)):
-            if f.endswith(".txt"):
-                names.append(re.sub(r"^\d+_", "", f[:-4]))
-    topics = " · ".join(names[:10])
+    topics = topics_line(content)
     return (f"รวมข้อคิดและปรัชญาชีวิตสำหรับคนวัยทำงาน {minutes} นาที "
             f"ฟังเพลิน ๆ ช่วยให้ใจสงบ ได้มุมมองใหม่กับเรื่องที่แบกมาทั้งวัน\n\n"
             f"เปิดฟังได้ทุกเวลา ทั้งตอนพัก ตอนขับรถ หรือก่อนนอน "
