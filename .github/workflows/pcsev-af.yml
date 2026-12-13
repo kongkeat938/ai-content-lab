@@ -320,7 +320,8 @@ jobs:
           # A rebuild of an already-recorded key would add a second entry for one file, so
           # the manifest decides: absent = this run built it and must publish the release.
           if ! grep -q "\"$KEY\"" content/ch4_publish.json; then
-            gh release create "pcsev-$KEY" work/pcsev/*.mp4 --title "$TITLE" --notes "AF build $KEY"
+            gh release create "pcsev-$KEY" work/pcsev/*.mp4 work/pcsev/receipt.json \
+              --title "$TITLE" --notes "AF build $KEY"
             python3 scripts/add_release_to_manifest.py \
               --manifest content/ch4_publish.json \
               --channel kongkeat \
