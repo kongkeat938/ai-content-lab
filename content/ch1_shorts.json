@@ -1291,6 +1291,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "235": {
+      "video_id": "r_369YvzPms",
+      "url": "https://youtu.be/r_369YvzPms",
+      "title": "คุณไม่ต้องอธิบายเหตุผลยาวเหยียดเพื่อรักษาใจใคร #Shorts",
+      "posted_at": "2026-12-13T03:22:26+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/235/thumb_235.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
