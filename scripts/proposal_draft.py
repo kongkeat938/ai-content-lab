@@ -2,6 +2,7 @@
 """Turn a public request into a ready-to-send message — and stop there.
 
     python3 scripts/proposal_draft.py --top 10
+    python3 scripts/proposal_draft.py --rebuild --top 50
     python3 scripts/proposal_draft.py --report
 
 Each draft quotes the buyer's own headline, picks the package that fits their
@@ -15,6 +16,7 @@ when a human says so.
 from __future__ import annotations
 
 import argparse
+import glob
 import json
 import os
 import re
@@ -159,10 +161,19 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--top", type=int, default=10)
     ap.add_argument("--report", action="store_true")
+    ap.add_argument("--rebuild", action="store_true",
+                    help="discard stored drafts and rebuild the top N with the current rules")
     a = ap.parse_args()
     packs = load(os.path.join(ROOT, "content", "packages.json"), {})
     index_path = os.path.join(OUTDIR, "index.json")
     index = load(index_path, {"drafts": []})
+
+    if a.rebuild:
+        # Old drafts can quote a pack or a promise the current rules forbid;
+        # rebuild from the store rather than letting a stale file be sent.
+        for f in glob.glob(os.path.join(OUTDIR, "*.md")):
+            os.remove(f)
+        index = {"drafts": [], "skipped": []}
 
     if a.report:
         drafts = index["drafts"]
