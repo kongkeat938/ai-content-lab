@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/262/short_262.mp4",
+ "md5": "107473239258f3af5ee84c076d55d334",
+ "duration": 39.12,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.4,
+ "motion": {
+  "frames": 39,
+  "mean_diff": 32.15,
+  "median_diff": 21.98,
+  "max_diff": 98.2,
+  "cuts": 18,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.9552581661129567,
+  "blur": 5.13133599667774,
+  "cambi": null,
+  "sharpness": 1949.2672629457568,
+  "contrast": 253.0,
+  "lufs": -14.1,
+  "lra": 2.5,
+  "true_peak": -2.9,
+  "silence_ratio": 0.14748371676891617,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": true,\n \"motion_visible\": true,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"mos\": 5,\n \"score\": 10,\n \"reasons\": [\n  \"ภาพสวยงามและสอดคล้องกับเนื้อหาในคลิป\",\n  \"ข้อความภาษาไทยชัดเจน อ่านง่าย และไม่ล้นเฟรม\",\n  \"เสียงพูดชัดเจน ไม่มีเสียงรบกวน\",\n  \"มีการเคลื่อนไหวของภาพต่อเนื่องและเหมาะสม\"\n ],\n \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงามและสอดคล้องกับเนื้อหาในคลิป",
+   "ข้อความภาษาไทยชัดเจน อ่านง่าย และไม่ล้นเฟรม",
+   "เสียงพูดชัดเจน ไม่มีเสียงรบกวน",
+   "มีการเคลื่อนไหวของภาพต่อเนื่องและเหมาะสม"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-13T11:41:46+00:00"
+}

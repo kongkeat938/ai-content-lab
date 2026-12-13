@@ -1302,6 +1302,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "262": {
+      "video_id": "Cy1R3p-b7Pk",
+      "url": "https://youtu.be/Cy1R3p-b7Pk",
+      "title": "คุณไม่ต้องเข้าใจทุกเรื่องที่ผ่านเข้ามาในชีวิต #Shorts",
+      "posted_at": "2026-12-13T11:41:54+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/262/thumb_262.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
