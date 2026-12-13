@@ -95,6 +95,11 @@ def main() -> int:
           "a re-render of 126 may reuse its own picture")
     check(ug.image_problems([], ph_ledger, sid="191", images=[p2]) == [],
           "a structurally different picture passes")
+    ph_variant = {"phash": {ug.phash(p1): "126#3"}}
+    check(ug.image_problems([], ph_variant, sid="126", images=[p1]) == [],
+          "a clip may reuse its own variant's picture")
+    check(ug.image_problems([], ph_variant, sid="191", images=[p1]) != [],
+          "another clip still refuses a variant's picture")
 
     beds = {"beds": {"bed-calm.mp3": "126"}}
     check(ug.music_problems("bed-calm.mp3", beds, sid="191") != [],

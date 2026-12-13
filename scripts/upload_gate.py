@@ -239,12 +239,13 @@ def image_problems(md5s: list[str], ledger: dict, sid: str | None = None,
         except OSError:
             continue
         for other, owner in seen.items():
-            if str(owner) == str(sid):
+            clip = str(owner).split("#")[0]
+            if clip == str(sid):
                 continue
             d = hamming(h, other)
             if d <= PHASH_NEAR:
                 out.append(f"picture {os.path.basename(path)} is {d}/256 bits from "
-                           f"{owner}'s -- too close to reuse")
+                           f"{clip}'s -- too close to reuse")
                 break
     return out
 

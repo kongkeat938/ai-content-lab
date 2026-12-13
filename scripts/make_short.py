@@ -877,28 +877,34 @@ def unique_art(d: str, sid: str, hook: str, art_style: str | None,
     # The first three attempts vary the seed inside the prompt's scene; after
     # that, force the next archetype. A prompt like "เทียน" would otherwise
     # keep drawing candles and the no-repeat rule would have no way out.
+    # Each variant starts on a different archetype, so one clip does not end up
+    # with eight pictures of the same place.
     base_scene = G.pick_scene(hook or "", seed0)
     scenes = list(G.SCENES)
+    if variant:
+        base_scene = scenes[(scenes.index(base_scene) + variant) % len(scenes)]
     for bump in range(12):
         scene = None
-        if bump >= 3:
-            scene = scenes[(scenes.index(base_scene) + bump - 2) % len(scenes)]
+        if variant or bump >= 3:
+            step = bump - 2 if bump >= 3 else 0
+            scene = scenes[(scenes.index(base_scene) + step) % len(scenes)]
         data, source = G.generate(art_style, hook or "", seed0 + bump, W, H,
                                   procedural=bump > 0, scene=scene)
         if not data:
             continue
         md5 = hashlib.md5(data).hexdigest()
         ph = upload_gate.phash_bytes(data)
-        close = any(str(owner) != str(sid)
+        owner = f"{sid}#{variant}"
+        close = any(str(other_owner) != owner
                     and upload_gate.hamming(ph, other) <= upload_gate.PHASH_NEAR
-                    for other, owner in used_ph.items())
+                    for other, other_owner in used_ph.items())
         if used.get(md5, sid) == sid and not close:
             os.makedirs(d, exist_ok=True)
             with open(cache, "wb") as fh:
                 fh.write(data)
             if ledger_path:
                 used[md5] = sid
-                used_ph[ph] = sid
+                used_ph[ph] = owner
                 tmp = ledger_path + ".part"
                 os.makedirs(os.path.dirname(ledger_path), exist_ok=True)
                 with open(tmp, "w", encoding="utf-8") as fh:
