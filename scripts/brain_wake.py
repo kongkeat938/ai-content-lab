@@ -157,12 +157,13 @@ def fresh_ledger(path: str) -> dict | None:
         _FETCHED = True
         try:
             subprocess.run(["git", "-C", ROOT, "fetch", "--quiet", "origin", "main"],
-                           timeout=30, capture_output=True)
+                           timeout=30, capture_output=True, stdin=subprocess.DEVNULL)
         except (OSError, subprocess.SubprocessError):
             pass
     try:
         out = subprocess.run(["git", "-C", ROOT, "show", f"origin/main:{rel}"],
-                             timeout=20, capture_output=True, text=True, check=True)
+                             timeout=20, capture_output=True, text=True, check=True,
+                             stdin=subprocess.DEVNULL)
         return json.loads(out.stdout)
     except (OSError, subprocess.SubprocessError, ValueError):
         return None
