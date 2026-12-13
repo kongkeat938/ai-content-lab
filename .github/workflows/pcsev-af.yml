@@ -195,16 +195,6 @@ jobs:
           path: work/pcsev/work3d
           key: loop3d-${{ hashFiles('scripts/yt3d_raymarch.c') }}-24s-3840x2160-30fps
 
-      # A failed build must not throw away a 40-minute render: the loop is the
-      # expensive half, and the post-step save is skipped when the job fails.
-      - name: Keep the rendered 3D loop
-        if: ${{ always() && (inputs.engine == '3d' || inputs.engine == '') }}
-        continue-on-error: true
-        uses: actions/cache/save@v4
-        with:
-          path: work/pcsev/work3d
-          key: loop3d-${{ hashFiles('scripts/yt3d_raymarch.c') }}-24s-3840x2160-30fps
-
       - name: Build the compilation
         if: ${{ inputs.key == '' }}
         env:
@@ -232,6 +222,16 @@ jobs:
       # publish_batch reads the thumbnail from the path the manifest records, which is
       # assets/branding/thumbs/<key>.jpg -- not work/. Without this the upload succeeds and
       # the run then dies on a missing file (measured 2026-12-01, first publish run).
+      # A failed build must not throw away a 40-minute render: the loop is the
+      # expensive half, and the post-step save is skipped when the job fails.
+      - name: Keep the rendered 3D loop
+        if: ${{ always() && (inputs.engine == '3d' || inputs.engine == '') }}
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: work/pcsev/work3d
+          key: loop3d-${{ hashFiles('scripts/yt3d_raymarch.c') }}-24s-3840x2160-30fps
+
       - name: Keep the thumbnail where the manifest looks for it
         if: ${{ inputs.key == '' }}
         run: |
