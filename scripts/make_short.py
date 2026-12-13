@@ -660,10 +660,16 @@ def build(script: dict, out_dir: str, art: str | None, music: str | None,
     # standard FAILS here instead of handing a substandard file to the uploader.
     thumb = os.path.join(d, f"short_{sid}.jpg")
     # A cover cut from the finished clip carries the caption plate baked in (text
-    # over text). With real footage the first shot is the cover's own picture.
-    cover_src = _sharpest(shots[:3]) if parts and shots else out
+    # over text). With real footage the first shot is the cover's own picture;
+    # with generated art the art file is already clean, so the hook is drawn once.
+    if parts and shots:
+        thumb_src = ["--video", _sharpest(shots[:3])]
+    elif art and os.path.exists(art):
+        thumb_src = ["--art", art]
+    else:
+        thumb_src = ["--video", out]
     run([sys.executable, os.path.join(HERE, "make_short_thumbnail.py"),
-         "--video", cover_src, "--hook", script.get("hook", ""), "--out", thumb])
+         *thumb_src, "--hook", script.get("hook", ""), "--out", thumb])
     ok, reasons, metrics = std.verify_short(out, thumb)
     if not ok:
         raise RuntimeError(f"{sid} does not meet short_standard: {reasons}")
