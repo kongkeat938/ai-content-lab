@@ -97,7 +97,10 @@ def main() -> int:
               f"seam={seam:.5f} step={step:.5f}")
 
         print("sequence_to_length reaches the target")
-        tone = os.path.join(tmp, "t.mp3")
+        # WAV keeps the fixture at exactly 6 s. MP3 encoder padding makes it
+        # 6.034 s, so 45/18.1 = 2.486 and the 2.5 tie this guard exists for
+        # becomes 2.486 -- a property of the encoder, not of the rounding rule.
+        tone = os.path.join(tmp, "t.wav")
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi",
                         "-i", "sine=frequency=220:duration=6", tone], check=True)
         seq, cycles = make_compilation.sequence_to_length([tone] * 3, 45.0)
