@@ -16,6 +16,9 @@
 - **4K only** (long 3840x2160, Shorts 2160x3840), tv/bt709, -14 LUFS; ONE grade `video_grade.py`.
 - **No duplicates:** `upload_gate.py` (image md5, bed id, n-gram ≥45%, phash ≤64/256); no ffprobe = BLIND.
 - **Shorts standard ≤60 s;** `alimiter` limits sample peak → `TP_WAV` = gate − AAC overshoot.
+- **90-min 4K = 2.16 GB > GitHub Release 2 GB (2026-12-13)** → CRF ladder to 28;
+  `build_night` refuses >1.95 GB before verify; `night-compilation` never-success root;
+  thumbnail manifest is a **queue** (prune live covers); terminal long states not DUE.
 - **Long-form:** `skip` ≠ `skip_pub`; gate before queue; no LIVE downgrade; **xfade ≤6**;
   4K medium one timeline; platform cap 1.8 GB / 90 min.
 - **Cron can drop:** `health.py` counts only `schedule` runs; `longform-due.yml` fills >84 h.
