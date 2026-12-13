@@ -29,6 +29,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
 
+# A GitHub Release rejects a single asset over 2 GB. Keep a margin for the
+# audio and receipt that ride in the same release.
+RELEASE_MAX_GB = 1.95
+
+
+def fits_release(size_bytes: int) -> bool:
+    return size_bytes / 1e9 <= RELEASE_MAX_GB
+
+
 def run(cmd: list) -> tuple:
     p = subprocess.run(cmd, capture_output=True, text=True)
     return p.returncode, p.stdout + p.stderr
@@ -427,10 +436,10 @@ def main() -> int:
     # A GitHub Release rejects a single asset over 2 GB with HTTP 422, and the
     # 2026-12-13 build spent ~4 h only to discover that at upload time (2.16 GB).
     # Leave room for the audio/receipt and fail here, where the message is useful.
-    size_gb = os.path.getsize(mp4) / 1e9
-    if size_gb > 1.95:
-        print(f"FAIL: {mp4} is {size_gb:.2f} GB; a Release asset is capped at 2 GB",
-              file=sys.stderr)
+    size_bytes = os.path.getsize(mp4)
+    if not fits_release(size_bytes):
+        print(f"FAIL: {mp4} is {size_bytes / 1e9:.2f} GB; "
+              f"a Release asset is capped at {RELEASE_MAX_GB:.2f} GB", file=sys.stderr)
         return 2
 
     print("== verify ==", flush=True)

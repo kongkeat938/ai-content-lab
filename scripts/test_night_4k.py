@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import make_chapter_video as mcv  # noqa: E402
 import make_poster  # noqa: E402
+import build_night as bn  # noqa: E402
 
 FAILS: list[str] = []
 
@@ -33,6 +34,8 @@ def main() -> int:
           f"the size limit leaves room under the 2 GB Release cap ({mcv.SIZE_LIMIT_GB})")
     check(mcv.CRF_CHOICES[-1] >= 28,
           f"the ladder reaches a CRF that can fit a 90-min 4K file ({mcv.CRF_CHOICES[-1]})")
+    check(bn.fits_release(int(1.80e9)) and not bn.fits_release(int(2.16e9)),
+          "the build refuses a file that cannot be a Release asset")
 
     # The lowest CRF that fits wins, and the probe is not asked again.
     asked = []
