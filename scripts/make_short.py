@@ -319,8 +319,8 @@ def caption_image(text: str, out: str, big: bool = False, panel: bool = True) ->
     im.save(out)
 
 
-def normalise(src: str, out: str) -> None:
-    """Two-pass loudnorm to -14 LUFS with a hard ceiling at -3 dBFS.
+def normalise(src: str, out: str, tp_ceiling: float | None = None) -> None:
+    """Two-pass loudnorm to -14 LUFS with a hard true-peak ceiling.
 
     A single-pass loudnorm does not honour the true-peak target reliably: measured
     on the first GenX Short it landed at -1.3 dBTP, over the -3 dBFS the channel
@@ -331,12 +331,15 @@ def normalise(src: str, out: str) -> None:
     music bed (the bed eats the headroom). The finished wav is measured and, if it
     is off target, one closed-loop pass pins it -- so the output is at -14 LUFS by
     measurement, not by a fixed guess that drifts when the mix changes.
+
+    `tp_ceiling` overrides TP_WAV for the AAC closed loop in `mux_guarded`.
     """
+    ceiling = TP_WAV if tp_ceiling is None else tp_ceiling
     # acompressor first: a bare narrator read has ~18 dB of crest factor, so
     # loudnorm alone cannot reach -14 LUFS without the true peak breaking -3 dBFS.
     # Measured on the first GenX Short, this chain lands at -14.x LUFS / -3.0 dBTP.
     chain = (f"acompressor=threshold={COMP_TH}:ratio={COMP_RATIO}:attack=3:release=120,"
-             f"loudnorm=I={LUFS}:TP={TP_WAV}:LRA=11")
+             f"loudnorm=I={LUFS}:TP={ceiling}:LRA=11")
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", src,
                         "-af", chain + ":print_format=json", "-f", "null", "-"],
                        capture_output=True, text=True, stdin=subprocess.DEVNULL)
@@ -347,7 +350,7 @@ def normalise(src: str, out: str) -> None:
          f"{chain}:measured_I={m['input_i']}:measured_TP={m['input_tp']}"
          f":measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}"
          f":offset={m['target_offset']}:linear=true,"
-         f"alimiter=limit={TP_WAV}dB:level=disabled",
+         f"alimiter=limit={ceiling}dB:level=disabled",
          "-ar", "48000", "-c:a", "pcm_s16le", out])
     # A bed can leave loudnorm short of the target (measured 2026-11-18: a bed mix
     # landed -15.4 LUFS). Correct with a MEASURED closed loop, not a raw volume
@@ -369,28 +372,55 @@ def normalise(src: str, out: str) -> None:
     # and the AAC mux adds up to +0.30 dB, so a WAV sitting at -3.0 could still be
     # held (measured 1/10 test runs, 2026-11-20). Aiming lower is the fix Gemini
     # chose; loosening the gate was rejected.
-    limit = TP_WAV
+    limit = ceiling
     for _ in range(10):
         lufs, peak = measure_loudness(out)
         if lufs is None:
             break
         loud_ok = abs(lufs - LUFS) <= 0.3
-        peak_ok = peak is None or peak <= TP_WAV
+        peak_ok = peak is None or peak <= ceiling
         if loud_ok and peak_ok:
             break
         gain = 0.0 if loud_ok else min(LUFS - lufs, 12.0)
-        if peak is not None and peak > TP_WAV:
+        if peak is not None and peak > ceiling:
             # alimiter limits the SAMPLE peak, so the true peak plateaus above the
             # limit (measured 2026-11-20: limits -3.0/-3.3/-3.6 all left the true
             # peak at -2.8; -4.0 moved it to -3.1). Stepping down one-for-one needs
             # several passes to clear that plateau, so the loop gets enough of them.
-            limit -= max(0.15, peak - TP_WAV)
+            limit -= max(0.15, peak - ceiling)
         tmp = out + ".pin.wav"
         run(["ffmpeg", "-y", "-i", out, "-af",
              f"volume={gain:.2f}dB,alimiter=limit={limit:.2f}dB:attack=2:release=60:"
              f"level=disabled",
              "-ar", "48000", "-c:a", "pcm_s16le", tmp])
         os.replace(tmp, out)
+
+
+def mux_guarded(silent: str, mixed: str, out: str, work: str,
+                tp_ceiling: float | None = None) -> str:
+    """Normalise, mux, and re-normalise until the MUXED file clears the gate.
+
+    The WAV ceiling cannot guarantee the muxed true peak: AAC adds an overshoot
+    that depends on the signal. Measured 2026-12-13, a bed mix that met TP_WAV
+    muxed to -1.7 dBTP and the gate refused it -- one run in ~20 on a hostile
+    synthetic bed. A fixed margin either wastes headroom or still loses, so the
+    ceiling is lowered by the overshoot the finished file actually measures.
+    """
+    norm = os.path.join(work, "norm.wav")
+    target = TP_WAV if tp_ceiling is None else tp_ceiling
+    gate = GATE_TP_CEIL - 0.1
+    tp = None
+    for _ in range(4):
+        normalise(mixed, norm, tp_ceiling=target)
+        run(["ffmpeg", "-y", "-i", silent, "-i", norm, "-map", "0:v", "-map", "1:a",
+             "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", out])
+        _, tp = measure_loudness(out)
+        if tp is None or tp <= gate:
+            return out
+        target -= max(0.25, tp - gate + 0.1)
+    raise RuntimeError(
+        f"muxed true peak {tp:.2f} dBTP is still above the gate ceiling {gate:.2f} "
+        "after 4 passes; refusing to hand a held file to the uploader")
 
 
 def spoken_sequence(script: dict, cta_mid: bool = False) -> list[str]:
@@ -621,10 +651,7 @@ def build(script: dict, out_dir: str, art: str | None, music: str | None,
              "-map", "[a]", "-ar", "48000", mixed])
     else:
         run(["ffmpeg", "-y", "-i", voice_mp3, "-ar", "48000", mixed])
-    norm = os.path.join(d, "norm.wav")
-    normalise(mixed, norm)
-    run(["ffmpeg", "-y", "-i", silent, "-i", norm, "-map", "0:v", "-map", "1:a",
-         "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", out])
+    mux_guarded(silent, mixed, out, d)
     print(f"  {sid}: {duration(out):.1f}s -> {out}")
 
     # A Short is not publishable without a 9:16 thumbnail, so the build makes one

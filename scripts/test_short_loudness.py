@@ -96,14 +96,13 @@ def gate_passes(path: str) -> tuple[bool, str]:
     return ok, f"{reasons} {metrics}"
 
 
-def mux_short(wav: str, out: str) -> None:
-    """Wrap a normalised wav under a real 4K clip, the shape the gate reads."""
+def silent_short(out: str) -> None:
+    """A real 4K clip with no audio, the shape build() muxes under."""
     run(["ffmpeg", "-y", "-loglevel", "error",
          "-f", "lavfi", "-i", "testsrc2=size=2160x3840:rate=30:duration=6",
-         "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "libx264",
-         "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-color_range", "tv",
-         "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-         "-c:a", "aac", "-b:a", "192k", "-shortest", out])
+         "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p",
+         "-color_range", "tv", "-colorspace", "bt709",
+         "-color_primaries", "bt709", "-color_trc", "bt709", "-an", out])
 
 
 def main() -> int:
@@ -138,10 +137,12 @@ def main() -> int:
         ok, why = on_target(norm_s)
         check("a 2.6 s clip at the peak ceiling still lands at the target", ok, why)
 
-        # The end-to-end check: mux the normalised bed audio into a real Short and
-        # run the SAME gate that HELD the -12.3 LUFS clip. It must now pass.
+        # The end-to-end check: build the SAME way build() does (mux_guarded
+        # normalises, muxes, and corrects the AAC overshoot it measures) and run
+        # the SAME gate that HELD the -12.3 LUFS clip. It must now pass.
         short = os.path.join(d, "short.mp4")
-        mux_short(norm_m, short)
+        silent_short(short + ".silent.mp4")
+        M.mux_guarded(short + ".silent.mp4", mixed, short, d)
         ok, why = gate_passes(short)
         check("the real upload gate passes the bed-path Short", ok, why)
 
@@ -160,10 +161,11 @@ def main() -> int:
               i_old is not None and i_fix is not None and i_old > i_fix + 0.5,
               f"fixed={i_old} vs corrected={i_fix}")
 
-    # Wiring: build() must not pass a fixed bed gain to normalise().
+    # Wiring: build() must mux through the guarded path, and that path must pass a
+    # measured ceiling to normalise() -- never a fixed bed gain.
     src = open(os.path.join(HERE, "make_short.py"), encoding="utf-8").read()
-    check("build() calls normalise() with no fixed gain",
-          "normalise(mixed, norm)" in src)
+    check("build() muxes through the guarded path",
+          "mux_guarded(silent, mixed, out, d)" in src)
     check("no BED_GAIN_DB constant remains", "BED_GAIN_DB" not in src)
 
     # The WAV ceiling must sit BELOW the upload gate by at least the AAC overshoot.
@@ -176,7 +178,10 @@ def main() -> int:
     check("the WAV ceiling is derived from the gate, not a literal",
           M.GATE_TP_CEIL == std.LOUD_TP + std.TP_TOL,
           f"GATE_TP_CEIL={M.GATE_TP_CEIL} vs {std.LOUD_TP + std.TP_TOL}")
-    check("normalise() targets the WAV ceiling", "TP={TP_WAV}" in src)
+    check("normalise() targets the ceiling it is given",
+          "TP={ceiling}" in src and "alimiter=limit={ceiling}dB" in src)
+    check("mux_guarded lowers the ceiling by the overshoot it measures",
+          "tp_ceiling=target" in src and "target -= max(" in src)
 
     print()
     if FAILS:
