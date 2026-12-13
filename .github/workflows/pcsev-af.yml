@@ -65,10 +65,11 @@ jobs:
     runs-on: ubuntu-latest
     # A real build needs ~45 min (loop cached); 330 left a dead job blocking the
     # concurrency group for five hours.
-    # 150 was enough for a 14-minute build with a warm loop cache (measured 53 min on
-    # 2026-12-13). A cold cache re-renders 720 frames of 4K raymarch (~2 h) before the
-    # build even starts — measured on run 49102610915, which was still building after
-    # 80 min for a 1-minute clip. 240 lets a cold-cache day finish instead of dying.
+    # A warm-cache 14-minute build took 53 min (run of 2026-12-13 09:27). The loop
+    # cache is one 51 MB entry that GitHub can evict, and a cold rebuild re-renders
+    # 720 frames of 4K raymarch (~2 h at the measured 10 s/frame), so 240 leaves room
+    # for the bad case. Correcting an earlier note: run 49102610915 was NOT stuck for
+    # 80 minutes — it was cancelled at 20 minutes, mid-audio, progressing normally.
     timeout-minutes: 240
     env:
       # Empty means "pick the next unpublished set" (scripts/pcsev_next_set.py).
