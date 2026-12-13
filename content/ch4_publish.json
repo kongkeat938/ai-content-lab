@@ -449,7 +449,7 @@
   },
   {
    "key": "pcsev_49059368216",
-   "state": "retired",
+   "state": "held",
    "content": "content/ch4_solve_06",
    "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49059368216/video.mp4",
    "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49059368216/compilation.mp3",
@@ -472,7 +472,8 @@
    "category_id": 27,
    "privacy": "unlisted",
    "playlist": "PLU4aztRNvt28",
-   "retired_reason": "reviewer REFUSE: blockdetect 15.7 > 6.0 (hard-edged panel); superseded by the feathered build"
+   "retired_reason": "reviewer REFUSE: blockdetect 15.7 > 6.0 (hard-edged panel); superseded by the feathered build",
+   "held_reason": "reviewer REFUSE: blockdetect 15.7 > 6.0 (hard-edged panel); rebuilt with a feathered panel"
   }
  ]
 }
