@@ -81,8 +81,12 @@ def main() -> int:
               file=sys.stderr)
         return 1
 
+    # videos.update answers with only the parts it was asked for: a privacy-only
+    # call has no snippet and reading it crashed the job after the change landed
+    # (measured 2026-12-13).
+    title = (got.get("snippet") or {}).get("title")
     print(f"{a.video_id} is now {got['status']['privacyStatus']}"
-          f" | title: {got['snippet']['title']}")
+          + (f" | title: {title}" if title else ""))
     return 0
 
 
