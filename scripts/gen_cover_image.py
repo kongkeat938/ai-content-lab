@@ -620,7 +620,7 @@ def _scene_garden(im, rnd, w, h, top, bot, glow_c, ridge_far, ridge_near, tone):
 
 
 def from_procedural(seed: int, style: str, w: int, h: int, prompt: str = "",
-                    scene: str | None = None) -> bytes:
+                    scene: str | None = None, fmt: str = "jpeg") -> bytes:
     """Last-resort art that never fails: a designed scene, seeded per clip.
 
     Both AI sources are unavailable on a free key (pollinations answers 503
@@ -678,12 +678,16 @@ def from_procedural(seed: int, style: str, w: int, h: int, prompt: str = "",
     im = Image.fromarray(np.clip(arr + grain, 0, 255).astype(np.uint8))
 
     buf = io.BytesIO()
-    im.save(buf, format="JPEG", quality=92)
+    if fmt == "png":
+        im.save(buf, format="PNG")
+    else:
+        im.save(buf, format="JPEG", quality=92)
     return buf.getvalue()
 
 
 def generate(style: str, prompt: str, seed: int, w: int, h: int,
-             procedural: bool = False, scene: str | None = None) -> tuple[bytes | None, str]:
+             procedural: bool = False, scene: str | None = None,
+             fmt: str = "jpeg") -> tuple[bytes | None, str]:
     """Pick one image for a video: the AI generator, else a designed scene.
 
     A random Wikimedia photo is deliberately NOT used as a fallback (2026-11-12):
@@ -700,7 +704,7 @@ def generate(style: str, prompt: str, seed: int, w: int, h: int,
         data = from_pollinations(full, seed, w, h)
         if data:
             return data, "pollinations"
-    return from_procedural(seed, style, w, h, prompt, scene), "procedural"
+    return from_procedural(seed, style, w, h, prompt, scene, fmt), "procedural"
 
 
 def main() -> int:
@@ -718,10 +722,12 @@ def main() -> int:
                     help="refuse an AI still smaller than this (draw it instead)")
     ap.add_argument("--min-height", type=int, default=0,
                     help="refuse an AI still smaller than this (draw it instead)")
+    ap.add_argument("--format", choices=("jpeg", "png"), default="jpeg",
+                    help="png is lossless: use it for a 4K card that is re-encoded")
     a = ap.parse_args()
 
     data, src = generate(a.style, a.prompt, a.seed, a.width, a.height,
-                         procedural=a.procedural)
+                         procedural=a.procedural, fmt=a.format)
     # The free generator caps near 1024 px, so a 4K card built from its output is a
     # 3x upscale -- which K's rule forbids and the build only discovers after hours
     # of encoding (measured 2026-12-12: 2210 kbps, refused). When a minimum is
@@ -733,10 +739,16 @@ def main() -> int:
             print(f"  {src} still is {got[0]}x{got[1]} < "
                   f"{a.min_width}x{a.min_height}: drawing it instead", file=sys.stderr)
             data, src = generate(a.style, a.prompt, a.seed, a.width, a.height,
-                                 procedural=True)
+                                 procedural=True, fmt=a.format)
     if not data:
         print("no image available", file=sys.stderr)
         return 1
+    if a.format == "png":
+        from PIL import Image
+        im = Image.open(io.BytesIO(data))
+        buf = io.BytesIO()
+        im.save(buf, format="PNG")
+        data = buf.getvalue()
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, "wb") as fh:
         fh.write(data)

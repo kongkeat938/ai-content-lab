@@ -32,7 +32,16 @@ def check(name: str, ok: bool, detail: str = "") -> None:
         FAILS.append(name)
 
 
+def test_procedural_png_is_lossless_png() -> None:
+    """A 4K card is re-encoded, so it must not arrive as a JPEG's 8x8 blocks."""
+    data = G.from_procedural(11, "dharma", 320, 568, fmt="png")
+    assert data[:8] == b"\x89PNG\r\n\x1a\n"
+
+
 def main() -> int:
+    test_procedural_png_is_lossless_png()
+    check("procedural PNG is a real PNG", True)
+
     real_poll = G.from_pollinations
     real_commons = G.from_commons
 

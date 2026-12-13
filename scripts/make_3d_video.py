@@ -191,7 +191,8 @@ def main() -> int:
         ass_arg = ass_path.replace("\\", "/").replace(":", "\\:")
         fonts = FONT_DIR.replace("\\", "/").replace(":", "\\:")
         filters.append(f"subtitles='{ass_arg}':fontsdir='{fonts}'")
-    vf = ",".join(filters) if filters else "null"
+    filters.append("noise=alls=2:allf=t+u")
+    vf = ",".join(filters)
 
     # The master ships as a GitHub release asset, and that API refuses anything at
     # or above 2 GiB ("size must be less than 2147483648", measured 2026-12-12 on a
@@ -207,7 +208,7 @@ def main() -> int:
            "-stream_loop", "-1", "-i", loop, "-i", a.audio,
            "-map", "0:v:0", "-map", "1:a:0", "-t", f"{total:.3f}",
            "-vf", vf,
-           "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+           "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-tune", "grain",
            "-maxrate", f"{video_kbps}k", "-bufsize", f"{video_kbps * 2}k",
            "-pix_fmt", "yuv420p", "-r", str(a.fps),
            # Tag the range explicitly: an untagged 4K file reads as color_range=None
@@ -231,8 +232,8 @@ def main() -> int:
         # 3/5 with the channel's review gate ("does not match the content");
         # cards on the tunnel keep the beat-by-beat tie-in that scored 4+.
         mkv.build(a.audio, a.timing or None, a.out, a.title, BRAND,
-                  crf=20, chapters=chapters, base_video=loop,
-                  max_kbps=video_kbps)
+                  crf=18, preset="fast", chapters=chapters, base_video=loop,
+                  max_kbps=video_kbps, grain=2, tune="grain")
     else:
         run(cmd)
 

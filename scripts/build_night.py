@@ -77,7 +77,7 @@ def build_chapter_plan(work: str, info_path: str, images_dir: str,
     for i, (name, b, dur) in enumerate(beats):
         stem = os.path.splitext(os.path.basename(name))[0]
         part = stem if b == 0 else f"{stem}_b{b + 1}"
-        dst = os.path.join(images_dir, part + ".jpg")
+        dst = os.path.join(images_dir, part + ".png")
         if not os.path.exists(dst):
             seed = int(hashlib.sha256(part.encode()).hexdigest()[:8], 16)
             subj = (prompt + ", " if prompt else "") + label_for_piece(stem)
@@ -87,7 +87,8 @@ def build_chapter_plan(work: str, info_path: str, images_dir: str,
             # too small: native edges and grain, no upscale. Never skip a chapter: a
             # generator that can drop a piece must fail, not write a partial plan.
             size = ["--width", "3840", "--height", "2160",
-                    "--min-width", "3840", "--min-height", "2160"]
+                    "--min-width", "3840", "--min-height", "2160",
+                    "--format", "png"]
             for attempt in range(3):
                 rc, log = run([sys.executable, os.path.join(HERE, "gen_cover_image.py"),
                                "--out", dst, "--style", style, "--seed", str(seed),

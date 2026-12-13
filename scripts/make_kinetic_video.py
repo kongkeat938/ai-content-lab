@@ -256,13 +256,30 @@ def sequence_chain(seed: int) -> str:
     )
 
 
+def _cluster_split(text: str, max_chars: int) -> list[str]:
+    """Split one over-long token without separating a mark or a leading vowel."""
+    marks = set("\u0e30\u0e32\u0e33\u0e31\u0e34\u0e35\u0e36\u0e37\u0e38\u0e39\u0e3a"
+                "\u0e47\u0e48\u0e49\u0e4a\u0e4b\u0e4c\u0e4d\u0e4e")
+    leading = set("\u0e40\u0e41\u0e42\u0e43\u0e44")
+    lines, i = [], 0
+    while i < len(text):
+        j = min(i + max_chars, len(text))
+        while i < j < len(text) and (text[j] in marks or text[j - 1] in leading):
+            j -= 1
+        if j <= i:
+            j = min(i + max_chars, len(text))
+        lines.append(text[i:j])
+        i = j
+    return lines
+
+
 def wrap_caption(text: str, max_chars: int) -> list[str]:
     """Split a caption into lines libass can actually show.
 
     Thai is written without spaces, so WrapStyle: 2 never finds a break and a long
     line is clipped at both edges (measured on a 4K frame 2026-12-11: ~95 chars,
-    the first and last words cut off). English still breaks on spaces; anything
-    without them is cut by character count, which is where Thai may break.
+    the first and last words cut off). English still breaks on spaces; Thai breaks
+    between pythainlp words, never inside one, and never leaves one character alone.
     """
     text = " ".join(text.split())
     words = text.split(" ")
@@ -277,20 +294,43 @@ def wrap_caption(text: str, max_chars: int) -> list[str]:
         if cur:
             lines.append(cur)
         return lines
-    # Never cut a Thai cluster in half: a combining mark belongs to the character
-    # before it, and a leading vowel (เ แ โ ใ ไ) belongs to the one after.
+    try:
+        from thai_text import words as _thai_words
+        tokens = []
+        for i, chunk in enumerate(text.split(" ")):
+            part = _thai_words(chunk)
+            if i and part:
+                part[0] = " " + part[0]
+            elif i:
+                part = [" "]
+            tokens.extend(part)
+    except Exception:  # noqa: BLE001 -- the cluster-safe fallback still works
+        tokens = list(text)
     marks = set("\u0e30\u0e32\u0e33\u0e31\u0e34\u0e35\u0e36\u0e37\u0e38\u0e39\u0e3a"
                 "\u0e47\u0e48\u0e49\u0e4a\u0e4b\u0e4c\u0e4d\u0e4e")
     leading = set("\u0e40\u0e41\u0e42\u0e43\u0e44")
-    lines, i = [], 0
-    while i < len(text):
-        j = min(i + max_chars, len(text))
-        while i < j < len(text) and (text[j] in marks or text[j - 1] in leading):
-            j -= 1
-        if j <= i:
-            j = min(i + max_chars, len(text))
-        lines.append(text[i:j])
-        i = j
+    lines, cur = [], ""
+    for w in tokens:
+        if len(w) > max_chars:
+            if cur:
+                lines.append(cur)
+                cur = ""
+            parts = _cluster_split(w, max_chars)
+            lines.extend(parts[:-1])
+            cur = parts[-1]
+            continue
+        if cur and len(cur) + len(w) > max_chars:
+            # A one-character token may be a mark or follow a leading vowel; keep it
+            # with its neighbour rather than starting a line with it.
+            if len(w) == 1 and (w in marks or cur[-1:] in leading):
+                cur += w
+                continue
+            lines.append(cur)
+            cur = w
+        else:
+            cur += w
+    if cur:
+        lines.append(cur)
     return lines
 
 
@@ -433,7 +473,8 @@ def build(audio: str, timing_path: str | None, out: str, title: str = "",
           preset: str = "veryfast", chapters: list[dict] | None = None,
           broll: list[dict] | None = None,
           base_video: str | None = None,
-          max_kbps: int | None = None) -> dict:
+          max_kbps: int | None = None,
+          grain: float = 0.0, tune: str = "") -> dict:
     total = duration(audio)
     lines = load_lines(timing_path, total)
     tmp = tempfile.mkdtemp(prefix="kinetic_")
@@ -471,7 +512,7 @@ def build(audio: str, timing_path: str | None, out: str, title: str = "",
             # stays visible around it and the panel reads as designed.
             cw = int(W * 0.70) // 2 * 2
             ch_ = int(H * 0.70) // 2 * 2
-            bw = max(4, W // 240)
+            bw = int(os.environ.get("AF_CARD_BORDER", max(4, W // 240)))
             # The card is drifted and graded at CARD size, not at 4K: the same work
             # at 3840x2160 plus a per-frame noise and a boxblur pushed one encode
             # past 53 min and the runner was evicted mid-render (2026-12-13, twice).
@@ -552,7 +593,17 @@ def build(audio: str, timing_path: str | None, out: str, title: str = "",
                "-filter_complex", f"[0:v]{vf}[v]",
                "-map", "[v]", "-map", "1:a:0"]
 
+    if grain > 0:
+        for i in range(len(frags) - 1, -1, -1):
+            if frags[i].endswith("[v]"):
+                frags[i] = frags[i][:-3] + f",noise=alls={grain:g}:allf=t+u[v]"
+                break
+        # The noise is part of the graph, so the filter_complex must be rebuilt.
+        if "-filter_complex" in cmd:
+            cmd[cmd.index("-filter_complex") + 1] = ";".join(frags)
+
     cmd += ["-c:v", "libx264", "-preset", preset, "-crf", str(crf),
+            *(["-tune", tune] if tune else []),
             *(["-maxrate", f"{max_kbps}k", "-bufsize", f"{max_kbps * 2}k"]
               if max_kbps else []),
             "-pix_fmt", "yuv420p",

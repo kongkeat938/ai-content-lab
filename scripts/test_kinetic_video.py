@@ -113,12 +113,16 @@ def test_merge_timing_shifts_and_orders() -> None:
         f"second part not shifted by decoded length: {lines[2]}"
 
 
-if __name__ == "__main__":
-    for name, fn in sorted(globals().items()):
-        if name.startswith("test_") and callable(fn):
-            fn()
-            print(f"ok {name}")
-    print("OK: kinetic renderer stays in motion and its captions stay synced")
+
+
+def test_caption_never_orphans_a_single_character() -> None:
+    """Measured 2026-12-13 on the failed PCSEV clip: the last line was one "บ"."""
+    text = ("ประโยชน์คือการเก็บขนมปังให้อยู่นานและแข่งขันกับการแข่งขันธรรมดา"
+            "แล้วนำออกมาอุ่นตอนจะกบ")
+    lines = mk.wrap_caption(text, 48)
+    assert "".join(lines) == text
+    assert all(len(l) > 1 for l in lines), lines
+    assert "บ" not in lines
 
 
 def test_long_thai_caption_wraps_without_cutting_a_cluster() -> None:
@@ -140,3 +144,11 @@ def test_long_thai_caption_wraps_without_cutting_a_cluster() -> None:
     leading = set("เแโใไ")
     for l in lines[:-1]:
         assert l[-1] not in leading, l
+
+
+if __name__ == "__main__":
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            fn()
+            print(f"ok {name}")
+    print("OK: kinetic renderer stays in motion and its captions stay synced")
