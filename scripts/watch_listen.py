@@ -119,7 +119,12 @@ def black_seconds(video: str) -> float:
 def make_preview(video: str, duration: float, out_path: str) -> str:
     """Small enough to send inline, still the real clip: picture and sound."""
     length = min(duration, PREVIEW_SECONDS)
-    vf = "scale=480:-2:flags=lanczos,fps=12"
+    # A 12 s preview cut from the START of a 93-min file showed only the first
+    # card; the reviewer called the whole video "still" even though later cards
+    # move. Sample across the whole duration, one frame per ~duration/12, and
+    # keep the 12 s output length.
+    fps = 12.0 / max(duration, 1.0)
+    vf = f"scale=480:-2:flags=lanczos,fps={fps:.6f}"
     run(["ffmpeg", "-y", "-v", "error", "-i", video, "-t", f"{length:.2f}",
          "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "32",
          "-c:a", "aac", "-b:a", "64k", "-ac", "1", "-ar", "16000", out_path])

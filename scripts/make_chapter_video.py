@@ -75,6 +75,10 @@ RELEASE_MAX_GB = 1.95         # same as build_night.RELEASE_MAX_GB: refuse above
 CRF_CHOICES = (20, 21, 22, 23, 24, 25, 26, 27, 28)
 X264_EXTRA = ["-x264-params", "aq-mode=3"]   # biases bits into dark flat gradients: banding
 CARD_SCALE = W / 1920          # render cards at the video's own size
+# The 2026-12-13 night build measured contrast 18 (p5..p95) on the finished
+# 90-min file; av_quality refuses below 40. The poster's heavy vignette and the
+# dark source art need a measured lift at the card, not a guess at upload time.
+CARD_GRADE = "eq=gamma=1.5:contrast=1.3:brightness=0.04"
 
 
 def choose_crf(probe, total_secs: float, limit_gb: float = SIZE_LIMIT_GB,
@@ -336,7 +340,7 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
                  "-vf", f"fps={FPS},scale={int(W * 1.10)}:{int(H * 1.10)},"
                         f"zoompan=z='1.0+0.06*on/300':d=1:"
                         f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-                        f"s={W}x{H}:fps={FPS},format=yuv420p",
+                        f"s={W}x{H}:fps={FPS},{CARD_GRADE},format=yuv420p",
                  "-t", "12", "-r", str(FPS), "-an",
                  "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), *X264_EXTRA,
                  "-pix_fmt", "yuv420p", out])
@@ -378,7 +382,7 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
                 x = f"(iw-iw/zoom)*(1-on/{frames})"
             zooms.append(f"scale={int(W * 1.10)}:{int(H * 1.10)},"
                          f"zoompan=z='{z}':d=1:x='{x}':y='ih/2-(ih/zoom/2)':"
-                         f"s={W}x{H}:fps={FPS}")
+                         f"s={W}x{H}:fps={FPS},{CARD_GRADE}")
 
         # xfade chains the cards; the audio is muxed in a second pass so a long
         # chain never re-encodes the narration. Long chains go through
