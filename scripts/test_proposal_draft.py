@@ -85,7 +85,7 @@ def main() -> int:
               "increase your views", "followers will")
     hits = [b for b in banned if b.lower() in body.lower()]
     check("the draft promises no views or growth", not hits, str(hits))
-    check("the first clip comes before payment",
+    check("a sample comes before payment",
           "ไม่ต้องจ่ายก่อน" in body or "before you pay" in body)
 
     print("right-sizing")
@@ -98,6 +98,8 @@ def main() -> int:
     packed = pmod.pick_package(665, packs_list)
     check("a 665 THB budget buys pack A at list price", packed["id"] == "A"
           and packed["price"] == 490, str(packed))
+    big = pmod.pick_package(2000, packs_list)
+    check("pack C is not offered before three deliveries", big["id"] != "C", str(big))
 
     print("\nPASS test_proposal_draft" if not FAILED else f"\nFAIL test_proposal_draft: {FAILED}")
     return 1 if FAILED else 0

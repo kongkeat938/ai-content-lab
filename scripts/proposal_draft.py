@@ -103,13 +103,16 @@ def pick_package(b: float | None, packages: list[dict]) -> dict:
     (council3, 2026-11-25) called refusing small jobs a lost first sale, so the
     scope shrinks instead — at pack A's per-clip rate, never at a discount.
     """
-    primary = next(p for p in packages if p.get("primary"))
+    # Pack C stays off the quote sheet until three jobs have shipped (OFFER §1);
+    # quoting it now would promise a capacity we have not proven.
+    sellable = [p for p in packages if p.get("sellable", True)] or packages
+    primary = next(p for p in sellable if p.get("primary"))
     if b is None:
         return primary
-    affordable = [p for p in sorted(packages, key=lambda p: p["price"]) if p["price"] <= b]
+    affordable = [p for p in sorted(sellable, key=lambda p: p["price"]) if p["price"] <= b]
     if affordable:
         return affordable[-1]
-    smallest = min(packages, key=lambda p: p["price"])
+    smallest = min(sellable, key=lambda p: p["price"])
     rate = smallest["price"] / smallest["clips"]
     clips = max(1, int(b // rate))
     return {"id": "mini", "clips": clips, "price": round(clips * rate),
@@ -138,7 +141,7 @@ def draft_text(item: dict, pkg: dict, packs: dict, samples: list[str]) -> str:
             f"{('แพ็ก ' + pkg['id']) if pkg['id'] != 'mini' else 'ย่อขนาดให้พอดีงบ'}: "
             f"{pkg['clips']} คลิป {pkg['price']} บาท · ส่งใน {packs['turnaround']}\n"
             f"ตัวอย่างฝีมือ (ผมทำเอง ไม่ใช่งานลูกค้า): {PORTFOLIO}\n\n"
-            f"ตัดคลิปแรกให้ดูก่อน ไม่ต้องจ่ายก่อน — ส่งไฟล์ต้นฉบับมาได้เลยครับ\n"
+            f"ทำตัวอย่าง 20 วินาที (มีลายน้ำ) ให้ดูก่อน ไม่ต้องจ่ายก่อน — ส่งไฟล์ต้นฉบับมาได้เลยครับ\n"
         )
     return (
         f"“{headline}” — that is the cut I do, ready to post.\n\n"
@@ -148,7 +151,7 @@ def draft_text(item: dict, pkg: dict, packs: dict, samples: list[str]) -> str:
         f"{pkg['clips']} clips, {pkg['price']} THB, delivered in "
         f"{packs.get('turnaround_en', '')}.\n"
         f"Samples (mine, produced to show the craft — not client work): {PORTFOLIO}\n\n"
-        f"I cut the first clip before you pay anything. Send the footage.\n"
+        f"I can cut a 20-second watermarked sample before you pay anything. Send the footage.\n"
     )
 
 

@@ -10,7 +10,8 @@
       "price": 490,
       "name_th": "ทดลอง 5 คลิป",
       "name_en": "Trial 5 clips",
-      "primary": false
+      "primary": false,
+      "sellable": true
     },
     {
       "id": "B",
@@ -18,7 +19,8 @@
       "price": 750,
       "name_th": "แพ็กหลัก 10 คลิป",
       "name_en": "Main pack 10 clips",
-      "primary": true
+      "primary": true,
+      "sellable": true
     },
     {
       "id": "C",
@@ -26,7 +28,8 @@
       "price": 1590,
       "name_th": "20 คลิป",
       "name_en": "20 clips",
-      "primary": false
+      "primary": false,
+      "sellable": false
     }
   ],
   "revisions": 2,
