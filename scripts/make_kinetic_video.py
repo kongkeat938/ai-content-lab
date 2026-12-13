@@ -221,6 +221,22 @@ def chapter_sequence(chapters: list[dict], tmp: str) -> str:
     return path
 
 
+def card_chain(cw: int, ch_: int, seed: int) -> str:
+    """The illustration drift and grade, sized for an inset card.
+
+    Same idea as sequence_chain, but the crop window and the grade run at card
+    resolution: at 4K the noise and the blur cost more than the encode itself.
+    """
+    return (
+        f"fps={FPS},"
+        f"scale={int(cw * 1.08)}:{int(ch_ * 1.08)}:force_original_aspect_ratio=increase,"
+        f"crop={cw}:{ch_}:"
+        f"x='(iw-ow)/2+{int(24 * DRIFT_SCALE)}*sin(2*PI*t/23)':"
+        f"y='(ih-oh)/2+{int(18 * DRIFT_SCALE)}*cos(2*PI*t/29)',"
+        "setsar=1,hue=h=t*1.5:s=1.05"
+    )
+
+
 def sequence_chain(seed: int) -> str:
     """The illustration sequence, drifted and graded, as one filter chain.
 
@@ -456,15 +472,15 @@ def build(audio: str, timing_path: str | None, out: str, title: str = "",
             cw = int(W * 0.70) // 2 * 2
             ch_ = int(H * 0.70) // 2 * 2
             bw = max(4, W // 240)
+            # The card is drifted and graded at CARD size, not at 4K: the same work
+            # at 3840x2160 plus a per-frame noise and a boxblur pushed one encode
+            # past 53 min and the runner was evicted mid-render (2026-12-13, twice).
             frags = [
                 f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,"
                 f"crop={W}:{H},fps={FPS},setsar=1[bg]",
-                f"[1:v]{sequence_chain(seed)},scale={cw}:{ch_},setsar=1,"
+                f"[1:v]{card_chain(cw, ch_, seed)},"
                 f"pad=iw+{bw * 2}:ih+{bw * 2}:{bw}:{bw}:color=0xEDE7DA[card]",
-                "[card]split[c1][c2]",
-                "[c2]colorchannelmixer=aa=0.55,boxblur=24:2[sh]",
-                f"[bg][sh]overlay=(W-w)/2+{bw * 2}:(H-h)/2+{bw * 3}[bg2]",
-                f"[bg2][c1]overlay=(W-w)/2:(H-h)/2:shortest=1,{subs}[v]",
+                f"[bg][card]overlay=(W-w)/2:(H-h)/2:shortest=1,{subs}[v]",
             ]
             cmd = ["ffmpeg", "-y", "-loglevel", "error",
                    "-stream_loop", "-1", "-i", base_video,
