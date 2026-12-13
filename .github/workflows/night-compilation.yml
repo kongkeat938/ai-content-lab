@@ -15,8 +15,8 @@ on:
   workflow_dispatch:
     inputs:
       minutes:
-        description: "Target length in minutes, max 90 (measured 2026-12-02: a 120-min build was CANCELLED at the 330-min job wall after 5 h 30 min; one 90-min 4K pass now costs ~230 min of runner (measured 2026-12-12))"
-        default: "90"
+        description: "Target length in minutes, max 60 (2026-12-13: a 90-min native-4K file is 2.26 GB and the Release upload dies with HTTP 422 -- the cap is 2 GiB, so 60 is the longest length that publishes)"
+        default: "60"
       content:
         description: "Content directory (blank = pick/generate)"
         default: ""
@@ -106,7 +106,7 @@ jobs:
         # sets the floor. 90 min measured 209 min on 2026-11-29 and is the longest
         # length this rail has actually completed.
         run: |
-          MIN="${{ inputs.minutes || '90' }}"
+          MIN="${{ inputs.minutes || '60' }}"
           # Measured 2026-12-12 on a 4-core runner: 4K x264 at `medium` is 0.44x
           # realtime and a zoompan adds ~20%, so one pass over the timeline is
           # ~2.4 runner-min per content-min; the mux, the loudness pass and the
@@ -117,8 +117,8 @@ jobs:
           RATE=2.6
           CAP=290            # the 330-min job minus setup, mux and upload margin
           NEED=$(python3 -c "print(int($MIN*$RATE))")
-          if [ "$MIN" -gt 90 ] || [ "$NEED" -gt "$CAP" ]; then
-            echo "::error::${MIN} min needs ~${NEED} min of runner at the measured 2.6 min/content-min; the cap is 90 min of content."
+          if [ "$MIN" -gt 60 ] || [ "$NEED" -gt "$CAP" ]; then
+            echo "::error::${MIN} min needs ~${NEED} min of runner at the measured 2.6 min/content-min, and anything over 60 min exceeds the 2 GiB Release cap (90 min = 2.26 GB, upload HTTP 422 on 2026-12-13); the cap is 60 min of content."
             exit 1
           fi
           echo "ok: ${MIN} min of content (~${NEED} min of runner) inside the 330-min job"
@@ -269,7 +269,7 @@ jobs:
             --content "${{ steps.pick.outputs.content }}" \
             --work work/night \
             --out work/night \
-            --minutes "${{ inputs.minutes || '90' }}" \
+            --minutes "${{ inputs.minutes || '60' }}" \
             --image-style dharma \
             --hook-file content/hooks/dharma.md \
             ${{ steps.longbed.outputs.bed != '' && format('--bed-file {0}', steps.longbed.outputs.bed) || (inputs.bed_file != '' && format('--bed-file {0}', inputs.bed_file) || '') }} \
@@ -278,6 +278,16 @@ jobs:
             --image-prompt "serene Thai Buddhist night, soft moonlight, mist, calm"
           rc=$?
           kill "$MON" 2>/dev/null || true
+          # A Release asset caps at 2 GiB; anything larger is built and then cannot be
+          # published (2026-12-13: 2.26 GB -> HTTP 422 at the upload, five hours in).
+          if [ "$rc" -eq 0 ] && [ -f work/night/video.mp4 ]; then
+            bytes=$(stat -c%s work/night/video.mp4)
+            echo "video.mp4 $((bytes/1000000)) MB"
+            if [ "$bytes" -ge 2000000000 ]; then
+              echo "::error::video.mp4 is $((bytes/1000000)) MB; a Release asset caps at 2 GiB, so this file cannot be published"
+              rc=1
+            fi
+          fi
           echo "== after build =="
           df -h / | tail -1
           du -sh work/night 2>/dev/null || true
@@ -324,7 +334,7 @@ jobs:
           CONTENT="${{ steps.pick.outputs.content }}"
           KEY="${{ inputs.key }}"; KEY="${KEY:-$(basename "$CONTENT")}"
           TITLE="${{ inputs.title }}"
-          MIN="${{ inputs.minutes || '90' }}"
+          MIN="${{ inputs.minutes || '60' }}"
           # The length in the title must be the length of the file: measured
           # 2026-11-28, a 30-min build was queued as "ธรรมะก่อนนอน 120 นาที" and is
           # live with that claim. The manifest also refuses a repeated title now.

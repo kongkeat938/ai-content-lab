@@ -346,6 +346,16 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
         crf, projected_gb = choose_crf(probe, total_secs)
         print(f"  card crf {crf}, projected {projected_gb:.2f} GB "
               f"(limit {SIZE_LIMIT_GB:.2f})", file=sys.stderr)
+        if projected_gb > SIZE_LIMIT_GB:
+            # Even the last rung of the ladder is too big, and a file over the Release cap
+            # cannot be published at all: the 2026-12-13 90-min build spent 5 h on 2.26 GB
+            # and died at the upload with HTTP 422. Refuse now, with the length that fits.
+            rate_bps = projected_gb * 1e9 / max(total_secs, 1)
+            fits_min = int(SIZE_LIMIT_GB * 1e9 / (rate_bps * 60))
+            raise SystemExit(
+                f"{total_secs / 60:.0f} min at CRF {crf} projects {projected_gb:.2f} GB, over the "
+                f"{SIZE_LIMIT_GB:.2f} GB Release cap; at this picture standard at most "
+                f"{fits_min} min fits -- rebuild with --minutes {fits_min}")
 
         cards: list[str] = []
         zooms: list[str] = []
