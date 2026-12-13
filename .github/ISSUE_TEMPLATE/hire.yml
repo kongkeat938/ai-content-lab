@@ -1,6 +1,7 @@
 name: จ้างตัดต่อคลิปสั้น
 description: ขอใบเสนอราคา / จ้างตัดคลิปแนวตั้ง 9:16 จากคลิปยาว
 title: "[จ้าง] "
+labels: ["hire"]
 body:
   - type: markdown
     attributes:
@@ -10,10 +11,10 @@ body:
   - type: input
     id: contact
     attributes:
-      label: ช่องทางติดต่อกลับ
-      description: อีเมล / LINE / เบอร์โทร (จะไม่แสดงต่อสาธารณะ)
+      label: ช่องทางติดต่อกลับ (ไม่บังคับ)
+      description: ใบสั่งงานนี้เป็นสาธารณะ — ใส่เฉพาะสิ่งที่ยอมให้คนอื่นเห็นได้ เช่น อีเมลที่ใช้รับงาน หรือไม่ต้องใส่ก็ได้ เราจะตอบในใบสั่งงานนี้
     validations:
-      required: true
+      required: false
   - type: input
     id: channel
     attributes:

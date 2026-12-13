@@ -50,6 +50,17 @@ def main() -> int:
           "20 วินาที" in page and "คลิปแรก" not in page)
     check("portfolio links the GitHub hire form",
           "issues/new?template=hire.yml" in page)
+    print("a sellable pack can be bought without leaving the page")
+    for p in packs["packages"]:
+        if p.get("sellable"):
+            check(f"pack {p['id']} has a buy_url", bool(p.get("buy_url")), p["id"])
+            check(f"pack {p['id']} buy_url is a stripe payment link",
+                  str(p.get("buy_url", "")).startswith("https://buy.stripe.com/"), p.get("buy_url"))
+            check(f"pack {p['id']} buy link is on the page", p.get("buy_url", "?") in page)
+        else:
+            check(f"pack {p['id']} is not sold (no buy_url)", not p.get("buy_url"), p["id"])
+    check("the thanks page exists", os.path.exists(
+        os.path.join(ROOT, "docs", "portfolio", "thanks-clips.html")))
     banned = ("รีวิวจากลูกค้า", "ลูกค้าพึงพอใจ", "testimonial", "★★★★★", "ผลลัพธ์การขายเพิ่ม")
     hits = [b for b in banned if b in page]
     check("no unsupported social proof", not hits, str(hits))

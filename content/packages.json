@@ -1,5 +1,5 @@
 {
-  "_comment": "ONE source of truth for price. The offer doc, the portfolio page and every draft read this file; test_packages_doc.py fails if the doc drifts from it.",
+  "_comment": "ONE source of truth for price. The offer doc, the portfolio page and every draft read this file; test_packages_doc.py fails if the doc drifts from it. buy_url points at the live Stripe payment link (card + PromptPay) for that pack.",
   "currency": "THB",
   "updated": "2026-11-25",
   "changed_by": "K 2026-11-25: pack B is 750 THB (was 890)",
@@ -11,7 +11,8 @@
       "name_th": "ทดลอง 5 คลิป",
       "name_en": "Trial 5 clips",
       "primary": false,
-      "sellable": true
+      "sellable": true,
+      "buy_url": "https://buy.stripe.com/00w6oHaZs02teqS1lEgw01q"
     },
     {
       "id": "B",
@@ -20,7 +21,8 @@
       "name_th": "แพ็กหลัก 10 คลิป",
       "name_en": "Main pack 10 clips",
       "primary": true,
-      "sellable": true
+      "sellable": true,
+      "buy_url": "https://buy.stripe.com/bJe28raZs9D3aaCggygw01r"
     },
     {
       "id": "C",

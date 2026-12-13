@@ -1,0 +1,48 @@
+name: hire-ack
+
+# A hire form with no watcher is a letter to nobody: the issue lands unlabelled and
+# nothing happens. This acknowledges every `hire` issue once, with the three samples
+# and the two live payment links, so a buyer can move without waiting for a human.
+# Owner: this file (the only consumer of the `hire` label in this repo).
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions:
+  issues: write
+
+jobs:
+  ack:
+    if: contains(github.event.issue.labels.*.name, 'hire')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const issue = context.issue;
+            const me = 'github-actions[bot]';
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              ...issue, per_page: 100 });
+            if (comments.some(c => c.user && c.user.login === me)) {
+              core.info('already acknowledged'); return;
+            }
+            const body = [
+              'ขอบคุณครับ — ได้รับใบสั่งงานนี้แล้ว',
+              '',
+              '**ดูตัวอย่างผลงานก่อนได้เลย (ผลิตเองทั้งหมด ไม่ใช่งานลูกค้ารายใด):**',
+              'https://kongkeat938.github.io/ai-content-lab/portfolio/',
+              '',
+              '**ราคาและช่องทางชำระเงิน (บัตร หรือ PromptPay):**',
+              '- แพ็กทดลอง 5 คลิป 490 บาท — https://buy.stripe.com/00w6oHaZs02teqS1lEgw01q',
+              '- แพ็กหลัก 10 คลิป 750 บาท — https://buy.stripe.com/bJe28raZs9D3aaCggygw01r',
+              '',
+              '**ขั้นตอน:** ชำระเงิน → แนบลิงก์ไฟล์ต้นฉบับในช่องที่ระบบขอ → ได้คลิปแนวตั้ง 9:16 '
+              + 'พร้อมพาดหัวและคำบรรยายในภาพ ภายใน 1–2 วันทำการหลังได้รับไฟล์ครบ (แก้ไข 2 ครั้ง/คลิป)',
+              '',
+              'ไม่ต้องรอใบเสนอราคาก่อน — ราคาข้างบนคือราคาจริงที่หน้าเว็บ. '
+              + 'ถ้าต้องการงานที่ไม่ตรงกับแพ็ก (เช่น 20 คลิป) ตอบในใบสั่งงานนี้ได้เลย',
+              '',
+              '_ตอบโดยระบบอัตโนมัติของ AF_',
+            ].join('\n');
+            await github.rest.issues.createComment({ ...issue, body });

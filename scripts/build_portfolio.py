@@ -35,7 +35,10 @@ def page(packs: dict) -> str:
         f"<td>{p['name_th']}</td><td>{p['clips']} คลิป</td>"
         f"<td><b>{p['price']:,} บาท</b></td>"
         f"<td>{p['price'] / p['clips']:.0f} บาท/คลิป</td>"
-        f"<td>{'แนะนำ' if p.get('primary') else ('ทดลอง' if p['id'] == 'A' else 'เปิดเมื่อส่งงานครบ 3 ออเดอร์')}</td></tr>"
+        f"<td>{'แนะนำ' if p.get('primary') else ('ทดลอง' if p['id'] == 'A' else 'เปิดเมื่อส่งงานครบ 3 ออเดอร์')}"
+        + (f"<br><a class=\"cta\" style=\"margin-top:8px\" href=\"{p['buy_url']}\">ซื้อเลย · จ่ายบัตร/PromptPay</a>"
+           if p.get('buy_url') else "")
+        + "</td></tr>"
         for p in pk)
     vids = "\n".join(
         f"""    <figure>
