@@ -65,7 +65,11 @@ jobs:
     runs-on: ubuntu-latest
     # A real build needs ~45 min (loop cached); 330 left a dead job blocking the
     # concurrency group for five hours.
-    timeout-minutes: 150
+    # 150 was enough for a 14-minute build with a warm loop cache (measured 53 min on
+    # 2026-12-13). A cold cache re-renders 720 frames of 4K raymarch (~2 h) before the
+    # build even starts — measured on run 49102610915, which was still building after
+    # 80 min for a 1-minute clip. 240 lets a cold-cache day finish instead of dying.
+    timeout-minutes: 240
     env:
       # Empty means "pick the next unpublished set" (scripts/pcsev_next_set.py).
       # A hard-coded default died on the repeat gate the day after it went live.
