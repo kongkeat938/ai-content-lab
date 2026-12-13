@@ -28,6 +28,7 @@ DEFAULT_TITLE = "แก้ปัญหาอย่างมีหลักฐา
 # the same headline every day for different content.
 TITLES = {
     "ch4_solve_07": "วิทยาศาสตร์ในบ้าน 12 เรื่องที่พิสูจน์ได้ด้วยการทดลอง",
+    "ch4_solve_08": "ของใช้ในบ้าน 12 อย่างที่วิทยาศาสตร์อธิบายได้",
 }
 
 
