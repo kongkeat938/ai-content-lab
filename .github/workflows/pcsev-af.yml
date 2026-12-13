@@ -195,6 +195,16 @@ jobs:
           path: work/pcsev/work3d
           key: loop3d-${{ hashFiles('scripts/yt3d_raymarch.c') }}-24s-3840x2160-30fps
 
+      # A failed build must not throw away a 40-minute render: the loop is the
+      # expensive half, and the post-step save is skipped when the job fails.
+      - name: Keep the rendered 3D loop
+        if: ${{ always() && (inputs.engine == '3d' || inputs.engine == '') }}
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: work/pcsev/work3d
+          key: loop3d-${{ hashFiles('scripts/yt3d_raymarch.c') }}-24s-3840x2160-30fps
+
       - name: Build the compilation
         if: ${{ inputs.key == '' }}
         env:
