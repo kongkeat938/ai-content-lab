@@ -50,6 +50,8 @@ def main() -> int:
           "20 วินาที" in page and "คลิปแรก" not in page)
     check("portfolio links the GitHub hire form",
           "issues/new?template=hire.yml" in page)
+    shorts_src = open(os.path.join(ROOT, "scripts", "publish_shorts.py"), encoding="utf-8").read()
+    check("Shorts CTA links the hire page", shorts_src.count("ai-content-lab/portfolio/") >= 2)
     print("a sellable pack can be bought without leaving the page")
     for p in packs["packages"]:
         if p.get("sellable"):

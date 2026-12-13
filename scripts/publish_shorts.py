@@ -128,13 +128,17 @@ CHANNELS = {
         "tail": ("\n\nฟังเวอร์ชันเต็ม {minutes} นาทีได้ที่นี่ → {long}\n"
                  f"ฟังยาว ๆ ทั้งคืน (รวมทุกตอน) → "
                  f"https://www.youtube.com/playlist?list={LONG_PLAYLIST}\n\n"
+                 "ต้องการคลิปแนวนี้สำหรับช่องคุณ? ดูราคา → "
+                 "https://kongkeat938.github.io/ai-content-lab/portfolio/\n\n"
                  "#ธรรมะก่อนนอน #นอนไม่หลับ #ปล่อยวาง"),
         # The pinned comment (pin_cta_comment) -- the CTA that shows on the Shorts
         # screen. Points at the durable playlist so one tap autoplays into the next
         # long file (the conversion bridge the 2026-11-12 panel named).
         "pin_cta": ("กดติดตามไว้ ไม่พลาดธรรมะก่อนนอนทุกคืน 🔔\n"
                     f"ฟังยาว ๆ ทั้งคืน (รวมทุกตอน) → "
-                    f"https://www.youtube.com/playlist?list={LONG_PLAYLIST}"),
+                    f"https://www.youtube.com/playlist?list={LONG_PLAYLIST}\n"
+                    "จ้างตัดคลิปแนวนี้ → "
+                    "https://kongkeat938.github.io/ai-content-lab/portfolio/"),
     },
     "genx": {
         "scripts": os.path.join(ROOT, "content", "ch1_shorts", "scripts.json"),
@@ -161,10 +165,14 @@ CHANNELS = {
                  "รวมข้อคิดปรัชญาชีวิตไว้ให้แล้ว → "
                  "https://www.youtube.com/playlist?list=PLXEV3B3DcgsU\n"
                  "ทุกตอนอยู่ในช่องเดียว → https://www.youtube.com/@tatagenxgeny\n\n"
+                 "ต้องการคลิปแนวนี้สำหรับช่องคุณ? ดูราคา → "
+                 "https://kongkeat938.github.io/ai-content-lab/portfolio/\n\n"
                  "#ปรัชญาชีวิต #ข้อคิด #แง่คิด"),
         "pin_cta": ("กดติดตามตาต้า GenX ไว้ ไม่พลาดข้อคิดดี ๆ 🔔\n"
                     "รวมข้อคิดปรัชญาชีวิตไว้ให้แล้ว → "
-                    "https://www.youtube.com/playlist?list=PLXEV3B3DcgsU"),
+                    "https://www.youtube.com/playlist?list=PLXEV3B3DcgsU\n"
+                    "จ้างตัดคลิปแนวนี้ → "
+                    "https://kongkeat938.github.io/ai-content-lab/portfolio/"),
     },
     "kongkeat": {
         "scripts": os.path.join(ROOT, "content", "ch4_shorts", "scripts.json"),
