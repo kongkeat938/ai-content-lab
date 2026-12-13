@@ -348,22 +348,3 @@ jobs:
           git -c user.name=openhands -c user.email=openhands@all-hands.dev commit -m "pcsev: record $KEY as published" || true
           bash scripts/git_push_retry.sh
           exit $rc
-
-      # The lane is scored on watch-hours/week and nothing read them for long-form. Runs even
-      # when the build failed: a blocked record is information, a silent gap is not.
-      - name: Record the channel's watch hours (YPP gate)
-        if: always()
-        env:
-          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
-          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-          YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
-        run: |
-          python3 scripts/pcsev_stats.py 28
-          # stage first: an untracked file has no diff, so a bare `git diff --quiet`
-          # would report "unchanged" and never commit the first record.
-          git add docs/pcsev_stats.json
-          if git diff --cached --quiet; then
-            echo "stats unchanged"; exit 0
-          fi
-          git -c user.name=openhands -c user.email=openhands@all-hands.dev commit -m "pcsev: record watch hours" || true
-          bash scripts/git_push_retry.sh || true

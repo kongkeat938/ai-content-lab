@@ -33,6 +33,10 @@ from datetime import date, datetime, timedelta, timezone
 CHANNELS = {
     "genx": ("YT_CH1_REFRESH_TOKEN", "UCI6EfsgM1HNjrYarvigxyrQ"),
     "dharma": ("YT_CH2_REFRESH_TOKEN", "UCM3QO5L_pmj34n1JVlbhh-w"),
+    # `kongkeat` is PCSEV (the 4K long-form channel) -- the key is the old local name
+    # of the same channel id, not the paused Shorts channel. Every sample now records
+    # channel_id so this cannot be misread (AF did, 2026-12-13, and built a duplicate
+    # stats tool before noticing the id was already measured here).
     "kongkeat": ("YT_CH4_REFRESH_TOKEN", "UC7gCIu4G_7QCEJ8hJ-34zoQ"),
 }
 
@@ -194,7 +198,7 @@ def report(name: str, token: str, start: str, end: str, show_videos: bool) -> di
             flag = " ⟳loop" if pct and pct > 100 else ""
             print(f"  {vid:12s} {v:7.0f} {m/60:8.2f} {pct:6.1f}% {s:6.0f}  "
                   f"{tmap.get(vid, '?')[:38]}{flag}")
-    return {"views": views, "watch_hours": hours,
+    return {"channel_id": cid, "views": views, "watch_hours": hours,
             "longform_watch_hours": round(lf_hours, 2),
             "shorts_watch_hours": round(sh_hours, 2),
             "subs_gained": sg, "subs_lost": sl}

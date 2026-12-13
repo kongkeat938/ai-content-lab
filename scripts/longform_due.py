@@ -50,6 +50,11 @@ RAILS = {
     # same calendar check as the other builders. publish=true: a build that never
     # uploads earns no watch-hour.
     "pcsev-af": {"grace": 240, "inputs": {"publish": "true"}},
+    # The YPP measurement itself. Its daily 06:17 fire is dropped like every other
+    # cron in this repo, and a lost fire is a missing day in the only series the
+    # business is judged by. Cheap (~1 min), so the grace is generous and a
+    # duplicate sample in one day is harmless (the history keeps the last 53).
+    "watch-hours": {"grace": 240, "inputs": {}},
 }
 TARGET = "night-compilation"
 WORKFLOW = os.path.join(WORKFLOWS, f"{TARGET}.yml")
