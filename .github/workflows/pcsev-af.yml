@@ -37,7 +37,7 @@ on:
         description: "3d (K 2026-12-11: the picture is 3D motion) | kinetic (the old gradient base)"
         default: "3d"
       privacy:
-        description: "public | unlisted | private. K reviews unlisted first (2026-12-12)"
+        description: "public | unlisted | private. Public by default: AF's own watch/listen gate approves, not K (2026-12-13)"
         default: "public"
       slot:
         description: "Concurrency slot. A run whose runner died stays in_progress for the whole timeout and holds its slot; retry in another slot (2026-12-13)"
@@ -72,9 +72,12 @@ jobs:
       CONTENT: ${{ inputs.content || '' }}
       MINUTES: ${{ inputs.minutes || '14' }}
       TITLE: ${{ inputs.title || 'แก้ปัญหาอย่างมีหลักฐาน 12 เรื่อง' }}
-      # K reviews every clip before it is public (2026-12-12): a scheduled run,
-      # which has no input, must produce a draft, not a release.
-      PRIVACY: ${{ inputs.privacy || 'unlisted' }}
+      # K (2026-11-21, restated 2026-12-13): ak publishes on its own; do not wait for K.
+      # The gate is AF's own -- watch_listen watches and listens to the clip and the spec
+      # probe measures it -- so a scheduled run ships public, and a clip that fails the
+      # gate is held, never uploaded. The 2026-12-12 "unlisted draft" default was an
+      # approval gate quietly put back; test_upload_autonomy.py now fails on it.
+      PRIVACY: ${{ inputs.privacy || 'public' }}
       KEY: ${{ inputs.key || format('pcsev_{0}', github.run_id) }}
       NARRATOR: ${{ inputs.narrator || 'auto' }}
     steps:

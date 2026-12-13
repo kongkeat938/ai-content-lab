@@ -146,6 +146,24 @@ def channel_problems() -> list[str]:
     return out
 
 
+def workflow_privacy_problems(workflows: dict[str, str]) -> list[str]:
+    """A workflow that defaults its upload to a draft is the approval gate in disguise.
+
+    Measured 2026-12-13: pcsev-af's scheduled runs defaulted to `unlisted` under a
+    comment saying K reviews every clip, so the daily rail shipped drafts and K was
+    back in the loop. K retired that rule on 2026-11-21 and restated it on
+    2026-12-13: ak publishes on its own. This can FAIL: put 'unlisted' back as a
+    workflow's PRIVACY default and the guard rejects it.
+    """
+    out = []
+    for name, text in workflows.items():
+        for m in re.finditer(r"PRIVACY:\s*\$\{\{\s*inputs\.privacy\s*\|\|\s*'([a-z]+)'", text):
+            if m.group(1) != "public":
+                out.append(f"{name}: PRIVACY defaults to {m.group(1)!r}; a scheduled run "
+                           f"must publish public (K 2026-11-21, 2026-12-13)")
+    return out
+
+
 def main() -> int:
     docs = {}
     for rel in DOCS:
@@ -155,9 +173,16 @@ def main() -> int:
     for name in PUBLISHERS:
         with open(os.path.join(ROOT, "scripts", name), encoding="utf-8") as fh:
             scripts[name] = fh.read()
+    workflows = {}
+    wf_dir = os.path.join(ROOT, ".github", "workflows")
+    for name in sorted(os.listdir(wf_dir)):
+        if name.endswith((".yml", ".yaml")):
+            with open(os.path.join(wf_dir, name), encoding="utf-8") as fh:
+                workflows[name] = fh.read()
 
     bad = (doc_problems(docs) + publisher_problems(scripts)
-           + public_problems(scripts) + cap_problems() + channel_problems())
+           + public_problems(scripts) + cap_problems() + channel_problems()
+           + workflow_privacy_problems(workflows))
     for b in bad:
         print(f"FAIL: {b}")
     if bad:
@@ -175,6 +200,10 @@ def main() -> int:
     caught_pc1 = [c for c in doc_problems(pc1) if "PC1" in c]
     if not caught_pc1:
         print("FAIL: the guard let a PC1 dependency through")
+        return 1
+    stale_wf = {"x.yml": "      PRIVACY: ${{ inputs.privacy || 'unlisted' }}\n"}
+    if not workflow_privacy_problems(stale_wf):
+        print("FAIL: the guard let a workflow default its upload back to a draft")
         return 1
     print(f"OK: ak publishes on its own in {len(docs)} doc(s) and {len(scripts)} publish "
           f"path(s); the guard rejects a stale rule in {len(caught)} ways and a PC1 "
