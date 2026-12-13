@@ -39,6 +39,9 @@ on:
       privacy:
         description: "public | unlisted | private. K reviews unlisted first (2026-12-12)"
         default: "public"
+      slot:
+        description: "Concurrency slot. A run whose runner died stays in_progress for the whole timeout and holds its slot; retry in another slot (2026-12-13)"
+        default: "auto"
   schedule:
     # Every day 09:17 Thai (02:17 UTC). K, 2026-12-08: at least one video a day, and
     # never the same twelve questions twice -- so the schedule writes a fresh set from
@@ -50,13 +53,19 @@ permissions:
   contents: write
 
 concurrency:
-  group: pcsev-af
+  # A dead runner leaves its job "in_progress" until the timeout and holds this
+  # group the whole time: on 2026-12-13 a zombie at 01:18 still blocked the queue
+  # at 03:00, and cancelling it did nothing because no runner was left to hear it.
+  # The slot lets a retry run beside a zombie without letting two builds share one.
+  group: pcsev-af-${{ inputs.slot || 'auto' }}
   cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 330
+    # A real build needs ~45 min (loop cached); 330 left a dead job blocking the
+    # concurrency group for five hours.
+    timeout-minutes: 90
     env:
       CONTENT: ${{ inputs.content || 'content/ch4_solve_06' }}
       MINUTES: ${{ inputs.minutes || '14' }}
