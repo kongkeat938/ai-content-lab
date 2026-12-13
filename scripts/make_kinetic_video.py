@@ -498,7 +498,7 @@ def build(audio: str, timing_path: str | None, out: str, title: str = "",
             frags = [
                 f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,"
                 f"crop={W}:{H},fps={FPS},setsar=1[bg]",
-                f"[1:v]pad=iw+{edge * 2}:ih+{edge * 2}:{edge}:{edge}:color=0xEDE7DA[cardp]",
+                f"[1:v]noise=alls=3:allf=u,pad=iw+{edge * 2}:ih+{edge * 2}:{edge}:{edge}:color=0xEDE7DA[cardp]",
                 f"[cardp][2:v]alphamerge,format=yuva420p[carda]",
                 f"[bg][carda]overlay=(W-w)/2:(H-h)/2:shortest=1,{subs}[v]",
             ]
