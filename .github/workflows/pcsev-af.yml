@@ -65,7 +65,7 @@ jobs:
     runs-on: ubuntu-latest
     # A real build needs ~45 min (loop cached); 330 left a dead job blocking the
     # concurrency group for five hours.
-    timeout-minutes: 90
+    timeout-minutes: 150
     env:
       CONTENT: ${{ inputs.content || 'content/ch4_solve_06' }}
       MINUTES: ${{ inputs.minutes || '14' }}
