@@ -138,6 +138,36 @@ def live_last_upload(key: str) -> datetime | None:
         return None
 
 
+_FETCHED = False
+
+
+def fresh_ledger(path: str) -> dict | None:
+    """Read the ledger from origin/main, not from the checkout this job started with.
+
+    A keepalive run takes minutes; a publish that lands while it runs is invisible to its
+    working tree, and comparing that tree to live YouTube invents a duplicate alarm. Measured
+    2026-12-13: Short 214 was committed at 14:54:18 and the 14:54:57 check called the dharma
+    ledger "3h stale". Returns None when git cannot answer, so the caller falls back to the file.
+    """
+    global _FETCHED
+    rel = os.path.relpath(os.path.abspath(path), ROOT)
+    if rel.startswith(".."):
+        return None
+    if not _FETCHED:
+        _FETCHED = True
+        try:
+            subprocess.run(["git", "-C", ROOT, "fetch", "--quiet", "origin", "main"],
+                           timeout=30, capture_output=True)
+        except (OSError, subprocess.SubprocessError):
+            pass
+    try:
+        out = subprocess.run(["git", "-C", ROOT, "show", f"origin/main:{rel}"],
+                             timeout=20, capture_output=True, text=True, check=True)
+        return json.loads(out.stdout)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None
+
+
 def channel_silences(hours: float = SILENCE_HOURS, content: str | None = None,
                      live: bool = True) -> list[str]:
     """A rail can run green every hour and publish nothing. Measured 2026-12-05: genx had
@@ -148,8 +178,11 @@ def channel_silences(hours: float = SILENCE_HOURS, content: str | None = None,
     now = datetime.now(timezone.utc)
     for key, name in CHANNELS.items():
         path = os.path.join(base, f"{key}_shorts.json")
+        data = fresh_ledger(path) if content is None else None
         try:
-            shorts = json.load(open(path, encoding="utf-8")).get("shorts") or {}
+            if data is None:
+                data = json.load(open(path, encoding="utf-8"))
+            shorts = data.get("shorts") or {}
         except (OSError, ValueError) as exc:
             faults.append(f"BLIND: cannot read {key} Shorts ledger ({exc})")
             continue

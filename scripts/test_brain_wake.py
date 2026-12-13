@@ -202,3 +202,14 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def test_fresh_ledger_refuses_a_path_outside_the_repo(tmp_path):
+    assert brain_wake.fresh_ledger(str(tmp_path / "x_shorts.json")) is None
+
+
+def test_fresh_ledger_falls_back_when_git_cannot_answer(tmp_path, monkeypatch):
+    monkeypatch.setattr(brain_wake, "_FETCHED", True)
+    monkeypatch.setattr(brain_wake.subprocess, "run",
+                        lambda *a, **k: (_ for _ in ()).throw(OSError("no git")))
+    assert brain_wake.fresh_ledger(os.path.join(brain_wake.ROOT, "content", "ch1_shorts.json")) is None
