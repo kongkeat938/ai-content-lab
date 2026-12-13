@@ -9,8 +9,8 @@ a gate waiting for an artefact nothing produced. This picks the next set instead
   2. else the first one whose entries are all held (never reached YouTube),
   3. else exit 3: the supply is exhausted and a person must write a new set.
 
-Exit 0 = a set is printed on stdout, 1 = the manifest is unreadable (a check that
-cannot run must go red), 3 = no set left.
+Exit 0 = the set path and its title are printed, one per line, 1 = the manifest is
+unreadable (a check that cannot run must go red), 3 = no set left.
 """
 from __future__ import annotations
 
@@ -23,6 +23,12 @@ CONTENT = Path("content")
 MANIFEST = CONTENT / "ch4_publish.json"
 HELD = {"held", "held_unwatched", "blocked"}
 SERIES = re.compile(r"^ch4_solve_\d+$")
+DEFAULT_TITLE = "แก้ปัญหาอย่างมีหลักฐาน 12 เรื่อง"
+# A title per set: the daily rail used one fixed title for every set, so search saw
+# the same headline every day for different content.
+TITLES = {
+    "ch4_solve_07": "วิทยาศาสตร์ในบ้าน 12 เรื่องที่พิสูจน์ได้ด้วยการทดลอง",
+}
 
 
 def entries() -> list:
@@ -62,6 +68,7 @@ def main() -> int:
               f"{len(sets) + 1:02d} before the next build", file=sys.stderr)
         return 3
     print(chosen)
+    print(TITLES.get(chosen.split("/", 1)[1], DEFAULT_TITLE))
     return 0
 
 

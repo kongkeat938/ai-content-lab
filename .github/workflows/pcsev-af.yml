@@ -71,7 +71,9 @@ jobs:
       # A hard-coded default died on the repeat gate the day after it went live.
       CONTENT: ${{ inputs.content || '' }}
       MINUTES: ${{ inputs.minutes || '14' }}
-      TITLE: ${{ inputs.title || 'แก้ปัญหาอย่างมีหลักฐาน 12 เรื่อง' }}
+      # Empty means "use the picked set's title" (scripts/pcsev_next_set.py prints it);
+      # one fixed title for every daily set gave search the same headline each day.
+      TITLE: ${{ inputs.title || '' }}
       # K (2026-11-21, restated 2026-12-13): ak publishes on its own; do not wait for K.
       # The gate is AF's own -- watch_listen watches and listens to the clip and the spec
       # probe measures it -- so a scheduled run ships public, and a clip that fails the
@@ -85,15 +87,22 @@ jobs:
 
       - name: Pick the content set
         run: |
-          if [ -n "$CONTENT" ]; then echo "content set given: $CONTENT"; exit 0; fi
+          if [ -n "$CONTENT" ]; then
+            echo "content set given: $CONTENT"
+            [ -n "$TITLE" ] || echo "TITLE=แก้ปัญหาอย่างมีหลักฐาน 12 เรื่อง" >> "$GITHUB_ENV"
+            exit 0
+          fi
           rc=0
-          SET=$(python3 scripts/pcsev_next_set.py) || rc=$?
+          OUT=$(python3 scripts/pcsev_next_set.py) || rc=$?
           if [ "$rc" -ne 0 ]; then
             echo "::error::no content set to build (pcsev_next_set.py exit $rc) — write content/ch4_solve_NN"
             exit 1
           fi
+          SET=$(printf '%s\n' "$OUT" | sed -n 1p)
+          SET_TITLE=$(printf '%s\n' "$OUT" | sed -n 2p)
           echo "CONTENT=$SET" >> "$GITHUB_ENV"
-          echo "picked $SET"
+          if [ -z "$TITLE" ]; then echo "TITLE=$SET_TITLE" >> "$GITHUB_ENV"; fi
+          echo "picked $SET — title: ${TITLE:-$SET_TITLE}"
 
       - uses: actions/setup-python@v5
         with:
