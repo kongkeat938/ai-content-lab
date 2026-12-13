@@ -3,16 +3,21 @@
 
 Measured 2026-11-17: the first cut of `build_chapter_plan` printed "could not
 generate art for <piece>; skipping its chapter" and continued, so a rate-limited
-free image generator quietly shipped a video with one chapter's picture missing --
-and because `gen_cover_image` falls back to a procedural gradient when the AI
-generator is rate-limited, it could also ship a photoreal set with one gradient
-card dropped in (reads as broken). K's rule: a generator that can drop a piece must
-FAIL, not write a partial set. This test makes both failure modes fail:
+free image generator quietly shipped a video with one chapter's picture missing.
+K's rule: a generator that can drop a piece must FAIL, not write a partial set.
 
-  1. the generator errors        -> build_chapter_plan raises (no partial plan);
-  2. the generator returns a
-     procedural gradient         -> raises (no mixed set);
-  3. the generator succeeds      -> every chapter is present.
+Since 2026-12-12 a procedural still is no longer a defect: the free AI generator
+caps near 1024 px, so a 4K card built from it is an upscale the gate refuses. The
+builder now asks `gen_cover_image` for a native-size card and that script draws its
+seeded scene at 4K whenever the AI still is smaller -- for every style, not just
+`knowledge`. The plan therefore ACCEPTS a procedural card and this test still makes
+the real failure modes fail:
+
+  1. the generator errors                 -> build_chapter_plan raises (no partial plan);
+  2. the generator claims success but
+     writes no file                        -> raises (a dropped piece is caught);
+  3. the generator succeeds (AI or the
+     native procedural fallback)           -> every chapter is present.
 
     python3 scripts/test_chapter_plan.py    # exit 0 = the plan is all-or-nothing
 """
@@ -79,10 +84,11 @@ def main() -> int:
                      "build_chapter_plan returned a plan even though art generation failed")
         shutil.rmtree(tmp, ignore_errors=True)
 
-        # 2. a procedural gradient in a photoreal style -> must raise (no mixed set)
+        # 2. a procedural card is the required native-4K fallback for every style
         tmp = tempfile.mkdtemp(prefix="chapter_plan_")
-        expect_raise(lambda: plan_for(tmp, (0, "x.jpg (37 KB, procedural, md5 abcd)"), write=True),
-                     "build_chapter_plan accepted a procedural (gradient) chapter in a photoreal style")
+        plan = plan_for(tmp, (0, "x.jpg (37 KB, procedural, md5 abcd)"), write=True)
+        if len(plan) != 3:
+            raise Failed(f"procedural fallback: expected 3 chapters, got {len(plan)}")
         shutil.rmtree(tmp, ignore_errors=True)
 
         # 2b. knowledge draws native 4K procedural art on purpose -> accept
@@ -91,6 +97,12 @@ def main() -> int:
                         style="knowledge")
         if len(plan) != 3:
             raise Failed(f"knowledge procedural: expected 3 chapters, got {len(plan)}")
+        shutil.rmtree(tmp, ignore_errors=True)
+
+        # 2c. rc=0 but no file written -> a dropped piece must still fail
+        tmp = tempfile.mkdtemp(prefix="chapter_plan_")
+        expect_raise(lambda: plan_for(tmp, (0, "x.jpg (40 KB, pollinations)"), write=False),
+                     "build_chapter_plan accepted a success with no image on disk")
         shutil.rmtree(tmp, ignore_errors=True)
 
         # 3. success -> every chapter present
