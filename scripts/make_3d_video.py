@@ -28,6 +28,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -69,21 +70,38 @@ def build_marcher(work: str) -> str:
     return binary
 
 
+def _sha256(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
 def reusable_loop(loop: str, params: dict, src: str) -> bool:
-    """A loop is reusable only if the renderer and every parameter match."""
+    """A loop is reusable only if the renderer and every parameter match.
+
+    Compared by content hash: a fresh checkout rewrites every file, so the old
+    mtime rule could never pass on CI and every run re-rendered 40 minutes of
+    loop that the cache had just restored (measured 2026-12-13).
+    """
     side = loop + ".json"
     if not (os.path.exists(loop) and os.path.exists(side)):
         return False
-    if os.path.getmtime(loop) < os.path.getmtime(src):
-        return False
     try:
-        return json.load(open(side)) == params
+        meta = json.load(open(side))
     except (OSError, ValueError):
         return False
+    if meta.get("src_sha256"):
+        return (all(meta.get(k) == v for k, v in params.items())
+                and meta["src_sha256"] == _sha256(src))
+    if os.path.getmtime(loop) < os.path.getmtime(src):
+        return False
+    return meta == params
 
 
 def render_loop(binary: str, work: str, seconds: float, w: int, h: int, fps: int,
-                chunk: int = 40) -> str:
+                chunk: int = 40, src: str = "") -> str:
     """Render the loop in chunks, encoding each chunk, so disk stays bounded.
 
     A 4K PPM frame is 24 MB; keeping a whole 24-second loop (720 frames) on disk
@@ -128,7 +146,8 @@ def render_loop(binary: str, work: str, seconds: float, w: int, h: int, fps: int
     for p in parts:
         os.remove(p)
     with open(loop + ".json", "w") as f:
-        json.dump({"seconds": seconds, "w": w, "h": h, "fps": fps}, f)
+        json.dump({"seconds": seconds, "w": w, "h": h, "fps": fps,
+                   "src_sha256": _sha256(src) if src else ""}, f)
     return loop
 
 
@@ -175,12 +194,13 @@ def main() -> int:
     binary = build_marcher(work)
     loop = os.path.join(work, "loop3d.mp4")
     params = {"seconds": a.loop_seconds, "w": a.w, "h": a.h, "fps": a.fps}
-    if reusable_loop(loop, params, os.path.join(HERE, "yt3d_raymarch.c")):
+    src = os.path.join(HERE, "yt3d_raymarch.c")
+    if reusable_loop(loop, params, src):
         print(f"3d: reusing the rendered loop "
               f"({os.path.getsize(loop) // 2 ** 20} MB, same source and params)", flush=True)
     else:
         print(f"3d: rendering {a.loop_seconds:g}s loop at {a.w}x{a.h} {a.fps}fps", flush=True)
-        loop = render_loop(binary, work, a.loop_seconds, a.w, a.h, a.fps)
+        loop = render_loop(binary, work, a.loop_seconds, a.w, a.h, a.fps, src=src)
 
     filters = []
     if not a.no_captions:
