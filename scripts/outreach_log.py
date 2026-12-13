@@ -11,7 +11,7 @@ Two jobs, both deterministic:
     python3 scripts/outreach_log.py log UC... --status contacted --note "..."
     python3 scripts/outreach_log.py due
     python3 scripts/outreach_log.py check UC...
-    python3 scripts/outreach_log.py order UC... --package B --amount 890
+    python3 scripts/outreach_log.py order UC... --package B --amount 750
     python3 scripts/outreach_log.py pay o1          # money received
     python3 scripts/outreach_log.py deliver o1
     python3 scripts/outreach_log.py approve o1
