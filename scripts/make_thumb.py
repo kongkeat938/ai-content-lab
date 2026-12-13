@@ -129,7 +129,13 @@ def _bulb(d: ImageDraw.ImageDraw, cx: float, cy: float, r: float, color) -> None
 
 
 def _number(d: ImageDraw.ImageDraw, cx: float, cy: float, r: float, label: str, color) -> None:
-    f = _font("Kanit-Bold.ttf", int(r * 1.7))
+    # The label can be "12 เรื่อง", not just "12": at a fixed 1.7r it ran off the
+    # canvas (seen 2026-12-12), so it shrinks until it fits the motif box.
+    size = int(r * 1.7)
+    while size > int(r * 0.8) and d.textlength(
+            label, font=_font("Kanit-Bold.ttf", size)) > r * 2.2:
+        size = int(size * 0.85)
+    f = _font("Kanit-Bold.ttf", size)
     d.text((cx, cy), label, font=f, fill=color, anchor="mm",
            stroke_width=max(3, int(r * 0.06)), stroke_fill=(10, 10, 14))
 
@@ -172,10 +178,15 @@ def build(art: str, out: str, title: str, subtitle: str = "", seed: int | None =
     else:
         _arrow(d, mcx, mcy, mr, accent)
 
+    # The text column must end before the right edge: at 0.50 + 0.54 the headline,
+    # the badge and the subtitle all ran past 100% and were cut off (seen on
+    # oicmSkEwYSE, 2026-12-12: "12 เรื่อ..." and half the promise).
+    cw = w * 0.46
+    tx = w * (0.07 if text_left else 0.47)
+
     # headline
-    f_title, lines = _fit_headline(_headline(title), d, w * 0.54, 2,
+    f_title, lines = _fit_headline(_headline(title), d, cw, 2,
                                    int(w * 0.082), int(w * 0.052))
-    tx = w * (0.07 if text_left else 0.50)
     ty = h * 0.40 - (len(lines) - 1) * f_title.size * 0.55
     for i, ln in enumerate(lines):
         d.text((tx, ty + i * f_title.size * 1.02), ln, font=f_title, fill=ink,
@@ -186,7 +197,7 @@ def build(art: str, out: str, title: str, subtitle: str = "", seed: int | None =
     f_badge = _font("Kanit-SemiBold.ttf", int(w * 0.042))
     bw = d.textlength(label, font=f_badge) + w * 0.05
     bh = f_badge.size * 1.7
-    bx = tx if text_left else tx + w * 0.54 - bw
+    bx = tx if text_left else tx + cw - bw
     by = h * 0.08
     d.rounded_rectangle([bx, by, bx + bw, by + bh], radius=bh / 2, fill=badge_fill)
     d.text((bx + bw / 2, by + bh / 2), label, font=f_badge, fill=badge_ink, anchor="mm")
@@ -194,7 +205,10 @@ def build(art: str, out: str, title: str, subtitle: str = "", seed: int | None =
     # subtitle at the bottom of the text side
     if subtitle:
         f_sub = _font("Kanit-Regular.ttf", int(w * 0.030))
-        d.text((tx, h * 0.90), subtitle, font=f_sub, fill=(235, 232, 226), anchor="lm")
+        sub_lines = _wrap(subtitle, f_sub, d, cw, 2)
+        for i, ln in enumerate(reversed(sub_lines)):
+            d.text((tx, h * 0.90 - i * f_sub.size * 1.3), ln, font=f_sub,
+                   fill=(235, 232, 226), anchor="lm")
 
     im = im.resize((W, H), Image.LANCZOS)
     # film grain, so the flat gradient does not look like a slide
