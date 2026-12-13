@@ -1687,6 +1687,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "209": {
+      "video_id": "HXx8wtyWilI",
+      "url": "https://youtu.be/HXx8wtyWilI",
+      "title": "คืนนี้ลองแผ่เมตตาให้คนที่จากไปแล้วปล่อยมือจากความเศร้า #Shorts",
+      "posted_at": "2026-12-13T11:39:08+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/209/thumb_209.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
