@@ -131,6 +131,10 @@ def knowledge_description(title: str, minutes: int, content: str) -> str:
             f"ฟังต่อเป็นชุด ความรู้ไม่มีวันจบ: https://www.youtube.com/playlist?list=PLU4aztRNvt28\n\n"
             f"ตอนในคลิปนี้: {topics}\n\n"
             f"ฝากกดติดตามช่อง PCSEV เพื่อรับบทเรียนใหม่ทุกสัปดาห์\n\n"
+            f"ชุดอ่านฟรี 12 เรื่องในคลิปนี้ (เปิดบนมือถือ พิมพ์เป็น PDF ได้):\n"
+            f"https://github.com/farmmer938-lgtm/autonomous-zero-baht/releases/download/workbook-2026-12/pcsev-workbook-12-2026-12.zip\n"
+            f"อยากได้วิดีโอ 4K ภาษาไทยแบบนี้กับเรื่องของคุณ: "
+            f"https://farmmer938-lgtm.github.io/autonomous-zero-baht/service-4k.html\n\n"
             f"— ช่องพี่น้อง —\nFarmmer — ธรรมะก่อนนอน\n"
             f"https://www.youtube.com/channel/UCM3QO5L_pmj34n1JVlbhh-w")
 
