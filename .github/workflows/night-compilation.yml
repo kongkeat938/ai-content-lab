@@ -306,11 +306,12 @@ jobs:
           tag="night-${{ steps.fp.outputs.fp }}"
           gh release create "$tag" \
             work/night/video.mp4 work/night/compilation.mp3 work/night/receipt.json \
+            work/night/source.jpg \
             --repo "${{ github.repository }}" \
             --title "$tag" \
             --notes "Verified night compilation. Regenerable from content/ + scripts/." \
             || gh release upload "$tag" work/night/video.mp4 work/night/compilation.mp3 work/night/receipt.json \
-               --repo "${{ github.repository }}" --clobber
+               work/night/source.jpg --repo "${{ github.repository }}" --clobber
 
       - name: Open one review issue with the measured numbers
         if: steps.fp.outputs.skip != 'true'
@@ -352,7 +353,12 @@ jobs:
           # a row and stranded a finished video on a Release).
           git config merge.unionjson.name "union json ledgers"
           git config merge.unionjson.driver "python3 scripts/git_union_merge.py %O %A %B"
-          git pull --rebase origin main || { git rebase --abort 2>/dev/null; true; }
+          # --autostash is required: the build stamps content/bed_ledger_dharma.json
+          # (and other tracked ledgers) before this step, so a bare pull exits 128
+          # with "You have unstaged changes" and strands the finished Release.
+          # Measured 2026-12-13: the build and release both succeeded, then this
+          # pull failed and the manifest was never queued.
+          git pull --rebase --autostash origin main || { git rebase --abort 2>/dev/null; true; }
           # A re-run that skipped the build has no receipt in work/night; fetch the
           # one the build uploaded to the Release, so the QA gate grades the real
           # numbers instead of an empty receipt (which grades as a false veto).
@@ -360,7 +366,19 @@ jobs:
             mkdir -p work/night
             gh release download "night-${{ steps.fp.outputs.fp }}" \
               --repo "${{ github.repository }}" --pattern receipt.json \
+              --pattern source.jpg --dir work/night --clobber || true
+          fi
+          if [ ! -f work/night/source.jpg ]; then
+            # An older Release carried no source art. Extract a real frame from the
+            # release video instead of letting the upload fall back to a default
+            # thumbnail (the cover is a quality gate, not an optional extra).
+            gh release download "night-${{ steps.fp.outputs.fp }}" \
+              --repo "${{ github.repository }}" --pattern video.mp4 \
               --dir work/night --clobber || true
+            if [ -f work/night/video.mp4 ]; then
+              ffmpeg -y -loglevel error -ss 5 -i work/night/video.mp4 \
+                -frames:v 1 work/night/source.jpg || true
+            fi
           fi
           python3 scripts/add_release_to_manifest.py \
             --tag "night-${{ steps.fp.outputs.fp }}" \
