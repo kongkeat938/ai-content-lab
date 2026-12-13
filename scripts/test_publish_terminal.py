@@ -19,6 +19,8 @@ cases = [
     ({"key": "ms", "state": "missing_source"}, False, "a missing source is not retried"),
     ({"key": "bl", "state": "blocked"}, False, "a blocked entry is not retried"),
     ({"key": "rt", "state": "retired"}, False, "a retired entry is not retried"),
+    ({"key": "sup", "state": "superseded"}, False,
+     "a superseded entry (its rebuild is live) is not retried"),
     ({"key": "live", "state": "ready", "video_id": "abc"}, False, "a published entry is not re-uploaded"),
     ({"key": "later", "state": "ready", "not_before": "2999-01-01T00:00:00Z"}, False,
      "an entry held for cadence is not uploaded yet"),

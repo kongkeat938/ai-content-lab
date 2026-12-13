@@ -155,6 +155,15 @@ def set_thumbnail(video_id: str, path: str, token: str) -> tuple[bool, str]:
         return False, http_error(exc)
 
 
+def prune_done(man: dict, done_ids: list[str]) -> int:
+    """Remove entries that are now live; the manifest is a queue, not a history."""
+    removed = 0
+    for vid in done_ids:
+        if man["thumbnails"].pop(vid, None) is not None:
+            removed += 1
+    return removed
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--manifest", default=MANIFEST)
@@ -194,6 +203,7 @@ def main() -> int:
         return 0
 
     ok = failed = deferred = skipped = 0
+    done: list[str] = []
     for vid, rel in items.items():
         path = rel if os.path.isabs(rel) else os.path.join(ROOT, rel)
         if not os.path.exists(path):
@@ -210,10 +220,10 @@ def main() -> int:
                 # thumbnails.set costs real quota, and YouTube rate-limits a burst
                 # (429 uploadRateLimitExceeded, measured 2026-11-03). Do not spend
                 # quota on a video that is already done.
-                print(f"  {vid}: already set, skipped"); skipped += 1; continue
+                print(f"  {vid}: already set, skipped"); skipped += 1; done.append(vid); continue
         good, msg = set_thumbnail(vid, path, token)
         if good:
-            print(f"  {vid}: OK")
+            print(f"  {vid}: OK"); done.append(vid)
         elif "quotaExceeded" in msg:
             # The daily quota resets at midnight Pacific; the schedule retries.
             print(f"  {vid}: deferred (quota resets 08:00 UTC)"); deferred += 1
@@ -226,6 +236,12 @@ def main() -> int:
 
     if args.dry_run:
         return 0
+    if done:
+        removed = prune_done(man, done)
+        with open(args.manifest, "w", encoding="utf-8") as fh:
+            json.dump(man, fh, ensure_ascii=False, indent=2)
+            fh.write("\n")
+        print(f"pruned {removed} live thumbnail(s) from the queue")
     print(f"done: {ok} set, {skipped} skipped, {deferred} deferred, {failed} failed")
     # A quota deferral is not a defect -- the next scheduled run finishes it.
     return 1 if failed else 0

@@ -424,6 +424,15 @@ def main() -> int:
         print("video skipped; nothing to verify")
         return 0
 
+    # A GitHub Release rejects a single asset over 2 GB with HTTP 422, and the
+    # 2026-12-13 build spent ~4 h only to discover that at upload time (2.16 GB).
+    # Leave room for the audio/receipt and fail here, where the message is useful.
+    size_gb = os.path.getsize(mp4) / 1e9
+    if size_gb > 1.95:
+        print(f"FAIL: {mp4} is {size_gb:.2f} GB; a Release asset is capped at 2 GB",
+              file=sys.stderr)
+        return 2
+
     print("== verify ==", flush=True)
     rc, log = run([sys.executable, os.path.join(HERE, "verify_night.py"), mp4])
     sys.stdout.write(log)

@@ -68,7 +68,10 @@ SIZE_LIMIT_GB = 1.80
 # veryfast/crf22 = 44.70 dB, medium/crf24 = 44.90, medium/crf23+aq-mode=3 = 46.12
 # (+1.4 dB, +59% bytes), slow adds 0.16 dB for +44% time. The preset and the aq mode
 # are part of the picture standard, and above CRF 24 a 4K gradient reads soft.
-CRF_CHOICES = (20, 21, 22, 23, 24)
+# The 2 GB Release cap is harder than that preference: measured 2026-12-13, a
+# 90-min native-4K file at CRF 24 was 2.16 GB and the upload failed with HTTP 422.
+# The ladder therefore continues to 28; choose_crf stops at the first rung that fits.
+CRF_CHOICES = (20, 21, 22, 23, 24, 25, 26, 27, 28)
 X264_EXTRA = ["-x264-params", "aq-mode=3"]   # biases bits into dark flat gradients: banding
 CARD_SCALE = W / 1920          # render cards at the video's own size
 

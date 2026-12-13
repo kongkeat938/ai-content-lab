@@ -244,6 +244,22 @@ def upsert_alert(stale: list, generated: str) -> None:
         print(f"alert step skipped: {exc}")
 
 
+# A terminal entry already has a decision; counting it as "due" made health say a
+# 120-min build was owed even though its rebuilt 90-min twin (`_r2`) was live.
+TERMINAL_LONG = ("abandoned", "superseded", "retired", "blocked", "missing_source")
+
+
+def long_due(v: dict, now: datetime | None = None) -> bool:
+    """True only when this long-form still needs a publish attempt."""
+    if v.get("video_id") or v.get("state") in TERMINAL_LONG:
+        return False
+    now = now or datetime.now(timezone.utc)
+    nb = v.get("not_before")
+    if nb and datetime.fromisoformat(nb.replace("Z", "+00:00")) > now:
+        return False
+    return True
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")
@@ -265,11 +281,10 @@ def main() -> int:
                  "UCI6EfsgM1HNjrYarvigxyrQ"),
     }
 
-    due_long = [v["key"] for v in pub["videos"]
-                if not v.get("video_id") and (not v.get("not_before")
-                or datetime.fromisoformat(v["not_before"].replace("Z", "+00:00")) <= datetime.now(timezone.utc))]
+    due_long = [v["key"] for v in pub["videos"] if long_due(v)]
     held_long = [v["key"] for v in pub["videos"]
-                 if not v.get("video_id") and v.get("not_before")
+                 if not v.get("video_id") and v.get("state") not in TERMINAL_LONG
+                 and v.get("not_before")
                  and datetime.fromisoformat(v["not_before"].replace("Z", "+00:00")) > datetime.now(timezone.utc)]
     live_long = [v["key"] for v in pub["videos"] if v.get("video_id")]
 

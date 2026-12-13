@@ -110,7 +110,7 @@ def duration_mismatches(man: dict, live_secs: dict, tol: float = 5.0) -> list:
     return out
 
 
-TERMINAL_STATES = ("blocked", "abandoned", "retired", "missing_source")
+TERMINAL_STATES = ("blocked", "abandoned", "retired", "missing_source", "superseded")
 
 
 def _publishable(v: dict) -> bool:

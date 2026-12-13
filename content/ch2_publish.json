@@ -395,7 +395,8 @@
     },
     {
       "key": "night_auto_202647_r22",
-      "state": "abandoned",
+      "state": "superseded",
+      "superseded_by": "night_auto_202647_r22_r2",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-aa56c8c18c4f-a74f6e/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-aa56c8c18c4f-a74f6e/compilation.mp3",
       "thumbnail": "assets/branding/farmmer/thumbs/night_auto_202647_r22.jpg",

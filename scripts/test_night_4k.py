@@ -31,6 +31,8 @@ def main() -> int:
     check(mcv.CARD_SCALE == 2.0, f"cards are rendered at 2x the 1080p design ({mcv.CARD_SCALE})")
     check(mcv.SIZE_LIMIT_GB < 2.0,
           f"the size limit leaves room under the 2 GB Release cap ({mcv.SIZE_LIMIT_GB})")
+    check(mcv.CRF_CHOICES[-1] >= 28,
+          f"the ladder reaches a CRF that can fit a 90-min 4K file ({mcv.CRF_CHOICES[-1]})")
 
     # The lowest CRF that fits wins, and the probe is not asked again.
     asked = []
@@ -41,7 +43,8 @@ def main() -> int:
         # CRF_CHOICES, and a table missing a rung fails with KeyError instead of
         # telling anyone which rung was asked for.
         return {20: 12_000_000, 21: 10_500_000, 22: 9_000_000, 23: 7_500_000,
-                24: 6_000_000}[crf] / 25
+                24: 6_000_000, 25: 5_000_000, 26: 4_000_000,
+                27: 3_000_000, 28: 2_000_000}[crf] / 25
 
     crf, gb = mcv.choose_crf(probe, 5400)
     check(crf == 23 and gb <= mcv.SIZE_LIMIT_GB,
@@ -50,6 +53,18 @@ def main() -> int:
 
     crf, gb = mcv.choose_crf(lambda c: 200_000, 5400)      # 1.6 Mbps -> 1.1 GB
     check(crf == 20 and gb < mcv.SIZE_LIMIT_GB, "a light file keeps the best quality")
+
+    # A 90-min native-4K file can be over 2 GB at CRF 24 (measured 2.16 GB on
+    # 2026-12-13); the ladder must continue until the file fits, or the Release
+    # upload fails with HTTP 422 after a four-hour render.
+    def heavy(crf):
+        return {20: 20_000_000, 21: 18_000_000, 22: 16_000_000, 23: 14_000_000,
+                24: 12_000_000, 25: 8_500_000, 26: 8_000_000,
+                27: 7_000_000, 28: 6_000_000}[crf] / 25
+
+    crf, gb = mcv.choose_crf(heavy, 5400)
+    check(crf == 26 and gb <= mcv.SIZE_LIMIT_GB,
+          f"a heavy 90-min file steps past CRF 24 to fit ({crf}, {gb:.2f} GB)")
 
     # A file that never fits still returns a decision instead of looping forever.
     crf, gb = mcv.choose_crf(lambda c: 99_000_000, 5400)
