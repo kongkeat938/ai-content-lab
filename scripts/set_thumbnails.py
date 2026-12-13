@@ -93,11 +93,17 @@ def current_thumbnail(video_id: str, token: str) -> str:
     that were live as ours were shown as unset. An unreadable state is not a state.
     """
     req = urllib.request.Request(
-        f"{READ_URL}?part=snippet&id={video_id}&fields=items/snippet/thumbnails/maxres/url",
+        f"{READ_URL}?part=snippet&id={video_id}"
+        "&fields=items/snippet/thumbnails",
         headers={"Authorization": f"Bearer {token}"})
     items = json.load(urllib.request.urlopen(req, timeout=30)).get("items", [])
     if items:
-        return items[0]["snippet"]["thumbnails"].get("maxres", {}).get("url", "")
+        th = items[0]["snippet"]["thumbnails"]
+        # A Short serves its vertical cover at sardefault; maxres is the 16:9
+        # auto frame, so checking maxres alone reported a correct Short as
+        # auto/other (measured 2026-12-13 on zKX2DB71ENw).
+        return (th.get("shortsAspectRatio", {}).get("url")
+                or th.get("maxres", {}).get("url", ""))
     return ""
 
 

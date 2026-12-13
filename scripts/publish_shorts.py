@@ -23,6 +23,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import socket
 import subprocess
 import sys
@@ -1190,8 +1191,14 @@ def main() -> int:
         # held (never uploaded), and the failure is loud.
         art_path = os.path.join(work, sid, "art.jpg")
         thumb = os.path.join(work, sid, f"thumb_{sid}.jpg")
+        built_thumb = os.path.join(work, sid, f"short_{sid}.jpg")
         try:
-            if not os.path.exists(thumb):
+            if os.path.exists(built_thumb):
+                # make_short built this from clean art or a clean shot; the
+                # publish-side generator below falls back to a finished frame,
+                # which carries the caption plate and would draw the hook twice.
+                shutil.copyfile(built_thumb, thumb)
+            elif not os.path.exists(thumb):
                 cmd = [sys.executable, os.path.join(HERE, "make_short_thumbnail.py"),
                        "--hook", s["hook"], "--out", thumb]
                 cmd += ["--art", art_path] if os.path.exists(art_path) else ["--video", out]
