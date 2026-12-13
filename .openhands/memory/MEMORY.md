@@ -6,7 +6,8 @@
 - Every tool uses its **own** mailbox, never K's; **ak decides alone** (2026-11-28).
 - **YPP = long-form only**; dharma = 96% of watch time; first 2 min decides; Shorts 30–45 s.
 - Longer is better; `content/PAUSED` pauses; cadence steps up; 90 min via `make_compilation.py`.
-- **PCSEV:** live API > output file > a test that FAILs > a doc; Thai `HH:MM`; an LLM is not a source.
+- **PCSEV:** live API > output file > a test that FAILs > a doc; best = **counter with an invariant**
+  (`counter_ledger.py`); Thai `HH:MM`; an LLM is not a source.
 - **ak may upload when the gate passes** (2026-11-21); gate/cap/cadence still bind; autonomy 2026-11-29.
 
 ## Durable rules
@@ -20,6 +21,8 @@
 - **Cron can drop:** `health.py` counts only `schedule` runs; `longform-due.yml` fills >84 h.
 - **Thai on screen:** `.ass` + `subtitles`; `drawtext` breaks marks; `stdin=DEVNULL` (SIGTTIN).
 - **Dead source read as clean = false pass:** RSS 404 → `UU<id>`; 2 = BLIND.
+- **"Rogue" = OURS:** `ax-workspace` workflow `auto-shorts` (same channels/secrets); unrecorded
+  live = orphan private → delete, never hide; `videos.update` replaces the whole snippet/status.
 - **Pausing drops a channel from a rail matrix; unpausing must PUT IT BACK.**
 - **ch4 = เกร็ดความรู้ "ทำไม"** (slug `kongkeat-story`); paused 2026-11-27; PAUSED needs both names.
 - **One live title = one video;** angle floor 8 (`test_angle_pool.py`).
