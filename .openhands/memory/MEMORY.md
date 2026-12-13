@@ -40,6 +40,8 @@
   final **CRF 18 fast + grain 2 + tune grain**; **PNG cards**; word-aware Thai wrap (no one-char line).
   Measured 60 s: block 3.09, CAMBI 4.08.
 - **PCSEV job timeout 90 → 150** (the length gate budgets 126 min); run 49072056002 was cancelled at 90.
+- **PCSEV duration/cards:** `-shortest` does not trim a `-stream_loop` base → explicit **`-t`** audio;
+  cards native **2688x1512** procedurally (2 s each), not 4K AI (100 min).
 
 ## 🗺️ Topic map
 - `topics/*.md` · `docs/DECISION-*`/`PANEL-*`/`HEALTH.md`.
