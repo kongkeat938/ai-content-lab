@@ -86,9 +86,13 @@ def build_chapter_plan(work: str, info_path: str, images_dir: str,
             # size and let the generator redraw its seeded art when the AI still is
             # too small: native edges and grain, no upscale. Never skip a chapter: a
             # generator that can drop a piece must fail, not write a partial plan.
-            size = ["--width", "3840", "--height", "2160",
-                    "--min-width", "3840", "--min-height", "2160",
-                    "--format", "png"]
+            # The card is overlaid at 70% of 3840x2160 = 2688x1512; ask for
+            # that native size, not 3840, and skip the AI round-trip: 24 4K
+            # procedural cards took ~100 min on 2026-12-13 and the run hit
+            # the length guard before it could ship.
+            size = ["--width", "2688", "--height", "1512",
+                    "--min-width", "2688", "--min-height", "1512",
+                    "--format", "png", "--procedural"]
             for attempt in range(3):
                 rc, log = run([sys.executable, os.path.join(HERE, "gen_cover_image.py"),
                                "--out", dst, "--style", style, "--seed", str(seed),

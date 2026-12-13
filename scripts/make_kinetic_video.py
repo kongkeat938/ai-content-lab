@@ -628,7 +628,11 @@ def build(audio: str, timing_path: str | None, out: str, title: str = "",
         if "-filter_complex" in cmd:
             cmd[cmd.index("-filter_complex") + 1] = ";".join(frags)
 
-    cmd += ["-c:v", "libx264", "-preset", preset, "-crf", str(crf),
+    # -shortest alone did not trim a -stream_loop base: the 2026-12-13 4K
+    # build came out 730.77 s against 729.64 s of audio and verify_night
+    # refused it. Trim the output to the audio the captions were timed on.
+    cmd += ["-t", f"{total:.3f}",
+            "-c:v", "libx264", "-preset", preset, "-crf", str(crf),
             *(["-tune", tune] if tune else []),
             *(["-maxrate", f"{max_kbps}k", "-bufsize", f"{max_kbps * 2}k"]
               if max_kbps else []),
