@@ -112,7 +112,12 @@ jobs:
         with:
           python-version: "3.12"
       - name: Wake the quiet rails and report what is wrong
+        # The agent wake needs OPENHANDS_API_KEY. This repo has no such secret (the
+        # separate brain-wake.yml is intentionally disabled), so the step must skip
+        # instead of turning the whole keepalive red every 15 minutes.
+        if: env.OPENHANDS_API_KEY != ''
         env:
+          OPENHANDS_API_KEY: ${{ secrets.OPENHANDS_API_KEY }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
