@@ -1,0 +1,45 @@
+name: จ้างตัดต่อคลิปสั้น
+description: ขอใบเสนอราคา / จ้างตัดคลิปแนวตั้ง 9:16 จากคลิปยาว
+title: "[จ้าง] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        กรอกข้อมูลให้ครบเพื่อให้ประเมินงานได้เร็วขึ้น
+        ยังไม่ต้องจ่ายเงินก่อนเห็นคลิปตัวอย่าง 20 วินาที (มีลายน้ำ)
+  - type: input
+    id: contact
+    attributes:
+      label: ช่องทางติดต่อกลับ
+      description: อีเมล / LINE / เบอร์โทร (จะไม่แสดงต่อสาธารณะ)
+    validations:
+      required: true
+  - type: input
+    id: channel
+    attributes:
+      label: ช่องหรือแบรนด์
+      placeholder: ชื่อช่อง / ลิงก์เพจ
+    validations:
+      required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: แพ็กที่สนใจ
+      options:
+        - แพ็กทดลอง 3 คลิป 490 บาท
+        - แพ็กหลัก 10 คลิป 750 บาท
+        - ยังไม่แน่ใจ ขอคำแนะนำ
+    validations:
+      required: true
+  - type: input
+    id: deadline
+    attributes:
+      label: ต้องการใช้ภายใน
+      placeholder: เช่น 7 วัน / 15 ธ.ค.
+  - type: textarea
+    id: brief
+    attributes:
+      label: โจทย์และไฟล์ต้นฉบับ
+      description: สินค้า/กลุ่มผู้ชม/ความยาวที่ต้องการ และลิงก์ไฟล์ (ถ้ามี)
+    validations:
+      required: true

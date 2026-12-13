@@ -46,6 +46,10 @@ def main() -> int:
     for p in packs["packages"]:
         check(f"pack {p['id']} price is on the page", f"{p['price']:,}" in page, str(p["price"]))
     check("the page says the samples are self-produced", packs["samples_note"][:20] in page)
+    check("portfolio quotes the 20s sample, not the first clip",
+          "20 วินาที" in page and "คลิปแรก" not in page)
+    check("portfolio links the GitHub hire form",
+          "issues/new?template=hire.yml" in page)
     banned = ("รีวิวจากลูกค้า", "ลูกค้าพึงพอใจ", "testimonial", "★★★★★", "ผลลัพธ์การขายเพิ่ม")
     hits = [b for b in banned if b in page]
     check("no unsupported social proof", not hits, str(hits))
