@@ -28,7 +28,6 @@ def check(name, cond):
 for builder, folder in (("knowledge_description", "content/ch4_solve_07"),
                         ("knowledge_description", "content/ch4_solve_06"),
                         ("description_for", "content/night_01")):
-                        ):
     path = os.path.join(ROOT, folder)
     if not os.path.isdir(path):
         print(f"skip {builder}/{folder} (missing)")
