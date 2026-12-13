@@ -569,13 +569,16 @@ def build(audio: str, timing_path: str | None, out: str, title: str = "",
                 f"[cardp][2:v]alphamerge,format=yuva420p[carda]",
                 f"[bg][carda]overlay=(W-w)/2:(H-h)/2:shortest=1,{subs}[v]",
             ]
+            # The looped mask never ends, so -shortest alone left the picture
+            # 1.12 s longer than the voice and the verify gate refused the file
+            # (measured 2026-12-13). Cut both streams to the audio's length.
             cmd = ["ffmpeg", "-y", "-loglevel", "error",
                    "-stream_loop", "-1", "-i", base_video,
                    "-i", cards,
                    "-loop", "1", "-i", mask,
                    "-i", audio,
                    "-filter_complex", ";".join(frags),
-                   "-map", "[v]", "-map", "3:a:0"]
+                   "-map", "[v]", "-map", "3:a:0", "-t", f"{total:.3f}"]
         else:
             frags = [f"[0:v]{sequence_chain(seed)},{subs}[v]"]
             cmd = ["ffmpeg", "-y", "-loglevel", "error",
