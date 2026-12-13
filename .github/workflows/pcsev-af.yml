@@ -202,18 +202,17 @@ jobs:
         if: ${{ inputs.key == '' && (inputs.engine == '3d' || inputs.engine == '') }}
         continue-on-error: true
         run: |
-          python3 -c "
-import hashlib, json, os
-p = 'work/pcsev/work3d/loop3d.mp4.json'
-if not os.path.exists(p):
-    raise SystemExit(0)
-d = json.load(open(p))
-if d.get('src_sha256'):
-    raise SystemExit(0)
-d['src_sha256'] = hashlib.sha256(open('scripts/yt3d_raymarch.c', 'rb').read()).hexdigest()
-json.dump(d, open(p, 'w'))
-print('stamped the restored loop with', d['src_sha256'][:12])
-"
+          python3 - <<'PY'
+          import hashlib, json, os
+          p = 'work/pcsev/work3d/loop3d.mp4.json'
+          if os.path.exists(p):
+              d = json.load(open(p))
+              if not d.get('src_sha256'):
+                  d['src_sha256'] = hashlib.sha256(
+                      open('scripts/yt3d_raymarch.c', 'rb').read()).hexdigest()
+                  json.dump(d, open(p, 'w'))
+                  print('stamped the restored loop with', d['src_sha256'][:12])
+          PY
 
       - name: Build the compilation
         if: ${{ inputs.key == '' }}
