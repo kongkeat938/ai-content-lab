@@ -298,7 +298,8 @@ jobs:
               --content "$CONTENT" \
               --minutes "$MINUTES" \
               --title "$TITLE" \
-              --privacy "$PRIVACY"
+              --privacy "$PRIVACY" \
+              --receipt work/pcsev/receipt.json
           fi
           # publish_batch exits 1 when a recorded entry no longer matches the live video. The
           # upload itself has already happened and publish_batch pushes the id, but the

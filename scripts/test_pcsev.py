@@ -50,6 +50,11 @@ def main() -> int:
     check("AGENTS.md states the Verify trust order",
           "live API" in ag and "a test that can FAIL" in ag)
 
+    wf_path = os.path.join(ROOT, ".github", "workflows", "pcsev-af.yml")
+    wf = open(wf_path, encoding="utf-8").read() if os.path.exists(wf_path) else ""
+    check("pcsev passes the measured receipt to the manifest",
+          "--receipt work/pcsev/receipt.json" in wf)
+
     if FAILS:
         print(f"\nFAILED: {FAILS}")
         return 1
