@@ -99,7 +99,7 @@
 
 ## 🗺️ Topic map (read on demand)
 - `topics/*.md` · `docs/DECISION-*`/`PANEL-*`/`HEALTH.md`.
-- **Rails = 10** (ตัด 30 ตัว 11-29: foreman/watchdog/rogue/packaging/ch4); cron ของ rail เองขับ. `STOP` หยุด publisher ด้วย.
+- **Rails = 10** (ตัด 30 ตัว 11-29: foreman/watchdog/rogue/packaging/ch4); cron ของ rail เองขับ. switch หยุด publisher = **`content/STOP`** (root `STOP` ตายแล้ว).
   **Publishing:** `content/<ch>_{publish,shorts}.json`; `DAILY_CAP=3` ทุก ledger key (id+slug).
 - **Accounts:** 1 ช่อง = 1 Google account; **delegation:** genx+dharma → `ch3@example.invalid`.
 - **Comment writes need `force-ssl`** (pinned Short CTA 403s).
@@ -108,3 +108,9 @@
 **38 ชม. เงียบ = gate ที่ไม่มีทางผ่าน + model quota หมด + ภาพนิ่ง** (3 ชั้นพังต่อกัน).
 บทเรียน: gate fail-closed ที่ไม่มีใครผลิต input ให้ = ช่องตายเงียบ; run ที่ HELD ต้อง **แดง**.
 K ล็อกอินเองได้ด้วย device flow (มือถือ); วัด Actions จาก HTML สาธารณะได้โดยไม่ต้องมี token.
+
+## 🔑 2026-12-13 (Shorts เงียบ 2.5 วัน)
+- **disable ด้วยมือ ≠ paused:** `heartbeat.py` มี `DISABLED_OK` (ว่าง) → disable ที่ไม่อยู่ในลิสต์ = fault.
+- **run รอ concurrency = `pending`** ไม่ใช่ `queued`; นับ `status != completed` เป็น busy ไม่งั้น dispatch ทับ → GitHub ยกเลิก pending → วน.
+- `build_chapter_plan` รับ procedural card ได้ทุก style (ฉาก 4K จริง) — test เดิมล้าสมัย.
+- `mux_guarded()` วัด TP หลัง mux แล้วลด ceiling ตาม AAC overshoot; gate 40–60 วิผ่าน.
