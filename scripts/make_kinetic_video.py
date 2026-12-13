@@ -447,12 +447,38 @@ def build(audio: str, timing_path: str | None, out: str, title: str = "",
     elif chapters and len(chapters) >= SEQUENCE_AT:
         # Many beats: one input, no overlay chain (see SEQUENCE_AT).
         seq = chapter_sequence(chapters, tmp)
-        frags = [f"[0:v]{sequence_chain(seed)},{subs}[v]"]
-        cmd = ["ffmpeg", "-y", "-loglevel", "error",
-               "-f", "concat", "-safe", "0", "-i", seq,
-               "-i", audio,
-               "-filter_complex", ";".join(frags),
-               "-map", "[v]", "-map", "1:a:0"]
+        if base_video:
+            # This branch used to ignore base_video, so a 24-beat 3D build shipped
+            # as a slideshow and the tunnel never appeared: consecutive frames of
+            # oicmSkEwYSE differed by 0.6/255 (measured 2026-12-12). The card is
+            # inset, with a cream border and a soft shadow, so the moving base
+            # stays visible around it and the panel reads as designed.
+            cw = int(W * 0.70) // 2 * 2
+            ch_ = int(H * 0.70) // 2 * 2
+            bw = max(4, W // 240)
+            frags = [
+                f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,"
+                f"crop={W}:{H},fps={FPS},setsar=1[bg]",
+                f"[1:v]{sequence_chain(seed)},scale={cw}:{ch_},setsar=1,"
+                f"pad=iw+{bw * 2}:ih+{bw * 2}:{bw}:{bw}:color=0xEDE7DA[card]",
+                "[card]split[c1][c2]",
+                "[c2]colorchannelmixer=aa=0.55,boxblur=24:2[sh]",
+                f"[bg][sh]overlay=(W-w)/2+{bw * 2}:(H-h)/2+{bw * 3}[bg2]",
+                f"[bg2][c1]overlay=(W-w)/2:(H-h)/2:shortest=1,{subs}[v]",
+            ]
+            cmd = ["ffmpeg", "-y", "-loglevel", "error",
+                   "-stream_loop", "-1", "-i", base_video,
+                   "-f", "concat", "-safe", "0", "-i", seq,
+                   "-i", audio,
+                   "-filter_complex", ";".join(frags),
+                   "-map", "[v]", "-map", "2:a:0"]
+        else:
+            frags = [f"[0:v]{sequence_chain(seed)},{subs}[v]"]
+            cmd = ["ffmpeg", "-y", "-loglevel", "error",
+                   "-f", "concat", "-safe", "0", "-i", seq,
+                   "-i", audio,
+                   "-filter_complex", ";".join(frags),
+                   "-map", "[v]", "-map", "1:a:0"]
     elif chapters:
         # A rendered loop (the 3D tunnel) can stand in for the gradient: it is
         # looped under the same chapter/caption layer, so the picture keeps the
