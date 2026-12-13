@@ -25,8 +25,8 @@ on:
   workflow_dispatch:
     inputs:
       minutes:
-        description: "Target length in minutes, max 60 (2026-12-13: a 90-min native-4K file is 2.26 GB and the Release upload dies with HTTP 422 -- the cap is 2 GiB, so 60 is the longest length that publishes)"
-        default: "60"
+        description: "Target length in minutes, max 90 (a 90-min native-4K file at the measured CRF was 1.68 GB on 2026-12-13; the build refuses a file over 1.95 GB, so the size is enforced, not guessed)"
+        default: "90"
       content:
         description: "Content directory (blank = generate a fresh set)"
         default: ""
@@ -86,8 +86,8 @@ jobs:
           RATE=2.6
           CAP=290            # the 330-min job minus setup, mux and upload margin
           NEED=$(python3 -c "print(int($MIN*$RATE))")
-          if [ "$MIN" -gt 60 ] || [ "$NEED" -gt "$CAP" ]; then
-            echo "::error::${MIN} min needs ~${NEED} min of runner at the measured 2.6 min/content-min, and anything over 60 min exceeds the 2 GiB Release cap (90 min = 2.26 GB, upload HTTP 422 on 2026-12-13); the cap is 60 min of content."
+          if [ "$MIN" -gt 90 ] || [ "$NEED" -gt "$CAP" ]; then
+            echo "::error::${MIN} min needs ~${NEED} min of runner at the measured 2.6 min/content-min, and the rail caps at 90 min of content (a 90-min native-4K file measured 1.68 GB on 2026-12-13; the build refuses a Release asset over 1.95 GB)."
             exit 1
           fi
           echo "ok: ${MIN} min of content (~${NEED} min of runner) inside the 330-min job"
