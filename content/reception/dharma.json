@@ -5,46 +5,6 @@
       "verdict": "good",
       "last_shape": null,
       "last_video_id": "bNpY2xESySg",
-      "reason": "last post 161 views in 2.4h (66.7/h vs channel top-quarter 1.6/h), likes 0 comments 0 (0.0/1k) -> good",
-      "hours_since_last": 2.41,
-      "stall": {
-        "stalled": false,
-        "flat": 2
-      },
-      "views": 161,
-      "likes": 0,
-      "comments": 0,
-      "engagement_per_1k": 0.0,
-      "per_hour": 66.69,
-      "baseline_per_hour": 1.63,
-      "baseline_clips": 49,
-      "at": "2026-12-05T01:19:21+00:00"
-    },
-    {
-      "allowed": true,
-      "verdict": "good",
-      "last_shape": null,
-      "last_video_id": "bNpY2xESySg",
-      "reason": "last post 167 views in 2.5h (67.3/h vs channel top-quarter 1.6/h), likes 0 comments 0 (0.0/1k) -> good",
-      "hours_since_last": 2.48,
-      "stall": {
-        "stalled": false,
-        "flat": 2
-      },
-      "views": 167,
-      "likes": 0,
-      "comments": 0,
-      "engagement_per_1k": 0.0,
-      "per_hour": 67.3,
-      "baseline_per_hour": 1.63,
-      "baseline_clips": 49,
-      "at": "2026-12-05T01:23:24+00:00"
-    },
-    {
-      "allowed": true,
-      "verdict": "good",
-      "last_shape": null,
-      "last_video_id": "bNpY2xESySg",
       "reason": "last post 171 views in 2.5h (67.1/h vs channel top-quarter 1.6/h), likes 0 comments 0 (0.0/1k) -> good",
       "hours_since_last": 2.55,
       "stall": {
@@ -1019,26 +979,46 @@
       "baseline_per_hour": 1.88,
       "baseline_clips": 49,
       "at": "2026-12-13T00:43:48+00:00"
+    },
+    {
+      "allowed": true,
+      "verdict": "good",
+      "last_shape": null,
+      "last_video_id": "IcrCjy7wVkU",
+      "reason": "last post 9 views in 2.1h (4.2/h vs channel top-quarter 2.3/h), likes 0 comments 0 (0.0/1k) -> good",
+      "hours_since_last": 2.12,
+      "stall": {
+        "stalled": false,
+        "flat": 1
+      },
+      "views": 9,
+      "likes": 0,
+      "comments": 0,
+      "engagement_per_1k": 0.0,
+      "per_hour": 4.24,
+      "baseline_per_hour": 2.32,
+      "baseline_clips": 47,
+      "at": "2026-12-13T03:07:10+00:00"
     }
   ],
   "latest": {
     "allowed": true,
     "verdict": "good",
     "last_shape": null,
-    "last_video_id": "yJQtHpXhz0Q",
-    "reason": "last post 72 views in 9.1h (7.9/h vs channel top-quarter 1.9/h), likes 0 comments 0 (0.0/1k) -> good",
-    "hours_since_last": 9.1,
+    "last_video_id": "IcrCjy7wVkU",
+    "reason": "last post 9 views in 2.1h (4.2/h vs channel top-quarter 2.3/h), likes 0 comments 0 (0.0/1k) -> good",
+    "hours_since_last": 2.12,
     "stall": {
       "stalled": false,
-      "flat": 0
+      "flat": 1
     },
-    "views": 72,
+    "views": 9,
     "likes": 0,
     "comments": 0,
     "engagement_per_1k": 0.0,
-    "per_hour": 7.91,
-    "baseline_per_hour": 1.89,
-    "baseline_clips": 49,
-    "at": "2026-12-13T00:28:44+00:00"
+    "per_hour": 4.24,
+    "baseline_per_hour": 2.32,
+    "baseline_clips": 47,
+    "at": "2026-12-13T03:07:10+00:00"
   }
 }

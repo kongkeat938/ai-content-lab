@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch2_shorts/205/short_205.mp4",
+ "md5": "25a97c5e103c7f1a1030471985b5fcac",
+ "duration": 38.016,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -13.5,
+ "motion": {
+  "frames": 38,
+  "mean_diff": 26.91,
+  "median_diff": 27.44,
+  "max_diff": 97.1,
+  "cuts": 19,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.2711434053156143,
+  "blur": 5.981111362126246,
+  "cambi": null,
+  "sharpness": 540.9099557325007,
+  "contrast": 230.0,
+  "lufs": -14.1,
+  "lra": 1.9,
+  "true_peak": -3.0,
+  "silence_ratio": 0.0,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยงาม สอดคล้องกับเนื้อหาเกี่ยวกับการคลายเครียดและการทำสมาธิ\", \"ข้อความภาษาไทยอ่านง่าย ชัดเจน ไม่ล้นเฟรม\", \"เสียงพูดชัดเจน ดนตรีประกอบเข้ากันได้ดีกับภาพและบรรยากาศ\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงาม สอดคล้องกับเนื้อหาเกี่ยวกับการคลายเครียดและการทำสมาธิ",
+   "ข้อความภาษาไทยอ่านง่าย ชัดเจน ไม่ล้นเฟรม",
+   "เสียงพูดชัดเจน ดนตรีประกอบเข้ากันได้ดีกับภาพและบรรยากาศ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-13T03:22:16+00:00"
+}

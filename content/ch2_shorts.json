@@ -1676,6 +1676,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "205": {
+      "video_id": "zKX2DB71ENw",
+      "url": "https://youtu.be/zKX2DB71ENw",
+      "title": "คืนนี้ลองวางมือบนหน้าผากแล้วลูบลงเบา ๆ เพื่อคลายความเครียด #Shorts",
+      "posted_at": "2026-12-13T03:22:22+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/205/thumb_205.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
