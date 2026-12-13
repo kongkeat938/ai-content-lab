@@ -1279,6 +1279,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "256": {
+      "video_id": "JwpDVavSHec",
+      "url": "https://youtu.be/JwpDVavSHec",
+      "title": "คุณมีสิทธิ์สร้างความสงบขึ้นมาท่ามกลางพายุ #Shorts",
+      "posted_at": "2026-12-13T01:05:55+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/256/thumb_256.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
