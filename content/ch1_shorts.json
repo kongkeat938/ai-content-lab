@@ -1313,6 +1313,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "261": {
+      "video_id": "l62KXuY31mE",
+      "url": "https://youtu.be/l62KXuY31mE",
+      "title": "คุณมีสิทธิ์เดินออกจากวงสนทนาที่ไม่มีประโยชน์ #Shorts",
+      "posted_at": "2026-12-13T14:56:30+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/261/thumb_261.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
