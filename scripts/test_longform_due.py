@@ -149,8 +149,35 @@ def check_cron_fields() -> list[str]:
     return bad
 
 
+def state_problems() -> list[str]:
+    """A run waiting on a concurrency group is `pending`, not `queued`.
+
+    Measured 2026-12-13: rail-due saw no running run, dispatched publish-shorts,
+    and GitHub cancelled the pending run it had just created -- three dispatches
+    in two minutes and no upload. Any non-completed status must count as busy.
+    """
+    out: list[str] = []
+    real = D._gh
+    D._gh = lambda path: {"workflow_runs": [
+        {"status": "pending", "conclusion": None,
+         "created_at": "2026-12-13T00:30:00Z"},
+        {"status": "completed", "conclusion": "success",
+         "created_at": "2026-12-10T11:43:00Z"},
+    ]}
+    try:
+        when, running = D._state(1)
+    finally:
+        D._gh = real
+    if not running:
+        out.append("a pending run did not count as running; rail-due would dispatch "
+                   "a second run that cancels it")
+    if when is None:
+        out.append("the completed success was not read as the last success")
+    return out
+
+
 def main() -> int:
-    bad = cases() + real_cadence_problems() + workflow_problems()
+    bad = cases() + real_cadence_problems() + workflow_problems() + state_problems()
     bad.extend(check_cron_fields())
     for b in bad:
         print(f"FAIL: {b}")

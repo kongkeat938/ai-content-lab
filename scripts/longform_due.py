@@ -160,7 +160,12 @@ def _workflow_id(target: str = TARGET) -> int:
 
 def _state(wid: int) -> tuple[datetime | None, bool]:
     runs = _gh(f"/repos/{REPO}/actions/workflows/{wid}/runs?per_page=20").get("workflow_runs", [])
-    running = any(r.get("status") in ("in_progress", "queued") for r in runs)
+    # Any status other than "completed" occupies the rail: GitHub reports a run
+    # waiting on a concurrency group as "pending" (not "queued"), and a dispatch
+    # while one is pending cancels it -- measured 2026-12-13, rail-due dispatched
+    # publish-shorts three times in two minutes and every new run superseded the
+    # last pending one, so no upload started.
+    running = any(r.get("status") != "completed" for r in runs)
     last = next((r for r in runs if r.get("conclusion") == "success"), None)
     when = (datetime.fromisoformat(last["created_at"].replace("Z", "+00:00"))
             if last else None)

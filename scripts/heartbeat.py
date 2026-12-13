@@ -29,6 +29,7 @@ TOKEN = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
 # (workflow file, hours it may stay silent, why it matters)
 RAILS = [
     ("publish-shorts.yml", 9, "the Shorts upload"),
+    ("rail-due.yml", 3, "the backfill for a dropped fire"),
     ("publish-batch.yml", 4, "the long-form upload"),
     ("motion-rail.yml", 26, "the story motion"),
     ("genx-longform.yml", 26, "the genx build"),
@@ -45,6 +46,13 @@ RAILS = [
     # on every keepalive run and on its own hourly cron, so a stale beat is woken from either side.
     ("keepalive.yml", 1, "the heartbeat itself"),
 ]
+
+
+# A rail paused on purpose goes here with the reason, so its silence is not a fault.
+# Measured 2026-12-13: publish-shorts and rail-due were disabled by hand and the
+# heartbeat called them "paused", so the Shorts feed was dead for 2.5 days while
+# every beat printed green. An unexplained disable is now a fault.
+DISABLED_OK: dict[str, str] = {}
 
 
 def _api(path: str) -> dict:
@@ -123,8 +131,13 @@ def main() -> int:
     states = _workflow_states()
     for wf, limit, why in RAILS:
         if states.get(wf) == "disabled_manually":
+            if wf in DISABLED_OK:
+                rows.append({"workflow": wf, "state": "disabled", "why": why})
+                print(f"{'disabled':8} {wf:26} paused on purpose ({DISABLED_OK[wf]})  -- {why}")
+                continue
             rows.append({"workflow": wf, "state": "disabled", "why": why})
-            print(f"{'disabled':8} {wf:26} paused in GitHub (no clock)  -- {why}")
+            print(f"{'DISABLED':8} {wf:26} is disabled in GitHub, not paused on purpose  -- {why}")
+            failing.append(wf)
             continue
         try:
             r = last_run(wf)
@@ -141,8 +154,9 @@ def main() -> int:
         h_ok = hours_since(ok_run["created_at"]) if ok_run else None
         overdue = (h_ok if h_ok is not None else h) > limit
         state = "overdue" if overdue else "ok"
-        # A run that is still queued or in progress counts as awake.
-        if r.get("status") in ("queued", "in_progress", "waiting"):
+        # Any non-completed status counts as awake: GitHub reports a run waiting on
+        # a concurrency group as "pending", and dispatching over it cancels it.
+        if r.get("status") != "completed":
             state, overdue = "running", False
         # Running on time but failing is its own state: a retry will not fix a gate,
         # so it is reported loudly without being re-dispatched in a loop.
