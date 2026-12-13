@@ -1,5 +1,5 @@
 {
-  "measured_at": "2026-12-13T10:12:45Z",
+  "measured_at": "2026-12-13T10:14:28Z",
   "channels": [
     {
       "name": "ธรรมะ สอนใจ",
@@ -39,7 +39,7 @@
       "long_90d": 49,
       "uploads_30d": 16,
       "median_long_s": 1452.5,
-      "median_views_long": 7784.0,
+      "median_views_long": 7789.0,
       "email": null,
       "score": 85,
       "breakdown": [
@@ -64,7 +64,7 @@
       "long_90d": 50,
       "uploads_30d": 29,
       "median_long_s": 827.5,
-      "median_views_long": 1169.0,
+      "median_views_long": 1168.5,
       "email": null,
       "score": 85,
       "breakdown": [
@@ -89,7 +89,7 @@
       "long_90d": 37,
       "uploads_30d": 10,
       "median_long_s": 1884.5,
-      "median_views_long": 2145.5,
+      "median_views_long": 2145.0,
       "email": null,
       "score": 85,
       "breakdown": [
@@ -239,7 +239,7 @@
       "long_90d": 0,
       "uploads_30d": 0,
       "median_long_s": 2031.0,
-      "median_views_long": 280204.5,
+      "median_views_long": 280207.0,
       "email": null,
       "score": 45,
       "breakdown": [

@@ -55,6 +55,11 @@ UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
 
 
 def token() -> str:
+    need = ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_CH4_REFRESH_TOKEN")
+    missing = [k for k in need if not os.environ.get(k)]
+    if missing:
+        raise SystemExit("prospect_score: missing " + ", ".join(missing)
+                         + " (export the channel credentials before measuring)")
     data = urllib.parse.urlencode({
         "client_id": os.environ["YT_CLIENT_ID"],
         "client_secret": os.environ["YT_CLIENT_SECRET"],
