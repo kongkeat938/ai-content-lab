@@ -44,6 +44,12 @@ RAILS = {
     # here leaves a "ready" entry sitting forever, so it gets the same calendar
     # check as the builders. `slot` keeps the cadence when it backfills.
     "publish-batch": {"grace": 240, "inputs": {"publish_at": "slot"}},
+    # The daily 4K build on PCSEV, the channel AF is actively publishing to. Its
+    # cron dropped every fire on 2026-12-13 (all runs that day were manual
+    # dispatches), and a missed fire leaves the channel silent, so it gets the
+    # same calendar check as the other builders. publish=true: a build that never
+    # uploads earns no watch-hour.
+    "pcsev-af": {"grace": 240, "inputs": {"publish": "true"}},
 }
 TARGET = "night-compilation"
 WORKFLOW = os.path.join(WORKFLOWS, f"{TARGET}.yml")

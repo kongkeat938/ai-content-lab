@@ -30,6 +30,7 @@ on:
       - grow-shorts-pool
       - night-compilation
       - genx-longform
+      - pcsev-af
     types: [completed]
   workflow_dispatch:
 
