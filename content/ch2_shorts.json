@@ -1698,6 +1698,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "214": {
+      "video_id": "AFeREJSgIak",
+      "url": "https://youtu.be/AFeREJSgIak",
+      "title": "คืนนี้ลองนวดขมับเบาเบาเพื่อคลายความเหนื่อยล้า #Shorts",
+      "posted_at": "2026-12-13T14:54:14+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/214/thumb_214.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }

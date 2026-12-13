@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch2_shorts/214/short_214.mp4",
+ "md5": "ea2be6179666ec628263e7bcd7e62817",
+ "duration": 37.166667,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.3,
+ "motion": {
+  "frames": 37,
+  "mean_diff": 29.07,
+  "median_diff": 25.94,
+  "max_diff": 96.0,
+  "cuts": 18,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.222990837209302,
+  "blur": 5.978050342192691,
+  "cambi": null,
+  "sharpness": 510.39852531291376,
+  "contrast": 238.0,
+  "lufs": -14.1,
+  "lra": 2.4,
+  "true_peak": -2.9,
+  "silence_ratio": 0.12863849211983416,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยงาม สอดคล้องกับเนื้อหา\", \"ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรม\", \"มีการเคลื่อนไหวของภาพต่อเนื่อง ไม่นิ่งค้าง\", \"เสียงพูดชัดเจน เข้ากับบรรยากาศ\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงาม สอดคล้องกับเนื้อหา",
+   "ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรม",
+   "มีการเคลื่อนไหวของภาพต่อเนื่อง ไม่นิ่งค้าง",
+   "เสียงพูดชัดเจน เข้ากับบรรยากาศ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-13T14:54:07+00:00"
+}
