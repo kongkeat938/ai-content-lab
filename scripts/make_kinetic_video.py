@@ -468,6 +468,36 @@ def chapter_overlay_chain(chapters: list[dict], seed: int = 0,
     return frags, prev
 
 
+def card_pass(chapters: list[dict], out: str, cw: int, ch_: int, seed: int) -> None:
+    """Decode each still ONCE and hold the frame, instead of once per output frame.
+
+    The concat demuxer re-decodes a 3840x2160 JPEG for every frame it is held
+    (21,900 decodes for a 730 s set, 26 of a build's 80 minutes). `loop` repeats
+    the decoded frame in memory, so the same pan and grade costs one decode per
+    still.
+    """
+    inputs: list[str] = []
+    frags: list[str] = []
+    labels: list[str] = []
+    for i, c in enumerate(chapters):
+        d = max(0.04, float(c["end"]) - float(c["start"]))
+        inputs += ["-framerate", str(FPS), "-loop", "1", "-i",
+                   os.path.abspath(c["image"])]
+        frags.append(
+            f"[{i}:v]scale={int(cw * 1.08)}:{int(ch_ * 1.08)}:"
+            "force_original_aspect_ratio=increase,"
+            "loop=loop=-1:size=1:start=0,"
+            f"crop={cw}:{ch_}:x='(iw-ow)/2+{int(24 * DRIFT_SCALE)}*sin(2*PI*t/23)':"
+            f"y='(ih-oh)/2+{int(18 * DRIFT_SCALE)}*cos(2*PI*t/29)',"
+            f"setsar=1,hue=h=t*1.5:s=1.05,trim=duration={d:.3f},setpts=PTS-STARTPTS[c{i}]")
+        labels.append(f"[c{i}]")
+    frags.append("".join(labels) + f"concat=n={len(labels)}:v=1:a=0,fps={FPS}[cards]")
+    run(["ffmpeg", "-y", "-loglevel", "error", *inputs,
+         "-filter_complex", ";".join(frags), "-map", "[cards]",
+         "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+         "-pix_fmt", "yuv420p", "-r", str(FPS), out])
+
+
 def build(audio: str, timing_path: str | None, out: str, title: str = "",
           brand: str = "", seed: int = 0, crf: int = 24,
           preset: str = "veryfast", chapters: list[dict] | None = None,
@@ -521,11 +551,7 @@ def build(audio: str, timing_path: str | None, out: str, title: str = "",
             # (21,900 decodes for a 730 s set) and two such encodes in a row died
             # with the runner's shutdown signal at 53 and 70 minutes (2026-12-13).
             cards = os.path.join(tmp, "cards.mp4")
-            run(["ffmpeg", "-y", "-loglevel", "error",
-                 "-f", "concat", "-safe", "0", "-i", seq,
-                 "-vf", card_chain(cw, ch_, seed),
-                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
-                 "-pix_fmt", "yuv420p", "-r", str(FPS), cards])
+            card_pass(chapters, cards, cw, ch_, seed)
             # A hard-edged panel over a moving field reads as 8x8 blocking to the
             # reviewer's blockdetect: a rectangle edge plus a flat gradient scores
             # 15.7 against a 6.0 limit (2026-12-13). A feathered edge and a dithered
