@@ -30,6 +30,9 @@
   pan alternates direction. PIL traps: old `ImageDraw` after `blend/composite`; `composite(white)` = 50% white.
 - **CTA dedupe** across `lines`/`spoken_sequence`; `test_short_no_repeat_line.py`.
 - **Verify uploaded:** `i.ytimg.com/vi/<id>/maxresdefault.jpg` = 200; thumb mismatch → `--gen-art`; 8x8 diff.
+- **Money path live 2026-12-13:** Stripe A/B `buy.stripe.com` (200) + portfolio buttons;
+  hire issue form + `hire-ack` auto-reply (test #439 passed/closed); Shorts pin/desc CTA;
+  2 new Shorts `HXx8wtyWilI` (dharma) / `Cy1R3p-b7Pk` (genx); **0 THB received yet**.
 - **ขายตัดต่อ (Fastwork-first):** `content/packages.json` A490/B750/C1590; C `sellable:false`
   จนส่งครบ 3 ออเดอร์; `proposal_draft.py --rebuild` (ไม่มี send path) + `outreach_log.py`;
   275 public prospects, 50 drafts; ช่องไทย 12 ช่องไม่มีอีเมล → K ต้องเปิดบัญชี Fastwork เอง.
