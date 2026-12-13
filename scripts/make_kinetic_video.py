@@ -485,18 +485,30 @@ def build(audio: str, timing_path: str | None, out: str, title: str = "",
                  "-vf", card_chain(cw, ch_, seed),
                  "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
                  "-pix_fmt", "yuv420p", "-r", str(FPS), cards])
+            # A hard-edged panel over a moving field reads as 8x8 blocking to the
+            # reviewer's blockdetect: a rectangle edge plus a flat gradient scores
+            # 15.7 against a 6.0 limit (2026-12-13). A feathered edge and a dithered
+            # still (gen_cover_image) bring the same frame to 2.3.
+            edge = bw * 2
+            mask = os.path.join(tmp, "cardmask.png")
+            run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi",
+                 "-i", f"color=c=white:s={cw}x{ch_}", "-frames:v", "1",
+                 "-vf", f"format=gray,pad=iw+{edge * 2}:ih+{edge * 2}:{edge}:{edge}:black,"
+                        f"boxblur={edge}:1", mask])
             frags = [
                 f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,"
                 f"crop={W}:{H},fps={FPS},setsar=1[bg]",
-                f"[1:v]pad=iw+{bw * 2}:ih+{bw * 2}:{bw}:{bw}:color=0xEDE7DA[card]",
-                f"[bg][card]overlay=(W-w)/2:(H-h)/2:shortest=1,{subs}[v]",
+                f"[1:v]pad=iw+{edge * 2}:ih+{edge * 2}:{edge}:{edge}:color=0xEDE7DA[cardp]",
+                f"[cardp][2:v]alphamerge,format=yuva420p[carda]",
+                f"[bg][carda]overlay=(W-w)/2:(H-h)/2:shortest=1,{subs}[v]",
             ]
             cmd = ["ffmpeg", "-y", "-loglevel", "error",
                    "-stream_loop", "-1", "-i", base_video,
                    "-i", cards,
+                   "-loop", "1", "-i", mask,
                    "-i", audio,
                    "-filter_complex", ";".join(frags),
-                   "-map", "[v]", "-map", "2:a:0"]
+                   "-map", "[v]", "-map", "3:a:0"]
         else:
             frags = [f"[0:v]{sequence_chain(seed)},{subs}[v]"]
             cmd = ["ffmpeg", "-y", "-loglevel", "error",
