@@ -931,7 +931,7 @@
     },
     {
       "key": "night_auto_202650_r174",
-      "state": "held_unwatched",
+      "state": "blocked",
       "content": "content/night_auto_202650_r174",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-14ffb1d24e9a-a74f6e/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-14ffb1d24e9a-a74f6e/compilation.mp3",
@@ -968,7 +968,8 @@
         }
       },
       "held_attempts": 2,
-      "held_note": "reviewer refused 2026-12-13: still picture, ACR 2/5 (floor 4); waits for a re-render"
+      "held_note": "reviewer refused 2026-12-13: still picture, ACR 2/5 (floor 4); waits for a re-render",
+      "blocked_reason": "held 2x: no reason recorded -- needs a fresh render, not another upload"
     },
     {
       "key": "night_auto_202650_r180",
