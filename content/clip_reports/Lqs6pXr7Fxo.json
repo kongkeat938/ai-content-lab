@@ -1,25 +1,25 @@
 {
  "video": "Lqs6pXr7Fxo",
  "channel": "ch1",
- "checked": "2026-12-13T19:59:24",
+ "checked": "2026-12-14T22:48:04",
  "title": "คุณมีสิทธิ์เริ่มวันใหม่ด้วยใจที่สงบ #Shorts",
  "privacy": "public",
  "published": "2026-12-11T12:18:06Z",
  "statistics": {
-  "viewCount": "120",
+  "viewCount": "119",
   "likeCount": "1",
   "dislikeCount": "0",
   "favoriteCount": "0",
   "commentCount": "2"
  },
  "analytics": {
-  "views": 0,
-  "likes": 0,
-  "comments": 0,
+  "views": 121,
+  "likes": 1,
+  "comments": 2,
   "subscribersGained": 0,
   "subscribersLost": 0,
-  "estimatedMinutesWatched": 0,
-  "averageViewDuration": 0,
-  "averageViewPercentage": 0
+  "estimatedMinutesWatched": 13,
+  "averageViewDuration": 37,
+  "averageViewPercentage": 95.36
  }
 }
