@@ -111,6 +111,7 @@ def duration_mismatches(man: dict, live_secs: dict, tol: float = 5.0) -> list:
 
 
 TERMINAL_STATES = ("blocked", "abandoned", "retired", "missing_source", "superseded")
+HELD_MAX_ATTEMPTS = int(os.environ.get("AF_HELD_MAX_ATTEMPTS", "2"))
 
 
 def _publishable(v: dict) -> bool:
@@ -121,7 +122,15 @@ def _publishable(v: dict) -> bool:
     "abandoned" entry kept a release URL for a 120-minute build that had been cancelled
     at the job wall, so every run downloaded a 404 and died).
     """
-    return not v.get("video_id") and v.get("state") not in TERMINAL_STATES and _due(v)
+    if v.get("video_id") or v.get("state") in TERMINAL_STATES or not _due(v):
+        return False
+    # A review hold is a decision, not a transient failure. The batch retried a held
+    # 1.5 GB entry every 20 minutes -- download, re-review, same refusal -- which kept
+    # the dharma job red for nine runs on 2026-12-14. One retry covers a rebuilt file;
+    # after that the entry waits for its producer, not for the clock.
+    if v.get("state") == "held_unwatched" and int(v.get("held_attempts") or 0) >= HELD_MAX_ATTEMPTS:
+        return False
+    return True
 
 
 def _due(v: dict) -> bool:
@@ -488,10 +497,13 @@ def main() -> int:
             print("  watch and listen: " + " ".join((r.stdout or r.stderr or "").split())[-300:])
             left = upload_gate.precheck(local, title=v['title'])
             if left:
+                first = int(v.get("held_attempts") or 0) == 0
+                v["held_attempts"] = int(v.get("held_attempts") or 0) + 1
                 v["state"] = "held_unwatched"
                 save(man, args.manifest)
                 print(f"  HELD {key}: " + "; ".join(left), file=sys.stderr)
-                rc = 1
+                if first:
+                    rc = 1
                 continue
         print(f"\nuploading {key} ({os.path.getsize(local)/1e6:.0f} MB) as {privacy} ...")
         try:

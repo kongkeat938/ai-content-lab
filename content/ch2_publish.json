@@ -966,7 +966,9 @@
           "hook_sec": 24.2,
           "true_peak_dbfs": -3.4
         }
-      }
+      },
+      "held_attempts": 2,
+      "held_note": "reviewer refused 2026-12-13: still picture, ACR 2/5 (floor 4); waits for a re-render"
     },
     {
       "key": "night_auto_202650_r180",

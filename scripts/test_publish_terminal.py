@@ -24,6 +24,10 @@ cases = [
     ({"key": "live", "state": "ready", "video_id": "abc"}, False, "a published entry is not re-uploaded"),
     ({"key": "later", "state": "ready", "not_before": "2999-01-01T00:00:00Z"}, False,
      "an entry held for cadence is not uploaded yet"),
+    ({"key": "held-once", "state": "held_unwatched", "held_attempts": 1}, True,
+     "a freshly held entry gets one retry in case its file was rebuilt"),
+    ({"key": "held-twice", "state": "held_unwatched", "held_attempts": 2}, False,
+     "a held entry that already used its retries waits for its producer"),
 ]
 bad = 0
 for entry, want, why in cases:
