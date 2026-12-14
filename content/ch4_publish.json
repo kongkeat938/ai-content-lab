@@ -589,6 +589,49 @@
         }
       },
       "held_attempts": 1
+    },
+    {
+      "key": "pcsev_49244879621",
+      "state": "published",
+      "content": "content/ch4_solve_03",
+      "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49244879621/video.mp4",
+      "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49244879621/compilation.mp3",
+      "thumbnail": "assets/branding/thumbs/pcsev_49244879621.jpg",
+      "duration_sec": 707.4,
+      "title": "แก้ปัญหาอย่างมีหลักฐาน 12 เรื่อง 2026-12-14 · ฉบับที่ 4",
+      "description": "รวมบทเรียนแก้ปัญหาด้วยหลักการที่พิสูจน์ได้ 12 นาที — ทุกเรื่องเริ่มจากคำถามจริง อธิบายด้วยหลักการทางวิทยาศาสตร์ แล้วให้วิธีทดลองง่าย ๆ ที่บ้านเพื่อตรวจสอบด้วยตัวเอง\n\nไม่ต้องเชื่อเพราะเราบอก — ทำตามแล้วเห็นหลักฐานเองได้ ทุกตอนปิดท้ายด้วยข้อจำกัดและสิ่งที่ยังไม่รู้\n\nฟังต่อเป็นชุด ความรู้ไม่มีวันจบ: https://www.youtube.com/playlist?list=PLU4aztRNvt28\n\nตอนในคลิปนี้: รุ้งเป็นเส้นโค้ง และบางครั้งเห็นสองชั้น · เสียงรถพยาบาลสูงขึ้นตอนวิ่งเข้ามา แล้วต่ำลงทันทีที่ผ่านไป · แก้วน้ำเย็นมีหยดน้ำเกาะข้างนอก ทั้งที่ไม่มีใครรดน้ำ · มือเปียกแล้วรู้สึกเย็น โดยเฉพาะตอนมีลม · น้ำมันกับน้ำเขย่าแรงแค่ไหนก็แยกชั้นทุกครั้ง · ดาวกะพริบ แต่ดาวเคราะห์อย่างดาวศุกร์กลับนิ่ง · และอีก 6 เรื่องในคลิป\n\nฝากกดติดตามช่อง PCSEV เพื่อรับบทเรียนใหม่ทุกสัปดาห์\n\nชุดอ่านฟรี 12 เรื่องในคลิปนี้ (เปิดบนมือถือ พิมพ์เป็น PDF ได้):\nhttps://github.com/farmmer938-lgtm/autonomous-zero-baht/releases/download/workbook-2026-12/pcsev-workbook-12-2026-12.zip\nอยากได้วิดีโอ 4K ภาษาไทยแบบนี้กับเรื่องของคุณ: https://farmmer938-lgtm.github.io/autonomous-zero-baht/service-4k.html\n\n— ช่องพี่น้อง —\nFarmmer — ธรรมะก่อนนอน\nhttps://www.youtube.com/channel/UCM3QO5L_pmj34n1JVlbhh-w",
+      "tags": [
+        "เกร็ดความรู้",
+        "ความรู้รอบตัว",
+        "วิทยาศาสตร์",
+        "เรื่องน่ารู้",
+        "ทำไม",
+        "สาระน่ารู้",
+        "ความรู้ทั่วไป",
+        "คำถามคาใจ",
+        "เกร็ดความรู้วิทยาศาสตร์",
+        "ฟังเพลิน"
+      ],
+      "category_id": 27,
+      "privacy": "public",
+      "playlist": "PLU4aztRNvt28",
+      "qa": {
+        "grade": "B",
+        "blocked": false,
+        "reasons": [],
+        "warnings": [
+          "length 11.8 min is outside the 15-40 min or 85-100 min or 110-130 min bands where a listener stays"
+        ],
+        "metrics": {
+          "duration_min": 11.8,
+          "chapters": 24,
+          "longest_card_min": null,
+          "hook_sec": 9.6,
+          "true_peak_dbfs": null
+        }
+      },
+      "video_id": "Y_Rk03RD15Q",
+      "url": "https://youtu.be/Y_Rk03RD15Q"
     }
   ]
 }
