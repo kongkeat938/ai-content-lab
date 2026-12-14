@@ -402,7 +402,7 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
         # the verifier then refused (1187 kbps).
         probe = rate_model(cards, tmp)
         crf, projected_gb = choose_crf(probe, total_secs)
-        projected_kbps = encode_budget.kbps_of(probe(crf))
+        projected_kbps = encode_budget.kbps_of(probe(crf)) * encode_budget.MODEL_SAFETY
         print(f"  card crf {crf}, {projected_kbps:.0f} kbps, projected {projected_gb:.2f} GB "
               f"(limit {SIZE_LIMIT_GB:.2f})", file=sys.stderr)
         if projected_gb > RELEASE_MAX_GB:
@@ -416,7 +416,8 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
         if projected_kbps < encode_budget.BUILD_FLOOR_KBPS:
             # Refuse here, not after the render: the cards cannot carry 4K detail.
             raise SystemExit(
-                f"the cards project {projected_kbps:.0f} kbps at CRF {crf}, under the "
+                f"the cards project {projected_kbps:.0f} kbps at CRF {crf} "
+                f"({encode_budget.MODEL_SAFETY:.2f}x the probe, measured), under the "
                 f"{encode_budget.BUILD_FLOOR_KBPS:.0f} kbps the verifier requires -- the art "
                 f"is too flat to read as 4K detail. Refused before the render.")
 

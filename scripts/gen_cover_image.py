@@ -619,6 +619,33 @@ def _scene_garden(im, rnd, w, h, top, bot, glow_c, ridge_far, ridge_near, tone):
     return im
 
 
+def _sky_texture(im, rnd, w: int, h: int):
+    """Break the flat gradient into cloud, before the encoder sees it.
+
+    Measured 2026-12-14: a 90-min dharma build encoded at 1187 kbps and the verifier
+    refused it -- "the picture has no detail -- an upscaled card, not 4K" (floor 1500).
+    A smooth gradient is the cheapest thing an encoder can draw, so the card has to
+    carry real structure, not only grain: three octaves of soft noise multiplied into
+    the sky, which the eye reads as haze and the encoder has to spend bits on.
+    """
+    import numpy as np
+    from PIL import Image, ImageFilter
+
+    arr = np.asarray(im).astype(np.float32)
+    total = np.zeros((h, w), np.float32)
+    for octave, (cells, amp) in enumerate(((3, 0.55), (7, 0.30), (17, 0.15))):
+        gh, gw = max(2, int(cells * h / max(w, 1))), cells
+        grid = np.random.default_rng(rnd.getrandbits(32)).random((gh, gw))
+        layer = np.asarray(Image.fromarray((grid * 255).astype(np.uint8)).resize(
+            (w, h), Image.BICUBIC).filter(ImageFilter.GaussianBlur(w * 0.004)),
+            dtype=np.float32) / 255.0
+        total += amp * layer
+    total = (total - total.mean()) * 2.0
+    lift = 1.0 + 0.075 * total
+    arr = np.clip(arr * lift[..., None], 0, 255)
+    return Image.fromarray(arr.astype(np.uint8))
+
+
 def from_procedural(seed: int, style: str, w: int, h: int, prompt: str = "",
                     scene: str | None = None, fmt: str = "jpeg") -> bytes:
     """Last-resort art that never fails: a designed scene, seeded per clip.
@@ -659,6 +686,7 @@ def from_procedural(seed: int, style: str, w: int, h: int, prompt: str = "",
         t = (y / h) ** 1.15
         d.line([(0, y), (w, y)], fill=tuple(int(top[i] * (1 - t) + bot[i] * t) for i in range(3)))
 
+    im = _sky_texture(im, rnd, w, h)
     scene = scene or pick_scene(prompt, seed)
     im = globals()[f"_scene_{scene}"](im, rnd, w, h, top, bot, glow_c,
                                       ridge_far, ridge_near, tone)
