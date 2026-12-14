@@ -117,17 +117,35 @@ def black_seconds(video: str) -> float:
 
 
 def make_preview(video: str, duration: float, out_path: str) -> str:
-    """Small enough to send inline, still the real clip: picture and sound."""
-    length = min(duration, PREVIEW_SECONDS)
-    # A 12 s preview cut from the START of a 93-min file showed only the first
-    # card; the reviewer called the whole video "still" even though later cards
-    # move. Sample across the whole duration, one frame per ~duration/12, and
-    # keep the 12 s output length.
-    fps = 12.0 / max(duration, 1.0)
-    vf = f"scale=480:-2:flags=lanczos,fps={fps:.6f}"
-    run(["ffmpeg", "-y", "-v", "error", "-i", video, "-t", f"{length:.2f}",
-         "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "32",
-         "-c:a", "aac", "-b:a", "64k", "-ac", "1", "-ar", "16000", out_path])
+    """Small enough to send inline, still the real clip: picture and sound.
+
+    Four continuous 3 s clips from four points in the file, not one frame per
+    duration/12. The old shape produced a 12-frame slideshow (fps = 0.02 for a 10 min
+    file), so a slow Ken Burns move arrived at the reviewer as still frames and every
+    drifting long-form was refused as "ภาพนิ่งค้างตลอดทั้งคลิป" (measured 2026-12-14:
+    median frame change 1.42, a visible zoom, still judged still). Each clip now keeps
+    12 fps, so the reviewer sees the movement it is asked to judge.
+    """
+    seg = 3.0
+    points = [duration * f for f in (0.08, 0.36, 0.64, 0.92)]
+    with tempfile.TemporaryDirectory() as td:
+        parts = []
+        for i, t in enumerate(points):
+            part = os.path.join(td, f"p{i}.mp4")
+            run(["ffmpeg", "-y", "-v", "error", "-ss", f"{max(0.0, t - 1.5):.2f}", "-i", video,
+                 "-t", f"{seg:.2f}", "-vf", "scale=480:-2:flags=lanczos,fps=12",
+                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "32",
+                 "-c:a", "aac", "-b:a", "64k", "-ac", "1", "-ar", "16000", part])
+            if os.path.exists(part) and os.path.getsize(part) > 0:
+                parts.append(part)
+        if not parts:
+            raise RuntimeError("could not build a preview")
+        lst = os.path.join(td, "parts.txt")
+        with open(lst, "w") as fh:
+            for p in parts:
+                fh.write(f"file '{p}'\n")
+        run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst,
+             "-c", "copy", out_path])
     if not os.path.exists(out_path) or os.path.getsize(out_path) == 0:
         raise RuntimeError("could not build a preview")
     if os.path.getsize(out_path) > PREVIEW_MAX_BYTES:

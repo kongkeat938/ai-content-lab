@@ -23,7 +23,7 @@ import urllib.request
 
 W, H = 3840, 2160
 FPS = 24
-PAN_W = 4400                      # the frame pans across this, so the crop always has room
+PAN_W = int(W * 1.35)             # the frame pans across this, so the crop always has room
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT_BOLD = os.path.join(ROOT, "assets", "fonts", "Kanit-Bold.ttf")
 FONT_REG = os.path.join(ROOT, "assets", "fonts", "Kanit-Regular.ttf")
@@ -116,6 +116,8 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--spec", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--receipt", default="",
+                    help="write the qa_gate receipt here (hook, chapters, durations)")
     ap.add_argument("--gap", type=float, default=0.5)
     a = ap.parse_args(argv)
 
@@ -124,11 +126,12 @@ def main(argv: list[str]) -> int:
     tmp = tempfile.mkdtemp(prefix="af_long_")
     credits: list[dict] = []
     try:
-        voices, segs = [], []
+        voices, segs, secs = [], [], []
         for si, sec in enumerate(sections):
             vp = os.path.join(tmp, f"v{si:02d}.mp3")
             dur = say(sec["text"], vp)
             voices.append(vp)
+            secs.append(dur)
             cap = os.path.join(tmp, f"c{si:02d}.png")
             caption_png(sec.get("caption", ""), cap)
             share = dur / max(len(sec["images"]), 1)
@@ -138,9 +141,14 @@ def main(argv: list[str]) -> int:
                 fetch(img["url"], src)
                 base_image(src, base)
                 seg = os.path.join(tmp, f"g{si:02d}{ii}.mp4")
-                pan = max(PAN_W - W, 0)
-                vf = (f"crop={W}:{H}:x='(iw-{W})*{ii}':y=(ih-{H})/2" if pan == 0 else
-                      f"crop={W}:{H}:x='(iw-{W})*min(t/{share:.3f},1)':y=(ih-{H})/2")
+                # Alternate the pan direction, and zoom in 8% across the section: a 560 px
+                # drift over 45 s reads as a still frame to the reviewer (measured motion
+                # 2.76 -> REFUSED "ภาพนิ่งค้างตลอดทั้งคลิป"), so the frame has to change
+                # geometry, not just slide.
+                drift = f"min(t/{share:.3f},1)" if ii % 2 == 0 else f"(1-min(t/{share:.3f},1))"
+                zoom = f"(1+0.08*min(t/{share:.3f},1))"
+                vf = (f"crop=w='trunc(iw/{zoom}/2)*2':h='trunc(ih/{zoom}/2)*2':"
+                      f"x='(iw-ow)*{drift}':y='(ih-oh)/2',scale={W}:{H}")
                 subprocess.run([exe("ffmpeg"), "-y", "-v", "error", "-loop", "1", "-i", base,
                                 "-i", cap, "-filter_complex",
                                 f"[0:v]{vf},fps={FPS},format=yuv420p[v];[v][1:v]overlay=0:0",
@@ -184,6 +192,24 @@ def main(argv: list[str]) -> int:
     cred_path = os.path.splitext(a.out)[0] + ".credits.json"
     json.dump({"title": spec.get("title", ""), "images": credits},
               open(cred_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+    # qa_gate grades a receipt, not the spec: one card per section, the first section's
+    # spoken length as the hook, and the measured duration. Without this the explainer
+    # reads as "0 card(s)" and is refused for a fault it does not have.
+    if a.receipt:
+        total = duration(a.out)
+        receipt = {
+            "verdict": "pass",
+            "engine": "explainer",
+            "audio_info": {"hook": {"duration_sec": round(secs[0], 2)},
+                           "duration_sec": round(sum(secs), 2)},
+            "video_info": {"duration_sec": round(total, 2),
+                           "chapters": len(sections),
+                           "chapter_seconds": [round(s, 2) for s in secs]},
+        }
+        os.makedirs(os.path.dirname(os.path.abspath(a.receipt)) or ".", exist_ok=True)
+        json.dump(receipt, open(a.receipt, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        print(f"receipt -> {a.receipt}")
     print(f"\nbuilt {a.out}  {duration(a.out):.1f}s  {os.path.getsize(a.out) / 1e6:.1f} MB  {W}x{H}")
     print(f"credits -> {cred_path}  ({len(credits)} images)")
     return 0

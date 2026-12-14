@@ -34,8 +34,11 @@ on:
         description: "auto | fish (K's cloned voice) | gtts | edge — fish fails loud if unwired"
         default: "auto"
       engine:
-        description: "3d (K 2026-12-11: the picture is 3D motion) | kinetic (the old gradient base)"
+        description: "3d | kinetic | explainer (set automatically when spec is given)"
         default: "3d"
+      spec:
+        description: "Path to an explainer spec.json (scripts/af_longform_build.py). Set = build this shape instead of a 12-question compilation"
+        default: ""
       privacy:
         description: "public | unlisted | private. Public by default: AF's own watch/listen gate approves, not K (2026-12-13)"
         default: "public"
@@ -87,11 +90,19 @@ jobs:
       PRIVACY: ${{ inputs.privacy || 'public' }}
       KEY: ${{ inputs.key || format('pcsev_{0}', github.run_id) }}
       NARRATOR: ${{ inputs.narrator || 'auto' }}
+      SPEC: ${{ inputs.spec || '' }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Pick the content set
         run: |
+          if [ -n "$SPEC" ]; then
+            # The spec is the authority: its folder is the content dir and its title is the
+            # headline, so the picker must not look for content/ch4_solve_NN.
+            python3 scripts/spec_env.py "$SPEC" >> "$GITHUB_ENV"
+            echo "explainer spec: $SPEC"
+            exit 0
+          fi
           if [ -n "$CONTENT" ]; then
             echo "content set given: $CONTENT"
             [ -n "$TITLE" ] || echo "TITLE=แก้ปัญหาอย่างมีหลักฐาน 12 เรื่อง" >> "$GITHUB_ENV"
@@ -254,6 +265,16 @@ jobs:
           FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
           FISH_REFERENCE_ID: ${{ secrets.FISH_REFERENCE_ID }}
         run: |
+          if [ -n "$SPEC" ]; then
+            # One question per video: the spec lists the sections, each with its own
+            # narration, caption card and licensed images. The receipt it writes is the
+            # one qa_gate and add_release_to_manifest already expect.
+            python3 scripts/af_longform_build.py --spec "$SPEC" \
+              --out work/pcsev/video.mp4 --receipt work/pcsev/receipt.json
+            ffmpeg -y -loglevel error -i work/pcsev/video.mp4 -vn -c:a libmp3lame \
+              -b:a 192k work/pcsev/compilation.mp3
+            exit 0
+          fi
           python3 scripts/build_night.py \
             --content "$CONTENT" \
             --work work/pcsev \
@@ -318,7 +339,7 @@ jobs:
           # A rebuild of an already-recorded key would add a second entry for one file, so
           # the manifest decides: absent = this run built it and must publish the release.
           if ! grep -q "\"$KEY\"" content/ch4_publish.json; then
-            gh release create "pcsev-$KEY" work/pcsev/*.mp4 work/pcsev/receipt.json \
+            gh release create "pcsev-$KEY" work/pcsev/*.mp4 work/pcsev/*.mp3 work/pcsev/receipt.json \
               --title "$TITLE" --notes "AF build $KEY"
             python3 scripts/add_release_to_manifest.py \
               --manifest content/ch4_publish.json \

@@ -1,0 +1,29 @@
+{
+ "verdict": "pass",
+ "engine": "explainer",
+ "audio_info": {
+  "hook": {
+   "duration_sec": 21.67
+  },
+  "duration_sec": 580.73
+ },
+ "video_info": {
+  "duration_sec": 580.67,
+  "chapters": 13,
+  "chapter_seconds": [
+   21.67,
+   51.48,
+   48.31,
+   48.77,
+   59.16,
+   44.3,
+   35.5,
+   42.6,
+   55.7,
+   43.06,
+   44.28,
+   45.5,
+   40.39
+  ]
+ }
+}
