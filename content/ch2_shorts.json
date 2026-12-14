@@ -1731,6 +1731,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "181": {
+      "video_id": "ezGUVqWmIn4",
+      "url": "https://youtu.be/ezGUVqWmIn4",
+      "title": "คืนนี้ลองวางมือบนตักแล้วเลิกเทียบตัวเองกับใคร #Shorts",
+      "posted_at": "2026-12-14T07:23:47+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/181/thumb_181.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
