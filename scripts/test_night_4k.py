@@ -52,14 +52,16 @@ def main() -> int:
         # fails with KeyError instead of telling anyone which rung was asked for.
         return table[crf] / 25
 
-    # The size decision and the rate floor must read the same number: the probe is
-    # a 6 s push of one card and the real timeline runs at MODEL_SAFETY of it
-    # (2187 kbps projected -> 1187 kbps delivered, 2026-12-14). Without the factor
-    # the ladder picked CRF 28 to "fit" a file that would have come out 1.0 GB.
+    # The size test now carries SIZE_SAFETY over the probe (1.05x), because a timeline
+    # measured 1.03x its 6 s probe once the card moved for its whole length (2026-12-14);
+    # before that the card was mostly still and the timeline came in at 0.54x.
+    # 12 MB/s of probe is 2.72 GB at 5400 s, so CRF 20 does NOT fit and the ladder
+    # must step down to 23 (1.70 GB) -- refusing to step down is what shipped a file
+    # over the Release cap on 2026-12-13.
     crf, gb = mcv.choose_crf(probe, 5400)
-    check(crf == 20 and gb <= mcv.SIZE_LIMIT_GB,
-          f"5400 s picks the lowest CRF that fits, corrected ({crf}, {gb:.2f} GB)")
-    check(asked == [20], f"it stops probing once the corrected file fits ({asked})")
+    check(crf == 23 and gb <= mcv.SIZE_LIMIT_GB,
+          f"5400 s steps the ladder down until the corrected file fits ({crf}, {gb:.2f} GB)")
+    check(asked == [20, 21, 22, 23], f"it stops probing once the corrected file fits ({asked})")
 
     crf, gb = mcv.choose_crf(lambda c: 200_000, 5400)      # 1.6 Mbps -> 1.1 GB
     check(crf == 20 and gb < mcv.SIZE_LIMIT_GB, "a light file keeps the best quality")
@@ -71,7 +73,7 @@ def main() -> int:
              24: 12_000_000, 25: 8_500_000, 26: 8_000_000,
              27: 7_000_000, 28: 6_000_000}
     crf, gb = mcv.choose_crf(lambda c: heavy[c] / 25, 5400)
-    check(crf == 23 and gb <= mcv.SIZE_LIMIT_GB,
+    check(crf == 27 and gb <= mcv.SIZE_LIMIT_GB,
           f"a heavy 90-min file steps down the ladder to fit ({crf}, {gb:.2f} GB)")
 
     crf, gb = mcv.choose_crf(lambda c: 99_000_000, 5400)

@@ -23,14 +23,23 @@ MIN_VIDEO_KBPS = 1500.0
 # What the builder must project before it spends hours: the gate floor plus margin.
 BUILD_FLOOR_KBPS = 1800.0
 SIZE_LIMIT_GB = 1.80      # aim here; the GitHub Release hard cap is 1.95
-# The projection is not the file. Measured 2026-12-14 on the 94.5-min night build:
-# the model projected 2187 kbps at CRF 25 and the finished file was 1187 kbps (0.54x).
-# The model probes cards in isolation; the timeline adds fades and spends most of each
-# card in a slow drift, which encodes far cheaper than a 6 s push. A floor check that
-# trusts the raw projection therefore passes art the verifier will refuse 4.5 h later.
-# 0.55 is that measurement rounded down -- when the corrected projection is under the
-# floor, the build refuses in minutes instead of hours.
-MODEL_SAFETY = 0.55
+# The projection is not the file, and how far off it is depends on the motion.
+# Measured 2026-12-14, two ways:
+#   * with the OLD card (18% push in 40 s, then a 5% drift): the 6 s probe said
+#     2187 kbps at CRF 25 and the 94.5-min file came out at 1187 kbps -- 0.54x. The
+#     probe spent its six seconds in the only moving part of a card that was mostly
+#     a still.
+#   * with card_motion (a 35% zoom reversing every 30 s, so the whole card moves):
+#     probe 2151 kbps, a real two-card timeline 2213 kbps -- 1.03x.
+# So the factor is now ~1 and 0.95 is that measurement with a margin. Leaving 0.55
+# would refuse every build the new motion makes possible: 2151 x 0.55 = 1183 kbps,
+# under the 1800 floor, for a timeline that actually measures 2213.
+MODEL_SAFETY = 0.95
+# The other direction: a file that lands ABOVE the projection is a file the Release
+# refuses (HTTP 422 at the upload, five hours in). The timeline measured 1.03x the
+# probe, so the size test carries 5% over the projection while the floor test keeps
+# the 0.95 margin -- the two gates now differ on purpose instead of by accident.
+SIZE_SAFETY = 1.05
 
 
 def kbps_of(rate_bps: float) -> float:

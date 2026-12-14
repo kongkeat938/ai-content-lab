@@ -42,8 +42,16 @@ jobs:
           python3 scripts/heartbeat.py --dispatch --json /tmp/hb.json || true
           # A woken rail is a success, not a failure: only report when the wake failed.
           python3 - <<'PY'
-          import json
-          d = json.load(open("/tmp/hb.json"))
+          import json, os
+          path = "/tmp/hb.json"
+          if not os.path.exists(path):
+              # 2026-12-14: a dropped connection killed heartbeat.py and this step then
+              # died with "No such file or directory", which named the symptom, not the
+              # cause. Say what happened instead.
+              print("::error::heartbeat.py wrote no json -- it failed before the report; "
+                    "read the step above for the real error")
+              raise SystemExit(1)
+          d = json.load(open(path))
           stuck = [r for r in d["rails"] if r.get("state") in ("overdue", "unknown", "never run")]
           if stuck:
               print("STILL ASLEEP:", ", ".join(r["workflow"] for r in stuck))

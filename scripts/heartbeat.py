@@ -20,6 +20,7 @@ import datetime
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -55,11 +56,28 @@ RAILS = [
 DISABLED_OK: dict[str, str] = {}
 
 
-def _api(path: str) -> dict:
+def _api(path: str, tries: int = 3) -> dict:
+    """One API call, retried through the connection drops this runner sees.
+
+    Measured 2026-12-14: a single `RemoteDisconnected` on the third rail killed the
+    whole beat, so /tmp/hb.json was never written and the keepalive step after it died
+    with "No such file or directory" -- a missing file that hid a network blip.
+    """
     req = urllib.request.Request(
         "https://api.github.com/repos/" + REPO + path,
         headers={"Authorization": "Bearer " + TOKEN, "Accept": "application/vnd.github+json"})
-    return json.load(urllib.request.urlopen(req, timeout=30))
+    for attempt in range(tries):
+        try:
+            return json.load(urllib.request.urlopen(req, timeout=30))
+        except urllib.error.HTTPError as exc:
+            if exc.code < 500 and exc.code != 429 or attempt == tries - 1:
+                raise
+        except (urllib.error.URLError, OSError) as exc:
+            if attempt == tries - 1:
+                raise
+            print(f"  retry {attempt + 1}/{tries - 1} for {path}: {exc}", file=sys.stderr)
+        time.sleep(2 * (attempt + 1))
+    raise RuntimeError("unreachable")
 
 
 def _workflow_states() -> dict:
@@ -145,12 +163,21 @@ def main() -> int:
             rows.append({"workflow": wf, "state": f"unknown ({exc.code})"})
             asleep.append(wf)
             continue
+        except Exception as exc:      # a dropped connection must not lose the beat
+            print(f"  could not read {wf}: {exc}", file=sys.stderr)
+            rows.append({"workflow": wf, "state": f"unknown ({type(exc).__name__})"})
+            asleep.append(wf)
+            continue
         if not r:
             rows.append({"workflow": wf, "state": "never run", "why": why})
             asleep.append(wf)
             continue
         h = hours_since(r["created_at"])
-        ok_run = last_success(wf)
+        try:
+            ok_run = last_success(wf)
+        except Exception as exc:
+            print(f"  could not read the last success of {wf}: {exc}", file=sys.stderr)
+            ok_run = None
         h_ok = hours_since(ok_run["created_at"]) if ok_run else None
         overdue = (h_ok if h_ok is not None else h) > limit
         state = "overdue" if overdue else "ok"
