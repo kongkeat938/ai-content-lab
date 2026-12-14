@@ -6,9 +6,9 @@
  "width": 3840,
  "height": 2160,
  "refusals": [
-  "the reviewer refused: ภาพเป็นภาพนิ่งค้างตลอดทั้งคลิป ไม่มีโมชันเคลื่อนไหว; ภาพและเสียงตรงกับธีมข้อคิดชีวิตก่อนนอน แต่คุณภาพภาพนิ่งเกินไปจนเข้าข่าย Refuse",
+  "the reviewer refused: ภาพนิ่งค้างตลอดทั้งคลิป ไม่มีการเคลื่อนไหว; เสียงพูดชัดเจนและตรงกับเนื้อหาข้อคิดชีวิต",
   "the reviewer saw a still picture",
-  "the reviewer scored it 2/5 on the ACR scale (floor is 4 = Good)"
+  "the reviewer scored it 3/5 on the ACR scale (floor is 4 = Good)"
  ],
  "model": "gemini-3.5-flash-lite",
  "mean_volume_db": -17.0,
@@ -33,21 +33,21 @@
   "silence_ratio": 0.033113240395088124,
   "verdict": "PASS"
  },
- "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": true,\n \"motion_visible\": false,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"mos\": 2,\n \"score\": 4,\n \"reasons\": [\n  \"ภาพเป็นภาพนิ่งค้างตลอดทั้งคลิป ไม่มีโมชันเคลื่อนไหว\",\n  \"ภาพและเสียงตรงกับธีมข้อคิดชีวิตก่อนนอน แต่คุณภาพภาพนิ่งเกินไปจนเข้าข่าย Refuse\"\n ],\n \"verdict\": \"REFUSE\"\n}\n```",
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": false,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 3, \"score\": 5, \"reasons\": [\"ภาพนิ่งค้างตลอดทั้งคลิป ไม่มีการเคลื่อนไหว\", \"เสียงพูดชัดเจนและตรงกับเนื้อหาข้อคิดชีวิต\"], \"verdict\": \"REFUSE\"}\n```",
  "seen": {
   "picture_matches_topic": true,
   "text_readable": true,
   "motion_visible": false,
   "audio_audible": true,
   "audio_kind": "speech",
-  "mos": 2,
-  "score": 4,
+  "mos": 3,
+  "score": 5,
   "reasons": [
-   "ภาพเป็นภาพนิ่งค้างตลอดทั้งคลิป ไม่มีโมชันเคลื่อนไหว",
-   "ภาพและเสียงตรงกับธีมข้อคิดชีวิตก่อนนอน แต่คุณภาพภาพนิ่งเกินไปจนเข้าข่าย Refuse"
+   "ภาพนิ่งค้างตลอดทั้งคลิป ไม่มีการเคลื่อนไหว",
+   "เสียงพูดชัดเจนและตรงกับเนื้อหาข้อคิดชีวิต"
   ],
   "verdict": "REFUSE"
  },
  "verdict": "REFUSE",
- "recorded_at": "2026-12-14T13:25:05+00:00"
+ "recorded_at": "2026-12-14T13:53:54+00:00"
 }
