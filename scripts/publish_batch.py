@@ -114,6 +114,19 @@ TERMINAL_STATES = ("blocked", "abandoned", "retired", "missing_source", "superse
 HELD_MAX_ATTEMPTS = int(os.environ.get("AF_HELD_MAX_ATTEMPTS", "2"))
 
 
+def hold_entry(v: dict, reasons: list[str]) -> bool:
+    """Record a review refusal on the manifest entry. True when it is the first one.
+
+    The reasons are stored, not just printed: a hold is a decision about the FILE, so
+    the next run must be able to see it without re-downloading 1.5 GB to find out.
+    """
+    first = int(v.get("held_attempts") or 0) == 0
+    v["held_attempts"] = int(v.get("held_attempts") or 0) + 1
+    v["state"] = "held_unwatched"
+    v["held_reason"] = "; ".join(reasons)[:400]
+    return first
+
+
 def _publishable(v: dict) -> bool:
     """An entry the rail may upload now.
 
@@ -500,10 +513,12 @@ def main() -> int:
             print("  watch and listen: " + " ".join((r.stdout or r.stderr or "").split())[-300:])
             left = upload_gate.precheck(local, title=v['title'])
             if left:
-                first = int(v.get("held_attempts") or 0) == 0
-                v["held_attempts"] = int(v.get("held_attempts") or 0) + 1
-                v["state"] = "held_unwatched"
+                first = hold_entry(v, left)
                 save(man, args.manifest)
+                # Without this commit the hold lives only in the runner's checkout,
+                # so the next run reads "ready" again and downloads the refused file
+                # every 20 minutes (measured 2026-12-14: g123 retried 4x, g125 3x).
+                commit(args.manifest, f"publish({slug}): hold {key}")
                 print(f"  HELD {key}: " + "; ".join(left), file=sys.stderr)
                 if first:
                     rc = 1

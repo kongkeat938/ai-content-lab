@@ -51,7 +51,7 @@ def label_for_piece(stem: str) -> str:
 
 def build_chapter_plan(work: str, info_path: str, images_dir: str,
                        style: str = "knowledge", prompt: str = "",
-                       max_cards: int = 24, beat_sec: float = 40.0) -> str:
+                       max_cards: int = 60, beat_sec: float = 40.0) -> str:
     """Write a chapters.json mapping each narration beat to its own illustration.
 
     The panel's verdict (2026-11-16) was that a moving gradient with captions
@@ -208,6 +208,11 @@ def main() -> int:
     ap.add_argument("--chapters", action="store_true",
                     help="change the picture per piece (one card per chapter) "
                          "instead of one card looping for the whole file")
+    ap.add_argument("--max-cards", type=int, default=60,
+                    help="cap on how many illustrations a chaptered build draws "
+                         "(default 60: a 90-min file then changes the picture every "
+                         "~90 s; 24 left single cards on screen for 4.6 min and the "
+                         "review gate called the clip a still picture on 2026-12-14)")
     ap.add_argument("--broll", action="store_true",
                     help="use REAL stock footage (one clip per piece, via the free "
                          "keyless Coverr API) as the kinetic engine's base -- the "
@@ -341,7 +346,8 @@ def main() -> int:
                 if os.path.exists(info_path):
                     chap_args = ["--chapters", build_chapter_plan(
                         a.work, info_path, os.path.join(a.work, "images"),
-                        style=a.image_style, prompt=a.image_prompt)]
+                        style=a.image_style, prompt=a.image_prompt,
+                        max_cards=a.max_cards)]
                 else:
                     print("3d --chapters: no audio info.json; skipping chapter cards",
                           file=sys.stderr)
@@ -374,7 +380,8 @@ def main() -> int:
                 if os.path.exists(info_path):
                     plan = build_chapter_plan(
                         a.work, info_path, os.path.join(a.work, "images"),
-                        style=a.image_style, prompt=a.image_prompt)
+                        style=a.image_style, prompt=a.image_prompt,
+                        max_cards=a.max_cards)
                     chap_args = ["--chapters", plan]
                 else:
                     print("kinetic --chapters: no audio info.json; skipping "

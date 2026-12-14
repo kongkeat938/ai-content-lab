@@ -35,6 +35,21 @@ for entry, want, why in cases:
     if got != want:
         print(f"FAIL: {why} — got {got}, want {want} ({entry})")
         bad += 1
+# A hold must be written down, not just printed. Measured 2026-12-14: g123 was refused
+# four times and g125 three times because the hold lived only in the runner's checkout,
+# so every run re-downloaded a 1.5 GB file to learn the same thing again.
+entry = {"key": "h", "state": "ready"}
+if publish_batch.hold_entry(entry, ["banding is visible", "still picture"]) is not True:
+    print("FAIL: the first hold is not reported as first"); bad += 1
+if entry["state"] != "held_unwatched" or entry.get("held_attempts") != 1:
+    print(f"FAIL: a hold is not recorded ({entry})"); bad += 1
+if "banding" not in entry.get("held_reason", ""):
+    print("FAIL: the hold does not keep the reviewer's reason"); bad += 1
+if publish_batch.hold_entry(entry, ["still"]) is not False:
+    print("FAIL: the second hold claims to be first"); bad += 1
+if entry["held_attempts"] != 2 or publish_batch._publishable(entry):
+    print(f"FAIL: a twice-held entry is still publishable ({entry})"); bad += 1
 if bad:
     sys.exit(1)
 print(f"OK: {len(cases)} selection cases, terminal entries are never retried")
+

@@ -115,6 +115,26 @@ def main() -> int:
         # starts must be contiguous and cover the whole narration
         if plan[0]["start"] != 0 or abs(plan[-1]["end"] - 75.0) > 0.01:
             raise Failed(f"chapter timings do not span the narration: {plan[0]} .. {plan[-1]}")
+
+        # 4. a 90-min file must not hold one picture for minutes at a time. Measured
+        #    2026-12-14: with the old 24-card ceiling a 92-min build kept single cards
+        #    on screen for 4.6 min and the review gate refused it as a still picture.
+        tmp = tempfile.mkdtemp(prefix="chapter_plan_")
+        long_info = {"pieces": [{"name": f"{i:02d}_p.txt", "duration_sec": 600}
+                                for i in range(1, 10)], "cycles": 1,
+                     "hook": {"name": "00_hook", "duration_sec": 20}}
+        info = os.path.join(tmp, "info.json")
+        json.dump(long_info, open(info, "w"))
+        bn.run = fake_run((0, "x.png (37 KB, procedural, md5 abcd)"), write=True)
+        plan = json.load(open(bn.build_chapter_plan(tmp, info, os.path.join(tmp, "img"),
+                                                    style="genx")))
+        longest = max(c["end"] - c["start"] for c in plan)
+        if len(plan) > 60:
+            raise Failed(f"the default card ceiling is not 60 ({len(plan)})")
+        if longest > 100:
+            raise Failed(f"one card stays up {longest:.0f}s; a 90-min file must change "
+                         "the picture at least every ~90s")
+        shutil.rmtree(tmp, ignore_errors=True)
     except Failed as e:
         print(f"FAIL: {e}")
         return 1
