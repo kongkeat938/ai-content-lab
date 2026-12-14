@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch2_shorts/178/short_178.mp4",
+ "md5": "e2020d7296e9c0b437be3efa70309bf1",
+ "duration": 40.776,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -13.9,
+ "motion": {
+  "frames": 41,
+  "mean_diff": 28.81,
+  "median_diff": 24.63,
+  "max_diff": 96.6,
+  "cuts": 19,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.2384076943521594,
+  "blur": 5.966557378737542,
+  "cambi": null,
+  "sharpness": 899.9345993775921,
+  "contrast": 250.0,
+  "lufs": -14.1,
+  "lra": 2.5,
+  "true_peak": -3.0,
+  "silence_ratio": 0.037133240141259564,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"music\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยงาม สอดคล้องกับเนื้อหาเรื่องการแผ่เมตตา\", \"ข้อความภาษาไทยอ่านง่าย ชัดเจน ไม่ล้นเฟรม\", \"มีการเคลื่อนไหวของภาพดี ไม่นิ่งค้าง\", \"เสียงดนตรีไพเราะ ชัดเจน เข้ากับบรรยากาศ\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "music",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงาม สอดคล้องกับเนื้อหาเรื่องการแผ่เมตตา",
+   "ข้อความภาษาไทยอ่านง่าย ชัดเจน ไม่ล้นเฟรม",
+   "มีการเคลื่อนไหวของภาพดี ไม่นิ่งค้าง",
+   "เสียงดนตรีไพเราะ ชัดเจน เข้ากับบรรยากาศ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-14T04:00:13+00:00"
+}
