@@ -31,9 +31,8 @@ GCP client secret: that kills our own rails (`test_rogue_truth.py` enforces this
 - **A guard must be able to FAIL;** ห้าม hardcode สิ่งที่มันควรกวาด (`topics/05`);
   `403 + || echo 0` = false pass; test ที่ import pytest = asserts nothing;
   **hum = เส้น** (strongest bin ±3 Hz ≥25%; pink noise เคยถูกหาว่า hum).
-- **Pod:** reset → `pip -r requirements.txt` + static-ffmpeg; secret inject เมื่อชื่อในคำสั่ง;
-  **pull --rebase ก่อนเสมอ**; ออก = `durability_guard.py`; **pod หายเงียบได้** → commit ก่อนรันยาว;
-  งานหนัก (4K/suite) = Actions ไม่ใช่ pod.
+- **Pod:** reset → `pip -r requirements.txt` + static-ffmpeg; **pull --rebase ก่อนเสมอ**;
+  **pod หายเงียบได้** → commit ก่อนรันยาว; งานหนัก (4K/suite) = Actions ไม่ใช่ pod.
 - **MV/เนื้อเรื่อง:** `art_ledger_mv.json`, `content_ledger.json` (sha/บทซ้ำ = FAIL).
 
 ## 🧭 Traps still true (detail in `topics/` + daily logs)
@@ -51,8 +50,9 @@ GCP client secret: that kills our own rails (`test_rogue_truth.py` enforces this
   (`make_poster(require_native=True)`, `--min-width`); detail-ratio แยกภาพนุ่ม vs upscale ไม่ได้.
 - **cron ขาดได้จริง** → `health.py` นับ run `schedule` เท่านั้น (manual ไม่ใช่ clock) +
   `longform-due.yml` เติมเมื่อ >84 h; `disabled_manually` ก็มี.
-- **วัดคลิปด้วยเฟรมเดียว = ผลขึ้นกับเฟรม** (12-14: banding 16% ↔ 87% ห่างกัน 60 วิ) → median 5 จุด.
-- **hold ที่ใช้ retry ครบต้องเกษียณเป็น `blocked`** (ไม่งั้น health เรียก DUE ทุกชั่วโมงตลอดกาล)
+- **การ์ดขยับ 0.17%/วิ = ภาพนิ่ง** (gate ให้ mos 2/5) → `card_motion` 35% สลับทาง/30 วิ = 9.2, `test_card_motion.py`.
+- **วัดคลิปด้วยเฟรมเดียว = ผลขึ้นกับเฟรม** (12-14: banding 16% ↔ 87%) → median 5 จุด.
+- **hold ที่ใช้ retry ครบต้องเกษียณเป็น `blocked`** (ไม่งั้น DUE ทุกชั่วโมงตลอดกาล)
   + **หลักฐานรีวิวต้อง commit** (runner ทิ้ง JSON = รีเฟสไม่ได้).
 - **TTS:** `PremwadeeNeural` refuses some texts → `speak()` uses VOICE; **edge-tts ถี่ = NoAudioReceived**.
 - **ไทยบนจอ:** `drawtext` ไม่จัดสระ/วรรณยุกต์ → `.ass` + `subtitles`; `alimiter level=0`.
@@ -69,16 +69,12 @@ GCP client secret: that kills our own rails (`test_rogue_truth.py` enforces this
 - **Pausing drops a channel from a rail `matrix`; unpausing must PUT IT BACK**.
 - **ch4 = เกร็ดความรู้ "ทำไม"**; PAUSED ต้องมีทั้ง `kongkeat` + `kongkeat-story`.
 - **Angle de-dup floor = 8**; **one live title = one video**.
-- **รูปซ้ำ = 3 ชั้น:** 1 รูป/1 ประโยค (`SCENE_ART`); `from_procedural()` ต้องเป็นฉากจริง
+- **รูปซ้ำ = 3 ชั้น:** 1 รูป/1 ประโยค (`SCENE_ART`); `from_procedural()` = ฉากจริง
   (`backdrop` 88); zoom เดียว = "ภาพนิ่ง" → pan สลับทิศ.
 - **PIL 2 กับดักเงียบ:** `ImageDraw.Draw(im)` เก่าหลัง `blend/composite` → วาดลงภาพที่ถูกทิ้ง;
   `Image.composite(white, im, mask≈128)` = ผสมขาว 50% → ใช้ `Image.blend`.
 - **CTA ซ้ำ:** 6 scripts จบด้วย CTA แล้ว `spoken_sequence` ต่ออีก → dedupe; `test_short_no_repeat_line.py`.
-- **ตรวจคลิปที่อัพแล้ว:** yt-dlp/storyboard = 403 จาก pod; `i.ytimg.com/vi/<id>/maxresdefault.jpg` = 200.
-- **Thumb ผิดแนว → `--gen-art`**; **URL ≠ ของเรา** → 8×8 diff (`matches_live()`).
-- **เงิน = สถานะ** created→paid→delivered→approved; **CI `tests.yml`**.
-- **Wake 2 ชั้น:** มือ = rails · สมอง = OpenHands `AK brain-wake (hourly)`;
-  **เทสต์ที่ไม่เรียก main() = พิสูจน์ไม่ได้ว่าโปรแกรมรันได้**.
+- **Wake 2 ชั้น:** มือ = rails · สมอง = OpenHands `AK brain-wake (hourly)`; **เทสต์ที่ไม่เรียก main() พิสูจน์ไม่ได้ว่ารันได้**.
 
 ## 🗺️ Topic map (read on demand)
 - `topics/*.md` · `docs/DECISION-*`/`HEALTH.md`.
