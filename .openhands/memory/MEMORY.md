@@ -3,9 +3,9 @@
 **ak** · owner **K** (Thai) · measured, not claims · keep <6,000 (`test_memory_budget.py`).
 **`yt938-2`: read `docs/PROJECT-MAP.md` first**; detail in `topics/`.
 
-## 🪪 ak's identity
-**Every tool uses its OWN mailbox, never K's** (`test_agent_own_email.py`); `ak_mail.py`.
-**ak decides alone** (2026-11-28): council/advise/team/panel deleted; no second opinion.
+## 🪪 Identity
+**ทุก tool ใช้ mailbox ของ ak เอง** (`ak_mail.py`, `test_agent_own_email.py`); **ak ตัดสินเอง**
+(11-28) — council/panel ถูกลบ.
 
 ## 🎯 What gates the business (`docs/DECISION-2026-11-09.md`)
 - **YPP = long-form ONLY** (Shorts don't count); steer by long-form watch-h/week + `retention@2min`.
@@ -15,24 +15,23 @@
 - **ฟอร์แมตชนะ:** ชื่อ = ปัญหา+เวลา+ผล; 90 นาที = `make_compilation.py --minutes 90`.
 
 ## 🔎 The "rogue" uploader was ours
-**`kongkeat938/ax-workspace` workflow `auto-shorts`** (same channels, same
-`YT_CH*_REFRESH_TOKEN` secrets) — fixed with no human login. **Never** tell K to rotate the
-GCP client secret: that kills our own rails (`test_rogue_truth.py` enforces this).
+**`ax-workspace` workflow `auto-shorts`** (same channels/secrets) — ไม่ใช่คนนอก. **ห้าม**บอก K
+หมุน GCP client secret = rails ตาย (`test_rogue_truth.py`).
 
 ## 🔑 Durable principles (K)
 - **PCSEV.** Verify **live**: live API > output file (ffprobe/ebur128) > test ที่ FAIL ได้ > doc;
   best = **counter with an invariant** (`counter_ledger.py`).
 - **เวลาให้ K = Thai `HH:MM`** (UTC+7).
 - **"แยกไม่ได้" ≠ "ผิด":** quota-dead check → per-channel secret = identity.
-- **An LLM is not a primary source** — อ่านกฎผู้ให้บริการหรือวัดเอง.
-- **ak เลือกวิธีเอง (11-29):** PC1 ปลดระวาง; ผูกแค่ gate ที่ FAIL ได้ + โควตา + ห้าม secret.
+- **LLM ไม่ใช่ primary source** — อ่านกฎผู้ให้บริการ/วัดเอง.
+- **ak เลือกวิธีเอง (11-29):** PC1 ปลด; ผูกแค่ gate ที่ FAIL ได้ + โควตา + ห้าม secret.
 - **K ใช้มือถือ — ห้ามขอ login ผ่านจอรีโมต**; ที่ต้องมี K = `yt_auth_device.py`.
-- **ak อัพเองได้เมื่อ gate ผ่าน** (11-21) — ไม่มี ledger/รออนุมัติ; gate/cap/cadence ยังผูก.
+- **ak อัพเองเมื่อ gate ผ่าน** (11-21); gate/cap/cadence ยังผูก.
 - **A guard must be able to FAIL;** ห้าม hardcode สิ่งที่มันควรกวาด (`topics/05`);
   `403 + || echo 0` = false pass; test ที่ import pytest = asserts nothing;
   **hum = เส้น** (strongest bin ±3 Hz ≥25%; pink noise เคยถูกหาว่า hum).
-- **Pod:** reset → `pip -r requirements.txt` + static-ffmpeg; **pull --rebase ก่อนเสมอ**;
-  **pod หายเงียบได้** → commit ก่อนรันยาว; งานหนัก (4K/suite) = Actions ไม่ใช่ pod.
+- **Pod:** reset → `pip -r` + static-ffmpeg; **pull --rebase ก่อนเสมอ**; **pod หายเงียบได้** →
+  commit ก่อนรันยาว; งานหนัก (4K/suite) = Actions.
 - **MV/เนื้อเรื่อง:** `art_ledger_mv.json`, `content_ledger.json` (sha/บทซ้ำ = FAIL).
 
 ## 🧭 Traps still true (detail in `topics/` + daily logs)
@@ -46,12 +45,14 @@ GCP client secret: that kills our own rails (`test_rogue_truth.py` enforces this
 - **Long-form rails** (`topics/05`): `skip` ≠ `skip_pub`; gate before queue; ห้าม downgrade LIVE;
   **pod render ตาย ~19 นาที → `longform-standard.yml`**; **xfade ≤6/pass**;
   **encode timeline ครั้งเดียว (group ≤6 + `-c copy`), guard 2.6/cap 290**.
+- **ค่าคงที่ผูกกับการออกแบบ:** `MODEL_SAFETY` 0.55 (การ์ด drift) → 1.03 เมื่อการ์ดขยับทั้งใบ
+  → 0.95 + `SIZE_SAFETY` 1.05; `test_rate_model_ratio.py` ผูกค่ากับ timeline จริง.
 - **Gate floor ต้องไม่ขัด platform cap:** 1.8 GB/90 นาที = ≤2837 kbps; upscale ปฏิเสธที่ต้นทาง
   (`make_poster(require_native=True)`, `--min-width`); detail-ratio แยกภาพนุ่ม vs upscale ไม่ได้.
 - **cron ขาดได้จริง** → `health.py` นับ run `schedule` เท่านั้น (manual ไม่ใช่ clock) +
   `longform-due.yml` เติมเมื่อ >84 h; `disabled_manually` ก็มี.
 - **การ์ดขยับ 0.17%/วิ = ภาพนิ่ง** (gate ให้ mos 2/5) → `card_motion` 35% สลับทาง/30 วิ = 9.2, `test_card_motion.py`.
-- **วัดคลิปด้วยเฟรมเดียว = ผลขึ้นกับเฟรม** (12-14: banding 16% ↔ 87%) → median 5 จุด.
+- **เฟรมเดียวตัดสินคลิปไม่ได้** (banding 16% ↔ 87%) → median 5 จุด.
 - **hold ที่ใช้ retry ครบต้องเกษียณเป็น `blocked`** (ไม่งั้น DUE ทุกชั่วโมงตลอดกาล)
   + **หลักฐานรีวิวต้อง commit** (runner ทิ้ง JSON = รีเฟสไม่ได้).
 - **TTS:** `PremwadeeNeural` refuses some texts → `speak()` uses VOICE; **edge-tts ถี่ = NoAudioReceived**.
@@ -65,15 +66,16 @@ GCP client secret: that kills our own rails (`test_rogue_truth.py` enforces this
   **stdin → SIGTTIN** → `stdin=DEVNULL`; vision grader → ดู metric.
 - **คุณภาพวัดด้วยมาตรฐาน:** `av_quality.py` + ACR 5 ระดับ (P.910); วัดไม่ได้ = BLIND.
 - **Push credential:** env/vault ตาย (401) → `gh_auth.py`.
-- **Dead source อ่านเป็น "สะอาด" = false pass**: RSS 404 → `UU<id>`; 2 = BLIND.
+- **Dead source = false pass**: RSS 404 → `UU<id>`; 2 = BLIND.
 - **Pausing drops a channel from a rail `matrix`; unpausing must PUT IT BACK**.
 - **ch4 = เกร็ดความรู้ "ทำไม"**; PAUSED ต้องมีทั้ง `kongkeat` + `kongkeat-story`.
-- **Angle de-dup floor = 8**; **one live title = one video**.
+- **Angle de-dup floor 8**; one live title = one video.
 - **รูปซ้ำ = 3 ชั้น:** 1 รูป/1 ประโยค (`SCENE_ART`); `from_procedural()` = ฉากจริง
   (`backdrop` 88); zoom เดียว = "ภาพนิ่ง" → pan สลับทิศ.
 - **PIL 2 กับดักเงียบ:** `ImageDraw.Draw(im)` เก่าหลัง `blend/composite` → วาดลงภาพที่ถูกทิ้ง;
   `Image.composite(white, im, mask≈128)` = ผสมขาว 50% → ใช้ `Image.blend`.
 - **CTA ซ้ำ:** 6 scripts จบด้วย CTA แล้ว `spoken_sequence` ต่ออีก → dedupe; `test_short_no_repeat_line.py`.
+- **alert issue ปิดเองเมื่อ rail ฟื้น** (`alert_issue.py`); 30 ใบค้าง = ไม่ใช่ alert.
 - **Wake 2 ชั้น:** มือ = rails · สมอง = OpenHands `AK brain-wake (hourly)`; **เทสต์ที่ไม่เรียก main() พิสูจน์ไม่ได้ว่ารันได้**.
 
 ## 🗺️ Topic map (read on demand)

@@ -220,8 +220,13 @@ def main() -> int:
             if not a.json:
                 print(f"appended measurement #{len(series)} ({len(trimmed)} lines kept)")
         elif not a.json:
+            # 2026-12-14: this line said only "all channels errored" and hid which error,
+            # so a dead counter looked like a healthy quiet one. Name every failure.
             print("no counters measured (all channels errored); ledger unchanged",
                   file=sys.stderr)
+            for ch, v in counters.items():
+                if isinstance(v, dict) and v.get("error"):
+                    print(f"  {ch}: {v['error']}", file=sys.stderr)
 
     result = check(series)
     if a.json:
