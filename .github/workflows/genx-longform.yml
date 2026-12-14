@@ -225,6 +225,7 @@ jobs:
           tag="genx-${{ steps.fp.outputs.fp }}"
           gh release create "$tag" \
             work/night/video.mp4 work/night/compilation.mp3 work/night/receipt.json \
+            work/night/source.jpg \
             --repo "${{ github.repository }}" \
             --title "$tag" \
             --notes "Verified genx long-form. Regenerable from content/ + scripts/." \
@@ -258,11 +259,21 @@ jobs:
           # a row and stranded a finished video on a Release).
           git config merge.unionjson.name "union json ledgers"
           git config merge.unionjson.driver "python3 scripts/git_union_merge.py %O %A %B"
-          git pull --rebase origin main || { git rebase --abort 2>/dev/null; true; }
+          # --autostash: the build stamps content/bed_ledger_genx.json before this step, so
+          # a bare pull exits 128 "You have unstaged changes" and strands the finished
+          # Release. Measured 2026-12-13: the build, the verify and the upload to the
+          # Release all succeeded (genx-91619305720a, 1.46 GB), then this line killed the
+          # hand-off and the video never reached the channel. Same fix as night-compilation.
+          git pull --rebase --autostash origin main || { git rebase --abort 2>/dev/null; true; }
           if [ ! -f work/night/receipt.json ]; then
             mkdir -p work/night
             gh release download "genx-${{ steps.fp.outputs.fp }}" \
               --repo "${{ github.repository }}" --pattern receipt.json \
+              --dir work/night --clobber || true
+            # The poster ships with the Release so a hand-off that has no build tree
+            # can still build a real cover instead of the stock photo.
+            gh release download "genx-${{ steps.fp.outputs.fp }}" \
+              --repo "${{ github.repository }}" --pattern source.jpg \
               --dir work/night --clobber || true
           fi
           python3 scripts/add_release_to_manifest.py \
