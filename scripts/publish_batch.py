@@ -193,7 +193,7 @@ def save(man: dict, path: str) -> None:
 
 def _git(*args: str) -> None:
     """Best effort: a missing subcommand or a clean tree is not an error."""
-    subprocess.run(["git", *args], cwd=ROOT, capture_output=True)
+    subprocess.run(["git", *args], cwd=ROOT, capture_output=True, stdin=subprocess.DEVNULL)
 
 
 def commit(path: str, message: str) -> None:
@@ -203,13 +203,15 @@ def commit(path: str, message: str) -> None:
     if not os.environ.get("GITHUB_ACTIONS"):
         return
     try:
-        subprocess.run(["git", "add", os.path.relpath(path, ROOT)], cwd=ROOT, check=True)
+        subprocess.run(["git", "add", os.path.relpath(path, ROOT)], cwd=ROOT, check=True,
+                       stdin=subprocess.DEVNULL)
         # [skip ci]: this commit is bookkeeping, and publish-batch itself triggers on
         # content/*_publish.json. Without it every recorded id starts another run, which
         # queues behind -- and on 2026-12-14 killed -- the upload still in flight.
         subprocess.run(["git", "-c", "user.name=openhands",
                         "-c", "user.email=openhands@all-hands.dev",
-                        "commit", "-q", "-m", f"{message} [skip ci]"], cwd=ROOT, check=True)
+                        "commit", "-q", "-m", f"{message} [skip ci]"], cwd=ROOT, check=True,
+                       stdin=subprocess.DEVNULL)
         # Land the commit on top of whatever arrived while we ran. Two runs can
         # land a commit each in the same second; a bare push then loses the
         # loser's id, and the id is the only thing stopping a re-upload.
@@ -228,13 +230,15 @@ def commit(path: str, message: str) -> None:
         subprocess.run(["git", "-c", "user.name=openhands",
                         "-c", "user.email=openhands@all-hands.dev",
                         "fetch", "origin", "main"],
-                       cwd=ROOT, check=True, capture_output=True, timeout=120)
+                       cwd=ROOT, check=True, capture_output=True, timeout=120,
+                       stdin=subprocess.DEVNULL)
         subprocess.run(["git", "-c", "user.name=openhands",
                         "-c", "user.email=openhands@all-hands.dev",
                         "merge", "-X", "ours", "--no-edit", "origin/main"],
-                       cwd=ROOT, check=True, capture_output=True, timeout=120)
+                       cwd=ROOT, check=True, capture_output=True, timeout=120,
+                       stdin=subprocess.DEVNULL)
         subprocess.run(["git", "push"], cwd=ROOT, check=True,
-                       capture_output=True, timeout=300)
+                       capture_output=True, timeout=300, stdin=subprocess.DEVNULL)
         print("  manifest committed")
     except subprocess.CalledProcessError as exc:
         print(f"  manifest commit failed (the workflow step will retry): {exc}",

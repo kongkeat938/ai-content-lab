@@ -27,9 +27,18 @@ else:
                       ("noise=", "keeps a still card changing frame to frame")):
         if need not in body:
             fails.append(f"the card grade does not {why} ({need})")
-if "min(on," not in chap:
-    # A 25% push spread over a 150 s card moves 0.17% a second and reads as a still.
-    fails.append("the card motion never finishes its push, so the card reads as still")
+# A 25% push spread over a 150 s card moves 0.17% a second and reads as a still -- the
+# review gate refused the shipped 58-minute file for exactly that (2026-12-14). What
+# matters is the zoom change per second, so this checks the rate, not the idiom that
+# happened to produce it. 0.5%/s is the floor; card_motion measures 1.17%/s.
+rng = re.search(r"MOTION_RANGE\s*=\s*([0-9.]+)", chap)
+cyc = re.search(r"MOTION_CYCLE\s*=\s*([0-9.]+)", chap)
+if not rng or not cyc or float(cyc.group(1)) <= 0:
+    fails.append("the card motion has no measured range/cycle, so its speed is unknown")
+elif float(rng.group(1)) / float(cyc.group(1)) < 0.005:
+    fails.append("the card moves under 0.5% a second, which reads as a still picture")
+if "card_motion(" not in chap.split("zooms.append", 1)[-1]:
+    fails.append("the cards are built without card_motion()")
 if "CARD_GRADE" not in chap.split("zooms.append", 1)[-1]:
     fails.append("the card motion chain does not apply CARD_GRADE")
 if "fps=12" in watch:
