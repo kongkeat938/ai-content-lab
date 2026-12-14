@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch2_shorts/141/short_141.mp4",
+ "md5": "518a6ddb169088da606cea59e01b8680",
+ "duration": 39.6,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.2,
+ "motion": {
+  "frames": 40,
+  "mean_diff": 27.2,
+  "median_diff": 26.98,
+  "max_diff": 100.1,
+  "cuts": 20,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.213280687707641,
+  "blur": 5.918468056478405,
+  "cambi": null,
+  "sharpness": 891.2642332473612,
+  "contrast": 250.0,
+  "lufs": -14.2,
+  "lra": 2.6,
+  "true_peak": -2.9,
+  "silence_ratio": 0.11474275252525253,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยและตรงกับเนื้อหาการผ่อนคลายก่อนนอน\", \"ข้อความภาษาไทยอ่านง่ายและอยู่ในเฟรม\", \"เสียงพูดชัดเจนและเข้ากับบรรยากาศ\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยและตรงกับเนื้อหาการผ่อนคลายก่อนนอน",
+   "ข้อความภาษาไทยอ่านง่ายและอยู่ในเฟรม",
+   "เสียงพูดชัดเจนและเข้ากับบรรยากาศ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-14T11:49:50+00:00"
+}

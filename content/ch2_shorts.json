@@ -1742,6 +1742,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "141": {
+      "video_id": "xDTB59KX6TE",
+      "url": "https://youtu.be/xDTB59KX6TE",
+      "title": "คืนนี้ลองวางมือบนท้องแล้วหายใจลึกๆ ดู #Shorts",
+      "posted_at": "2026-12-14T11:49:56+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/141/thumb_141.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
