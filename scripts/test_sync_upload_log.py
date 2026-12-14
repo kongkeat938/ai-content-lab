@@ -114,6 +114,30 @@ def main() -> int:
     check("an upload with no duration is left out rather than guessed",
           "live-unknown" not in manifest["shorts"], str(list(manifest["shorts"])))
 
+    # Measured 2026-12-14: the reconcile read the manifest, the publisher recorded the
+    # same video under its own key before the write, and the file ended up with the id
+    # twice (test_manifest_ids went red). The write must merge into the file on disk.
+    import json as _json
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        path = os.path.join(td, "ch2_shorts.json")
+        with open(path, "w", encoding="utf-8") as fh:
+            _json.dump({"shorts": {"153": {"video_id": "vmxDVOwWDyk",
+                                           "title": "recorded by the publisher",
+                                           "posted_at": "2026-12-14T20:00:20Z"}}}, fh)
+        S.merge_into_manifest(path, [
+            {"video_id": "vmxDVOwWDyk", "title": "same upload, seen live",
+             "published_at": "2026-12-14T20:00:12Z", "seconds": 30},
+            {"video_id": "brandnew", "title": "new", "published_at": "2026-12-14T21:00:00Z",
+             "seconds": 30}])
+        got = _json.load(open(path, encoding="utf-8"))["shorts"]
+    ids = [v["video_id"] for v in got.values()]
+    check("a video the publisher recorded while this ran is not added twice",
+          ids.count("vmxDVOwWDyk") == 1, str(list(got)))
+    check("the publisher's own record is kept, not overwritten",
+          got["153"]["title"] == "recorded by the publisher", str(got.get("153")))
+    check("a genuinely new upload is still added", "live-brandnew" in got, str(list(got)))
+
     bad = CHECKS.count(False)
     print(f"\n{len(CHECKS) - bad}/{len(CHECKS)} checks passed")
     return 1 if bad else 0

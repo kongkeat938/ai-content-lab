@@ -160,6 +160,25 @@ def reconcile_manifest(manifest: dict, live: list[dict]) -> list[str]:
     return added
 
 
+def merge_into_manifest(path: str, live: list[dict]) -> list[str]:
+    """Re-read the manifest at write time and add only what is still missing.
+
+    Measured 2026-12-14: this reconcile read `content/ch2_shorts.json` at 20:00:12
+    and the publisher recorded Short 153 (video vmxDVOwWDyk) at 20:00:20, so the
+    write put the same video in twice -- key 153 and live-vmxDVOwWDyk -- and
+    test_manifest_ids went red. Reading again right before the write turns the
+    whole-file overwrite into a merge into whatever the other writer left.
+    """
+    with open(path, encoding="utf-8") as fh:
+        manifest = json.load(fh)
+    added = reconcile_manifest(manifest, live)
+    if added:
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(manifest, fh, ensure_ascii=False, indent=1)
+            fh.write("\n")
+    return added
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--slug", default=None, help="one channel (default: all with a token)")
@@ -177,7 +196,7 @@ def main() -> int:
                                            if os.path.exists(os.path.expanduser(
                                                f"~/.config/content-lab/yt_token_{s}.json"))]
     total_added = 0
-    manifests: list[tuple[str, dict]] = []
+    pending: list[tuple[str, list]] = []
     for slug in slugs:
         cfg = PS.CHANNELS[slug]
         channel_id = cfg["channel_id"]
@@ -213,22 +232,20 @@ def main() -> int:
               f"cap counts {cap24}/24h")
         if not args.no_manifest:
             with open(cfg["manifest"], encoding="utf-8") as fh:
-                manifest = json.load(fh)
-            new_ids = reconcile_manifest(manifest, live)
+                fresh = json.load(fh)
+            new_ids = reconcile_manifest(fresh, live)
             if new_ids:
-                manifests.append((cfg["manifest"], manifest))
+                pending.append((cfg["manifest"], live))
                 print(f"{slug}: manifest +{len(new_ids)} live uploads it never recorded")
 
     if args.apply:
         if total_added:
             PS._write_upload_log(log)
             print(f"wrote {os.path.relpath(UPLOAD_LOG, ROOT)} (+{total_added})")
-        for path, manifest in manifests:
-            with open(path, "w", encoding="utf-8") as fh:
-                json.dump(manifest, fh, ensure_ascii=False, indent=1)
-                fh.write("\n")
-            print(f"wrote {os.path.relpath(path, ROOT)}")
-    elif total_added or manifests:
+        for path, live in pending:
+            added = merge_into_manifest(path, live)
+            print(f"wrote {os.path.relpath(path, ROOT)} (+{len(added)} still missing)")
+    elif total_added or pending:
         print("dry run -- pass --apply to write")
     return 0
 
