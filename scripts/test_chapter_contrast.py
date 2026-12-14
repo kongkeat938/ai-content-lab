@@ -48,10 +48,30 @@ if "CARD_GRADE" in zoom_chain:
                  "still with grade_still() (0.59x, same picture)")
 if not re.search(r"cards\.append\(graded\(", chap) or "def grade_still(" not in chap:
     fails.append("the cards are never graded, so the picture is back to contrast 18")
-if "fps=12" in watch:
-    fails.append("watch_listen still cuts the preview from the first 12 s")
-if "fps = 12.0 / max(duration, 1.0)" not in watch:
-    fails.append("watch_listen does not sample across the whole duration")
+# The reviewer must be shown the whole file. Checking for the old sampling idiom was
+# wrong twice over: it fired on `fps=12` (the preview's frame rate, not a 12 s cut)
+# after the preview was rewritten to four 3 s clips spread across the file. So this
+# builds a file that is still for 30 s and moves only at the end, and measures what
+# the preview actually contains.
+import subprocess
+import sys
+import tempfile
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+import sense  # noqa: E402
+import watch_listen  # noqa: E402
+with tempfile.TemporaryDirectory() as td:
+    src = os.path.join(td, "still_then_move.mp4")
+    subprocess.run(
+        ["ffmpeg", "-y", "-v", "error",
+         "-f", "lavfi", "-i", "color=c=0x203040:s=640x360:d=30",
+         "-f", "lavfi", "-i", "testsrc=s=640x360:d=10",
+         "-filter_complex", "[0:v][1:v]concat=n=2:v=1:a=0,fps=12",
+         "-pix_fmt", "yuv420p", src], check=True, stdin=subprocess.DEVNULL)
+    prev = watch_listen.make_preview(src, 40.0, os.path.join(td, "preview.mp4"))
+    moved = sense.movement(prev, 12)["mean_diff"]
+if moved < 1.0:
+    fails.append(f"the reviewer preview misses the moving tail (mean_diff {moved:.2f}): "
+                 f"a 93-min file would be judged on one still card again")
 if fails:
     for f in fails:
         print("FAIL:", f)

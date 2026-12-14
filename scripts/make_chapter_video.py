@@ -72,8 +72,12 @@ RELEASE_MAX_GB = 1.95         # same as build_night.RELEASE_MAX_GB: refuse above
 # are part of the picture standard, and above CRF 24 a 4K gradient reads soft.
 # The 2 GB Release cap is harder than that preference: measured 2026-12-13, a
 # 90-min native-4K file at CRF 24 was 2.16 GB and the upload failed with HTTP 422.
-# The ladder therefore continues to 28; choose_crf stops at the first rung that fits.
-CRF_CHOICES = (20, 21, 22, 23, 24, 25, 26, 27, 28)
+# The ladder therefore continues past 24; choose_crf stops at the first rung that fits.
+# Measured 2026-12-14: with the card moving, a 95-min voice track (a 90-min ask rounds
+# up to whole cycles) projected 2.02 GB at CRF 28 and the build refused before the
+# render. The cap is harder than the softness preference, and CRF 29-30 still have to
+# clear the 1500 kbps floor and the banding/sharpness gates at verify.
+CRF_CHOICES = (20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
 X264_EXTRA = ["-x264-params", "aq-mode=3"]   # biases bits into dark flat gradients: banding
 # The level of the rate model: every card is measured at this CRF, and one card is
 # measured across the ladder to get the curve between rungs.
@@ -437,7 +441,11 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
         if projected_gb > RELEASE_MAX_GB:
             # A file over the Release cap cannot be published at all: the 2026-12-13
             # 90-min build spent 5 h on 2.26 GB and died at the upload with HTTP 422.
-            fits_min = int(RELEASE_MAX_GB * 1e9 / (probe(crf) * 60))
+            # Same SIZE_SAFETY the refusal above uses: without it the advice can name
+            # a length longer than the one just refused (2026-12-14: "95 min projects
+            # 2.02 GB ... at most 96 min fits").
+            fits_min = int(RELEASE_MAX_GB * 1e9
+                           / (probe(crf) * encode_budget.SIZE_SAFETY * 60))
             raise SystemExit(
                 f"{total_secs / 60:.0f} min at CRF {crf} projects {projected_gb:.2f} GB, over the "
                 f"{RELEASE_MAX_GB:.2f} GB the Release holds; at this picture standard at most "
