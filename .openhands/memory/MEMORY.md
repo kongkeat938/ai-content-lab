@@ -14,6 +14,11 @@
 - **2 นาทีแรกผูกผล** (เป้า ≥40%); fade-in 4s→1s = +12 dB; **Shorts >48 วิ อ่อน** → 30–45 วิ.
 - **ฟอร์แมตชนะ:** ชื่อ = ปัญหา+เวลา+ผล; 90 นาที = `make_compilation.py --minutes 90`.
 
+## 🔎 The "rogue" uploader was ours
+**`kongkeat938/ax-workspace` workflow `auto-shorts`** (same channels, same
+`YT_CH*_REFRESH_TOKEN` secrets) — fixed with no human login. **Never** tell K to rotate the
+GCP client secret: that kills our own rails (`test_rogue_truth.py` enforces this).
+
 ## 🔑 Durable principles (K)
 - **PCSEV.** Verify **live**: live API > output file (ffprobe/ebur128) > test ที่ FAIL ได้ > doc;
   best = **counter with an invariant** (`counter_ledger.py`).
