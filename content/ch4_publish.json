@@ -505,6 +505,48 @@
       "thumbnail_set": true,
       "playlist_added": true,
       "privacy_changed_at": "2026-12-13T11:31:47Z"
+    },
+    {
+      "key": "pcsev_49198064216",
+      "state": "held_unwatched",
+      "content": "content/ch4_solve_07",
+      "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49198064216/video.mp4",
+      "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49198064216/compilation.mp3",
+      "thumbnail": "assets/branding/thumbs/pcsev_49198064216.jpg",
+      "duration_sec": 880.6,
+      "title": "แก้ปัญหาอย่างมีหลักฐาน 12 เรื่อง 2026-12-14",
+      "description": "รวมบทเรียนแก้ปัญหาด้วยหลักการที่พิสูจน์ได้ 15 นาที — ทุกเรื่องเริ่มจากคำถามจริง อธิบายด้วยหลักการทางวิทยาศาสตร์ แล้วให้วิธีทดลองง่าย ๆ ที่บ้านเพื่อตรวจสอบด้วยตัวเอง\n\nไม่ต้องเชื่อเพราะเราบอก — ทำตามแล้วเห็นหลักฐานเองได้ ทุกตอนปิดท้ายด้วยข้อจำกัดและสิ่งที่ยังไม่รู้\n\nฟังต่อเป็นชุด ความรู้ไม่มีวันจบ: https://www.youtube.com/playlist?list=PLU4aztRNvt28\n\nตอนในคลิปนี้: ไข่ต้มที่แช่น้ำเย็นทันทีกลับปอกเปลือกง่ายกว่าไข่ที่ปล่อยให้เย็นเองในหม้อ · ผักที่ลวกเสร็จแล้วจุ่มน้ำเย็นทันทีถึงยังเขียวสด ในขณะที่ผักที่ลวกแล้ววางทิ้งไว้กลับคล้ำลงอย่างรวดเร็ว · น้ำผึ้งที่เก็บไว้หลายปีในตู้กับข้าวยังไม่เสีย ทั้งที่อาหารเหลวอื่นมักขึ้นราในไม่กี่วัน · ผ้าสีแดงถึงปล่อยสีออกมามากเมื่อซักน้ำร้อน แต่แทบไม่ปล่อยสีเลยเมื่อซักน้ำเย็น · กระจกรถตอนเช้าถึงมีฝ้าเกาะทั้งที่ฝนไม่ได้ตก และทำไมบางวันฝ้าอยู่ด้านในรถ · มอดจึงโผล่ในถุงข้าวสารที่ปิดสนิท ทั้งที่ซื้อมาใหม่และยังไม่เปิดใช้ · และอีก 6 เรื่องในคลิป\n\nฝากกดติดตามช่อง PCSEV เพื่อรับบทเรียนใหม่ทุกสัปดาห์\n\nชุดอ่านฟรี 12 เรื่องในคลิปนี้ (เปิดบนมือถือ พิมพ์เป็น PDF ได้):\nhttps://github.com/farmmer938-lgtm/autonomous-zero-baht/releases/download/workbook-2026-12/pcsev-workbook-12-2026-12.zip\nอยากได้วิดีโอ 4K ภาษาไทยแบบนี้กับเรื่องของคุณ: https://farmmer938-lgtm.github.io/autonomous-zero-baht/service-4k.html\n\n— ช่องพี่น้อง —\nFarmmer — ธรรมะก่อนนอน\nhttps://www.youtube.com/channel/UCM3QO5L_pmj34n1JVlbhh-w",
+      "tags": [
+        "เกร็ดความรู้",
+        "ความรู้รอบตัว",
+        "วิทยาศาสตร์",
+        "เรื่องน่ารู้",
+        "ทำไม",
+        "สาระน่ารู้",
+        "ความรู้ทั่วไป",
+        "คำถามคาใจ",
+        "เกร็ดความรู้วิทยาศาสตร์",
+        "ฟังเพลิน"
+      ],
+      "category_id": 27,
+      "privacy": "public",
+      "playlist": "PLU4aztRNvt28",
+      "qa": {
+        "grade": "B",
+        "blocked": false,
+        "reasons": [],
+        "warnings": [
+          "length 14.7 min is outside the 15-40 min or 85-100 min or 110-130 min bands where a listener stays"
+        ],
+        "metrics": {
+          "duration_min": 14.7,
+          "chapters": 24,
+          "longest_card_min": null,
+          "hook_sec": 9.6,
+          "true_peak_dbfs": null
+        }
+      },
+      "held_attempts": 1
     }
   ]
 }
