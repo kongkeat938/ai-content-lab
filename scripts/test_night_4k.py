@@ -52,10 +52,14 @@ def main() -> int:
         # fails with KeyError instead of telling anyone which rung was asked for.
         return table[crf] / 25
 
+    # The size decision and the rate floor must read the same number: the probe is
+    # a 6 s push of one card and the real timeline runs at MODEL_SAFETY of it
+    # (2187 kbps projected -> 1187 kbps delivered, 2026-12-14). Without the factor
+    # the ladder picked CRF 28 to "fit" a file that would have come out 1.0 GB.
     crf, gb = mcv.choose_crf(probe, 5400)
-    check(crf == 23 and gb <= mcv.SIZE_LIMIT_GB,
-          f"5400 s picks the lowest CRF that fits ({crf}, {gb:.2f} GB)")
-    check(asked == [20, 21, 22, 23], f"it stops probing once the file fits ({asked})")
+    check(crf == 20 and gb <= mcv.SIZE_LIMIT_GB,
+          f"5400 s picks the lowest CRF that fits, corrected ({crf}, {gb:.2f} GB)")
+    check(asked == [20], f"it stops probing once the corrected file fits ({asked})")
 
     crf, gb = mcv.choose_crf(lambda c: 200_000, 5400)      # 1.6 Mbps -> 1.1 GB
     check(crf == 20 and gb < mcv.SIZE_LIMIT_GB, "a light file keeps the best quality")
@@ -67,8 +71,8 @@ def main() -> int:
              24: 12_000_000, 25: 8_500_000, 26: 8_000_000,
              27: 7_000_000, 28: 6_000_000}
     crf, gb = mcv.choose_crf(lambda c: heavy[c] / 25, 5400)
-    check(crf == 26 and gb <= mcv.SIZE_LIMIT_GB,
-          f"a heavy 90-min file steps past CRF 24 to fit ({crf}, {gb:.2f} GB)")
+    check(crf == 23 and gb <= mcv.SIZE_LIMIT_GB,
+          f"a heavy 90-min file steps down the ladder to fit ({crf}, {gb:.2f} GB)")
 
     crf, gb = mcv.choose_crf(lambda c: 99_000_000, 5400)
     check(crf == mcv.CRF_CHOICES[-1] and gb > mcv.SIZE_LIMIT_GB,

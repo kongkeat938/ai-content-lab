@@ -116,11 +116,20 @@ def choose_crf(probe, total_secs: float, limit_gb: float = SIZE_LIMIT_GB,
     """Lowest CRF whose projected full-length file still fits the Release cap.
 
     `probe(crf)` returns bytes-per-second measured on short encodes, so the
-    decision costs minutes instead of a second full render.
+    decision costs minutes instead of a second full render. The projection is
+    corrected by MODEL_SAFETY because the probe is a 6 s push of one card and the
+    real timeline is cheaper: 2187 kbps projected, 1187 kbps delivered, on the
+    94.5-minute build of 2026-12-14.
+
+    The same corrected number is what the rate floor is tested against, and that is
+    the point: measured 2026-12-14, the size test used the raw probe (so it chose
+    CRF 28 to fit 1.80 GB) while the rate test used the corrected probe (1413 kbps
+    against a floor of 1800) -- two different opinions about one encode, and the
+    build refused art that a lower CRF would have carried. One number, both gates.
     """
     best = (choices[0], float("inf"))
     for crf in choices:
-        rate = float(probe(crf))
+        rate = float(probe(crf)) * encode_budget.MODEL_SAFETY
         best = (crf, rate * total_secs / 1e9)
         if best[1] <= limit_gb:
             return best
