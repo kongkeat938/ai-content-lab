@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/156/short_156.mp4",
+ "md5": "577df4724643be8d2b4fb2b25343b427",
+ "duration": 42.096,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.2,
+ "motion": {
+  "frames": 42,
+  "mean_diff": 29.49,
+  "median_diff": 21.45,
+  "max_diff": 99.5,
+  "cuts": 19,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.9589232093023257,
+  "blur": 5.1453890365448505,
+  "cambi": null,
+  "sharpness": 1120.3711405264062,
+  "contrast": 255.0,
+  "lufs": -14.2,
+  "lra": 2.7,
+  "true_peak": -2.8,
+  "silence_ratio": 0.12434475959711139,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": true,\n \"motion_visible\": true,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"mos\": 5,\n \"score\": 10,\n \"reasons\": [\n  \"ภาพสวยงามและสอดคล้องกับเนื้อหาเกี่ยวกับการดูแลตัวเองและความสุข\",\n  \"ข้อความภาษาไทยชัดเจน อ่านง่าย ไม่ล้นเฟรม\",\n  \"มีการเปลี่ยนภาพและเคลื่อนไหวเหมาะสม ไม่ใช่นิ่งค้าง\",\n  \"เสียงพูดชัดเจน ดนตรีประกอบเข้ากันได้ดี ไม่มีเสียงรบกวน\"\n ],\n \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงามและสอดคล้องกับเนื้อหาเกี่ยวกับการดูแลตัวเองและความสุข",
+   "ข้อความภาษาไทยชัดเจน อ่านง่าย ไม่ล้นเฟรม",
+   "มีการเปลี่ยนภาพและเคลื่อนไหวเหมาะสม ไม่ใช่นิ่งค้าง",
+   "เสียงพูดชัดเจน ดนตรีประกอบเข้ากันได้ดี ไม่มีเสียงรบกวน"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-14T07:24:51+00:00"
+}
