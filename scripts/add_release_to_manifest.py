@@ -153,6 +153,35 @@ def description_for(title: str, minutes: int, content: str) -> str:
             f"https://www.youtube.com/channel/UC7gCIu4G_7QCEJ8hJ-34zoQ")
 
 
+def story_description(title: str, minutes: int, content: str) -> str:
+    """The mural-story shape: the description must describe the story, not a lesson.
+
+    The reviewer is handed the title plus this text as what the clip is supposed to be
+    (publish_batch line 571). The science template made it refuse a mural story for not
+    being "หลักการวิทยาศาสตร์และการทดลองที่บ้าน" (run 49369821458).
+    """
+    caps = []
+    spec = os.path.join(content, "spec.json")
+    if os.path.exists(spec):
+        with open(spec, encoding="utf-8") as fh:
+            caps = [s.get("caption", "") for s in json.load(fh).get("sections", [])
+                    if s.get("caption")]
+    chapters = "\n".join(f"{i}. {c}" for i, c in enumerate(caps, 1))
+    return (f"{title}\n\n"
+            f"เล่าเรื่องจากจิตรกรรมฝาผนังไทย {minutes} นาที — ทุกภาพคือภาพเขียนจริงบนผนัง "
+            f"ที่ยังมีให้ดูอยู่ทุกวันนี้ ทุกตอนอ้างถึงตัวบทเรื่องและตำแหน่งของภาพ ไม่แต่งเติมเหตุการณ์ "
+            f"ที่ไม่มีในภาพ\n\n"
+            f"ลำดับเรื่องในคลิปนี้:\n{chapters}\n\n"
+            f"ภาพทุกภาพมีสัญญาอนุญาตเปิดเผย (CC0 / CC BY) และระบุผู้ถ่ายไว้ในเครดิตท้ายคลิป\n\n"
+            f"ฝากกดติดตามช่อง PCSEV เพื่อรับเรื่องเล่าจากจิตรกรรมเรื่องใหม่ทุกสัปดาห์\n\n"
+            f"— ช่องพี่น้อง —\nFarmmer — ธรรมะก่อนนอน\n"
+            f"https://www.youtube.com/channel/UCM3QO5L_pmj34n1JVlbhh-w")
+
+
+STORY_TAGS = ["จิตรกรรมฝาผนัง", "รามเกียรติ์", "วัดพระแก้ว", "ศิลปะไทย", "เรื่องเล่าไทย",
+              "ตำนาน", "วรรณคดีไทย", "ประวัติศาสตร์ไทย", "ฟังเพลิน", "Thai mural", "Ramakien"]
+
+
 def knowledge_description(title: str, minutes: int, content: str) -> str:
     topics = topics_line(content)
     return (f"รวมบทเรียนแก้ปัญหาด้วยหลักการที่พิสูจน์ได้ {minutes} นาที — ทุกเรื่องเริ่มจากคำถามจริง "
@@ -360,6 +389,7 @@ def main() -> int:
     # ~37 min while the target was 30, and the text said 30).
     duration_sec = duration_of(receipt, args.content, args.minutes)
     shown_min = max(1, int(round(duration_sec / 60)))
+    is_story = os.path.exists(os.path.join(args.content, "spec.json"))
     entry = {
         "key": args.key,
         "state": "ready",
@@ -369,8 +399,9 @@ def main() -> int:
         "thumbnail": make_cover(args.key, title, args.image, cfg["cover_dir"]),
         "duration_sec": round(duration_sec, 1),
         "title": title,
-        "description": cfg["desc"](title, shown_min, args.content),
-        "tags": cfg["tags"],
+        "description": (story_description if is_story else cfg["desc"])(
+            title, shown_min, args.content),
+        "tags": STORY_TAGS if is_story else cfg["tags"],
         "category_id": cfg["category_id"],
         "privacy": args.privacy,
     }
