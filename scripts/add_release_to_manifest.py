@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import os
 import re
 import sys
@@ -254,6 +255,9 @@ def apply_qa_gate(entry: dict, receipt: dict, fix=None) -> None:
     print(f"  QA grade {qa['grade']} -- publishable")
 
 
+SERIES = " \u00b7 \u0e09\u0e1a\u0e31\u0e1a\u0e17\u0e35\u0e48 "
+
+
 def unique_title(title: str, vids: list) -> str:
     """One live title = one video: never queue a title the manifest already uses.
 
@@ -263,12 +267,17 @@ def unique_title(title: str, vids: list) -> str:
     the only thing that can tell two uploads of one set apart.
     """
     taken = {v.get("title", "") for v in vids}
-    if title not in taken:
+    used = {int(m) for t in taken for m in re.findall(r"\u0e09\u0e1a\u0e31\u0e1a\u0e17\u0e35\u0e48 (\d+)", t)}
+    base = title.split(SERIES)[0]
+    if title not in taken and (SERIES not in title or int(title.rsplit(SERIES, 1)[1]) not in used):
         return title
+    # The edition number belongs to the channel, not to one base sentence: measured
+    # 2026-12-14, a 60-min title and a 90-min title each started at "ฉบับที่ 2" and the
+    # channel would have carried two editions with the same number.
     n = 2
-    while f"{title} \u00b7 \u0e09\u0e1a\u0e31\u0e1a\u0e17\u0e35\u0e48 {n}" in taken:
+    while n in used:
         n += 1
-    return f"{title} \u00b7 \u0e09\u0e1a\u0e31\u0e1a\u0e17\u0e35\u0e48 {n}"
+    return f"{base}{SERIES}{n}"
 
 
 def next_free_key(base: str, vids: list) -> str:
