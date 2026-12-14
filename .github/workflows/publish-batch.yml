@@ -106,7 +106,11 @@ jobs:
           python3 scripts/publish_batch.py --manifest "${{ matrix.manifest }}" $ARGS
 
       - name: Record the new video ids
-        if: ${{ github.event.inputs.dry_run != 'true' }}
+        # Runs even when Publish exits 1: a HELD decision is written into the
+        # manifest, and if it is not committed the next tick downloads the same
+        # 1.5 GB file and re-reviews it -- measured 2026-12-14, two genx entries
+        # were re-reviewed every 3 hours with the hold never persisted.
+        if: ${{ !cancelled() && github.event.inputs.dry_run != 'true' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

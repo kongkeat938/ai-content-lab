@@ -37,6 +37,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+import encode_budget  # noqa: E402
 import make_poster  # noqa: E402
 
 W, H = 3840, 2160      # 4K (K, 2026-11-23)
@@ -61,9 +62,9 @@ MAX_XFADE_INPUTS = 6
 # from there. Measured 2026-12-05 on the live uploads: a 4K card built at 1920x1080
 # and blown up 2x encoded to 1.7-2.2 Mbps (0.84 GB for 90 min) -- and YouTube never
 # offers 2160p for it, which is exactly K's "4K ไม่เห็นมีเลย". Native 4K cards cost
-# ~3.3 Mbps at the same CRF, so the CRF is now chosen from a measured probe so the
+# ~3.3 Mbps at the same CRF, so the CRF is chosen from a measured probe so the
 # finished file still fits.
-SIZE_LIMIT_GB = 1.80          # the ladder aims here
+SIZE_LIMIT_GB = encode_budget.SIZE_LIMIT_GB
 RELEASE_MAX_GB = 1.95         # same as build_night.RELEASE_MAX_GB: refuse above this
 # Measured 2026-12-08 on a native 4K card, 10 s, PSNR/SSIM vs a lossless reference:
 # veryfast/crf22 = 44.70 dB, medium/crf24 = 44.90, medium/crf23+aq-mode=3 = 46.12
@@ -74,6 +75,9 @@ RELEASE_MAX_GB = 1.95         # same as build_night.RELEASE_MAX_GB: refuse above
 # The ladder therefore continues to 28; choose_crf stops at the first rung that fits.
 CRF_CHOICES = (20, 21, 22, 23, 24, 25, 26, 27, 28)
 X264_EXTRA = ["-x264-params", "aq-mode=3"]   # biases bits into dark flat gradients: banding
+# The level of the rate model: every card is measured at this CRF, and one card is
+# measured across the ladder to get the curve between rungs.
+BASE_CRF = 24
 CARD_SCALE = W / 1920          # render cards at the video's own size
 # The 2026-12-13 night build measured contrast 18 (p5..p95) on the finished
 # 90-min file; av_quality refuses below 40. The poster's heavy vignette and the
@@ -91,8 +95,8 @@ def choose_crf(probe, total_secs: float, limit_gb: float = SIZE_LIMIT_GB,
                choices=CRF_CHOICES) -> tuple[int, float]:
     """Lowest CRF whose projected full-length file still fits the Release cap.
 
-    `probe(crf)` returns bytes-per-second measured on a short encode of one card,
-    so the decision costs seconds instead of a second full render.
+    `probe(crf)` returns bytes-per-second measured on short encodes, so the
+    decision costs minutes instead of a second full render.
     """
     best = (choices[0], float("inf"))
     for crf in choices:
@@ -101,6 +105,37 @@ def choose_crf(probe, total_secs: float, limit_gb: float = SIZE_LIMIT_GB,
         if best[1] <= limit_gb:
             return best
     return best
+
+
+def probe_rate(card: str, crf: int, tmp: str, secs: float = 6.0) -> float:
+    """Bytes per second of a short encode of one card at `crf`."""
+    out = os.path.join(tmp, f"probe_{os.path.basename(card)}_{crf}.mp4")
+    run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", card,
+         "-vf", f"fps={FPS},scale={int(W * 1.10)}:{int(H * 1.10)},"
+                f"zoompan=z='1.0+0.18*min(on,{int(secs * FPS)})/{int(secs * FPS)}':d=1:"
+                f"x='(iw-iw/zoom)*min(on,{int(secs * FPS)})/{int(secs * FPS)}':"
+                f"y='ih/2-(ih/zoom/2)':s={W}x{H}:fps={FPS},"
+                f"{CARD_GRADE},format=yuv420p",
+         "-t", str(secs), "-r", str(FPS), "-an",
+         "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), *X264_EXTRA,
+         "-pix_fmt", "yuv420p", out])
+    size = os.path.getsize(out)
+    os.remove(out)
+    return size / secs
+
+
+def rate_model(cards: list, tmp: str):
+    """A rate(crf) for the WHOLE timeline, measured before the render.
+
+    The level comes from every card (four cards of one style measured 1298..3133
+    kbps at one CRF on 2026-12-14, so the first card alone was off by 2.4x); the
+    curve between rungs comes from one card, which is what makes the estimate
+    affordable.
+    """
+    curve = {crf: probe_rate(cards[0], crf, tmp) for crf in CRF_CHOICES}
+    rates = [curve[BASE_CRF]] + [probe_rate(c, BASE_CRF, tmp) for c in cards[1:]]
+    level = sum(rates) / len(rates)
+    return lambda crf: level * curve[crf] / curve[BASE_CRF]
 
 
 def run(cmd: list) -> None:
@@ -334,40 +369,6 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
         # little room so the xfade overlap does not shorten the whole timeline.
         total_secs = sum(d for _, d in segs)
 
-        first_card = os.path.join(tmp, "probe.jpg")
-        make_poster.build(first, first_card, title, subtitle, 0,
-                          chapter=label_for(segs[0][0]), index="01",
-                          scale=CARD_SCALE, require_native=True)
-
-        def probe(crf: int) -> float:
-            """Bytes per second of a 12 s encode of the first card."""
-            out = os.path.join(tmp, f"probe_{crf}.mp4")
-            run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", first_card,
-                 "-vf", f"fps={FPS},scale={int(W * 1.10)}:{int(H * 1.10)},"
-                        f"zoompan=z='1.0+0.18*min(on,1200)/1200':d=1:"
-                        f"x='(iw-iw/zoom)*min(on,1200)/1200':y='ih/2-(ih/zoom/2)':"
-                        f"s={W}x{H}:fps={FPS},{CARD_GRADE},format=yuv420p",
-                 "-t", "12", "-r", str(FPS), "-an",
-                 "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), *X264_EXTRA,
-                 "-pix_fmt", "yuv420p", out])
-            size = os.path.getsize(out)
-            os.remove(out)
-            return size / 12.0
-
-        crf, projected_gb = choose_crf(probe, total_secs)
-        print(f"  card crf {crf}, projected {projected_gb:.2f} GB "
-              f"(limit {SIZE_LIMIT_GB:.2f})", file=sys.stderr)
-        if projected_gb > RELEASE_MAX_GB:
-            # Even the last rung of the ladder is too big, and a file over the Release cap
-            # cannot be published at all: the 2026-12-13 90-min build spent 5 h on 2.26 GB
-            # and died at the upload with HTTP 422. Refuse now, with the length that fits.
-            rate_bps = projected_gb * 1e9 / max(total_secs, 1)
-            fits_min = int(RELEASE_MAX_GB * 1e9 / (rate_bps * 60))
-            raise SystemExit(
-                f"{total_secs / 60:.0f} min at CRF {crf} projects {projected_gb:.2f} GB, over the "
-                f"{RELEASE_MAX_GB:.2f} GB the Release holds; at this picture standard at most "
-                f"{fits_min} min fits -- rebuild with --minutes {fits_min}")
-
         cards: list[str] = []
         zooms: list[str] = []
         for i, (name, dur) in enumerate(segs):
@@ -394,6 +395,30 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
             zooms.append(f"scale={int(W * 1.10)}:{int(H * 1.10)},"
                          f"zoompan=z='{z}':d=1:x='{x}':y='ih/2-(ih/zoom/2)':"
                          f"s={W}x{H}:fps={FPS},{CARD_GRADE}")
+
+        # Measure the WHOLE timeline before the render, not one card: every card at
+        # BASE_CRF gives the level, one card across the ladder gives the curve. The
+        # first card alone was 2.4x off on 2026-12-14 and cost a 4.5 h render that
+        # the verifier then refused (1187 kbps).
+        probe = rate_model(cards, tmp)
+        crf, projected_gb = choose_crf(probe, total_secs)
+        projected_kbps = encode_budget.kbps_of(probe(crf))
+        print(f"  card crf {crf}, {projected_kbps:.0f} kbps, projected {projected_gb:.2f} GB "
+              f"(limit {SIZE_LIMIT_GB:.2f})", file=sys.stderr)
+        if projected_gb > RELEASE_MAX_GB:
+            # A file over the Release cap cannot be published at all: the 2026-12-13
+            # 90-min build spent 5 h on 2.26 GB and died at the upload with HTTP 422.
+            fits_min = int(RELEASE_MAX_GB * 1e9 / (probe(crf) * 60))
+            raise SystemExit(
+                f"{total_secs / 60:.0f} min at CRF {crf} projects {projected_gb:.2f} GB, over the "
+                f"{RELEASE_MAX_GB:.2f} GB the Release holds; at this picture standard at most "
+                f"{fits_min} min fits -- rebuild with --minutes {fits_min}")
+        if projected_kbps < encode_budget.BUILD_FLOOR_KBPS:
+            # Refuse here, not after the render: the cards cannot carry 4K detail.
+            raise SystemExit(
+                f"the cards project {projected_kbps:.0f} kbps at CRF {crf}, under the "
+                f"{encode_budget.BUILD_FLOOR_KBPS:.0f} kbps the verifier requires -- the art "
+                f"is too flat to read as 4K detail. Refused before the render.")
 
         # xfade chains the cards; the audio is muxed in a second pass so a long
         # chain never re-encodes the narration. Long chains go through
@@ -445,6 +470,7 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
         info_out = {"out": out, "duration_sec": round(duration(out), 2),
                     "video": f"{W}x{H}", "fps": FPS, "chapters": len(segs),
                     "card_scale": CARD_SCALE, "crf": crf,
+                    "projected_kbps": round(projected_kbps),
                     "projected_gb": round(projected_gb, 2),
                     "file_gb": round(os.path.getsize(out) / 1e9, 2),
                     "chapter_seconds": [round(d, 2) for _, d in segs],

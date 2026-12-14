@@ -16,6 +16,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import encode_budget  # noqa: E402  -- the one floor the builder also reads
 import video_grade  # noqa: E402  -- the one grade source (W, H)
 
 LUFS_MIN, LUFS_MAX = -16.0, -12.0
@@ -25,7 +26,7 @@ LUFS_MIN, LUFS_MAX = -16.0, -12.0
 # 4K card build at crf 23 = 2210 kbps, refused after 3.5 h). So this floor only
 # catches a picture with no detail at all (a 320x180 card blown up = 54 kbps);
 # the upscale itself is now refused at the source, by make_poster(require_native).
-MIN_VIDEO_KBPS = 1500.0
+MIN_VIDEO_KBPS = encode_budget.MIN_VIDEO_KBPS
 TP_MAX = -3.0
 DUR_TOL = 1.0
 BED_MIN_HEADROOM_DB = 6.0   # bed must sit at least this far under the voice
@@ -36,7 +37,7 @@ def probe(path: str) -> dict:
     r = subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries",
          "format=duration,bit_rate:stream=codec_type,duration,color_range,color_space,"
-         "pix_fmt,width,height,bit_rate",
+         "pix_fmt,width,height,bit_rate,sample_rate,channels",
          "-of", "json", path], capture_output=True, text=True, check=True)
     return json.loads(r.stdout)
 
@@ -145,11 +146,19 @@ def main() -> int:
     sr, ch = int(a.get("sample_rate") or 0), int(a.get("channels") or 0)
     akbps = int(a.get("bit_rate") or 0) / 1000.0
     print(f"audio {sr} Hz {ch}ch {akbps:.0f} kbps")
-    if sr and sr != 48000:
+    # A missing field is BLIND, not "fine": measured 2026-12-14, the probe never
+    # asked for sample_rate/channels, so these two checks could not fail at all.
+    if not sr:
+        fails.append("no audio sample rate in the file: cannot tell 48 kHz from a phone track")
+    elif sr != 48000:
         fails.append(f"audio {sr} Hz, not 48000")
-    if ch and ch != 2:
+    if not ch:
+        fails.append("no audio channel count in the file: cannot tell stereo from mono")
+    elif ch != 2:
         fails.append(f"audio {ch} channel(s), not stereo")
-    if akbps and akbps < 192:
+    if not akbps:
+        fails.append("no audio bitrate in the file: cannot tell 256k from a phone track")
+    elif akbps < 192:
         fails.append(f"audio {akbps:.0f} kbps < 192")
     if streams["video"].get("pix_fmt") != "yuv420p":
         fails.append(f"pix_fmt is {streams['video'].get('pix_fmt')}, expected yuv420p")

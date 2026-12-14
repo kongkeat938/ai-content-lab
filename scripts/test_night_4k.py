@@ -9,14 +9,18 @@ in the 2 GB a GitHub Release allows.
 """
 from __future__ import annotations
 
+import json
 import os
+import subprocess
 import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import encode_budget as eb  # noqa: E402
 import make_chapter_video as mcv  # noqa: E402
 import make_poster  # noqa: E402
+import verify_night as vn  # noqa: E402
 import build_night as bn  # noqa: E402
 
 FAILS: list[str] = []
@@ -30,24 +34,23 @@ def check(ok: bool, what: str) -> None:
 
 def main() -> int:
     check(mcv.CARD_SCALE == 2.0, f"cards are rendered at 2x the 1080p design ({mcv.CARD_SCALE})")
-    check(mcv.SIZE_LIMIT_GB < 2.0,
-          f"the size limit leaves room under the 2 GB Release cap ({mcv.SIZE_LIMIT_GB})")
-    check(mcv.CRF_CHOICES[-1] >= 28,
-          f"the ladder reaches a CRF that can fit a 90-min 4K file ({mcv.CRF_CHOICES[-1]})")
+    check(eb.SIZE_LIMIT_GB < bn.RELEASE_MAX_GB,
+          f"the size target leaves room under the Release cap ({eb.SIZE_LIMIT_GB} < {bn.RELEASE_MAX_GB})")
     check(bn.fits_release(int(1.80e9)) and not bn.fits_release(int(2.16e9)),
           "the build refuses a file that cannot be a Release asset")
 
-    # The lowest CRF that fits wins, and the probe is not asked again.
-    asked = []
+    # The ladder: the lowest CRF whose projected full-length file still fits wins,
+    # and the probe is not asked again.
+    table = {20: 12_000_000, 21: 10_500_000, 22: 9_000_000, 23: 7_500_000,
+             24: 6_000_000, 25: 5_000_000, 26: 4_000_000,
+             27: 3_000_000, 28: 2_000_000}
+    asked: list[int] = []
 
     def probe(crf):
         asked.append(crf)
-        # One step per CRF the ladder actually offers: the ladder is
-        # CRF_CHOICES, and a table missing a rung fails with KeyError instead of
-        # telling anyone which rung was asked for.
-        return {20: 12_000_000, 21: 10_500_000, 22: 9_000_000, 23: 7_500_000,
-                24: 6_000_000, 25: 5_000_000, 26: 4_000_000,
-                27: 3_000_000, 28: 2_000_000}[crf] / 25
+        # Keyed by the ladder the module actually offers: a table missing a rung
+        # fails with KeyError instead of telling anyone which rung was asked for.
+        return table[crf] / 25
 
     crf, gb = mcv.choose_crf(probe, 5400)
     check(crf == 23 and gb <= mcv.SIZE_LIMIT_GB,
@@ -60,19 +63,71 @@ def main() -> int:
     # A 90-min native-4K file can be over 2 GB at CRF 24 (measured 2.16 GB on
     # 2026-12-13); the ladder must continue until the file fits, or the Release
     # upload fails with HTTP 422 after a four-hour render.
-    def heavy(crf):
-        return {20: 20_000_000, 21: 18_000_000, 22: 16_000_000, 23: 14_000_000,
-                24: 12_000_000, 25: 8_500_000, 26: 8_000_000,
-                27: 7_000_000, 28: 6_000_000}[crf] / 25
-
-    crf, gb = mcv.choose_crf(heavy, 5400)
+    heavy = {20: 20_000_000, 21: 18_000_000, 22: 16_000_000, 23: 14_000_000,
+             24: 12_000_000, 25: 8_500_000, 26: 8_000_000,
+             27: 7_000_000, 28: 6_000_000}
+    crf, gb = mcv.choose_crf(lambda c: heavy[c] / 25, 5400)
     check(crf == 26 and gb <= mcv.SIZE_LIMIT_GB,
           f"a heavy 90-min file steps past CRF 24 to fit ({crf}, {gb:.2f} GB)")
 
-    # A file that never fits still returns a decision instead of looping forever.
     crf, gb = mcv.choose_crf(lambda c: 99_000_000, 5400)
     check(crf == mcv.CRF_CHOICES[-1] and gb > mcv.SIZE_LIMIT_GB,
           f"an impossible budget ends on the worst CRF and reports it ({crf}, {gb:.1f} GB)")
+
+    # The level must be measured on EVERY card. Measured 2026-12-14: four cards of
+    # one style were 1298, 2684, 2831 and 3133 kbps at one CRF, so the first card
+    # alone projected 1.55 GB for a file that came out 1.02 GB.
+    per_card = {"card_000.jpg": 1_000_000, "card_001.jpg": 3_000_000,
+                "card_002.jpg": 5_000_000}
+    seen: list[tuple[str, int]] = []
+
+    def fake_probe(card, crf, tmp, secs=6.0):
+        seen.append((os.path.basename(card), crf))
+        return per_card[os.path.basename(card)] * 2 ** ((mcv.BASE_CRF - crf) / 3.0)
+
+    real_probe = mcv.probe_rate
+    mcv.probe_rate = fake_probe
+    try:
+        rate = mcv.rate_model(list(per_card), "/tmp")
+        level = rate(mcv.BASE_CRF)
+        higher = rate(mcv.BASE_CRF + 3)
+    finally:
+        mcv.probe_rate = real_probe
+    check(abs(level - 3_000_000) < 1,
+          f"the level is the mean of every card ({level:.0f} B/s)")
+    check(higher < level, f"a higher CRF projects fewer bytes ({higher:.0f} < {level:.0f})")
+    check(all(crf == mcv.BASE_CRF for name, crf in seen if name != "card_000.jpg"),
+          f"every card after the first is measured at BASE_CRF ({seen})")
+
+    # The builder must project above the verifier's floor, with margin.
+    check(eb.BUILD_FLOOR_KBPS > eb.MIN_VIDEO_KBPS,
+          f"the build floor clears the gate ({eb.BUILD_FLOOR_KBPS} > {eb.MIN_VIDEO_KBPS})")
+
+    # The refusal path must fire BEFORE the render: the 2026-12-14 build spent
+    # 4.5 h and was then refused at 1187 kbps. A flat projection is injected so the
+    # path is exercised without waiting for a real render.
+    with tempfile.TemporaryDirectory() as tmp:
+        from PIL import Image
+        audio = os.path.join(tmp, "a.mp3")
+        subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                        "-f", "lavfi", "-i", "sine=frequency=220:duration=12",
+                        audio], check=True, stdin=subprocess.DEVNULL)
+        imgdir = os.path.join(tmp, "img")
+        os.makedirs(imgdir)
+        Image.new("RGB", (mcv.W, mcv.H), (18, 22, 34)).save(
+            os.path.join(imgdir, "01_open.jpg"))
+        info = {"pieces": [{"name": "01_open", "duration_sec": 12.0}]}
+        real_probe = mcv.probe_rate
+        mcv.probe_rate = lambda card, crf, tmp, secs=6.0: 100_000   # 800 kbps
+        try:
+            mcv.build(audio, info, imgdir, os.path.join(tmp, "out.mp4"), "ทดสอบ")
+            refused, msg = False, ""
+        except SystemExit as exc:
+            msg = str(exc)
+            refused = "too flat" in msg
+        finally:
+            mcv.probe_rate = real_probe
+        check(refused, f"a flat projection is refused before the render ({msg[:70]})")
 
     # A card built at the video's own size is a real 4K image, not an upscale.
     with tempfile.TemporaryDirectory() as tmp:

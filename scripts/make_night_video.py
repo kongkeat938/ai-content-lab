@@ -21,6 +21,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+import encode_budget  # noqa: E402
 import make_poster  # noqa: E402
 
 W, H = 3840, 2160      # 4K (K, 2026-11-23)
@@ -75,6 +76,7 @@ def build(audio: str, image: str, out: str, title: str, loop_seconds: float,
                 f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
                 f"s={W}x{H}:fps={FPS}")
         loop = os.path.join(tmp, "loop.mp4")
+        adur = duration(audio)
 
         def encode_loop(crf: int) -> float:
             """Encode the loop at `crf`; return the projected size of the whole file."""
@@ -86,25 +88,29 @@ def build(audio: str, image: str, out: str, title: str, loop_seconds: float,
                  "-color_range", "tv", "-colorspace", "bt709",
                  "-color_primaries", "bt709", "-color_trc", "bt709",
                  "-pix_fmt", "yuv420p", loop])
-            return os.path.getsize(loop) / loop_seconds * duration(audio) / 1e9
+            return os.path.getsize(loop) / loop_seconds * adur / 1e9
 
         # The Release that carries the file caps it at 2 GB, so the CRF is the
         # lowest one whose projected size fits.
         crf, projected = 22, float("inf")
         for candidate in (20, 22, 24, 26, 28, 30):
             crf, projected = candidate, encode_loop(candidate)
-            if projected <= 1.80:
+            if projected <= encode_budget.SIZE_LIMIT_GB:
                 break
-        if crf > 24:
-            # Measured 2026-12-08: above CRF 24 a 4K gradient reads soft. Only the
-            # 2 GB Release cap can force it, so say which constraint won.
-            print(f"  WARNING crf {crf} > 24: the 1.80 GB cap forced it", file=sys.stderr)
-        print(f"  loop crf {crf}, projected {projected:.2f} GB", file=sys.stderr)
+        # One card is the whole picture here, so the loop's own rate IS the file's
+        # rate -- refuse now if the art cannot carry 4K detail.
+        loop_kbps = os.path.getsize(loop) / loop_seconds * 8 / 1000
+        if loop_kbps < encode_budget.BUILD_FLOOR_KBPS:
+            raise SystemExit(
+                f"the cover card encodes to {loop_kbps:.0f} kbps, under the "
+                f"{encode_budget.BUILD_FLOOR_KBPS:.0f} kbps the verifier requires -- the art "
+                f"is too flat to read as 4K detail. Refused before the render.")
+        print(f"  loop crf {crf}, {loop_kbps:.0f} kbps, projected {projected:.2f} GB",
+              file=sys.stderr)
 
         # `-stream_loop -1` makes the video input endless, and `-shortest` only
         # stops on a stream that *ends* -- so the output ran to 322 s against a
         # 257 s track. An explicit -t is what actually bounds it.
-        adur = duration(audio)
 
         def encode(dst: str, gain_db: float = 0.0) -> None:
             # A clean loop is the strongest watch-time lever measured on these
@@ -145,7 +151,8 @@ def build(audio: str, image: str, out: str, title: str, loop_seconds: float,
                 "loop_seconds": loop_seconds,
                 "audio_duration_sec": round(adur, 2),
                 "true_peak_dbfs": peak, "audio_gain_db": round(gain, 2),
-                "crf": crf, "projected_gb": round(projected, 2)}
+                "crf": crf, "video_kbps": round(loop_kbps),
+                "projected_gb": round(projected, 2)}
         json.dump(info, open(out + ".info.json", "w", encoding="utf-8"),
                   ensure_ascii=False, indent=2)
         return info

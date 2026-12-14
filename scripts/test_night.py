@@ -20,6 +20,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import encode_budget  # noqa: E402
 import make_audio  # noqa: E402
 import make_bed  # noqa: E402
 import make_compilation  # noqa: E402
@@ -148,11 +149,26 @@ def main() -> int:
         rc, out = run_verify(good)
         check("verifier accepts a good file", rc == 0, f"exit={rc}\n{out}")
 
-        print("a flat card upscaled to 4K is refused as an upscale")
+        print("a flat card upscaled to 4K is refused before the render")
         flat_card = os.path.join(tmp, "flat.jpg")
         make_card(flat_card, spec="color=c=navy:s=320x180:d=1")
         flat = os.path.join(tmp, "flat.mp4")
-        make_night_video.build(mastered, flat_card, flat, "", 3.0, cover=flat_card)
+        try:
+            make_night_video.build(mastered, flat_card, flat, "", 3.0, cover=flat_card)
+            refused, msg = False, ""
+        except SystemExit as exc:
+            refused, msg = True, str(exc)
+        check("build refuses a flat cover before the render",
+              refused and "too flat" in msg, msg[:90])
+
+        # The verifier keeps its own floor for a file that reached it anyway, so
+        # lift the builder's early refusal to measure the verifier itself.
+        saved_floor = encode_budget.BUILD_FLOOR_KBPS
+        encode_budget.BUILD_FLOOR_KBPS = 0.0
+        try:
+            make_night_video.build(mastered, flat_card, flat, "", 3.0, cover=flat_card)
+        finally:
+            encode_budget.BUILD_FLOOR_KBPS = saved_floor
         rc, out = run_verify(flat)
         check("verifier refuses a flat upscaled card",
               rc == 1 and "upscaled card" in out, f"exit={rc}\n{out}")
