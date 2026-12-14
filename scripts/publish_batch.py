@@ -374,8 +374,14 @@ def main() -> int:
     print(f"channel {slug} ({man['channel_id']}): {len(todo)} to publish, "
           f"{len(held)} held, {len(blocked)} blocked, {len(done)} already live")
     for v in blocked:
-        why = "; ".join((v.get("qa") or {}).get("reasons") or ["QA veto"])
-        print(f"  {v['key']}: BLOCKED by QA — {why}")
+        # A block can come from the QA gate or from a hold that used every retry;
+        # saying "QA veto" for the second one sends the reader to the wrong record
+        # (2026-12-14: night_auto_202650_r174 was reported as a QA veto while its own
+        # QA record said blocked:false).
+        why = (v.get("blocked_reason")
+               or "; ".join((v.get("qa") or {}).get("reasons") or [])
+               or "no reason recorded")
+        print(f"  {v['key']}: BLOCKED — {why}")
     for v in needs_rebuild:
         print(f"  {v['key']}: {v['state'].upper()} — needs a rebuild, not a retry")
     for v in held:
