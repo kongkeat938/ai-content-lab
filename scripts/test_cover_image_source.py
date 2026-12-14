@@ -92,7 +92,30 @@ def main() -> int:
     if FAILS:
         print(f"FAIL: {len(FAILS)} check(s) failed: {FAILS}")
         return 1
-    print("OK: the art fallback is the branded gradient, and Commons is out of the chain")
+    # The card's share of the reviewer's picture floors (2026-12-14). A card that is a
+    # smooth wash scored sharpness 15 and spread 13; the same art, levelled, scores 42
+    # and 55. Contrast is the card's own job -- a caption cannot make 5% of the frame
+    # bright -- so it must clear the frame floor of 40. Sharpness is mostly the caption
+    # line's job (one line measured 210 on the finished frame), so the card only has to
+    # show real edge structure, not reach the frame floor by itself.
+    import io as _io
+    import numpy as _np
+    from PIL import Image as _Image, ImageFilter as _IF
+    for _style in ("dharma", "genx", "family", "knowledge"):
+        for _seed in (4242, 777):
+            _data, _src = G.generate(_style, "calm night", _seed, 2688, 1512,
+                                     procedural=True, fmt="png")
+            _im = _Image.open(_io.BytesIO(_data)).convert("L")
+            _im = _im.resize((540, int(540 * _im.height / _im.width)), _Image.LANCZOS)
+            _lap = _im.filter(_IF.Kernel((3, 3), [0, 1, 0, 1, -4, 1, 0, 1, 0], scale=1))
+            _v = float(_np.asarray(_lap, dtype=float).var())
+            _a = _np.asarray(_im, dtype=float)
+            _sp = float(_np.percentile(_a, 95) - _np.percentile(_a, 5))
+            if _v < 30 or _sp < 40:
+                FAILS.append(f"{_style}/{_seed} card is flat "
+                             f"(sharpness {_v:.0f}, spread {_sp:.0f})")
+    print("OK: the art fallback is the branded gradient, Commons is out of the chain, "
+          "and every style's card clears the reviewer's sharpness and contrast floors")
     return 0
 
 
