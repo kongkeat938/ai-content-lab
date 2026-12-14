@@ -51,5 +51,37 @@ if entry["held_attempts"] != 2 or publish_batch._publishable(entry):
     print(f"FAIL: a twice-held entry is still publishable ({entry})"); bad += 1
 if bad:
     sys.exit(1)
-print(f"OK: {len(cases)} selection cases, terminal entries are never retried")
+
+# A hold that used every retry must be retired, not left looking due for ever.
+# Measured 2026-12-14: night_auto_202650_r174 was held twice and health still said
+# DUE 20 h later, while the rail could never upload it.
+man = {"channel_slug": "x", "videos": [
+    {"key": "dead", "state": "held_unwatched", "held_attempts": 2, "held_reason": "still"},
+    {"key": "retryable", "state": "held_unwatched", "held_attempts": 1},
+    {"key": "ready", "state": "ready"},
+    {"key": "live", "state": "ready", "video_id": "abc"},
+]}
+retired = publish_batch.retire_exhausted(man)
+if retired != ["dead"]:
+    print(f"FAIL: retire_exhausted returned {retired}, want ['dead']"); bad += 1
+dead = man["videos"][0]
+if dead["state"] != "blocked" or "fresh render" not in dead.get("blocked_reason", ""):
+    print(f"FAIL: an exhausted hold is not retired with a reason ({dead})"); bad += 1
+if man["videos"][1]["state"] != "held_unwatched":
+    print("FAIL: an entry with a retry left was retired too"); bad += 1
+if publish_batch.retire_exhausted(man):
+    print("FAIL: a second pass retires something again"); bad += 1
+
+import health  # noqa: E402 -- the report must agree with the rail
+if health.long_due({"key": "dead", "state": "held_unwatched", "held_attempts": 2}):
+    print("FAIL: health still reports an exhausted hold as DUE"); bad += 1
+if not health.long_due({"key": "retryable", "state": "held_unwatched", "held_attempts": 1}):
+    print("FAIL: health stops reporting a hold that still has a retry"); bad += 1
+if health.long_due(dead):
+    print("FAIL: health reports a retired entry as DUE"); bad += 1
+
+if bad:
+    sys.exit(1)
+print(f"OK: {len(cases)} selection cases, terminal entries are never retried, "
+      f"exhausted holds are retired")
 

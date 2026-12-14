@@ -38,6 +38,7 @@ import argparse
 import json
 import os
 import re
+import statistics
 import subprocess
 import sys
 import tempfile
@@ -254,9 +255,22 @@ def silence_ratio(video: str) -> float | None:
     return total / info["duration"] if info["duration"] else None
 
 
+def banding_samples(video: str, duration: float,
+                    fractions: tuple[float, ...] = (0.1, 0.3, 0.5, 0.7, 0.9)) -> list[float]:
+    """The banding proxy over the clip, not at one instant.
+
+    Measured 2026-12-14 on a refused 58-min build: the same file read 16% at 1800 s and
+    87% at 1810 s, so which single frame the meter happened to sample decided the
+    verdict (that build was refused for 87% and measures PASS on this machine). A
+    median over evenly spaced frames measures the clip: one banded card in a 90-minute
+    file no longer condemns it, while a banded picture still does.
+    """
+    vals = (banding_plateau(video, duration * f) for f in fractions)
+    return [v for v in vals if v is not None]
+
+
 def measure(video: str) -> dict:
     info = probe(video)
-    mid = info["duration"] / 2
     # Three points, best of: a caption is not on screen for the whole clip, and one
     # smooth instant must not condemn a clip whose text is sharp when it is shown.
     shots = [sharpness_and_contrast(video, info["duration"] * f) for f in (0.25, 0.5, 0.75)]
@@ -275,7 +289,9 @@ def measure(video: str) -> dict:
         **(loudness(video) if info["has_audio"] else {}),
     }
     if r["cambi"] is None:
-        r["banding"] = banding_plateau(video, mid)
+        samples = banding_samples(video, info["duration"])
+        r["banding_samples"] = samples
+        r["banding"] = statistics.median(samples) if samples else None
     r["refusals"] = []
     r["unmeasured"] = []
 

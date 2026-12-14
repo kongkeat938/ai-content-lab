@@ -114,13 +114,16 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if git diff --quiet "${{ matrix.manifest }}"; then
-            echo "no change to the manifest"
+          # The review evidence belongs with the decision: the JSON holds the numbers
+          # that refused a file, and without it a refusal cannot be reproduced (measured
+          # 2026-12-14: g123's 87% banding report was lost with the runner).
+          git add "${{ matrix.manifest }}" content/review_gate
+          if git diff --cached --quiet; then
+            echo "no change to the manifest or the review evidence"
             exit 0
           fi
           git config user.name "openhands"
           git config user.email "openhands@all-hands.dev"
-          git add "${{ matrix.manifest }}"
           git commit -m "publish(${{ matrix.channel }}): record new live video ids"
           # Losing this push loses the video_id, and the next run would upload
           # the same video again. Rebase onto whatever landed while we ran.

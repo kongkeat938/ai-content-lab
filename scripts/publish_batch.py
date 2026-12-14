@@ -127,6 +127,28 @@ def hold_entry(v: dict, reasons: list[str]) -> bool:
     return first
 
 
+def retire_exhausted(man: dict) -> list[str]:
+    """Mark entries whose holds used every retry as blocked; return their keys.
+
+    `_publishable` already refuses them, but without this they stay `held_unwatched`
+    for ever, so health reads them as DUE and nothing says out loud that the only way
+    forward is a fresh render (measured 2026-12-14: night_auto_202650_r174 held twice,
+    still reported DUE 20 h later while the rail could never upload it).
+    """
+    retired = []
+    for v in man.get("videos", []):
+        if v.get("state") != "held_unwatched":
+            continue
+        if int(v.get("held_attempts") or 0) < HELD_MAX_ATTEMPTS:
+            continue
+        reason = (v.get("held_reason") or "no reason recorded").strip()
+        v["state"] = "blocked"
+        v["blocked_reason"] = (f"held {v['held_attempts']}x: {reason[:300]} -- "
+                               f"needs a fresh render, not another upload")
+        retired.append(v.get("key", "?"))
+    return retired
+
+
 def _publishable(v: dict) -> bool:
     """An entry the rail may upload now.
 
@@ -315,6 +337,14 @@ def main() -> int:
         print(f"{slug} is paused (content/PAUSED); nothing to publish")
         return 0
     vids = man["videos"]
+    retired = retire_exhausted(man)
+    if retired:
+        print(f"retired {len(retired)} held entr{'y' if len(retired) == 1 else 'ies'} "
+              f"after {HELD_MAX_ATTEMPTS} attempts: {', '.join(retired)} -- a fresh "
+              f"render is the only way forward", file=sys.stderr)
+        save(man, args.manifest)
+        if not args.dry_run:
+            commit(args.manifest, f"publish({slug}): retire {', '.join(retired)}")
     if args.only:
         vids = [v for v in vids if v["key"] in args.only]
 

@@ -32,6 +32,7 @@ ROOT = os.path.dirname(HERE)
 REPO = os.environ.get("GITHUB_REPOSITORY", "kongkeat938/ai-content-lab")
 TOKEN = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or os.environ.get("KONGKEAT_GH_TOKEN")
 sys.path.insert(0, HERE)
+import publish_batch  # noqa: E402 -- the retry budget, never a second copy of it
 
 BUILDS_PER_WEEK = {"night-compilation": 3}   # Mon/Wed/Fri (its own cron)
 
@@ -252,6 +253,10 @@ TERMINAL_LONG = ("abandoned", "superseded", "retired", "blocked", "missing_sourc
 def long_due(v: dict, now: datetime | None = None) -> bool:
     """True only when this long-form still needs a publish attempt."""
     if v.get("video_id") or v.get("state") in TERMINAL_LONG:
+        return False
+    # A hold that used every retry is not due: the rail refuses it, so a DUE here
+    # would be a false alarm every hour until someone renders a replacement.
+    if int(v.get("held_attempts") or 0) >= publish_batch.HELD_MAX_ATTEMPTS:
         return False
     now = now or datetime.now(timezone.utc)
     nb = v.get("not_before")
