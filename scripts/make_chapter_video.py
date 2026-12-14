@@ -90,6 +90,26 @@ CARD_SCALE = W / 1920          # render cards at the video's own size
 CARD_GRADE = ("eq=gamma=1.15:contrast=1.12:brightness=0.02,"
               "gradfun=radius=24:strength=1.0,noise=alls=2:allf=t")
 
+# How a card moves. Measured 2026-12-14 on a real 4K card: the old push (18% in the
+# first 40 s, then a 5% drift) moved 0.17% a second and the review gate refused the
+# shipped 58-minute file -- "a still picture all through the clip" -- while the motion
+# meter read mean_diff 0.62. A 35% zoom that reverses every 30 s, with the crop also
+# sliding sideways, measures mean_diff 7.0-8.5 across a 90 s card (the Shorts that pass
+# sit at 9-30), and the reversal keeps one card from reading as a single slow drift.
+MOTION_CYCLE = 30.0
+MOTION_RANGE = 0.35
+MOTION_SCALE = 1.0 + MOTION_RANGE   # the widest crop is still native 4K
+
+
+def card_motion(index: int, fps: int = FPS) -> str:
+    """The scale+zoompan pair for one card; callers append CARD_GRADE."""
+    cycle = max(1, int(MOTION_CYCLE * fps))
+    phase = "0" if index % 2 == 0 else "PI/2"
+    z = f"1.0+{MOTION_RANGE}*abs(sin(PI*on/{cycle}+{phase}))"
+    x = f"(iw-iw/zoom)*(0.5+0.45*sin(PI*on/{int(cycle * 1.5)}+{phase}))"
+    return (f"scale={int(W * MOTION_SCALE)}:{int(H * MOTION_SCALE)},"
+            f"zoompan=z='{z}':d=1:x='{x}':y='(ih-ih/zoom)/2':s={W}x{H}:fps={fps}")
+
 
 def choose_crf(probe, total_secs: float, limit_gb: float = SIZE_LIMIT_GB,
                choices=CRF_CHOICES) -> tuple[int, float]:
@@ -111,11 +131,7 @@ def probe_rate(card: str, crf: int, tmp: str, secs: float = 6.0) -> float:
     """Bytes per second of a short encode of one card at `crf`."""
     out = os.path.join(tmp, f"probe_{os.path.basename(card)}_{crf}.mp4")
     run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", card,
-         "-vf", f"fps={FPS},scale={int(W * 1.10)}:{int(H * 1.10)},"
-                f"zoompan=z='1.0+0.18*min(on,{int(secs * FPS)})/{int(secs * FPS)}':d=1:"
-                f"x='(iw-iw/zoom)*min(on,{int(secs * FPS)})/{int(secs * FPS)}':"
-                f"y='ih/2-(ih/zoom/2)':s={W}x{H}:fps={FPS},"
-                f"{CARD_GRADE},format=yuv420p",
+         "-vf", f"fps={FPS},{card_motion(0)},{CARD_GRADE},format=yuv420p",
          "-t", str(secs), "-r", str(FPS), "-an",
          "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), *X264_EXTRA,
          "-pix_fmt", "yuv420p", out])
@@ -139,7 +155,9 @@ def rate_model(cards: list, tmp: str):
 
 
 def run(cmd: list) -> None:
-    subprocess.run(cmd, check=True, capture_output=True)
+    # stdin=DEVNULL: ffmpeg reads stdin for its interactive keys and a terminal there
+    # leaves the render waiting on a keypress (SIGTTIN), which hangs the build.
+    subprocess.run(cmd, check=True, capture_output=True, stdin=subprocess.DEVNULL)
 
 
 def duration(path: str) -> float:
@@ -378,23 +396,7 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
                               index=f"{i + 1:02d}", scale=CARD_SCALE,
                               require_native=True)
             cards.append(card)
-            # Alternate the push direction so consecutive cards do not drift the
-            # same way, which is what made the old single-card loop feel static.
-            frames = int((max(2.0, dur) + fade) * FPS)
-            # The push is done inside 40 s and then only drifts: a 25% zoom spread
-            # evenly over a 150 s card moves 0.17% a second, which reads as a still
-            # picture -- the review gate refused exactly that on 2026-12-14.
-            push = min(frames, 40 * FPS)
-            drift = f"0.05*on/{frames}"
-            if i % 2 == 0:
-                z = f"1.0+0.18*min(on,{push})/{push}+{drift}"
-                x = f"(iw-iw/zoom)*min(on,{push})/{push}"
-            else:
-                z = f"1.18+{drift}-0.18*min(on,{push})/{push}"
-                x = f"(iw-iw/zoom)*(1-min(on,{push})/{push})"
-            zooms.append(f"scale={int(W * 1.10)}:{int(H * 1.10)},"
-                         f"zoompan=z='{z}':d=1:x='{x}':y='ih/2-(ih/zoom/2)':"
-                         f"s={W}x{H}:fps={FPS},{CARD_GRADE}")
+            zooms.append(f"{card_motion(i)},{CARD_GRADE}")
 
         # Measure the WHOLE timeline before the render, not one card: every card at
         # BASE_CRF gives the level, one card across the ladder gives the curve. The

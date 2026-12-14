@@ -650,9 +650,8 @@
       "held_attempts": 2,
       "not_before": null,
       "note": "2026-12-14: held twice, then re-queued. The first hold said: REFUSE (banding is visible (flat steps cover 87% of the sky > 60%)) [review 2026-12-14T12:08Z] -- a single-frame false positive. Measured on the file itself: 26% at 60 s, 50% at 600 s, 16% at 1800 s, 33% at 3400 s (median 33% < 60%), CAMBI 1.9, sharpness 326, contrast 46; the meter had read one frame at duration/2. Re-queued under the five-frame median (av_quality 96a5ffa).",
-      "held_reason": "the reviewer did not pass this clip: REFUSE (the reviewer refused: ภาพนิ่งค้างตลอดทั้งคลิป ไม่มีการเคลื่อนไหว; เสียงพูดชัดเจนและตรงกับเนื้อหาข้อคิดชีวิต; the reviewer saw a still picture; the reviewer scored it 3/5 on the ACR scale (floor is 4 =)",
       "publish_at": "2026-12-15T12:30:00Z",
-      "blocked_reason": "held 2x: the reviewer did not pass this clip: REFUSE (the reviewer refused: ภาพนิ่งค้างตลอดทั้งคลิป ไม่มีการเคลื่อนไหว; เสียงพูดชัดเจนและตรงกับเนื้อหาข้อคิดชีวิต; the reviewer saw a still picture; the reviewer scored it 3/5 on the ACR scale (floor is 4 =) -- needs a fresh render, not another upload"
+      "blocked_reason": "still picture: measured mean frame diff 0.62 over 120 s with 0 cuts, and the review gate scored mos 2/5 ('ภาพนิ่งค้างตลอดทั้งคลิป') -- the card pushed 18% in its first 40 s then drifted 5%, which is 0.17%/s. needs a fresh render with card_motion (35% zoom reversing every 30 s, measured mean_diff 9.2 on the same art)"
     },
     {
       "key": "ch1_auto_202651_g125",
