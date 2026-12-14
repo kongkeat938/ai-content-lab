@@ -125,10 +125,21 @@ jobs:
           git config user.email "openhands@all-hands.dev"
           git commit -m "publish(${{ matrix.channel }}): record new live video ids"
           # Losing this push loses the video_id, and the next run would upload
-          # the same video again. Rebase onto whatever landed while we ran.
-          # Two channels commit at once, so rebase until it lands.
+          # the same video again -- so land it on top of whatever arrived while we
+          # ran. A rebase is wrong when someone else edited the same manifest:
+          # measured 2026-12-14, the hold commit conflicted, the rebase stopped
+          # half-way, every later pull refused with "unmerged files" and the hold
+          # was lost. The manifest is a full rewrite of what this run read plus its
+          # decision, so the merge prefers our side for it and still takes every
+          # other file origin changed.
+          git rebase --abort || true
+          git merge --abort || true
           for i in 1 2 3; do
-            git pull --rebase --autostash origin main && break
+            git fetch origin main &&
+              git -c user.name=openhands -c user.email=openhands@all-hands.dev \
+                  merge -X ours --no-edit origin/main && break
+            git rebase --abort || true
+            git merge --abort || true
             sleep $((i * 5))
           done
           bash scripts/git_push_retry.sh

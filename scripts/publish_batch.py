@@ -191,6 +191,11 @@ def save(man: dict, path: str) -> None:
     os.replace(tmp, path)
 
 
+def _git(*args: str) -> None:
+    """Best effort: a missing subcommand or a clean tree is not an error."""
+    subprocess.run(["git", *args], cwd=ROOT, capture_output=True)
+
+
 def commit(path: str, message: str) -> None:
     """Persist the manifest to git as soon as an id is known. An id that lives
     only on an ephemeral runner is lost if the run dies before the workflow's
@@ -205,13 +210,28 @@ def commit(path: str, message: str) -> None:
         subprocess.run(["git", "-c", "user.name=openhands",
                         "-c", "user.email=openhands@all-hands.dev",
                         "commit", "-q", "-m", f"{message} [skip ci]"], cwd=ROOT, check=True)
-        # Rebase before pushing. Two runs can land a commit each in the same
-        # second; a bare push then loses the loser's id, and the id is the only
-        # thing stopping a re-upload. Measured 2026-11-03: a rejected push lost
-        # tSgNrHJGVoo this way and left a duplicate 120-minute video live.
+        # Land the commit on top of whatever arrived while we ran. Two runs can
+        # land a commit each in the same second; a bare push then loses the
+        # loser's id, and the id is the only thing stopping a re-upload.
+        # Measured 2026-11-03: a rejected push lost tSgNrHJGVoo and left a
+        # duplicate 120-minute video live.
+        #
+        # A rebase is the wrong tool when someone else edited the same manifest:
+        # 2026-12-14 the hold commit hit a conflict, the rebase stopped half-way,
+        # every later pull refused with "unmerged files", and the hold was lost --
+        # which is the very thing this function exists to prevent. A merge that
+        # prefers our side for the manifest keeps the state we just wrote (the file
+        # is a full rewrite of what we read plus our decision) and still takes any
+        # other file origin changed.
+        _git("rebase", "--abort")
+        _git("merge", "--abort")
         subprocess.run(["git", "-c", "user.name=openhands",
                         "-c", "user.email=openhands@all-hands.dev",
-                        "pull", "--rebase", "--autostash", "origin", "main"],
+                        "fetch", "origin", "main"],
+                       cwd=ROOT, check=True, capture_output=True, timeout=120)
+        subprocess.run(["git", "-c", "user.name=openhands",
+                        "-c", "user.email=openhands@all-hands.dev",
+                        "merge", "-X", "ours", "--no-edit", "origin/main"],
                        cwd=ROOT, check=True, capture_output=True, timeout=120)
         subprocess.run(["git", "push"], cwd=ROOT, check=True,
                        capture_output=True, timeout=300)
