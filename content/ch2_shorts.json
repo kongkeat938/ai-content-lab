@@ -1753,6 +1753,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "153": {
+      "video_id": "vmxDVOwWDyk",
+      "url": "https://youtu.be/vmxDVOwWDyk",
+      "title": "คืนนี้ลองวางมือถือแล้วกำหนดลมหายใจเข้าออกลึกๆ สามครั้ง #Shorts",
+      "posted_at": "2026-12-14T20:00:20+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/153/thumb_153.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
