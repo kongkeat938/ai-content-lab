@@ -605,8 +605,10 @@ def main() -> int:
                   file=sys.stderr)
 
     live = [v for v in man["videos"] if v.get("video_id")]
+    # An id restored from a manifest written elsewhere has no `url` key; a KeyError here
+    # turned a finished batch red after the uploads were already recorded (2026-12-14).
     print(f"\n{len(live)}/{len(man['videos'])} live: " +
-          ", ".join(f"{v['key']}={v['url']}" for v in live))
+          ", ".join(f"{v['key']}={v.get('url') or 'https://youtu.be/' + v['video_id']}" for v in live))
     return rc
 
 

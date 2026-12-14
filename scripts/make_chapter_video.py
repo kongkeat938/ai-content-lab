@@ -78,7 +78,13 @@ CARD_SCALE = W / 1920          # render cards at the video's own size
 # The 2026-12-13 night build measured contrast 18 (p5..p95) on the finished
 # 90-min file; av_quality refuses below 40. The poster's heavy vignette and the
 # dark source art need a measured lift at the card, not a guess at upload time.
-CARD_GRADE = "eq=gamma=1.5:contrast=1.3:brightness=0.04"
+# Measured 2026-12-14 on a 2688x1512 procedural card, 6 s at CRF 20, 3840x2160:
+# the old gamma=1.5 stretch left 3.4% of a column in flat runs >= 12 px and the review
+# gate refused a shipped build for "flat steps over 87% of the sky". A gentler stretch
+# plus gradfun and a light temporal grain brings that to 1.4% for +27% bitrate, and the
+# grain also gives a still card something to change frame to frame.
+CARD_GRADE = ("eq=gamma=1.15:contrast=1.12:brightness=0.02,"
+              "gradfun=radius=24:strength=1.0,noise=alls=2:allf=t")
 
 
 def choose_crf(probe, total_secs: float, limit_gb: float = SIZE_LIMIT_GB,
@@ -338,8 +344,8 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
             out = os.path.join(tmp, f"probe_{crf}.mp4")
             run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", first_card,
                  "-vf", f"fps={FPS},scale={int(W * 1.10)}:{int(H * 1.10)},"
-                        f"zoompan=z='1.0+0.06*on/300':d=1:"
-                        f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
+                        f"zoompan=z='1.0+0.18*min(on,1200)/1200':d=1:"
+                        f"x='(iw-iw/zoom)*min(on,1200)/1200':y='ih/2-(ih/zoom/2)':"
                         f"s={W}x{H}:fps={FPS},{CARD_GRADE},format=yuv420p",
                  "-t", "12", "-r", str(FPS), "-an",
                  "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), *X264_EXTRA,
@@ -374,12 +380,17 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
             # Alternate the push direction so consecutive cards do not drift the
             # same way, which is what made the old single-card loop feel static.
             frames = int((max(2.0, dur) + fade) * FPS)
+            # The push is done inside 40 s and then only drifts: a 25% zoom spread
+            # evenly over a 150 s card moves 0.17% a second, which reads as a still
+            # picture -- the review gate refused exactly that on 2026-12-14.
+            push = min(frames, 40 * FPS)
+            drift = f"0.05*on/{frames}"
             if i % 2 == 0:
-                z = f"1.0+0.25*on/{frames}"
-                x = f"(iw-iw/zoom)*on/{frames}"
+                z = f"1.0+0.18*min(on,{push})/{push}+{drift}"
+                x = f"(iw-iw/zoom)*min(on,{push})/{push}"
             else:
-                z = f"1.25-0.25*on/{frames}"
-                x = f"(iw-iw/zoom)*(1-on/{frames})"
+                z = f"1.18+{drift}-0.18*min(on,{push})/{push}"
+                x = f"(iw-iw/zoom)*(1-min(on,{push})/{push})"
             zooms.append(f"scale={int(W * 1.10)}:{int(H * 1.10)},"
                          f"zoompan=z='{z}':d=1:x='{x}':y='ih/2-(ih/zoom/2)':"
                          f"s={W}x{H}:fps={FPS},{CARD_GRADE}")

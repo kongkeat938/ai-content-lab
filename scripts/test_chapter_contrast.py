@@ -12,8 +12,24 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 chap = open(os.path.join(ROOT, "scripts/make_chapter_video.py"), encoding="utf-8").read()
 watch = open(os.path.join(ROOT, "scripts/watch_listen.py"), encoding="utf-8").read()
 fails = []
-if "CARD_GRADE" not in chap or "eq=gamma=1.5:contrast=1.3:brightness=0.04" not in chap:
+import re
+grade = re.search(r"CARD_GRADE = \((.*?)\)", chap, re.S)
+if "CARD_GRADE" not in chap or not grade:
     fails.append("make_chapter_video has no measured contrast grade")
+else:
+    body = grade.group(1)
+    gamma = re.search(r"gamma=([0-9.]+)", body)
+    if not gamma or float(gamma.group(1)) > 1.20:
+        # Measured 2026-12-14: gamma=1.5 turned a graded sky into visible steps and the
+        # review gate refused the build ("flat steps over 87% of the sky").
+        fails.append("the card grade stretches gamma past the measured 1.20")
+    for need, why in (("gradfun", "debands the flat sky"),
+                      ("noise=", "keeps a still card changing frame to frame")):
+        if need not in body:
+            fails.append(f"the card grade does not {why} ({need})")
+if "min(on," not in chap:
+    # A 25% push spread over a 150 s card moves 0.17% a second and reads as a still.
+    fails.append("the card motion never finishes its push, so the card reads as still")
 if "CARD_GRADE" not in chap.split("zooms.append", 1)[-1]:
     fails.append("the card motion chain does not apply CARD_GRADE")
 if "fps=12" in watch:
