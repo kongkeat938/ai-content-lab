@@ -255,7 +255,7 @@ jobs:
           PY
 
       - name: Build the compilation
-        if: ${{ inputs.key == '' }}
+        if: ${{ inputs.key == '' || inputs.spec != '' }}
         env:
           # schedule has no inputs, so ENGINE is empty there and the 3d default applies.
           ENGINE: ${{ inputs.engine }}
@@ -302,7 +302,7 @@ jobs:
           key: loop3d-${{ hashFiles('scripts/yt3d_raymarch.c') }}-24s-3840x2160-30fps
 
       - name: Keep the thumbnail where the manifest looks for it
-        if: ${{ inputs.key == '' }}
+        if: ${{ inputs.key == '' || inputs.spec != '' }}
         run: |
           mkdir -p assets/branding/thumbs
           if [ ! -f work/pcsev/cover.jpg ]; then
@@ -315,7 +315,7 @@ jobs:
           bash scripts/git_push_retry.sh
 
       - name: Keep the file
-        if: ${{ inputs.key == '' }}
+        if: ${{ inputs.key == '' || inputs.spec != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: pcsev-${{ env.KEY }}
