@@ -45,14 +45,15 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         src = card(tmp)
         cases = [
-            ("card_motion(0)", f"{m.card_motion(0)},{m.CARD_GRADE},format=yuv420p", True),
+            # Production grades the still once and then moves it; measure that chain.
+            ("card_motion(0)", f"{m.card_motion(0)},format=yuv420p", True),
             ("a held still", f"scale=3840:2160,zoompan=z='1.0':d=1:s=3840x2160:"
                              f"fps={m.FPS},format=yuv420p", False),
         ]
         bad = 0
         for name, chain, want_move in cases:
             out = os.path.join(tmp, f"{name.replace(' ', '_')}.mp4")
-            render(src, chain, out)
+            render(m.graded(src, tmp) if want_move else src, chain, out)
             got = sense.movement(out, SECS)["mean_diff"]
             ok = got >= FLOOR if want_move else got < FLOOR
             print(f"{'ok  ' if ok else 'FAIL'} {name}: mean_diff {got:.2f} "

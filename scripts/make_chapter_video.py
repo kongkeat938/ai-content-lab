@@ -111,6 +111,28 @@ def card_motion(index: int, fps: int = FPS) -> str:
             f"zoompan=z='{z}':d=1:x='{x}':y='(ih-ih/zoom)/2':s={W}x{H}:fps={fps}")
 
 
+def grade_still(src: str, dst: str) -> None:
+    """Bake CARD_GRADE into the still instead of running it on every frame.
+
+    Measured 2026-12-14 on a real 4K card, 30 s at crf 24/medium: the per-frame
+    eq+gradfun+noise chain encodes at 0.31x realtime, the same filters applied once
+    to the still at 0.59x -- and the picture is the same (banding 0.82 vs 0.87,
+    frame change 3.97 vs 3.96). That 1.9x is what the 90-min builds needed: with the
+    per-frame chain the 12-14 genx and night runs ran past the 330-min job wall.
+    """
+    run(["ffmpeg", "-y", "-loglevel", "error", "-i", src,
+         "-vf", f"{CARD_GRADE},format=yuv420p", "-q:v", "2", dst])
+
+
+def graded(path: str, tmp: str) -> str:
+    """The graded copy of a card, written once per build."""
+    stem = os.path.splitext(os.path.basename(path))[0]
+    dst = os.path.join(tmp, f"graded_{stem}.jpg")
+    if not os.path.exists(dst):
+        grade_still(path, dst)
+    return dst
+
+
 def choose_crf(probe, total_secs: float, limit_gb: float = SIZE_LIMIT_GB,
                choices=CRF_CHOICES) -> tuple[int, float]:
     """Lowest CRF whose projected full-length file still fits the Release cap.
@@ -133,8 +155,10 @@ def choose_crf(probe, total_secs: float, limit_gb: float = SIZE_LIMIT_GB,
 def probe_rate(card: str, crf: int, tmp: str, secs: float = 6.0) -> float:
     """Bytes per second of a short encode of one card at `crf`."""
     out = os.path.join(tmp, f"probe_{os.path.basename(card)}_{crf}.mp4")
-    run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", card,
-         "-vf", f"fps={FPS},{card_motion(0)},{CARD_GRADE},format=yuv420p",
+    # The probe must measure the chain the timeline actually encodes (graded still +
+    # move), or the projection describes a pipeline that no longer exists.
+    run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", graded(card, tmp),
+         "-vf", f"fps={FPS},{card_motion(0)},format=yuv420p",
          "-t", str(secs), "-r", str(FPS), "-an",
          "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), *X264_EXTRA,
          "-pix_fmt", "yuv420p", out])
@@ -398,8 +422,8 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
             make_poster.build(src, card, title, subtitle, i, chapter=label_for(name),
                               index=f"{i + 1:02d}", scale=CARD_SCALE,
                               require_native=True)
-            cards.append(card)
-            zooms.append(f"{card_motion(i)},{CARD_GRADE}")
+            cards.append(graded(card, tmp))
+            zooms.append(card_motion(i))
 
         # Measure the WHOLE timeline before the render, not one card: every card at
         # BASE_CRF gives the level, one card across the ladder gives the curve. The

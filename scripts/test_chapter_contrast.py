@@ -37,10 +37,17 @@ if not rng or not cyc or float(cyc.group(1)) <= 0:
     fails.append("the card motion has no measured range/cycle, so its speed is unknown")
 elif float(rng.group(1)) / float(cyc.group(1)) < 0.005:
     fails.append("the card moves under 0.5% a second, which reads as a still picture")
-if "card_motion(" not in chap.split("zooms.append", 1)[-1]:
+zoom_chain = chap.split("zooms.append", 1)[-1].split("\n", 1)[0]
+if "card_motion(" not in zoom_chain:
     fails.append("the cards are built without card_motion()")
-if "CARD_GRADE" not in chap.split("zooms.append", 1)[-1]:
-    fails.append("the card motion chain does not apply CARD_GRADE")
+# The grade must be applied, but exactly once: on the still. Measured 2026-12-14,
+# grading every frame encodes at 0.31x realtime against 0.59x for the same picture
+# graded once, and that 1.9x is what pushed the 90-min builds past the 330-min wall.
+if "CARD_GRADE" in zoom_chain:
+    fails.append("the grade runs on every frame (0.31x realtime); bake it into the "
+                 "still with grade_still() (0.59x, same picture)")
+if not re.search(r"cards\.append\(graded\(", chap) or "def grade_still(" not in chap:
+    fails.append("the cards are never graded, so the picture is back to contrast 18")
 if "fps=12" in watch:
     fails.append("watch_listen still cuts the preview from the first 12 s")
 if "fps = 12.0 / max(duration, 1.0)" not in watch:

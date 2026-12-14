@@ -36,11 +36,11 @@ def main() -> int:
         card = os.path.join(tmp, f"card{i}.jpg")
         m.make_poster.build(raw, card, "ทดสอบ", "อัตราบิต", i, chapter="บทที่ 1",
                             index=f"{i+1:02d}", scale=m.CARD_SCALE, require_native=True)
-        cards.append(card)
+        cards.append(m.graded(card, tmp))
 
     probe = m.probe_rate(cards[0], CRF, tmp)
     pic = m.merge_clips(cards, [CARD_SECS, CARD_SECS], m.XFADE, tmp, CRF,
-                        zooms=[f"{m.card_motion(i)},{m.CARD_GRADE}" for i in range(2)])
+                        zooms=[m.card_motion(i) for i in range(2)])
     timeline = os.path.getsize(pic) / m.duration(pic)
     ratio = timeline / probe
     print(f"probe {eb.kbps_of(probe):.0f} kbps, timeline {eb.kbps_of(timeline):.0f} kbps, "

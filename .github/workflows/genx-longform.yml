@@ -75,18 +75,17 @@ jobs:
         # finished (209 minutes of runner on 2026-11-29).
         run: |
           MIN="${{ inputs.minutes || '60' }}"
-          # Measured 2026-12-12 on a 4-core runner: 4K x264 at `medium` is 0.44x
-          # realtime and a zoompan adds ~20%, so one pass over the timeline is
-          # ~2.4 runner-min per content-min; the mux, the loudness pass and the
-          # verify add ~20 min. The old 2.75 rate came from the same 2026-11-29
-          # build it was approving: every 90-min run since 12-09 was cancelled at
-          # the 330-min wall (genx 3 runs, dharma night-compilation 4 runs) while
-          # this guard printed "ok".
-          RATE=2.6
+          # Measured 2026-12-14: with the card grade baked into the still the 4K
+          # timeline encodes at 0.59x realtime (it was 0.31x while the grade ran on
+          # every frame, and that is why the 12-14 genx and night runs sat past the
+          # 330-min wall). 90 min of content therefore needs ~153 min of encode plus
+          # ~45 min of TTS, probing, mux and verify: 2.2 runner-min per content-min.
+          # RATE carries a small margin; re-measure it on the next 90-min run.
+          RATE=2.4
           CAP=290            # the 330-min job minus setup, mux and upload margin
           NEED=$(python3 -c "print(int($MIN*$RATE))")
           if [ "$MIN" -gt 90 ] || [ "$NEED" -gt "$CAP" ]; then
-            echo "::error::${MIN} min needs ~${NEED} min of runner at the measured 2.6 min/content-min, and the rail caps at 90 min of content (a 90-min native-4K file measured 1.68 GB on 2026-12-13; the build refuses a Release asset over 1.95 GB)."
+            echo "::error::${MIN} min needs ~${NEED} min of runner at the measured 2.4 min/content-min, and the rail caps at 90 min of content (a 90-min native-4K file measured 1.68 GB on 2026-12-13; the build refuses a Release asset over 1.95 GB)."
             exit 1
           fi
           echo "ok: ${MIN} min of content (~${NEED} min of runner) inside the 330-min job"
