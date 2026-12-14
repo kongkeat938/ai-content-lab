@@ -181,11 +181,30 @@ def last_runs() -> dict:
                 continue
         last = items[0]
         success = next((r for r in items if r["conclusion"] == "success"), None)
-        sched = next((r for r in items if r.get("event") == "schedule"), None)
+        sched = next((r for r in items if is_clock(r)), None)
         out[name] = {"last": last["created_at"], "last_status": last["conclusion"],
                      "last_success": success["created_at"] if success else None,
                      "last_scheduled": sched["created_at"] if sched else None}
     return out
+
+
+def is_clock(run: dict) -> bool:
+    """A run something other than a person asked for: the rail's cron, or a dispatch.
+
+    A human dispatch is not a clock (measured 2026-11-29: a hand-dispatched success
+    kept a dead cron green). An automated dispatch is: rail-due's own cron has never
+    fired in this repo (measured 2026-12-14), yet publish-batch, publish-shorts and
+    night-compilation dispatch it every hour -- so a schedule-only rule reported
+    STALE for ever and would have hidden a real silence behind that noise.
+    """
+    event = run.get("event")
+    if event == "schedule":
+        return True
+    if event != "workflow_dispatch":
+        return False
+    actor = ((run.get("actor") or {}).get("login")
+             or (run.get("triggering_actor") or {}).get("login") or "")
+    return actor.endswith("[bot]")
 
 
 def has_cron(workflow: str) -> bool:
@@ -336,11 +355,11 @@ def main() -> int:
             if has_cron(name):
                 s = age_min(e.get("last_scheduled"))
                 if s is None:
-                    stale.append(f"{name}: cron has never fired -- only manual runs, "
-                                 f"so nothing produces this on its own")
+                    stale.append(f"{name}: no clock has fired -- neither the cron nor an "
+                                 f"automated dispatch, so nothing produces this on its own")
                 elif s > every:
-                    stale.append(f"{name}: cron last fired {s/60:.1f} h ago "
-                                 f"(expected <= {every/60:.1f} h); manual runs do not count")
+                    stale.append(f"{name}: clock last fired {s/60:.1f} h ago "
+                                 f"(expected <= {every/60:.1f} h); a human dispatch does not count")
         for slug, s in shorts.items():
             if s["waiting"] == 0 and not s["capped_until"]:
                 stale.append(f"{slug}: pool empty and not capped -- the rail has nothing to ship")

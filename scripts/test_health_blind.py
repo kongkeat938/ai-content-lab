@@ -85,7 +85,20 @@ def main() -> int:
     dead_cron["night-compilation"]["last_scheduled"] = old
     rc4, out4 = run_main(dead_cron)
     check("a dead cron is not fresh", rc4 != 0, f"rc={rc4}")
-    check("names the cron, not the manual run", "cron last fired" in out4, out4[-300:])
+    check("names the clock, not the manual run", "clock last fired" in out4, out4[-300:])
+
+    print("an automated dispatch is a clock; a human dispatch is not (rail-due, 2026-12-14)")
+    clock_cases = [
+        ({"event": "schedule"}, True, "the rail's own cron"),
+        ({"event": "workflow_dispatch", "actor": {"login": "github-actions[bot]"}}, True,
+         "a dispatch from another rail"),
+        ({"event": "workflow_dispatch", "actor": {"login": "kongkeat"}}, False,
+         "a hand dispatch"),
+        ({"event": "push"}, False, "a push is not a clock"),
+    ]
+    for run, want, why in clock_cases:
+        got = health.is_clock(run)
+        check(f"{why}: clock={want}", got == want, f"got {got}")
 
     print()
     if FAILS:
