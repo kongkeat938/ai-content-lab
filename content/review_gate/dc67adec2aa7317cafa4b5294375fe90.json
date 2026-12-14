@@ -1,0 +1,50 @@
+{
+ "video": "content/af_longform/seasalt/seasalt.mp4",
+ "md5": "dc67adec2aa7317cafa4b5294375fe90",
+ "duration": 133.0,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.8,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 12.21,
+  "median_diff": 7.76,
+  "max_diff": 130.1,
+  "cuts": 10,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.4407684439834025,
+  "blur": 3.6557168423236512,
+  "cambi": 4.4444444444444444e-07,
+  "sharpness": 936.4268009116987,
+  "contrast": 174.0,
+  "lufs": -14.8,
+  "lra": 2.3,
+  "true_peak": -1.2,
+  "silence_ratio": 0.12863888721804512,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยและตรงกับเนื้อหาวิทยาศาสตร์เรื่องความเค็มของน้ำทะเล\", \"ข้อความภาษาไทยอ่านง่าย ชัดเจน ไม่ล้นเฟรม\", \"เสียงพูดชัดเจน จังหวะและน้ำเสียงเข้ากับภาพและเนื้อหาได้ดีเยี่ยม\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยและตรงกับเนื้อหาวิทยาศาสตร์เรื่องความเค็มของน้ำทะเล",
+   "ข้อความภาษาไทยอ่านง่าย ชัดเจน ไม่ล้นเฟรม",
+   "เสียงพูดชัดเจน จังหวะและน้ำเสียงเข้ากับภาพและเนื้อหาได้ดีเยี่ยม"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-14T16:16:15+00:00"
+}

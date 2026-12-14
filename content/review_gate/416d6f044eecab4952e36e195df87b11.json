@@ -1,0 +1,54 @@
+{
+ "video": "/tmp/ch4_07.mp4",
+ "md5": "416d6f044eecab4952e36e195df87b11",
+ "duration": 880.566667,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [
+  "the reviewer refused: ภาพนิ่งค้างเป็นภาพกราฟิกวิวทิวทัศน์ยามค่ำคืนตลอดทั้งคลิป ไม่มีการเปลี่ยนแปลงหรือแสดงภาพการทดลองต้มไข่ตามหัวข้อ; ไม่มีข้อความปรากฏในคลิป; ภาพไม่ตรงกับเนื้อหาที่บรรยายเรื่องวิทยาศาสตร์ไข่ต้ม",
+  "the reviewer saw a still picture",
+  "the reviewer scored it 2/5 on the ACR scale (floor is 4 = Good)"
+ ],
+ "model": "gemini-flash-lite-latest",
+ "mean_volume_db": -16.9,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 13.35,
+  "median_diff": 9.73,
+  "max_diff": 37.8,
+  "cuts": 22,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.7846086445182725,
+  "blur": 5.85778519269103,
+  "cambi": 0.130939,
+  "sharpness": 711.6755294482824,
+  "contrast": 110.0,
+  "lufs": -14.0,
+  "lra": 2.8,
+  "true_peak": -3.5,
+  "silence_ratio": 0.012042361353657735,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n  \"picture_matches_topic\": false,\n  \"text_readable\": false,\n  \"motion_visible\": false,\n  \"audio_audible\": true,\n  \"audio_kind\": \"speech\",\n  \"mos\": 2,\n  \"score\": 3,\n  \"reasons\": [\n    \"ภาพนิ่งค้างเป็นภาพกราฟิกวิวทิวทัศน์ยามค่ำคืนตลอดทั้งคลิป ไม่มีการเปลี่ยนแปลงหรือแสดงภาพการทดลองต้มไข่ตามหัวข้อ\",\n    \"ไม่มีข้อความปรากฏในคลิป\",\n    \"ภาพไม่ตรงกับเนื้อหาที่บรรยายเรื่องวิทยาศาสตร์ไข่ต้ม\"\n  ],\n  \"verdict\": \"REFUSE\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": false,
+  "text_readable": false,
+  "motion_visible": false,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 2,
+  "score": 3,
+  "reasons": [
+   "ภาพนิ่งค้างเป็นภาพกราฟิกวิวทิวทัศน์ยามค่ำคืนตลอดทั้งคลิป ไม่มีการเปลี่ยนแปลงหรือแสดงภาพการทดลองต้มไข่ตามหัวข้อ",
+   "ไม่มีข้อความปรากฏในคลิป",
+   "ภาพไม่ตรงกับเนื้อหาที่บรรยายเรื่องวิทยาศาสตร์ไข่ต้ม"
+  ],
+  "verdict": "REFUSE"
+ },
+ "verdict": "REFUSE",
+ "recorded_at": "2026-12-14T16:02:43+00:00"
+}

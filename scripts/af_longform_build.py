@@ -185,7 +185,7 @@ def main(argv: list[str]) -> int:
         subprocess.run([exe("ffmpeg"), "-y", "-v", "error", "-i", silent, "-i", voice,
                         "-filter_complex", "[1:a]loudnorm=I=-14:TP=-1.5:LRA=11[a]",
                         "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-                        "-shortest", a.out], check=True, stdin=subprocess.DEVNULL)
+                        "-ac", "2", "-ar", "48000", "-shortest", a.out], check=True, stdin=subprocess.DEVNULL)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

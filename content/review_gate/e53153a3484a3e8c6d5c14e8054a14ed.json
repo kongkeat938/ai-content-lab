@@ -1,0 +1,53 @@
+{
+ "video": "content/af_longform/ramakien_01/ramakien_01.mp4",
+ "md5": "e53153a3484a3e8c6d5c14e8054a14ed",
+ "duration": 588.833333,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [
+  "the reviewer refused: ภาพเป็นภาพนิ่งค้างตลอดทั้งคลิป ไม่มีภาพเคลื่อนไหว; คะแนนรวมต่ำกว่าเกณฑ์ที่กำหนดเนื่องจากภาพนิ่งค้างทั้งคลิป",
+  "the reviewer saw a still picture",
+  "the reviewer scored it 2/5 on the ACR scale (floor is 4 = Good)"
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -15.0,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 3.38,
+  "median_diff": 2.76,
+  "max_diff": 45.1,
+  "cuts": 2,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.272304020746888,
+  "blur": 5.282700381742738,
+  "cambi": 0.00010877777777777779,
+  "sharpness": 1791.2543067666059,
+  "contrast": 128.0,
+  "lufs": -14.8,
+  "lra": 2.9,
+  "true_peak": -1.1,
+  "silence_ratio": 0.12768696638985957,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": true,\n \"motion_visible\": false,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"mos\": 2,\n \"score\": 3,\n \"reasons\": [\n  \"ภาพเป็นภาพนิ่งค้างตลอดทั้งคลิป ไม่มีภาพเคลื่อนไหว\",\n  \"คะแนนรวมต่ำกว่าเกณฑ์ที่กำหนดเนื่องจากภาพนิ่งค้างทั้งคลิป\"\n ],\n \"verdict\": \"REFUSE\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": false,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 2,
+  "score": 3,
+  "reasons": [
+   "ภาพเป็นภาพนิ่งค้างตลอดทั้งคลิป ไม่มีภาพเคลื่อนไหว",
+   "คะแนนรวมต่ำกว่าเกณฑ์ที่กำหนดเนื่องจากภาพนิ่งค้างทั้งคลิป"
+  ],
+  "verdict": "REFUSE"
+ },
+ "verdict": "REFUSE",
+ "recorded_at": "2026-12-14T16:53:59+00:00"
+}

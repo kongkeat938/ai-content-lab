@@ -1,0 +1,51 @@
+{
+ "video": "content/af_longform/ramakien_01/ramakien_01.mp4",
+ "md5": "0de7de64e6486433b7a57a31b3c740df",
+ "duration": 536.375,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -18.0,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 2.09,
+  "median_diff": 1.42,
+  "max_diff": 48.0,
+  "cuts": 2,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.0681778049792534,
+  "blur": 5.490756809128631,
+  "cambi": 0.0021870416666666666,
+  "sharpness": 1343.9382438892642,
+  "contrast": 171.0,
+  "lufs": -14.8,
+  "lra": 2.9,
+  "true_peak": -4.2,
+  "silence_ratio": 0.12996102540200422,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพจิตรกรรมฝาผนังวัดพระแก้วตรงตามเนื้อหาเรื่องทศกัณฐ์ลักนางสีดา\", \"ข้อความภาษาไทยชัดเจน ไม่อันล้นเฟรม\", \"มีการเปลี่ยนภาพและเคลื่อนไหวเหมาะสม\", \"เสียงพูดชัดเจนและตรงกับเนื้อหา\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพจิตรกรรมฝาผนังวัดพระแก้วตรงตามเนื้อหาเรื่องทศกัณฐ์ลักนางสีดา",
+   "ข้อความภาษาไทยชัดเจน ไม่อันล้นเฟรม",
+   "มีการเปลี่ยนภาพและเคลื่อนไหวเหมาะสม",
+   "เสียงพูดชัดเจนและตรงกับเนื้อหา"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-14T19:11:47+00:00"
+}
