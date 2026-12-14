@@ -547,6 +547,48 @@
         }
       },
       "held_attempts": 1
+    },
+    {
+      "key": "pcsev_49226942426",
+      "state": "held_unwatched",
+      "content": "content/ch4_solve_08",
+      "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49226942426/video.mp4",
+      "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49226942426/compilation.mp3",
+      "thumbnail": "assets/branding/thumbs/pcsev_49226942426.jpg",
+      "duration_sec": 798.3,
+      "title": "แก้ปัญหาอย่างมีหลักฐาน 12 เรื่อง 2026-12-14 · ฉบับที่ 3",
+      "description": "รวมบทเรียนแก้ปัญหาด้วยหลักการที่พิสูจน์ได้ 13 นาที — ทุกเรื่องเริ่มจากคำถามจริง อธิบายด้วยหลักการทางวิทยาศาสตร์ แล้วให้วิธีทดลองง่าย ๆ ที่บ้านเพื่อตรวจสอบด้วยตัวเอง\n\nไม่ต้องเชื่อเพราะเราบอก — ทำตามแล้วเห็นหลักฐานเองได้ ทุกตอนปิดท้ายด้วยข้อจำกัดและสิ่งที่ยังไม่รู้\n\nฟังต่อเป็นชุด ความรู้ไม่มีวันจบ: https://www.youtube.com/playlist?list=PLU4aztRNvt28\n\nตอนในคลิปนี้: น้ำแข็งในช่องฟรีซถึงมีกลิ่นเหมือนอาหารที่เก็บไว้ข้าง ๆ ทั้งที่น้ำที่ใช้ทำเป็นน้ำเปล่า · ชาที่แช่ตู้เย็นจนเย็นจัดกลับขุ่น ในขณะที่ชาอุ่น ๆ ใสสะอาด · มะเขือเทศที่แช่ตู้เย็นถึงมีรสจืดและเนื้อแป้งกว่ามะเขือเทศที่วางไว้บนโต๊ะ · ข้าวสวยที่เก็บไว้ค้างคืนในตู้เย็นถึงแข็งเป็นเม็ดและอุ่นกลับแล้วก็ไม่นุ่มเหมือนเดิม · ถ่ายวิดีโอในห้องที่ใช้หลอด LED บางครั้งภาพกลับมีแถบสว่างมืดวิ่งผ่านจอ · มือที่เปียกน้ำกลับถอดแหวนออกได้ยากขึ้น ทั้งที่น้ำควรทำให้ลื่นกว่าเดิม · และอีก 6 เรื่องในคลิป\n\nฝากกดติดตามช่อง PCSEV เพื่อรับบทเรียนใหม่ทุกสัปดาห์\n\nชุดอ่านฟรี 12 เรื่องในคลิปนี้ (เปิดบนมือถือ พิมพ์เป็น PDF ได้):\nhttps://github.com/farmmer938-lgtm/autonomous-zero-baht/releases/download/workbook-2026-12/pcsev-workbook-12-2026-12.zip\nอยากได้วิดีโอ 4K ภาษาไทยแบบนี้กับเรื่องของคุณ: https://farmmer938-lgtm.github.io/autonomous-zero-baht/service-4k.html\n\n— ช่องพี่น้อง —\nFarmmer — ธรรมะก่อนนอน\nhttps://www.youtube.com/channel/UCM3QO5L_pmj34n1JVlbhh-w",
+      "tags": [
+        "เกร็ดความรู้",
+        "ความรู้รอบตัว",
+        "วิทยาศาสตร์",
+        "เรื่องน่ารู้",
+        "ทำไม",
+        "สาระน่ารู้",
+        "ความรู้ทั่วไป",
+        "คำถามคาใจ",
+        "เกร็ดความรู้วิทยาศาสตร์",
+        "ฟังเพลิน"
+      ],
+      "category_id": 27,
+      "privacy": "public",
+      "playlist": "PLU4aztRNvt28",
+      "qa": {
+        "grade": "B",
+        "blocked": false,
+        "reasons": [],
+        "warnings": [
+          "length 13.3 min is outside the 15-40 min or 85-100 min or 110-130 min bands where a listener stays"
+        ],
+        "metrics": {
+          "duration_min": 13.3,
+          "chapters": 24,
+          "longest_card_min": null,
+          "hook_sec": 9.6,
+          "true_peak_dbfs": null
+        }
+      },
+      "held_attempts": 1
     }
   ]
 }
