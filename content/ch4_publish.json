@@ -677,6 +677,47 @@
       },
       "held_attempts": 1,
       "held_reason": "audio is mono (1 channel); stereo or better is the bar; the reviewer did not pass this clip: REFUSE (the reviewer refused: เนื้อหาในคลิปไม่ตรงกับเรื่องที่กำหนด (เป็นเรื่องจิตรกรรมและวิธีชีวิต ไม่ใช่เรื่องทศกัณฐ์ลักนางสีดา); ภาพเป็นภาพนิ่งค้างตลอดทั้งคลิป ไม่มีการเคลื่อนไหว; the reviewer saw a still p)"
+    },
+    {
+      "key": "pcsev_49347308102",
+      "state": "published",
+      "content": "content/ch4_daily_20261214",
+      "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49347308102/video.mp4",
+      "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49347308102/compilation.mp3",
+      "thumbnail": "assets/branding/thumbs/pcsev_49347308102.jpg",
+      "duration_sec": 960.1,
+      "title": "แก้ปัญหาอย่างมีหลักฐาน 12 เรื่อง 2026-12-14 · ฉบับที่ 5",
+      "description": "รวมบทเรียนแก้ปัญหาด้วยหลักการที่พิสูจน์ได้ 16 นาที — ทุกเรื่องเริ่มจากคำถามจริง อธิบายด้วยหลักการทางวิทยาศาสตร์ แล้วให้วิธีทดลองง่าย ๆ ที่บ้านเพื่อตรวจสอบด้วยตัวเอง\n\nไม่ต้องเชื่อเพราะเราบอก — ทำตามแล้วเห็นหลักฐานเองได้ ทุกตอนปิดท้ายด้วยข้อจำกัดและสิ่งที่ยังไม่รู้\n\nฟังต่อเป็นชุด ความรู้ไม่มีวันจบ: https://www.youtube.com/playlist?list=PLU4aztRNvt28\n\nตอนในคลิปนี้: เวลาเราไปเที่ยวเมืองหนาวแล้วถึงมักจะตัวสั่นแบบหยุดไม่ได้ · skin wrinkle · brain freeze · hiccup cause · yawn contagious · stomach rumble · และอีก 6 เรื่องในคลิป\n\nฝากกดติดตามช่อง PCSEV เพื่อรับบทเรียนใหม่ทุกสัปดาห์\n\nชุดอ่านฟรี 12 เรื่องในคลิปนี้ (เปิดบนมือถือ พิมพ์เป็น PDF ได้):\nhttps://github.com/farmmer938-lgtm/autonomous-zero-baht/releases/download/workbook-2026-12/pcsev-workbook-12-2026-12.zip\nอยากได้วิดีโอ 4K ภาษาไทยแบบนี้กับเรื่องของคุณ: https://farmmer938-lgtm.github.io/autonomous-zero-baht/service-4k.html\n\n— ช่องพี่น้อง —\nFarmmer — ธรรมะก่อนนอน\nhttps://www.youtube.com/channel/UCM3QO5L_pmj34n1JVlbhh-w",
+      "tags": [
+        "เกร็ดความรู้",
+        "ความรู้รอบตัว",
+        "วิทยาศาสตร์",
+        "เรื่องน่ารู้",
+        "ทำไม",
+        "สาระน่ารู้",
+        "ความรู้ทั่วไป",
+        "คำถามคาใจ",
+        "เกร็ดความรู้วิทยาศาสตร์",
+        "ฟังเพลิน"
+      ],
+      "category_id": 27,
+      "privacy": "public",
+      "playlist": "PLU4aztRNvt28",
+      "qa": {
+        "grade": "A",
+        "blocked": false,
+        "reasons": [],
+        "warnings": [],
+        "metrics": {
+          "duration_min": 16.0,
+          "chapters": 29,
+          "longest_card_min": null,
+          "hook_sec": 9.6,
+          "true_peak_dbfs": null
+        }
+      },
+      "video_id": "tDL3aLzaKZs",
+      "url": "https://youtu.be/tDL3aLzaKZs"
     }
   ]
 }
