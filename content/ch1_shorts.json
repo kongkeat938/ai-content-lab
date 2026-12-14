@@ -1335,6 +1335,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "250": {
+      "video_id": "dbBP4KQZkYQ",
+      "url": "https://youtu.be/dbBP4KQZkYQ",
+      "title": "คุณไม่ต้องพยายามทำตัวให้เป็นประโยชน์ต่อทุกคนตลอดเวลา #Shorts",
+      "posted_at": "2026-12-14T04:22:03+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/250/thumb_250.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }

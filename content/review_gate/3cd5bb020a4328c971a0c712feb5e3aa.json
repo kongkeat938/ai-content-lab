@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/250/short_250.mp4",
+ "md5": "3cd5bb020a4328c971a0c712feb5e3aa",
+ "duration": 41.256,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -13.6,
+ "motion": {
+  "frames": 41,
+  "mean_diff": 29.8,
+  "median_diff": 21.83,
+  "max_diff": 106.5,
+  "cuts": 18,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.9692694485049833,
+  "blur": 5.20675353820598,
+  "cambi": null,
+  "sharpness": 1958.4747197240172,
+  "contrast": 253.0,
+  "lufs": -14.2,
+  "lra": 1.4,
+  "true_peak": -2.9,
+  "silence_ratio": 0.0,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n  \"picture_matches_topic\": true,\n  \"text_readable\": true,\n  \"motion_visible\": true,\n  \"audio_audible\": true,\n  \"audio_kind\": \"speech\",\n  \"mos\": 5,\n  \"score\": 10,\n  \"reasons\": [\n    \"ภาพสวยงามสอดคล้องกับเนื้อหาเกี่ยวกับการพักผ่อนและความสงบสุข\",\n    \"ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรม และตรงกับเสียงบรรยาย\",\n    \"มีภาพเคลื่อนไหวหลากหลาย ไม่นิ่งค้าง\",\n    \"เสียงพูดชัดเจน ดนตรีประกอบเข้ากันได้ดี ไม่มีเสียงรบกวน\"\n  ],\n  \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงามสอดคล้องกับเนื้อหาเกี่ยวกับการพักผ่อนและความสงบสุข",
+   "ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรม และตรงกับเสียงบรรยาย",
+   "มีภาพเคลื่อนไหวหลากหลาย ไม่นิ่งค้าง",
+   "เสียงพูดชัดเจน ดนตรีประกอบเข้ากันได้ดี ไม่มีเสียงรบกวน"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-14T04:21:52+00:00"
+}
