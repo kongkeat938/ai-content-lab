@@ -653,7 +653,7 @@
     },
     {
       "key": "ch1_auto_202651_g125",
-      "state": "held_unwatched",
+      "state": "blocked",
       "content": "content/ch1_auto_202651_g125",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-403661b6ecda-a74f6e/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-403661b6ecda-a74f6e/compilation.mp3",
@@ -694,7 +694,8 @@
       },
       "held_attempts": 2,
       "held_reason": "REFUSE (ภาพนิ่งค้างตลอดทั้งคลิป ไม่มีการเคลื่อนไหว) [review 2026-12-14T12:23Z]",
-      "held_note": "the file itself is the problem (old card grade / a still picture); a fresh render with the 2026-12-14 picture fix replaces it, retrying this release would only re-download 1.5 GB"
+      "held_note": "the file itself is the problem (old card grade / a still picture); a fresh render with the 2026-12-14 picture fix replaces it, retrying this release would only re-download 1.5 GB",
+      "blocked_reason": "held 2x: REFUSE (ภาพนิ่งค้างตลอดทั้งคลิป ไม่มีการเคลื่อนไหว) [review 2026-12-14T12:23Z] -- needs a fresh render, not another upload"
     }
   ]
 }
