@@ -1,0 +1,53 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/ch1_auto_202650_g123.mp4",
+ "md5": "08c55a9c60ade9df9340fec81f428eea",
+ "duration": 3479.73,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [
+  "the reviewer refused: ภาพเป็นภาพนิ่งค้างตลอดทั้งคลิป ไม่มีโมชันเคลื่อนไหว; ภาพและเสียงตรงกับธีมข้อคิดชีวิตก่อนนอน แต่คุณภาพภาพนิ่งเกินไปจนเข้าข่าย Refuse",
+  "the reviewer saw a still picture",
+  "the reviewer scored it 2/5 on the ACR scale (floor is 4 = Good)"
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.0,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 0.62,
+  "median_diff": 0.32,
+  "max_diff": 15.8,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.1754965418326693,
+  "blur": 5.830144772908366,
+  "cambi": null,
+  "sharpness": 326.34835110173975,
+  "contrast": 46.0,
+  "lufs": -14.0,
+  "lra": 1.6,
+  "true_peak": -3.4,
+  "silence_ratio": 0.033113240395088124,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": true,\n \"motion_visible\": false,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"mos\": 2,\n \"score\": 4,\n \"reasons\": [\n  \"ภาพเป็นภาพนิ่งค้างตลอดทั้งคลิป ไม่มีโมชันเคลื่อนไหว\",\n  \"ภาพและเสียงตรงกับธีมข้อคิดชีวิตก่อนนอน แต่คุณภาพภาพนิ่งเกินไปจนเข้าข่าย Refuse\"\n ],\n \"verdict\": \"REFUSE\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": false,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 2,
+  "score": 4,
+  "reasons": [
+   "ภาพเป็นภาพนิ่งค้างตลอดทั้งคลิป ไม่มีโมชันเคลื่อนไหว",
+   "ภาพและเสียงตรงกับธีมข้อคิดชีวิตก่อนนอน แต่คุณภาพภาพนิ่งเกินไปจนเข้าข่าย Refuse"
+  ],
+  "verdict": "REFUSE"
+ },
+ "verdict": "REFUSE",
+ "recorded_at": "2026-12-14T13:25:05+00:00"
+}
