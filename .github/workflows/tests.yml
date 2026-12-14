@@ -22,6 +22,13 @@ on:
     - cron: "20 18 * * *"   # 01:20 Thai -- the full suite once a day, whatever changed
   workflow_dispatch:
 
+# One suite per tree. Measured 2026-12-14: three pushes in fifteen minutes left three
+# full suites running at once (26 min each, competing for runners) to prove the same
+# three trees; the newest tree is the only one worth the runner time.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
