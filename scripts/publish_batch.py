@@ -342,8 +342,8 @@ def main() -> int:
         print(f"retired {len(retired)} held entr{'y' if len(retired) == 1 else 'ies'} "
               f"after {HELD_MAX_ATTEMPTS} attempts: {', '.join(retired)} -- a fresh "
               f"render is the only way forward", file=sys.stderr)
-        save(man, args.manifest)
         if not args.dry_run:
+            save(man, args.manifest)
             commit(args.manifest, f"publish({slug}): retire {', '.join(retired)}")
     if args.only:
         vids = [v for v in vids if v["key"] in args.only]
