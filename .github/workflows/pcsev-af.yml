@@ -118,9 +118,7 @@ jobs:
       # costs two minutes, not the whole window.
       - name: Install ffmpeg + Thai fonts + Python deps
         run: |
-          sudo timeout 300 apt-get update -o Acquire::Retries=3 || sudo timeout 300 apt-get update -o Acquire::Retries=3
-          sudo timeout 420 apt-get install -y ffmpeg fonts-tlwg-garuda fonts-tlwg-kinnari fonts-tlwg-norasi \
-            || sudo timeout 420 apt-get install -y ffmpeg fonts-tlwg-garuda fonts-tlwg-kinnari fonts-tlwg-norasi
+          bash scripts/apt_ready.sh ffmpeg fonts-tlwg-garuda fonts-tlwg-kinnari fonts-tlwg-norasi
           timeout 420 pip install --quiet -r requirements.txt
 
       - name: Guard the ownership split

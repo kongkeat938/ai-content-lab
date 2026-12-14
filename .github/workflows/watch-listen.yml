@@ -33,8 +33,7 @@ jobs:
 
       - name: Install ffmpeg + Python deps
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-tlwg-garuda
+          bash scripts/apt_ready.sh ffmpeg fonts-tlwg-garuda
           pip install --quiet -r requirements.txt
 
       - name: Watch and listen

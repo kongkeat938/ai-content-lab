@@ -43,8 +43,7 @@ jobs:
           python-version: "3.12"
       - name: Install ffmpeg + Thai fonts
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-thai-tlwg
+          bash scripts/apt_ready.sh ffmpeg fonts-thai-tlwg
       - name: Install Python deps
         run: |
           python3 -m pip install --quiet --upgrade pip
