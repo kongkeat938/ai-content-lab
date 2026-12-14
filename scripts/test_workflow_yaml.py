@@ -30,6 +30,7 @@ ROOT = os.path.dirname(HERE)
 WORKFLOWS = os.path.join(ROOT, ".github", "workflows")
 
 SCHEDULE = re.compile(r"^(\s*)schedule\s*:\s*(#.*)?$")
+TOP_KEY = re.compile(r"^([A-Za-z_][A-Za-z0-9_.-]*)\s*:(\s|$)")
 
 
 def _indent(line: str) -> int:
@@ -69,6 +70,30 @@ def check_has_on(name: str, text: str) -> list[str]:
     return [f"{name}: no top-level `on:` trigger -- GitHub rejects the workflow"]
 
 
+def check_duplicate_keys(name: str, text: str) -> list[str]:
+    """Return a problem if a top-level key appears twice.
+
+    Measured 2026-12-14: adding a second `concurrency:` block to tests.yml made the
+    push produce a failed workflow-validity run with no jobs at all, while this
+    guard still said "parse clean" -- YAML keeps the last duplicate and says nothing.
+    """
+    problems: list[str] = []
+    seen: dict[str, int] = {}
+    for i, line in enumerate(text.splitlines(), 1):
+        if not line.strip() or line.lstrip().startswith("#") or line[0] == " ":
+            continue
+        m = TOP_KEY.match(line)
+        if not m:
+            continue
+        key = m.group(1)
+        if key in seen:
+            problems.append(f"{name}:{i}: top-level `{key}:` appears twice (first at line "
+                            f"{seen[key]}) -- GitHub rejects the whole workflow")
+        else:
+            seen[key] = i
+    return problems
+
+
 def main() -> int:
     files = sorted(glob.glob(os.path.join(WORKFLOWS, "*.yml")))
     if not files:
@@ -81,6 +106,7 @@ def main() -> int:
         text = open(path, encoding="utf-8").read()
         problems += check_has_on(name, text)
         problems += check_schedule_block(name, text)
+        problems += check_duplicate_keys(name, text)
 
     if problems:
         print("malformed workflow(s):")
