@@ -44,6 +44,12 @@ jobs:
           YT_CH1_REFRESH_TOKEN: ${{ secrets.YT_CH1_REFRESH_TOKEN }}
           YT_CH2_REFRESH_TOKEN: ${{ secrets.YT_CH2_REFRESH_TOKEN }}
         run: python3 scripts/case_factory.py
+      - name: Close the alert once the rail recovers
+        if: success()
+        env:
+          GH_TOKEN: ${ secrets.GITHUB_TOKEN }
+        run: |
+          python3 scripts/alert_issue.py --title "case factory: a mutation survived" --close || true
       - name: Report a survivor
         if: failure()
         env:

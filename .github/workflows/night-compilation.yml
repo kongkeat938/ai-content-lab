@@ -401,6 +401,12 @@ jobs:
           gh workflow run publish-batch.yml --repo "${{ github.repository }}" \
             -f publish_at=slot
 
+      - name: Close the alert once the rail recovers
+        if: success()
+        env:
+          GH_TOKEN: ${ secrets.GITHUB_TOKEN }
+        run: |
+          python3 scripts/alert_issue.py --title "night-compilation run failed" --close || true
       - name: Alert on failure
         if: failure()
         env:
