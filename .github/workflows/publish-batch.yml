@@ -9,6 +9,13 @@ name: publish-batch
 # It is safe to run often: scripts/publish_batch.py never re-uploads an entry
 # that already has a video_id, and it records the id before anything else can
 # fail. A tick with nothing to do costs a few seconds.
+# One run at a time for the whole workflow, and a queued run WAITS. Measured
+# 2026-12-14: a push to the manifest started a second run while the first was still
+# uploading a 1.5 GB file, and the in-flight upload was cancelled -- the video had to
+# be downloaded and sent again. A queued run is free; a cancelled upload is not.
+concurrency:
+  group: publish-batch
+  cancel-in-progress: false
 on:
   workflow_dispatch:
     inputs:

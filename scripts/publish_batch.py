@@ -164,9 +164,12 @@ def commit(path: str, message: str) -> None:
         return
     try:
         subprocess.run(["git", "add", os.path.relpath(path, ROOT)], cwd=ROOT, check=True)
+        # [skip ci]: this commit is bookkeeping, and publish-batch itself triggers on
+        # content/*_publish.json. Without it every recorded id starts another run, which
+        # queues behind -- and on 2026-12-14 killed -- the upload still in flight.
         subprocess.run(["git", "-c", "user.name=openhands",
                         "-c", "user.email=openhands@all-hands.dev",
-                        "commit", "-q", "-m", message], cwd=ROOT, check=True)
+                        "commit", "-q", "-m", f"{message} [skip ci]"], cwd=ROOT, check=True)
         # Rebase before pushing. Two runs can land a commit each in the same
         # second; a bare push then loses the loser's id, and the id is the only
         # thing stopping a re-upload. Measured 2026-11-03: a rejected push lost
