@@ -286,6 +286,56 @@ def apply_qa_gate(entry: dict, receipt: dict, fix=None) -> None:
 
 SERIES = " \u00b7 \u0e09\u0e1a\u0e31\u0e1a\u0e17\u0e35\u0e48 "
 
+# A title that only differs by an edition number is one title (measured 2026-12-15:
+# five live dharma long-forms shared 76 of 80 characters, "ฉบับที่ 2/3/4/5/7", and the
+# newest earned 9 views where the first earned 186). The middle of the title now comes
+# from the set's own opening line, so every build carries its own hook.
+TITLE_BRANDS = {
+    "dharma": ("ธรรมะก่อนนอน", "หลับลึกถึงเช้า"),
+    "genx": ("ข้อคิดชีวิต", "ใจเบาลง"),
+    "kongkeat": ("เกร็ดความรู้", "รู้ไว้ใช้ได้จริง"),
+}
+TITLE_MAX = 95
+THEME_MAX = 34
+
+
+def theme_from_content(content: str) -> str:
+    """The set's opening line, cut to a title-sized hook.
+
+    The night sets open with an instruction the viewer can follow tonight
+    ("ดึงลมหายใจเข้าลึกที่สุดในตอนนี้"), which is the shape that measured best for
+    dharma (an actionable hook ran 3-5x a restating-the-problem one).
+    """
+    if not os.path.isdir(content):
+        return ""
+    files = sorted(f for f in os.listdir(content) if f.endswith(".txt"))
+    files.sort(key=lambda f: (not f.startswith("01"), f))
+    for name in files[:3]:
+        try:
+            with open(os.path.join(content, name), encoding="utf-8") as fh:
+                text = fh.read().strip()
+        except OSError:
+            continue
+        line = next((ln.strip() for ln in text.splitlines() if ln.strip()), "")
+        line = re.split(r"[.\n?!]", line)[0].strip(" \u00b7\u2013-,;:")
+        if len(line) >= 8:
+            return line[:THEME_MAX].strip()
+    return ""
+
+
+def distinct_title(channel: str, minutes: int, content: str) -> str:
+    """Brand + length + this set's hook + the benefit. Falls back to brand + benefit."""
+    brand, benefit = TITLE_BRANDS.get(channel, ("", ""))
+    head = f"{brand} {minutes} นาที".strip()
+    theme = theme_from_content(content)
+    parts = [p for p in (head, theme, benefit) if p]
+    title = " · ".join(parts)
+    if len(title) > TITLE_MAX:
+        title = f"{head} · {theme}"[:TITLE_MAX].strip(" ·")
+    return title or head
+
+
+
 
 def unique_title(title: str, vids: list) -> str:
     """One live title = one video: never queue a title the manifest already uses.
@@ -368,7 +418,10 @@ def main() -> int:
     ap.add_argument("--key", required=True, help="manifest key, e.g. night_theme_x")
     ap.add_argument("--content", required=True, help="content dir, for the description")
     ap.add_argument("--minutes", type=int, default=120)
-    ap.add_argument("--title", required=True)
+    ap.add_argument("--title", default="",
+                    help="blank + --theme-from-content = a title built from the content set")
+    ap.add_argument("--theme-from-content", action="store_true",
+                    help="put the set's own opening line in the title (one title per video)")
     ap.add_argument("--receipt", default="")
     ap.add_argument("--image", default="assets/images/img00_00.jpg")
     ap.add_argument("--privacy", default="public", choices=["private", "unlisted", "public"])
@@ -381,8 +434,13 @@ def main() -> int:
     vids = man.setdefault("videos", [])
 
     receipt = read_receipt(args.receipt)
-    title = unique_title(args.title, vids)
-    if title != args.title:
+    wanted = args.title
+    if args.theme_from_content:
+        wanted = distinct_title(args.channel, args.minutes, args.content)
+    if not wanted:
+        raise SystemExit("--title is empty and --theme-from-content was not given")
+    title = unique_title(wanted, vids)
+    if title != wanted:
         print(f"title already used, queued as {title!r}")
     # The description states a length, so it must use the measured one when a receipt
     # exists -- the target minutes are only a request (2026-12-07: 12 pieces came out

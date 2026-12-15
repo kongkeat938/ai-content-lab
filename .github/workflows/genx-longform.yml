@@ -249,6 +249,9 @@ jobs:
           MIN="${{ inputs.minutes || '60' }}"
           # The length in the title must be the length of the file.
           TITLE="${TITLE:-ข้อคิดชีวิต ${MIN} นาที ฟังแล้วใจเบาลง ปล่อยวางความเหนื่อยล้า}"
+          # One title per video: with no explicit title, the hook comes from the set.
+          THEME=""
+          if [ -z "${{ inputs.title }}" ]; then THEME="--theme-from-content"; fi
           git config user.name "openhands"
           git config user.email "openhands@all-hands.dev"
           # The union driver must be configured BEFORE the pull, or a racing
@@ -278,7 +281,7 @@ jobs:
             --manifest content/ch1_publish.json --channel genx \
             --tag "genx-${{ steps.fp.outputs.fp }}" \
             --key "$KEY" --content "$CONTENT" --minutes "$MIN" \
-            --title "$TITLE" --receipt work/night/receipt.json \
+            --title "$TITLE" $THEME --receipt work/night/receipt.json \
             --image work/night/source.jpg
           git add content/ch1_publish.json content/bed_ledger_genx.json
           git add assets/branding/genx/thumbs 2>/dev/null || true

@@ -338,6 +338,11 @@ jobs:
           # 2026-11-28, a 30-min build was queued as "ธรรมะก่อนนอน 120 นาที" and is
           # live with that claim. The manifest also refuses a repeated title now.
           TITLE="${TITLE:-ธรรมะก่อนนอน ${MIN} นาที หลับลึกถึงเช้า ปล่อยวางความเครียดทั้งวัน จิตสงบ}"
+          # Measured 2026-12-15: five live long-forms shared 76 of 80 title characters and
+          # only the edition number differed (186 views for the first, 9 for the newest).
+          # With no explicit title, the middle of it comes from the set's own opening line.
+          THEME=""
+          if [ -z "${{ inputs.title }}" ]; then THEME="--theme-from-content"; fi
           git config user.name "openhands"
           git config user.email "openhands@all-hands.dev"
           # This job runs ~90 min, so main has moved by the time it writes. Pull
@@ -381,7 +386,7 @@ jobs:
           python3 scripts/add_release_to_manifest.py \
             --tag "night-${{ steps.fp.outputs.fp }}" \
             --key "$KEY" --content "$CONTENT" --minutes "$MIN" \
-            --title "$TITLE" --receipt work/night/receipt.json \
+            --title "$TITLE" $THEME --receipt work/night/receipt.json \
             --image work/night/source.jpg
           git add content/ch2_publish.json content/bed_ledger_dharma.json
           git add assets/branding/farmmer/thumbs 2>/dev/null || true
