@@ -976,9 +976,11 @@
           "true_peak_dbfs": -3.4
         }
       },
-      "held_attempts": 2,
+      "held_attempts": 3,
       "held_note": "reviewer refused 2026-12-13: still picture, ACR 2/5 (floor 4); waits for a re-render",
-      "hold_cleared": "2026-12-15: the two holds carried no reason at all, and the entry's own QA record is grade A with blocked:false -- a blind review, not a defect in the file. Cleared so upload_gate re-checks it and, if it refuses, records the reason (hold_entry now always stores one)."
+      "hold_cleared": "2026-12-15: the two holds carried no reason at all, and the entry's own QA record is grade A with blocked:false -- a blind review, not a defect in the file. Cleared so upload_gate re-checks it and, if it refuses, records the reason (hold_entry now always stores one).",
+      "state": "held_unwatched",
+      "held_reason": "the reviewer did not pass this clip: REFUSE (picture is flat (luminance spread 18 < 40.0))"
     },
     {
       "key": "night_auto_202650_r180",
