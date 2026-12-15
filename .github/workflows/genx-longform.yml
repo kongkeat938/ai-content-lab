@@ -297,7 +297,7 @@ jobs:
       - name: Close the alert once the rail recovers
         if: success()
         env:
-          GH_TOKEN: ${ secrets.GITHUB_TOKEN }
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 scripts/alert_issue.py --title "genx-longform run failed" --close || true
       - name: Alert on failure

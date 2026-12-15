@@ -66,6 +66,55 @@ def check_cap_counts_every_ledger_key() -> None:
     print("ok   an upload recorded under the channel slug counts against the cap")
 
 
+def check_cap_reads_the_slug_a_rail_passes() -> None:
+    """The cap must count the same uploads whichever key the caller passes.
+
+    Measured 2026-12-15: every rail calls the cap with the channel *slug*
+    (`--channel dharma`), while `note_upload` stamps under the channel *id*, so
+    `_ledger_keys("dharma")` returned only the stale slug list (last stamp
+    2026-11-23) and `uploads_in_last_24h()` answered 0 forever. dharma published
+    four Shorts in 24 h against its cap of two (2026-12-14 04:00, 07:24, 11:50,
+    20:01 UTC) and `hours_since_last_upload()` returned None, so the 2 h spacing
+    was gone too.
+    """
+    sys.path.insert(0, HERE)
+    import publish_shorts as ps
+
+    cfg = ps.CHANNELS["dharma"]
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    o_log, o_seed = ps.UPLOAD_LOG, ps._seed_ledger
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            path = os.path.join(td, "upload_log.json")
+            # note_upload() writes under the channel id; the stale slug list is what
+            # the old code read instead, and its stamps are long expired.
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump({"channels": {cfg["channel_id"]: [now],
+                                        "dharma": ["2026-11-23T09:18:27+00:00"]}}, fh)
+            ps.UPLOAD_LOG = path
+            ps._seed_ledger = lambda *a, **k: None
+            by_slug = ps.uploads_in_last_24h("dharma", cfg["manifest"])
+            gap = ps.hours_since_last_upload("dharma", cfg["manifest"])
+        with tempfile.TemporaryDirectory() as td:
+            path = os.path.join(td, "upload_log.json")
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump({"channels": {cfg["channel_id"]: [now], "dharma": [now]}}, fh)
+            ps.UPLOAD_LOG = path
+            by_id = ps.uploads_in_last_24h(cfg["channel_id"], cfg["manifest"])
+    finally:
+        ps.UPLOAD_LOG, ps._seed_ledger = o_log, o_seed
+    if by_slug != 1:
+        fail(f"uploads_in_last_24h('dharma') counted {by_slug} with one upload stamped "
+             f"under the channel id -- the rail calls the cap by slug, so the cap is "
+             f"never enforced")
+    if by_id != 1:
+        fail(f"uploads_in_last_24h(channel_id) counted {by_id}; the union must count "
+             f"one upload stamped under both keys once")
+    if gap is None:
+        fail("hours_since_last_upload('dharma') ignores a stamp under the channel id")
+    print("ok   the cap counts one upload once, called by slug or by channel id")
+
+
 def main() -> int:
     src = open(SCRIPT, encoding="utf-8").read()
     m = re.search(r'add_argument\("--per-run",\s*type=int,\s*default=(\d+)', src)
@@ -121,6 +170,7 @@ def main() -> int:
     print(f"OK: per-run default {default}, min gap {gap}h, no self-triggering manifest, "
           f"foreman posts {m.group(1)}/dispatch, hook_shape defined locally")
     check_cap_counts_every_ledger_key()
+    check_cap_reads_the_slug_a_rail_passes()
     check_each_channel_reads_its_own_cap()
     check_dry_run_writes_no_state()
     check_no_push_trigger()

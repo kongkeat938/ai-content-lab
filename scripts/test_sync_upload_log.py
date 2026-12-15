@@ -44,6 +44,23 @@ def main() -> int:
     kept, added = S.merge_stamps([], ["2026-12-01T0g:00:00Z"], now=NOW)
     check("a malformed stamp is ignored, not crashed on", added == [] and kept == [], str(kept))
 
+    # Two clocks write one upload: the rail's note_upload() time and YouTube's
+    # publishedAt, about a minute apart (measured 2026-12-14: 07:23:49 + 07:24:51
+    # for one dharma Short). Counting both made dharma look like 5 posts in 24 h.
+    kept, added = S.merge_stamps(
+        ["2026-12-01T07:23:49+00:00"], ["2026-12-01T07:24:51Z"], now=NOW)
+    check("the same upload from two clocks is one stamp", len(kept) == 1 and added == [],
+          f"kept={kept} added={added}")
+
+    kept, added = S.merge_stamps(
+        ["2026-12-01T07:23:49+00:00", "2026-12-01T07:24:51Z"], [], now=NOW)
+    check("two clocks already in the log collapse to one", len(kept) == 1, str(kept))
+
+    kept, added = S.merge_stamps(
+        ["2026-12-01T07:00:00Z"], ["2026-12-01T09:00:00Z"], now=NOW)
+    check("two real posts two hours apart are both counted",
+          len(kept) == 2 and added == ["2026-12-01T09:00:00Z"], f"kept={kept} added={added}")
+
     class FakeYt:
         def __init__(self, mine): self.mine = mine
         def channels(self):

@@ -37,10 +37,33 @@ import yt_duration  # noqa: E402 -- one ISO-8601 parser
 
 UPLOAD_LOG = PS.UPLOAD_LOG
 WINDOW_H = 48
+# One post is one stamp, but two clocks write it: a rail's `note_upload()` records
+# the moment its upload call returned, and YouTube's `publishedAt` lands about a
+# minute later (measured 2026-12-14: 07:23:49 and 07:24:51 for one dharma Short).
+# Exact-timestamp dedupe missed that, so the cap counted 5 posts where dharma had
+# made 4. The rail's own spacing is 2 h, so a 10-minute cluster cannot hide a real
+# second post.
+DEDUPE_MINUTES = 10
 
 
 def _parse(ts) -> dt.datetime:
     return dt.datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
+
+
+def _collapse(stamps: list[str], minutes: int = DEDUPE_MINUTES) -> list[str]:
+    """Keep one stamp per upload: the first of any cluster within `minutes`."""
+    out: list[dt.datetime] = []
+    raw: list[str] = []
+    for ts in sorted(stamps, key=lambda s: _parse(s)):
+        try:
+            when = _parse(ts)
+        except (ValueError, TypeError):
+            continue
+        if out and (when - out[-1]) < dt.timedelta(minutes=minutes):
+            continue
+        out.append(when)
+        raw.append(ts)
+    return raw
 
 
 def merge_stamps(existing: list[str], live: list[str], window_h: int = WINDOW_H,
@@ -48,7 +71,7 @@ def merge_stamps(existing: list[str], live: list[str], window_h: int = WINDOW_H,
     """Add the live stamps the log is missing; never drop a recent one."""
     now = now or dt.datetime.now(dt.timezone.utc)
     cut = now - dt.timedelta(hours=window_h)
-    kept, have = [], set()
+    kept, have = [], []
     for ts in existing:
         try:
             when = _parse(ts)
@@ -56,18 +79,22 @@ def merge_stamps(existing: list[str], live: list[str], window_h: int = WINDOW_H,
             continue
         if when > cut:
             kept.append(ts)
-            have.add(when.replace(microsecond=0))
+            have.append(when.replace(microsecond=0))
+    kept = _collapse(kept)
     added = []
     for ts in live:
         try:
             when = _parse(ts).replace(microsecond=0)
         except (ValueError, TypeError):
             continue
-        if when > cut and when not in have:
-            kept.append(ts)
-            have.add(when)
-            added.append(ts)
-    return sorted(kept), added
+        if when <= cut:
+            continue
+        if any(abs(when - h) < dt.timedelta(minutes=DEDUPE_MINUTES) for h in have):
+            continue
+        kept.append(ts)
+        have.append(when)
+        added.append(ts)
+    return sorted(_collapse(kept)), added
 
 
 def check_identity(yt, expected_id: str) -> str:

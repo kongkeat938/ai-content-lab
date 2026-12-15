@@ -94,6 +94,26 @@ def check_duplicate_keys(name: str, text: str) -> list[str]:
     return problems
 
 
+EXPR_CONTEXT = re.compile(r"\$\{\s*(secrets|github|env|steps|inputs|matrix|needs|runner|job)\b")
+
+
+def check_expression_braces(name: str, text: str) -> list[str]:
+    """A `${{ ... }}` written as `${ ... }` is literal text, not an expression.
+
+    Measured 2026-12-15: four workflows set `GH_TOKEN: ${ secrets.GITHUB_TOKEN }`
+    (one brace). GitHub never substitutes that, so `alert_issue.py` saw an empty
+    token, printed BLIND, and the `|| true` hid it -- the close-on-recovery step
+    could not work, and 30 alert issues stayed open for three days. A guard that
+    can FAIL: every `${` that names a context must be a `${{`.
+    """
+    out = []
+    for n, line in enumerate(text.splitlines(), 1):
+        if EXPR_CONTEXT.search(line) and "${{" not in line:
+            out.append(f"{name}:{n}: '{line.strip()[:70]}' is not a GitHub expression "
+                       f"(needs ${{{{ ... }}}}, not ${{ ... }}) -- it stays literal")
+    return out
+
+
 def main() -> int:
     files = sorted(glob.glob(os.path.join(WORKFLOWS, "*.yml")))
     if not files:
@@ -107,6 +127,7 @@ def main() -> int:
         problems += check_has_on(name, text)
         problems += check_schedule_block(name, text)
         problems += check_duplicate_keys(name, text)
+        problems += check_expression_braces(name, text)
 
     if problems:
         print("malformed workflow(s):")

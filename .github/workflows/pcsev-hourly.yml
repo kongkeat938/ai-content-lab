@@ -20,7 +20,15 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Install the Data API fallback
+        run: python -m pip install -q google-api-python-client google-auth-oauthlib httplib2
       - name: Read view counts
+        env:
+          # Fallback only: when YouTube answers 503 to the public feed, the uploads
+          # playlist through the Data API lists the same ids (measured 2026-12-15).
+          YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
         run: python3 scripts/af_hourly_watch.py
       - name: Commit the new lines
         run: |

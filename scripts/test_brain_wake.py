@@ -145,6 +145,41 @@ def test_live_upload_beats_a_stale_ledger():
     print("OK a live upload clears a stale ledger; a quiet live channel stays a fault")
 
 
+def test_a_clean_check_closes_its_own_issues():
+    """A clean check must close the `brain-check:` issues it opened.
+
+    Measured 2026-12-15: ten were open, the oldest three days old, every fault gone.
+    The free path only ever opened, so "10 problems" sat next to a clean snapshot --
+    the same always-red alarm the alert_issue close was added to fix.
+    """
+    import brain_wake as b
+
+    clean = {"measured_at": "2026-12-15T07:45+00:00", "rails_asleep": [], "rails_failing": [],
+             "heartbeat_error": None, "orphaned_clips": []}
+    calls = []
+    real = (b.snapshot, b.close_issues, b.channel_silences, b.recent_failures, b.subprocess.run,
+            os.environ.get("GITHUB_TOKEN"))
+    try:
+        b.snapshot = lambda: dict(clean)
+        b.close_issues = lambda repo, token, prefix: calls.append(prefix) or [1, 2]
+        b.channel_silences = lambda *a, **k: []
+        b.recent_failures = lambda *a, **k: []
+        b.subprocess.run = lambda *a, **k: FakeProc(0, "")
+        os.environ["GITHUB_TOKEN"] = "x"
+        sys.argv = ["brain_wake.py", "--check", "--repo", "o/r"]
+        rc = b.main()
+    finally:
+        (b.snapshot, b.close_issues, b.channel_silences, b.recent_failures,
+         b.subprocess.run, tok) = real
+        if tok is None:
+            os.environ.pop("GITHUB_TOKEN", None)
+        else:
+            os.environ["GITHUB_TOKEN"] = tok
+    assert rc == 0, rc
+    assert calls == ["brain-check:"], calls
+    print("OK a clean check closes the brain-check issues it opened")
+
+
 def main() -> int:
     fails = []
 
@@ -187,6 +222,12 @@ def main() -> int:
         test_a_red_latest_run_is_a_fault()
     except AssertionError as exc:
         fails.append("red-run detector: %s" % exc)
+
+    # 6. A clean check closes its own brain-check issues.
+    try:
+        test_a_clean_check_closes_its_own_issues()
+    except AssertionError as exc:
+        fails.append("close on clean: %s" % exc)
 
     # 5. A failing rail is not an "asleep" rail; it must be reported separately.
     try:

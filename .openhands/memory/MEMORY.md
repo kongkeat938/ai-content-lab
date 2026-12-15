@@ -3,83 +3,57 @@
 **ak** · owner **K** (Thai) · measured, not claims · keep <6,000 (`test_memory_budget.py`).
 **`yt938-2`: read `docs/PROJECT-MAP.md` first**; detail in `topics/`.
 
-## 🪪 Identity
-**ทุก tool ใช้ mailbox ของ ak เอง** (`ak_mail.py`, `test_agent_own_email.py`); **ak ตัดสินเอง**
-(11-28) — council/panel ถูกลบ.
+## 🎯 Business (`docs/DECISION-2026-11-09.md`, `PLAN-YPP-2026-11-29.md`)
+- **YPP = long-form ONLY** (Shorts don't count). dharma = most long-form hours → concentrate there.
+- **Pace 2026-12-15:** long-form 76.5 h/28 d = 2.7 h/day; 4,000 h needs **11 h/day = 4.0x**.
+  Views/clip ≈ 3.5/day × ~6 min (dharma) ⇒ **~30 live long-forms = target**; supply, not length, is the lever.
+- **Distribution collapsed 12-05→12-14** (dharma views/day 6,137→329→492; Shorts ~1,000→0).
+  YouTube tests ~1,000 impressions then stops; near-duplicate TTS volume correlates with **0 views**.
+  **Do not scale repetitive volume**; raise variety, keep cadence 1 long-form/day/channel.
+- **2 นาทีแรกผูกผล** (dharma 25%@2 min, เป้า ≥40%); fade-in 4s→1s = +12 dB. Shorts >48 s อ่อน → 30–45 s.
+- **Cadence: step up, don't jump** ("repetitious"). **`content/PAUSED`** / `content/STOP` = switch.
 
-## 🎯 What gates the business (`docs/DECISION-2026-11-09.md`)
-- **YPP = long-form ONLY** (Shorts don't count); steer by long-form watch-h/week + `retention@2min`.
-  **dharma = 96% ของ long-form watch time → ทุ่มที่นั่น.**
-- **Longer is better/view**; **cadence: step up, don't jump**; `content/PAUSED` หยุดช่อง.
-- **2 นาทีแรกผูกผล** (เป้า ≥40%); fade-in 4s→1s = +12 dB; **Shorts >48 วิ อ่อน** → 30–45 วิ.
-- **ฟอร์แมตชนะ:** ชื่อ = ปัญหา+เวลา+ผล; 90 นาที = `make_compilation.py --minutes 90`.
+## 🔑 Principles (K)
+- Verify **live**: live API > real output file > a test that can FAIL > a doc. Best = counter + invariant.
+- **An LLM is not a primary source.** **A guard must be able to FAIL**; never hardcode what it sweeps.
+- **Time to K = Thai `HH:MM`** (UTC+7). K is on a phone → only `yt_auth_device.py`, never noVNC.
+- **ak decides and publishes alone** (2026-11-21/29): gates + cap + YouTube rules still bind.
+- **Pod:** `pip -r requirements.txt` + `static-ffmpeg`; **commit before long runs**; heavy renders = Actions.
 
-## 🔎 The "rogue" uploader was ours
-**`ax-workspace` workflow `auto-shorts`** (same channels/secrets) — ไม่ใช่คนนอก. **ห้าม**บอก K
-หมุน GCP client secret = rails ตาย (`test_rogue_truth.py`).
+## 🧭 Traps still true (detail in `topics/`, esp. `05-durable-traps.md`)
+- **A one-brace expression is literal:** `GH_TOKEN: ${ secrets.X }` never substituted → step BLIND,
+  `|| true` hid it for 3 days (2026-12-15). Guard `test_workflow_yaml.py`.
+- **The cap must count the union of channel-id and slug ledger keys**, and **one upload = one stamp**
+  even when two clocks write it (rail time + `publishedAt`, ~1 min apart): `_ledger_keys()`,
+  `sync_upload_log.DEDUPE_MINUTES`.
+- **A refusal must advise from the projection it refused on**, never a second probe
+  (`fits_minutes()`, 2026-12-14: "95 min refused, 96 min advised").
+- **Unreadable = BLIND, not zero:** feed 503 → Data API fallback → exit 2 (`af_hourly_watch.py`).
+- **"Rogue" = OURS**; unrecorded live = orphan private → ลบ. **`videos.update` REPLACES snippet/status.**
+- **Repo is PUBLIC** (private halts rails): never commit a credential/address.
+- **Quota:** `videos.insert`, reset 08:00 UTC; **one live title = one video**; ชื่อซ้ำ = refuse.
+- **Gate floor ต้องไม่ขัด platform cap** (1.8 GB/90 min ⇒ ≤2837 kbps): 2900 refused every long build.
+  **Upscale ปฏิเสธที่ต้นทาง** (`make_poster(require_native=True)`, `gen_cover_image --min-width`).
+- **Long-form rails** (`topics/05`): `skip` ≠ `skip_pub`; xfade ≤6/pass; one encode pass then `-c copy`;
+  4K medium 0.44x. Size: CRF ladder 20–30, one projection for the whole timeline.
+- **cron ขาดได้จริง** → `rail-due`/`longform_due` backfill from each workflow's own cron; a failed fire
+  retries after its grace, so a *gate that cannot pass* is what starves a rail (2026-12-05).
+- **Alerts must close themselves:** `alert_issue.py --close` on success, `brain_wake.close_issues()`
+  on a clean check, or 30 issues sit open and the alarm goes unreadable.
+- **TTS:** `PremwadeeNeural` refuses some texts → `speak()` uses VOICE; edge-tts คำขอถี่ = NoAudioReceived.
+- **ไทยบนจอ:** `drawtext` ไม่จัดสระ → `.ass` + `subtitles`; `alimiter level=0`; it limits SAMPLE peak.
+- **Look:** long 3840x2160, Shorts 2160x3840, tv/bt709, −14 LUFS (`video_grade.py`, `av_quality.py`).
+- **4K เท่านั้นถึงอัพ · ห้ามซ้ำ** → `upload_gate.py` (md5, bed id, n-gram ≥45%); no ffprobe = exit 2 BLIND.
+- **rail ตายตอน IMPORT** → `test_workflow_deps.py`; **stdin → SIGTTIN** → `stdin=DEVNULL`.
+- **PIL 2 กับดักเงียบ:** stale `ImageDraw` after `blend/composite`; use `Image.blend`, not `composite`.
+- **รูปซ้ำ 3 ชั้น:** 1 รูป/1 ประโยค (`SCENE_ART`); AI art ตาย → procedural scene, `backdrop` TARGET 88; pan สลับทิศ.
+- **CTA ซ้ำ:** dedupe `spoken_sequence` (`test_short_no_repeat_line.py`).
+- **ตรวจคลิปที่อัพแล้ว:** yt-dlp = 403 จาก pod → `i.ytimg.com/vi/<id>/maxresdefault.jpg`.
+- **Comment writes need `force-ssl`** → the pinned Short CTA 403s on every upload (needs K's re-consent).
+- **Wake 2 ชั้น:** rails = มือ, OpenHands automation `AK brain-wake (hourly)` = สมอง (`brain_wake.py`).
+  **เทสต์ที่ไม่เรียก main() = พิสูจน์ไม่ได้ว่าโปรแกรมรันได้.**
 
-## 🔑 Durable principles (K)
-- **PCSEV.** Verify **live**: live API > output file (ffprobe/ebur128) > test ที่ FAIL ได้ > doc;
-  best = **counter with an invariant** (`counter_ledger.py`).
-- **เวลาให้ K = Thai `HH:MM`** (UTC+7).
-- **"แยกไม่ได้" ≠ "ผิด":** quota-dead check → per-channel secret = identity.
-- **LLM ไม่ใช่ primary source** — อ่านกฎผู้ให้บริการ/วัดเอง.
-- **ak เลือกวิธีเอง (11-29):** PC1 ปลด; ผูกแค่ gate ที่ FAIL ได้ + โควตา + ห้าม secret.
-- **K ใช้มือถือ — ห้ามขอ login ผ่านจอรีโมต**; ที่ต้องมี K = `yt_auth_device.py`.
-- **ak อัพเองเมื่อ gate ผ่าน** (11-21); gate/cap/cadence ยังผูก.
-- **A guard must be able to FAIL;** ห้าม hardcode สิ่งที่มันควรกวาด (`topics/05`);
-  `403 + || echo 0` = false pass; test ที่ import pytest = asserts nothing;
-  **hum = เส้น** (strongest bin ±3 Hz ≥25%; pink noise เคยถูกหาว่า hum).
-- **Pod:** reset → `pip -r` + static-ffmpeg; **pull --rebase ก่อนเสมอ**; **pod หายเงียบได้** →
-  commit ก่อนรันยาว; งานหนัก (4K/suite) = Actions.
-- **MV/เนื้อเรื่อง:** `art_ledger_mv.json`, `content_ledger.json` (sha/บทซ้ำ = FAIL).
-
-## 🧭 Traps still true (detail in `topics/` + daily logs)
-- **"Rogue" = OURS**; unrecorded live = orphan private → ลบ, ห้าม hide.
-  **`videos.update` REPLACES the whole `snippet`/`status`** (`topics/05`).
-- **Repo is PUBLIC** (private halts the rails): never commit a credential/address.
-- **Quota:** `videos.insert`; reset 08:00 UTC; Shorts ชื่อซ้ำ = refuse (live read).
-- **Git/CI:** racing rails → one concurrency group/channel + union driver; GENERATED `docs/`
-  report = ONE writer; **one duration parser** `yt_duration.py`; `fetch-depth:1` → `pull --rebase`
-  **128** = id lost after upload; **release = tag push** → ทุก `push:` ต้องมี `branches: [main]`.
-- **Long-form rails** (`topics/05`): `skip` ≠ `skip_pub`; gate before queue; ห้าม downgrade LIVE;
-  **pod render ตาย ~19 นาที → `longform-standard.yml`**; **xfade ≤6/pass**;
-  **encode timeline ครั้งเดียว (group ≤6 + `-c copy`), guard 2.6/cap 290**.
-- **ค่าคงที่ผูกกับการออกแบบ:** `MODEL_SAFETY` 0.55 (การ์ด drift) → 1.03 เมื่อการ์ดขยับทั้งใบ
-  → 0.95 + `SIZE_SAFETY` 1.05; `test_rate_model_ratio.py` ผูกค่ากับ timeline จริง.
-- **Gate floor ต้องไม่ขัด platform cap:** 1.8 GB/90 นาที = ≤2837 kbps; upscale ปฏิเสธที่ต้นทาง
-  (`make_poster(require_native=True)`, `--min-width`); detail-ratio แยกภาพนุ่ม vs upscale ไม่ได้.
-- **cron ขาดได้จริง** → `health.py` นับ run `schedule` เท่านั้น (manual ไม่ใช่ clock) +
-  `longform-due.yml` เติมเมื่อ >84 h; `disabled_manually` ก็มี.
-- **การ์ดขยับ 0.17%/วิ = ภาพนิ่ง** (gate ให้ mos 2/5) → `card_motion` 35% สลับทาง/30 วิ = 9.2, `test_card_motion.py`.
-- **เฟรมเดียวตัดสินคลิปไม่ได้** (banding 16% ↔ 87%) → median 5 จุด.
-- **hold ที่ใช้ retry ครบต้องเกษียณเป็น `blocked`** (ไม่งั้น DUE ทุกชั่วโมงตลอดกาล)
-  + **หลักฐานรีวิวต้อง commit** (runner ทิ้ง JSON = รีเฟสไม่ได้).
-- **TTS:** `PremwadeeNeural` refuses some texts → `speak()` uses VOICE; **edge-tts ถี่ = NoAudioReceived**.
-- **ไทยบนจอ:** `drawtext` ไม่จัดสระ/วรรณยุกต์ → `.ass` + `subtitles`; `alimiter level=0`.
-- **Reference look:** long 3840x2160, Shorts 2160x3840, tv/bt709, -14 LUFS; `video_grade.py`.
-- **K 11-23: "4K เท่านั้นถึงอัพ · ห้ามซ้ำ"** → ONE gate `upload_gate.py` (md5 ภาพ, bed id,
-  n-gram ≥45%); ไม่มี ffprobe = exit 2 BLIND.
-- **Shorts: meet the standard or NOT upload**; `short_standard.py` ≤60 s; **`alimiter` limits
-  SAMPLE peak** → `TP_WAV` = gate − AAC overshoot.
-- **rail ตายตอน IMPORT** → `test_workflow_deps.py`; stale tree = "missing" ปลอม (`git fetch`);
-  **stdin → SIGTTIN** → `stdin=DEVNULL`; vision grader → ดู metric.
-- **คุณภาพวัดด้วยมาตรฐาน:** `av_quality.py` + ACR 5 ระดับ (P.910); วัดไม่ได้ = BLIND.
-- **Push credential:** env/vault ตาย (401) → `gh_auth.py`.
-- **Dead source = false pass**: RSS 404 → `UU<id>`; 2 = BLIND.
-- **Pausing drops a channel from a rail `matrix`; unpausing must PUT IT BACK**.
-- **ch4 = เกร็ดความรู้ "ทำไม"**; PAUSED ต้องมีทั้ง `kongkeat` + `kongkeat-story`.
-- **Angle de-dup floor 8**; one live title = one video.
-- **รูปซ้ำ = 3 ชั้น:** 1 รูป/1 ประโยค (`SCENE_ART`); `from_procedural()` = ฉากจริง
-  (`backdrop` 88); zoom เดียว = "ภาพนิ่ง" → pan สลับทิศ.
-- **PIL 2 กับดักเงียบ:** `ImageDraw.Draw(im)` เก่าหลัง `blend/composite` → วาดลงภาพที่ถูกทิ้ง;
-  `Image.composite(white, im, mask≈128)` = ผสมขาว 50% → ใช้ `Image.blend`.
-- **CTA ซ้ำ:** 6 scripts จบด้วย CTA แล้ว `spoken_sequence` ต่ออีก → dedupe; `test_short_no_repeat_line.py`.
-- **alert issue ปิดเองเมื่อ rail ฟื้น** (`alert_issue.py`); 30 ใบค้าง = ไม่ใช่ alert.
-- **Wake 2 ชั้น:** มือ = rails · สมอง = OpenHands `AK brain-wake (hourly)`; **เทสต์ที่ไม่เรียก main() พิสูจน์ไม่ได้ว่ารันได้**.
-
-## 🗺️ Topic map (read on demand)
-- `topics/*.md` · `docs/DECISION-*`/`HEALTH.md`.
-- **Rails = 10**; switch หยุด publisher = **`content/STOP`**.
-  **Publishing:** `content/<ch>_{publish,shorts}.json`; `DAILY_CAP=3` ต่อ ledger key.
-- **Accounts:** 1 ช่อง = 1 Google account; genx+dharma → `ch3@example.invalid`; comment writes need `force-ssl`.
+## 🗺️ Map
+- `topics/*.md` · `docs/DECISION-*` · `docs/HEALTH.md` · `docs/watch_hours.json` (the YPP counter).
+- **Rails = 10**; ledgers `content/<ch>_{publish,shorts}.json`, `DAILY_CAP=3` per key (id+slug union).
+- **Accounts:** 1 ช่อง = 1 Google account; genx+dharma delegate to `ch3@example.invalid`.

@@ -156,6 +156,20 @@ def choose_crf(probe, total_secs: float, limit_gb: float = SIZE_LIMIT_GB,
     return best
 
 
+def fits_minutes(projected_gb: float, total_secs: float,
+                 cap_gb: float = RELEASE_MAX_GB) -> int:
+    """Longest whole minute whose projection lands under the Release cap.
+
+    Derived from the ONE projection the refusal is about. Re-probing here measured
+    the card a second time and the grade's noise moved the answer, so the advice
+    named a length longer than the one just refused -- measured 2026-12-14: "95 min
+    at CRF 28 projects 2.02 GB ... at most 96 min fits -- rebuild with --minutes 96".
+    """
+    if projected_gb <= 0 or total_secs <= 0:
+        return 0
+    return max(1, int((total_secs / 60.0) * (cap_gb / projected_gb)))
+
+
 def probe_rate(card: str, crf: int, tmp: str, secs: float = 6.0) -> float:
     """Bytes per second of a short encode of one card at `crf`."""
     out = os.path.join(tmp, f"probe_{os.path.basename(card)}_{crf}.mp4")
@@ -441,11 +455,10 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
         if projected_gb > RELEASE_MAX_GB:
             # A file over the Release cap cannot be published at all: the 2026-12-13
             # 90-min build spent 5 h on 2.26 GB and died at the upload with HTTP 422.
-            # Same SIZE_SAFETY the refusal above uses: without it the advice can name
-            # a length longer than the one just refused (2026-12-14: "95 min projects
-            # 2.02 GB ... at most 96 min fits").
-            fits_min = int(RELEASE_MAX_GB * 1e9
-                           / (probe(crf) * encode_budget.SIZE_SAFETY * 60))
+            # One measurement, one answer: the advice comes from the projection the
+            # refusal is about, never from a second probe (2026-12-14: re-probing
+            # advised "96 min" for a 95-min build it had just refused).
+            fits_min = fits_minutes(projected_gb, total_secs)
             raise SystemExit(
                 f"{total_secs / 60:.0f} min at CRF {crf} projects {projected_gb:.2f} GB, over the "
                 f"{RELEASE_MAX_GB:.2f} GB the Release holds; at this picture standard at most "

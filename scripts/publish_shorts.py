@@ -401,10 +401,17 @@ def _ledger_keys(channel_id: str) -> list[str]:
     `note_upload(slug)`, so their uploads landed under "dharma" while the cap read
     "UCM3QO5L_...". The cap counted 0 with three dharma uploads inside 24 h, which
     is the 2026-11-07 flood shape: another rail can push a channel past DAILY_CAP.
+
+    Measured 2026-12-15, the other direction: every rail passes the *slug* to the
+    cap, and `note_upload` stamps the *id*, so reading only the key it was handed
+    saw a slug list that expired on 2026-11-23 -- dharma posted four Shorts in 24 h
+    against a cap of two. The caller's key is canonicalised first, so the union is
+    the same whichever name the rail uses.
     """
-    keys = [channel_id]
+    canon = _canonical_key(channel_id)
+    keys = [canon]
     for slug, cfg in CHANNELS.items():
-        if cfg["channel_id"] == channel_id and slug not in keys:
+        if cfg["channel_id"] == canon and slug not in keys:
             keys.append(slug)
     return keys
 

@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import time
 import sys
@@ -278,6 +279,45 @@ def open_issue(repo: str, token: str, title: str, body: str) -> bool:
         return False
 
 
+def close_issues(repo: str, token: str, prefix: str) -> list[int]:
+    """Close every open issue whose title starts with `prefix`.
+
+    Measured 2026-12-15: ten `brain-check:` issues were open, the oldest three days
+    old, every fault already gone. Nothing ever closed them -- the free check only
+    opened -- so the tracker read "10 problems" while the snapshot was clean. A
+    clean check now closes them, which is the only way the alarm stays readable.
+    """
+    q = urllib.parse.quote(f'repo:{repo} is:issue is:open in:title "{prefix}"')
+    req = urllib.request.Request(
+        f"https://api.github.com/search/issues?q={q}&per_page=50",
+        headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+                 "User-Agent": "ak-brain-wake"})
+    closed: list[int] = []
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            items = json.load(r).get("items") or []
+    except Exception as exc:  # noqa: BLE001
+        print(f"could not list issues: {exc}", file=sys.stderr)
+        return closed
+    for it in items:
+        if not str(it.get("title", "")).startswith(prefix):
+            continue
+        patch = urllib.request.Request(
+            f"https://api.github.com/repos/{repo}/issues/{it['number']}",
+            data=json.dumps({"state": "closed"}).encode(),
+            headers={"Authorization": f"Bearer {token}",
+                     "Accept": "application/vnd.github+json",
+                     "User-Agent": "ak-brain-wake",
+                     "Content-Type": "application/json"}, method="PATCH")
+        try:
+            with urllib.request.urlopen(patch, timeout=60) as r:
+                if r.status == 200:
+                    closed.append(int(it["number"]))
+        except Exception as exc:  # noqa: BLE001
+            print(f"could not close #{it['number']}: {exc}", file=sys.stderr)
+    return closed
+
+
 def await_ready(start_id: str, key: str, tries: int = 20, pause: float = 6.0) -> dict:
     """The POST returns a start task, not a conversation; wait for the id we can link to.
 
@@ -370,12 +410,19 @@ def main() -> int:
                           + (pub.stdout or pub.stderr).strip().splitlines()[-1][:160])
         if not faults:
             print("ALL GREEN (free path): every rail within its cadence, no orphaned clips")
+            if token and a.repo:
+                closed = close_issues(a.repo, token, "brain-check:")
+                if closed:
+                    print(f"closed {len(closed)} stale brain-check issue(s): {closed}")
             return 0
         print("FAULT (free path):")
         for f in faults:
             print("  -", f)
         if token and a.repo:
-            title = "brain-check: " + faults[0][:60]
+            # Stable title per fault kind: the timestamp and run URL made every
+            # recurrence a new issue, so ten of them piled up for one rail.
+            title = "brain-check: " + re.sub(r"\s+at\s+\d{2}:\d{2}.*$", "",
+                                            faults[0])[:60]
             if not existing_issue(a.repo, token, title):
                 open_issue(a.repo, token, title,
                            "\n".join(f"- {f}" for f in faults) +

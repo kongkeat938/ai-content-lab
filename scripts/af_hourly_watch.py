@@ -47,12 +47,37 @@ def fetch(url: str, attempts: int = 3) -> str:
 
 def channel_videos() -> list[str]:
     try:
-        xml = fetch(f"https://www.youtube.com/feeds/videos.xml?channel_id={CHANNEL}")
+        xml = fetch(f"https://www.youtube.com/feeds/videos.xml?channel_id={CHANNEL}", attempts=4)
     except urllib.error.HTTPError as exc:
         print(f"  channel feed: http {exc.code}", file=sys.stderr)
         return []
     return [e.findtext("yt:videoId", namespaces=NS)
             for e in ET.fromstring(xml).findall("a:entry", NS)]
+
+
+def channel_videos_api() -> list[str]:
+    """The uploads playlist through the Data API, when a refresh token is present.
+
+    The public feed answers 503 to a hot runner IP: measured 2026-12-15, the 04:16
+    and 07:28 UTC runs died with "channel feed: http 503" and the next run two
+    minutes later read it fine. The API costs one quota unit and does not depend on
+    that edge, so it is the fallback rather than the first choice (the feed needs no
+    credential, and a dead token must not be able to blind the meter).
+    """
+    try:
+        import yt_auth
+        from googleapiclient.discovery import build
+        creds = yt_auth.load_credentials(CHANNEL)
+        yt = build("youtube", "v3", credentials=creds, cache_discovery=False)
+        r = yt.playlistItems().list(part="contentDetails",
+                                    playlistId="UU" + CHANNEL[2:],
+                                    maxResults=25).execute()
+        return [i["contentDetails"]["videoId"] for i in r.get("items", [])]
+    except SystemExit as exc:                     # yt_auth exits when there is no token
+        print(f"  data api: no token ({exc})", file=sys.stderr)
+    except Exception as exc:                      # noqa: BLE001 -- fallback, not the meter
+        print(f"  data api: {type(exc).__name__}: {str(exc)[:90]}", file=sys.stderr)
+    return []
 
 
 def views(vid: str) -> int | None:
@@ -68,8 +93,12 @@ def views(vid: str) -> int | None:
 def main() -> int:
     ids = channel_videos()
     if not ids:
-        print("RAIL UNREADABLE: the channel feed returned no entries", file=sys.stderr)
-        return 1
+        print("  feed unreadable, trying the Data API", file=sys.stderr)
+        ids = channel_videos_api()
+    if not ids:
+        print("RAIL UNREADABLE: neither the feed nor the Data API listed a video "
+              "(unreadable is unknown, not zero views)", file=sys.stderr)
+        return 2
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     rows, ok = [], 0
     for vid in ids:

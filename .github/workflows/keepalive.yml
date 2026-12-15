@@ -101,7 +101,7 @@ jobs:
       - name: Close the alert once the rail recovers
         if: success()
         env:
-          GH_TOKEN: ${ secrets.GITHUB_TOKEN }
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 scripts/alert_issue.py --title "keepalive: a rail is still asleep" --close || true
       - name: Say so when the beat itself fails

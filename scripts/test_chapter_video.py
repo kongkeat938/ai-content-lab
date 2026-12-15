@@ -36,7 +36,33 @@ def run(cmd: list) -> None:
     subprocess.run(cmd, check=True, capture_output=True)
 
 
+def check_size_advice() -> None:
+    """The refusal must name a length shorter than the one it just refused.
+
+    Measured 2026-12-14: a 95-min build projected 2.02 GB at CRF 28 and was refused
+    with "at most 96 min fits -- rebuild with --minutes 96", because the advice
+    re-probed the card instead of using the projection it had just computed.
+    """
+    fits = mcv.fits_minutes(2.02, 95 * 60)
+    if fits >= 95:
+        fail(f"a 95-min build refused at 2.02 GB was told {fits} min fits")
+    rate_gb_per_min = 2.02 / 95
+    if fits * rate_gb_per_min > mcv.RELEASE_MAX_GB:
+        fail(f"the advice ({fits} min) still projects "
+             f"{fits * rate_gb_per_min:.2f} GB, over the {mcv.RELEASE_MAX_GB} GB cap")
+    if mcv.fits_minutes(1.0, 95 * 60) != int(95 * mcv.RELEASE_MAX_GB):
+        fail("a projection under the cap must scale the length by cap/projection")
+    if mcv.fits_minutes(0, 95 * 60) != 0:
+        fail("a zero projection must not advise a length")
+    src = open(os.path.join(HERE, "make_chapter_video.py"), encoding="utf-8").read()
+    if "fits_min = fits_minutes(" not in src:
+        fail("the size refusal no longer uses fits_minutes(); the advice can drift "
+             "from the projection again")
+    print(f"ok   the size advice is derived from the projection ({fits} min for 2.02 GB)")
+
+
 def main() -> int:
+    check_size_advice()
     if not shutil.which("ffmpeg"):
         print("SKIP: ffmpeg not installed")
         return 0

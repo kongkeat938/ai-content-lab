@@ -106,7 +106,17 @@ All rails are GitHub Actions only (the pod is recycled when idle). Kill switch =
 - The hourly wake: `scripts/brain_wake.py` (snapshot: rails_asleep / orphaned_clips / heartbeat_error)
   over `scripts/heartbeat.py` (per-rail cadence). Blind is not green: a heartbeat that exits 2
   (no GITHUB_TOKEN) and a stale `/tmp` report both make the wake **refuse**, never say ALL GREEN.
-  Guard `test_brain_wake.py`.
+  A clean check also **closes the `brain-check:` issues it opened** (`close_issues()`), or the
+  alarm goes always-red. Guard `test_brain_wake.py`.
+- Alert lifecycle: `scripts/alert_issue.py` opens one issue per exact title and closes it when the
+  rail recovers (`--close` on success). The workflow that calls it must hand it a real token --
+  measured 2026-12-15, `GH_TOKEN: ${ secrets.GITHUB_TOKEN }` (one brace) stayed literal, the step
+  printed BLIND, `|| true` hid it, and 180 stale issues stayed open. Guard `test_workflow_yaml.py`
+  (sweeps every workflow for a `${` that names a context but is not `${{`).
+- The hourly view meter: `scripts/af_hourly_watch.py` reads the public watch page (no credential);
+  when YouTube answers 503 it falls back to the uploads playlist through the Data API, and when
+  neither answers it exits 2 BLIND rather than recording zero. Guard `test_af_hourly_watch.py`.
+  Rail `pcsev-hourly.yml` (installs the google client for the fallback).
 - Money math + the four income paths ranked: `docs/DECISION-2026-11-27-money-math.md`
   (live subs/views per channel, distance to YPP, why the bottleneck is sending the offer).
 - The one sales step left: `docs/FASTWORK-LISTING-2026-11-27.md` — paste-ready gig fields, prices
