@@ -797,7 +797,9 @@
         }
       },
       "video_id": "N_EMtzKZNc4",
-      "url": "https://youtu.be/N_EMtzKZNc4"
+      "url": "https://youtu.be/N_EMtzKZNc4",
+      "playlist_added": true,
+      "thumbnail_set": true
     }
   ]
 }
