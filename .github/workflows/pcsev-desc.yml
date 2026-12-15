@@ -1,0 +1,51 @@
+name: pcsev-desc
+
+# Attribution must be fixable after upload. Owner: scripts/set_description.py.
+# The publisher writes a description once; a CC BY-SA image whose creator and
+# licence are missing from it is a licence breach that only shows up later, so
+# this rail appends the block scripts/attribution.py builds from the same spec.
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: "YouTube video id"
+        required: true
+      spec:
+        description: "path of the spec.json the video was built from"
+        required: true
+      text_file:
+        description: "optional: replace the whole description with this repo file"
+        default: ""
+      dry_run:
+        description: "true to print the new description without writing it"
+        default: "false"
+
+permissions:
+  contents: read
+
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the client
+        run: pip install --quiet google-api-python-client google-auth
+      - name: Set the description
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
+          VIDEO_ID: ${{ inputs.video_id }}
+          SPEC: ${{ inputs.spec }}
+          TEXT_FILE: ${{ inputs.text_file }}
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          args=(--video-id "$VIDEO_ID" --spec "$SPEC")
+          if [ -n "$TEXT_FILE" ]; then args+=(--text-file "$TEXT_FILE"); fi
+          if [ "$DRY" = "true" ]; then args+=(--dry-run); fi
+          python3 scripts/set_description.py "${args[@]}"

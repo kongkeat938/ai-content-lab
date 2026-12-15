@@ -348,6 +348,7 @@ def description_for(title: str, minutes: int, content: str) -> str:
 
 
 def story_description(title: str, minutes: int, content: str) -> str:
+    spec_path = os.path.join(content, "spec.json")
     """The mural-story shape: the description must describe the story, not a lesson.
 
     The reviewer is handed the title plus this text as what the clip is supposed to be
@@ -361,15 +362,19 @@ def story_description(title: str, minutes: int, content: str) -> str:
             caps = [s.get("caption", "") for s in json.load(fh).get("sections", [])
                     if s.get("caption")]
     chapters = "\n".join(f"{i}. {c}" for i, c in enumerate(caps, 1))
+    credits = ""
+    if spec_path and os.path.exists(spec_path):
+        import attribution
+        credits = "\n\n" + attribution.credits_block(spec_path, max_chars=3600)
     return (f"{title}\n\n"
             f"เล่าเรื่องจากจิตรกรรมฝาผนังไทย {minutes} นาที — ทุกภาพคือภาพเขียนจริงบนผนัง "
             f"ที่ยังมีให้ดูอยู่ทุกวันนี้ ทุกตอนอ้างถึงตัวบทเรื่องและตำแหน่งของภาพ ไม่แต่งเติมเหตุการณ์ "
             f"ที่ไม่มีในภาพ\n\n"
             f"ลำดับเรื่องในคลิปนี้:\n{chapters}\n\n"
-            f"ภาพทุกภาพมีสัญญาอนุญาตเปิดเผย (CC0 / CC BY) และระบุผู้ถ่ายไว้ในเครดิตท้ายคลิป\n\n"
+            f"ภาพทุกภาพมีสัญญาอนุญาตเปิดเผย (CC0 / CC BY) และระบุผู้สร้างไว้ในรายการเครดิตด้านล่าง\n"
             f"ฝากกดติดตามช่อง PCSEV เพื่อรับเรื่องเล่าจากจิตรกรรมเรื่องใหม่ทุกสัปดาห์\n\n"
             f"— ช่องพี่น้อง —\nFarmmer — ธรรมะก่อนนอน\n"
-            f"https://www.youtube.com/channel/UCM3QO5L_pmj34n1JVlbhh-w")
+            f"https://www.youtube.com/channel/UCM3QO5L_pmj34n1JVlbhh-w{credits}")
 
 
 STORY_TAGS = ["จิตรกรรมฝาผนัง", "รามเกียรติ์", "วัดพระแก้ว", "ศิลปะไทย", "เรื่องเล่าไทย",
