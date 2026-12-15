@@ -97,6 +97,16 @@ def main() -> int:
 
     for f in fails:
         print("FAIL", f)
+    # A blocked entry never reaches YouTube, so it must not take a title. Measured
+    # 2026-12-15: one refused sibling made the ramakien_05 rebuild queue as "ฉบับที่ 9".
+    t = "รามเกียรติ์: กวางทองตัวเดียวที่จุดสงครามทั้งเรื่อง"
+    check("blocked sibling does not steal the title",
+          M.unique_title(t, [{"title": t, "state": "blocked"},
+                             {"title": "x · ฉบับที่ 2", "state": "published"}]), t)
+    check("a live duplicate still gets a number",
+          M.unique_title(t, [{"title": t, "state": "published"}]), t + " · ฉบับที่ 2")
+    check("the cover never prints an edition number",
+          M.cover_line(t + " · ฉบับที่ 9"), M.cover_line(t))
     print("OK test_distinct_titles" if not fails else "FAILED test_distinct_titles")
     return 1 if fails else 0
 

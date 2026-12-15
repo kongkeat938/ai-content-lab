@@ -600,8 +600,12 @@ def unique_title(title: str, vids: list) -> str:
     duplicates. A rebuild of a content dir also keeps its key, so this suffix is
     the only thing that can tell two uploads of one set apart.
     """
-    taken = {v.get("title", "") for v in vids}
-    used = {int(m) for t in taken for m in re.findall(r"\u0e09\u0e1a\u0e31\u0e1a\u0e17\u0e35\u0e48 (\d+)", t)}
+    # A blocked entry never reaches YouTube, so it does not take a title. Counting it did:
+    # the ramakien_05 rebuild of 2026-12-15 was queued as "ฉบับที่ 9" for one refused sibling
+    # and eight numbers other videos already owned -- a suffix no viewer should ever read.
+    taken = {v.get("title", "") for v in vids if v.get("state") != "blocked"}
+    used = {int(m) for t in {v.get("title", "") for v in vids}
+            for m in re.findall(r"\u0e09\u0e1a\u0e31\u0e1a\u0e17\u0e35\u0e48 (\d+)", t)}
     base = title.split(SERIES)[0]
     if title not in taken and (SERIES not in title or int(title.rsplit(SERIES, 1)[1]) not in used):
         return title
