@@ -15,6 +15,7 @@ import argparse
 import json
 import os
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -69,12 +70,20 @@ def main(argv: list[str]) -> int:
         try:
             yt.thumbnails().set(videoId=v["video_id"],
                                 media_body=MediaFileUpload(path)).execute()
-        except Exception as exc:  # noqa: BLE001 - a quota 403 must not abort the rest
-            print(f"  {v['key']}: deferred ({exc})", file=sys.stderr)
+        except Exception as exc:  # noqa: BLE001
+            text = str(exc)
+            if "429" in text or "quotaExceeded" in text:
+                # Measured 2026-12-15: 17 sets in one run hits the API's rate limit. The
+                # entry keeps thumbnail_set false, so the next run continues where this
+                # one stopped -- the same contract publish_batch uses for quota.
+                print(f"  {v['key']}: deferred by quota, the next run continues", file=sys.stderr)
+                break
+            print(f"  {v['key']}: failed ({text[:200]})", file=sys.stderr)
             rc = 1
             continue
         v["thumbnail_set"] = True
         print(f"  {v['key']}: set")
+        time.sleep(3)
 
     with open(args.manifest, "w", encoding="utf-8") as fh:
         json.dump(man, fh, ensure_ascii=False, indent=1)
