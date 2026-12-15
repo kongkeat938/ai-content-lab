@@ -84,6 +84,12 @@ def main() -> int:
         check("another channel's default is not",
               M.is_generic_title("genx", old_dharma), False)
 
+        # A set is numbered files; anything else is not a set. Passed the repo root,
+        # theme_from_content once returned the first line of requirements.txt.
+        check("the repo root is not a set", M.theme_from_content(M.ROOT), "")
+        check("a real set yields a hook", bool(M.theme_from_content(a)), True)
+        check("an empty dir is not a set", M.theme_from_content(empty), "")
+
         # genx must not borrow dharma's brand.
         tg = M.distinct_title("genx", 90, a)
         if not tg.startswith("ข้อคิดชีวิต 90 นาที"):

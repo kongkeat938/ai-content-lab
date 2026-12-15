@@ -502,7 +502,12 @@ def theme_from_content(content: str) -> str:
     """
     if not os.path.isdir(content):
         return ""
-    files = sorted(f for f in os.listdir(content) if f.endswith(".txt"))
+    # A night set is numbered 01_open.txt, 02_body.txt ... Anything else is not a set:
+    # passed the repo root, this function once returned the first line of requirements.txt.
+    files = sorted(f for f in os.listdir(content)
+                   if f.endswith(".txt") and re.match(r"\d\d_", f))
+    if not files:
+        return ""
     files.sort(key=lambda f: (not f.startswith("01"), f))
     for name in files[:3]:
         try:
