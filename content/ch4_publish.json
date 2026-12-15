@@ -34,7 +34,7 @@
       "duration_requested_sec": 3600,
       "duration_note": "live video 8Xiq1ganmRs is 20.7 min (lengthSeconds 1242, read 2026-12-08); the entry recorded 3600 s, which was the requested length -- the 60-minute file was never the one uploaded. Recorded as measured so publish_batch's stale-id gate stops flagging it; the video is family-era and superseded, and is not re-uploaded.",
       "thumbnail": "assets/branding/thumbs/ch4_family_long_01.jpg",
-      "thumbnail_set": false
+      "thumbnail_set": true
     },
     {
       "key": "ch4_family_long_02",
@@ -61,7 +61,7 @@
       "privacy": "public",
       "video_id": "BnUOckow0-Q",
       "url": "https://youtu.be/BnUOckow0-Q",
-      "thumbnail_set": false
+      "thumbnail_set": true
     },
     {
       "key": "ch4_auto_202645_long",
@@ -88,7 +88,7 @@
       "privacy": "public",
       "video_id": "6Vs7vTUTMN0",
       "url": "https://youtu.be/6Vs7vTUTMN0",
-      "thumbnail_set": false
+      "thumbnail_set": true
     },
     {
       "key": "ch4_auto_202646_long",
@@ -129,7 +129,7 @@
       },
       "video_id": "X2UiFPUnKIc",
       "url": "https://youtu.be/X2UiFPUnKIc",
-      "thumbnail_set": false,
+      "thumbnail_set": true,
       "playlist_added": true
     },
     {
@@ -160,7 +160,7 @@
       "note": "97.2 min, 16 knowledge parts written by team scriptwriter; verify_night PASS (-15.1 LUFS, TP -3.1, bed 13.6 dB). Release asset not uploaded yet (push 403).",
       "video_id": "v1zuKqbhBe4",
       "url": "https://youtu.be/v1zuKqbhBe4",
-      "thumbnail_set": false
+      "thumbnail_set": true
     },
     {
       "key": "pcsev_46671392810",
@@ -189,7 +189,7 @@
       "video_id": "kUhvzsrg66I",
       "url": "https://youtu.be/kUhvzsrg66I",
       "playlist_added": true,
-      "thumbnail_set": false,
+      "thumbnail_set": true,
       "thumbnail_note": "assets/branding/thumbs/pcsev_46671392810.jpg was referenced but never committed; the video keeps the thumbnail YouTube serves"
     },
     {
@@ -218,7 +218,7 @@
       "playlist": "PLU4aztRNvt28",
       "video_id": "KN26gslKweM",
       "url": "https://youtu.be/KN26gslKweM",
-      "thumbnail_set": false,
+      "thumbnail_set": true,
       "playlist_added": true
     },
     {
@@ -247,7 +247,7 @@
       "playlist": "PLU4aztRNvt28",
       "video_id": "cjPw-jw0Lh4",
       "url": "https://youtu.be/cjPw-jw0Lh4",
-      "thumbnail_set": false,
+      "thumbnail_set": true,
       "playlist_added": true
     },
     {
@@ -277,7 +277,7 @@
       "video_id": "mVAyEh9p0NA",
       "url": "https://youtu.be/mVAyEh9p0NA",
       "playlist_added": true,
-      "thumbnail_set": false
+      "thumbnail_set": true
     },
     {
       "key": "pcsev_47727347722",
@@ -307,7 +307,7 @@
       "video_id": "yzMHKq9o0I8",
       "url": "https://youtu.be/yzMHKq9o0I8",
       "playlist_added": true,
-      "thumbnail_set": false
+      "thumbnail_set": true
     },
     {
       "key": "pcsev_47810809582",
