@@ -65,6 +65,20 @@ def main() -> int:
         check("an identical pair is reported", set(dup) == {"x", "y"}, str(sorted(dup)))
         check("a different cover is not", "z" not in dup, str(sorted(dup)))
 
+        # A queued build with no release art must fall back to its own cover file, not
+        # to the channel default (which is one picture for every video).
+        local = os.path.join(tmp, "queued.jpg")
+        src.save(local, quality=92)
+        got, how = R._release_art({"video_url": "", "duration_sec": 600}, local)
+        check("a queued build falls back to its own cover", got is not None, how)
+        got, how = R._release_art({"video_url": "", "duration_sec": 600}, "")
+        check("no art at all is reported, not invented", got is None, how)
+
+        # A new title must not collide with one the channel already uses.
+        vids = [{"title": "ข้อคิดชีวิต 90 นาที · ดึกป่านนี้แล้ว · ใจเบาลง"}]
+        same = R.ARM.unique_title(vids[0]["title"], vids)
+        check("a title the channel already uses is not reused", same != vids[0]["title"], same)
+
         # A dark frame must be lifted to the readable floor.
         dark = _frame(os.path.join(tmp, "dark.png"), (4, 4, 6), (18, 16, 20))
         rel = R.ARM.make_cover("t_dark", "คืนนี้ดอยตาทนปิดไม่ลง", dark,

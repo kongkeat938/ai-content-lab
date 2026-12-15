@@ -155,6 +155,12 @@ def background_for(video: dict, own_cover):
     return own_cover, "its own live cover"
 
 
+def _manifest_titles(slug: str, video: dict) -> list:
+    """Every other title on the channel, so a new one cannot collide with a live video."""
+    man = json.load(open(os.path.join(ROOT, CHANNELS[slug]["manifest"])))
+    return [v for v in man["videos"] if v is not video and v.get("title")]
+
+
 def _recently_covered(video: dict, hours: int = 24) -> bool:
     stamp = video.get("cover_uploaded_at")
     if not stamp:
@@ -198,12 +204,101 @@ def _build_cover(key: str, text: str, background, covers: dict, vid: str, cover_
     return rel, new_im, clash
 
 
+def _release_art(video: dict, local: str):
+    """A clean background for a queued build: its release art, else its own cover, else a
+    frame of the build itself (a build with no thumbnail would publish the channel default)."""
+    url = (video.get("video_url") or "").replace("video.mp4", "source.jpg")
+    if url.endswith("source.jpg"):
+        try:
+            return _img(fetch(url, 40)), "release source.jpg"
+        except Exception:  # noqa: BLE001
+            pass
+    if local and os.path.exists(local):
+        return _img(open(local, "rb").read()), "its own queued cover"
+    frame = _frame_from_video(video)
+    if frame is not None:
+        return frame, "a frame of the build"
+    return None, ""
+
+
+def _frame_from_video(video: dict):
+    """ffmpeg reads only the bytes it needs over HTTP range; one frame, 20% in."""
+    import subprocess
+    import shutil
+    url = video.get("video_url") or ""
+    if not url or not shutil.which("ffmpeg"):
+        return None
+    at = max(30, int((video.get("duration_sec") or 300) * 0.2))
+    with tempfile.TemporaryDirectory() as tmp:
+        out = os.path.join(tmp, "frame.jpg")
+        try:
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(at),
+                            "-i", url, "-frames:v", "1", "-q:v", "3", out],
+                           check=True, timeout=240,
+                           stdin=subprocess.DEVNULL)
+        except Exception:  # noqa: BLE001
+            return None
+        if not os.path.exists(out):
+            return None
+        return _img(open(out, "rb").read())
+
+
+def pending_pass(slug: str, cfg: dict, man: dict, covers: dict, apply: bool) -> int:
+    """A build waiting in the queue goes out with its own title and a readable cover.
+
+    Measured 2026-12-15: four queued long-forms carried the rail's default title and a
+    cover at luma 31-37, and one had no thumbnail at all -- they would have repeated the
+    exact defect K reported, one publish later.
+    """
+    todo = [v for v in man["videos"]
+            if not v.get("video_id") and v.get("state") in ("blocked", "queued", "pending")]
+    if not todo:
+        return 0
+    print(f"\n== {slug}: {len(todo)} queued build(s) to fix before they publish")
+    fixed = 0
+    for v in todo:
+        key = v["key"]
+        content = _content_dir(v)
+        text = v["title"]
+        if ARM.is_generic_title(slug, text) and content:
+            stated = re.search(r"(\d+)\s*นาที", text)
+            minutes = int(stated.group(1)) if stated else max(
+                1, round((v.get("duration_sec") or 0) / 60))
+            new_title = ARM.unique_title(ARM.distinct_title(slug, minutes, content),
+                                         man["videos"])
+            if new_title and new_title != text:
+                print(f"  {key}: retitle -> {new_title}")
+                if apply:
+                    v["title"] = new_title
+                text = new_title
+        local = os.path.join(ROOT, v.get("thumbnail", "")) if v.get("thumbnail") else ""
+        bg, src = _release_art(v, local)
+        if bg is None:
+            print(f"  {key}: no art available, title fixed only")
+            continue
+        rel, new_im, clash = _build_cover(key, text, bg, covers, key, cfg["cover_dir"])
+        if not rel or new_im is None:
+            print(f"  {key}: cover build failed, left alone")
+            continue
+        print(f"  {key}: cover from {src}, luma {luma(new_im):.0f}, "
+              f"closest other {('%.1f' % clash[1]) if clash else 'n/a'}")
+        covers[key] = new_im
+        if apply:
+            v["thumbnail"] = rel
+        fixed += 1
+    if apply and fixed:
+        json.dump(man, open(os.path.join(ROOT, cfg["manifest"]), "w"),
+                  ensure_ascii=False, indent=1)
+    return fixed
+
+
 def _retitle(yt, slug: str, video: dict, content: str, apply: bool) -> str:
     """Give a rail-default title the set's own hook, keeping the stated length."""
     stated = re.search(r"(\d+)\s*นาที", video["title"])
     minutes = int(stated.group(1)) if stated else max(
         1, round((video.get("duration_sec") or 0) / 60))
-    new_title = ARM.distinct_title(slug, minutes, content)
+    new_title = ARM.unique_title(ARM.distinct_title(slug, minutes, content),
+                                 _manifest_titles(slug, video))
     if not new_title or new_title == video["title"]:
         return ""
     print(f"    retitle -> {new_title}")
@@ -228,6 +323,8 @@ def main() -> int:
     ap.add_argument("--channel", default="", help="genx | dharma (default: both)")
     ap.add_argument("--retitle", action="store_true",
                     help="also give a generic rail title the set's own hook")
+    ap.add_argument("--pending", action="store_true",
+                    help="fix builds that are queued but not live yet (no API call)")
     args = ap.parse_args()
 
     from googleapiclient.discovery import build
@@ -272,6 +369,8 @@ def main() -> int:
             if vid in dark:
                 why.append(f"luma {dark[vid]:.0f}")
             print(f"  {vid}  {', '.join(why):38s} {v['title'][:40]}")
+        if args.pending:
+            pending_pass(slug, cfg, man, covers, args.apply)
         if not flagged:
             continue
 
