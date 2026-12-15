@@ -113,7 +113,7 @@ All rails are GitHub Actions only (the pod is recycled when idle). Kill switch =
   rail recovers (`--close` on success). The workflow that calls it must hand it a real token --
   measured 2026-12-15, `GH_TOKEN: ${ secrets.GITHUB_TOKEN }` (one brace) stayed literal, the step
   printed BLIND, `|| true` hid it, and 180 stale issues stayed open. Guard `test_workflow_yaml.py`
-  (sweeps every workflow for a `${` that names a context but is not `${{`).
+  (sweeps every workflow for a `${` that names a context but is not `$&#123;&#123;`).
 - The hourly view meter: `scripts/af_hourly_watch.py` reads the public watch page (no credential);
   when YouTube answers 503 it falls back to the uploads playlist through the Data API, and when
   neither answers it exits 2 BLIND rather than recording zero. Guard `test_af_hourly_watch.py`.
