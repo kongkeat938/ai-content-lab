@@ -25,6 +25,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+import kill_switch  # noqa: E402 -- the one STOP switch
 import upload_gate  # noqa: E402 -- watch and listen before upload
 
 FONT = os.path.join(ROOT, "assets", "fonts", "Kanit-Bold.ttf")
@@ -123,6 +124,7 @@ def build(video: str, start: float, dur: float, title: str, cta: str, out: str) 
 
 
 def main() -> int:
+    kill_switch.require_running("this upload")
     ap = argparse.ArgumentParser()
     ap.add_argument("--video", default="")
     ap.add_argument("--start", type=float, default=0.0)

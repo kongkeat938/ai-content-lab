@@ -44,6 +44,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
+import kill_switch          # noqa: E402  -- the one STOP switch
 import publish_shorts as ps  # noqa: E402  -- reuse the rail's helpers on purpose
 import upload_gate           # noqa: E402  -- watch and listen before upload
 
@@ -107,6 +108,7 @@ def fix_old(yt, rem: dict, rpath: str, mode: str, threshold: int, channel: str) 
 
 
 def main() -> int:
+    kill_switch.require_running("this upload")
     ap = argparse.ArgumentParser()
     ap.add_argument("--channel", default="dharma", choices=list(ps.CHANNELS))
     ap.add_argument("--dry-run", action="store_true")

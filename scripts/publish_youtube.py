@@ -170,6 +170,8 @@ def freshness(channel: str, video: str, narration: str | None, sid: str,
     can still measure here: the frame, and the words.
     """
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import kill_switch
+    kill_switch.require_running("this upload")
     import upload_gate
     ledger = ledger_path or os.path.join(ROOT, "content", f"script_ledger_{channel}.json")
     reasons = upload_gate.resolution_problems(video, "long")

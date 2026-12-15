@@ -73,6 +73,17 @@ def main() -> int:
                 check(f"{label} uploads nothing while stopped",
                       "uploading" not in out.lower(), out[-160:])
 
+            print("a stop with an expiry lifts by itself")
+            open(stop, "w").write("hold tomorrow's uploads\n"
+                                  "until=2020-01-01T00:00:00Z\n")
+            check("an expired STOP does not stop (no silent channel)",
+                  not kill_switch.stopped(), kill_switch.reason())
+            rc, _ = run_main(ps, ["--channel", "dharma", "--dry-run", "--per-run", "0"])
+            check("publish_shorts runs once the STOP has expired", rc != 3, f"rc={rc}")
+            open(stop, "w").write("hold tomorrow's uploads\n"
+                                  "until=2999-01-01T00:00:00Z\n")
+            check("a STOP that has not expired still stops", kill_switch.stopped())
+
             print("the switch is off: the rail runs (the guard can FAIL)")
             os.unlink(stop)
             rc, _ = run_main(ps, ["--channel", "dharma", "--dry-run", "--per-run", "0"])

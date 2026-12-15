@@ -36,6 +36,7 @@ from datetime import datetime, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+import kill_switch  # the one STOP switch: a rail must be able to refuse to publish
 
 import pace                      # noqa: E402 - local module
 import publish_shorts as PS      # noqa: E402 - one source for every gate
@@ -121,6 +122,7 @@ def commit(paths: list[str], message: str) -> None:
 
 
 def main() -> int:
+    kill_switch.require_running("this upload")
     ap = argparse.ArgumentParser()
     ap.add_argument("--story", required=True, help="content/motion/NN.json")
     ap.add_argument("--channel", choices=list(PS.CHANNELS), default=None,

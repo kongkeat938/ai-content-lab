@@ -1,0 +1,7 @@
+# K (2026-12-15 22:30 Thai): "หยุดอัพคลิปวันพรุ่งนี้" -- hold every upload for the whole
+# Thai day 2026-12-16 so the 10,000-unit daily quota goes to the covers that still repeat
+# another video or sit near-black (85 left: 80 Shorts + 5 long-forms).
+# covers-daily.yml spends 4,250 units at 15:20 Thai; the rest stays for 12-17.
+# The stop lifts by itself at 2026-12-17 00:00 Thai (17:00Z on 12-16): a stop with no end
+# is how a channel went quiet for 38 hours on 2026-12-05.
+until=2026-12-16T17:00:00Z

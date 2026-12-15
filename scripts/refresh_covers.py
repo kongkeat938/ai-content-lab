@@ -146,8 +146,18 @@ def _scrim(im, side: int):
     return Image.composite(im, Image.new("RGB", (w, h), (0, 0, 0)), mask)
 
 
-def background_for(video: dict, own_cover):
-    """The video's own art if its release still has it, else its own current cover."""
+def background_for(video: dict, own_cover, repeated: bool = False, frac: float = 0.2):
+    """The video's own art if its release still has it, else its own current cover.
+
+    A cover that repeats another cannot be fixed from the same art -- measured 2026-12-15:
+    three genx long-forms share one `source.jpg`, so rebuilding from it reproduces the same
+    picture. When that happens the background comes from a frame of the video itself, which
+    no other video can have.
+    """
+    if repeated:
+        frame = _frame_from_video(video, frac)
+        if frame is not None:
+            return frame, "a frame of its own video (its release art repeats another)"
     url = (video.get("video_url") or "").replace("video.mp4", "source.jpg")
     if url.endswith("source.jpg"):
         try:
@@ -189,10 +199,20 @@ def _content_dir(video: dict) -> str:
     return ""
 
 
-def _build_cover(key: str, text: str, background, covers: dict, vid: str, cover_dir: str):
-    """Build until the new cover is unlike every other cover in memory."""
+def _build_cover(key: str, text: str, background, covers: dict, vid: str, cover_dir: str,
+                 bg_for_attempt=None):
+    """Build until the new cover is unlike every other cover in memory.
+
+    `bg_for_attempt(i)` re-draws the background each try: one frame of a video can land
+    close to another channel's cover (measured sim 0.904 on the first frame), and a
+    different moment of the same video is a different picture.
+    """
     clash, rel, new_im = None, "", None
     for attempt in range(4):
+        if bg_for_attempt is not None:
+            drawn = bg_for_attempt(attempt)
+            if drawn and drawn[0] is not None:
+                background = drawn[0]
         with tempfile.TemporaryDirectory() as tmp:
             src = os.path.join(tmp, "bg.png")
             clean_background(background, f"{vid}-{attempt}").save(src)
@@ -202,8 +222,11 @@ def _build_cover(key: str, text: str, background, covers: dict, vid: str, cover_
         new_im = _img(open(os.path.join(ROOT, rel), "rb").read())
         clash = nearest(new_im, covers, vid)
         if clash is None or clash[1] < NOT_DISTINCT:
-            break
-    return rel, new_im, clash
+            return rel, new_im, clash
+    # Measured 2026-12-15: rebuilding from the same art reproduced the duplicate and this
+    # returned it anyway, which would have uploaded a second copy of the same picture.
+    print(f"  {vid}: could not build a cover unlike {clash[0]} (sim {clash[1]:.3f})")
+    return "", None, clash
 
 
 def _release_art(video: dict, local: str):
@@ -223,14 +246,14 @@ def _release_art(video: dict, local: str):
     return None, ""
 
 
-def _frame_from_video(video: dict):
+def _frame_from_video(video: dict, frac: float = 0.2):
     """ffmpeg reads only the bytes it needs over HTTP range; one frame, 20% in."""
     import subprocess
     import shutil
     url = video.get("video_url") or ""
     if not url or not shutil.which("ffmpeg"):
         return None
-    at = max(30, int((video.get("duration_sec") or 300) * 0.2))
+    at = max(30, int((video.get("duration_sec") or 300) * frac))
     with tempfile.TemporaryDirectory() as tmp:
         out = os.path.join(tmp, "frame.jpg")
         try:
@@ -358,7 +381,10 @@ def main() -> int:
                 if luma(im) < ARM.COVER_LUMA_FLOOR}
         # A cover uploaded in the last day is not re-cut: the edge is still serving the
         # old bytes to us and a second pass would blur an already-softened frame.
-        fresh = {v["video_id"] for v in live if _recently_covered(v)}
+        # A day-old cover is left alone -- unless it repeats another, which is the defect
+        # itself and would otherwise stay hidden for a day.
+        fresh = {v["video_id"] for v in live
+                 if _recently_covered(v) and v["video_id"] not in dups}
         flagged = [v for v in live if (v["video_id"] in dups or v["video_id"] in dark)
                    and v["video_id"] not in fresh]
         print(f"\n== {slug}: {len(live)} live, {len(dups)} repeat another cover, "
@@ -389,7 +415,7 @@ def main() -> int:
             if args.limit and uploaded >= args.limit:
                 break
             vid, key = v["video_id"], v["key"]
-            bg, src = background_for(v, covers[vid])
+            bg, src = background_for(v, covers[vid], repeated=vid in dups)
             covers[vid].save(os.path.join(prev_dir, f"{slug}_{vid}.jpg"), quality=90)
 
             content = _content_dir(v)
@@ -398,7 +424,12 @@ def main() -> int:
             if args.retitle and generic:
                 text = _retitle(yt, slug, v, content, args.apply) or text
 
-            rel, new_im, clash = _build_cover(key, text, bg, covers, vid, cfg["cover_dir"])
+            bg_for_attempt = None
+            if vid in dups:
+                bg_for_attempt = (lambda i, v=v: background_for(
+                    v, covers[vid], repeated=True, frac=(0.2, 0.45, 0.7, 0.35)[i % 4]))
+            rel, new_im, clash = _build_cover(key, text, bg, covers, vid, cfg["cover_dir"],
+                                              bg_for_attempt=bg_for_attempt)
             if not rel or new_im is None:
                 print(f"  {vid}: cover build failed, left alone")
                 continue

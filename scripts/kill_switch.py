@@ -18,7 +18,9 @@ never read as a successful build.
 from __future__ import annotations
 
 import os
+import re
 import sys
+from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STOP_PATH = os.path.join(ROOT, "content", "STOP")
@@ -35,8 +37,28 @@ def stop_path() -> str:
     return override or STOP_PATH
 
 
+def expiry() -> datetime | None:
+    """`until=<ISO time>` inside the STOP file: a stop that lifts by itself.
+
+    A stop with no end is how a channel goes quiet for 38 hours (2026-12-05). K's
+    order to hold tomorrow's uploads is a one-day order, so the file says when it ends.
+    """
+    try:
+        with open(stop_path(), encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                m = re.match(r"\s*until\s*=\s*(\S+)", line)
+                if m:
+                    return datetime.fromisoformat(m.group(1).replace("Z", "+00:00"))
+    except (OSError, ValueError):
+        return None
+    return None
+
+
 def stopped() -> bool:
-    return os.path.exists(stop_path())
+    if not os.path.exists(stop_path()):
+        return False
+    end = expiry()
+    return not (end and datetime.now(timezone.utc) >= end)
 
 
 def reason() -> str:

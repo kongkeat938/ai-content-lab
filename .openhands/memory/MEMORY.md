@@ -35,14 +35,15 @@
 - **Quota:** `videos.insert`, reset 08:00 UTC; **one live title = one video**; ชื่อซ้ำ = refuse.
 - **`published` ≠ live:** id ที่ช่องไม่มี = `DEAD ID` (`publish_batch` rc=1, guard
   `test_publish_dead_id.py`); 12-15 g139 = 90 นาทีไม่เคยขึ้น.
-- **Cover ซ้ำ = วัดที่ "ภาพ" ไม่ใช่ตัวหนังสือ:** 8x8 d8 ตาบอด (ปกเดียวกันต่างคำ = d8 สูง) →
-  ตัด **แถบ 9:16 กลาง** ออกจาก canvas 1280x720 (maxres ของ Short = เฟรมวิดีโอ + ปกแปะกลาง),
-  median 9px ลบตัวอักษร, 32x32 cosine ≥0.95 = ภาพเดียวกัน, luma <45 = มืด; guard
-  `test_refresh_short_covers.py`. `thumbnails.set` = **50 quota/ใบ** → rail `covers-daily.yml`.
+- **Cover ซ้ำ = วัด "ภาพ" ไม่ใช่ตัวหนังสือ:** ตัดแถบ 9:16 กลางออกจาก canvas (maxres ของ Short =
+  เฟรมวิดีโอ + ปกแปะกลาง), median 9px, 32x32 cosine ≥0.95 = ภาพเดียว, luma <45 = มืด
+  (`cover_measure.py`); `thumbnails.set` = **50 quota/ใบ** → `covers-daily.yml`.
 - **Gate floor ต้องไม่ขัด platform cap** (1.8 GB/90 min ⇒ ≤2837 kbps): 2900 refused every long build.
   **Upscale ปฏิเสธที่ต้นทาง** (`make_poster(require_native=True)`, `gen_cover_image --min-width`).
 - **Long-form rails** (`topics/05`): `skip` ≠ `skip_pub`; xfade ≤6/pass; one encode pass then `-c copy`;
   4K medium 0.44x. Size: CRF ladder 20–30, one projection for the whole timeline.
+- **`content/STOP` ต้องมี `until=`** (ยกเลิกเองได้) — stop ไม่มีวันจบ = ช่องเงียบ 38 ชม. (12-05);
+  ทุก uploader ต้อง `require_running` (guard `test_kill_switch.py` sweep จาก workflow).
 - **cron ขาดได้จริง** → `rail-due`/`longform_due` backfill from each workflow's own cron; a failed fire
   retries after its grace, so a *gate that cannot pass* is what starves a rail (2026-12-05).
 - **Alerts must close themselves:** `alert_issue.py --close` on success, `brain_wake.close_issues()`
@@ -59,15 +60,15 @@
   ปกพิมพ์แค่ hook ≤34 ตัว + `ensure_legible` luma ≥45; **wake ต้องมี counter ธุรกิจ**
   (`business`: ชม. long-form 28 วัน vs median 2..14 วัน) ไม่งั้นสัปดาห์ที่ร่วง 9% ยัง ALL GREEN.
 - **Retention คือประตูจริง (12-15):** 9 long-form 77-82% ออกจากคลิปก่อน 2% (คลิป 90 นาที = ~2 นาที)
-  แล้วเหลือหาง 3-9% ที่อยู่เป็นชั่วโมง; watch-hour ที่นับได้มาจาก **RELATED_VIDEO 3.4-4.0 นาที/วิว**
-  (SHORTS 26.7k วิว ≈ 0 ชม. YPP) → `retention_check.py`, `docs/RETENTION-2026-12-15.md`.
+  เหลือหาง 3-9% อยู่เป็นชั่วโมง; watch-hour มาจาก **RELATED_VIDEO 3.4-4.0 นาที/วิว**
+  → `retention_check.py`, `docs/RETENTION-2026-12-15.md`.
 - **CTA ซ้ำ:** dedupe `spoken_sequence` (`test_short_no_repeat_line.py`).
 - **ตรวจคลิปที่อัพแล้ว:** yt-dlp = 403 จาก pod → `i.ytimg.com/vi/<id>/maxresdefault.jpg`.
-- **Comment writes need `force-ssl`** → the pinned Short CTA 403s on every upload (needs K's re-consent).
-- **Wake 2 ชั้น:** rails = มือ, OpenHands automation `AK brain-wake (hourly)` = สมอง (`brain_wake.py`).
-  **เทสต์ที่ไม่เรียก main() = พิสูจน์ไม่ได้ว่าโปรแกรมรันได้.**
-
+- **Comment writes ต้อง `force-ssl`** → pinned CTA 403 ทุกครั้ง (รอ K).
+- **Wake 2 ชั้น:** rails = มือ (keepalive-long) · `brain-wake.yml` = สมอง (hourly, ไม่ต้องมี secret);
+  **เทสต์ที่ไม่เรียก main() = พิสูจน์ไม่ได้ว่ารันได้**.
 ## 🗺️ Map
+
 - `topics/*.md` · `docs/DECISION-*` · `docs/HEALTH.md` · `docs/watch_hours.json` (the YPP counter).
-- **Rails = 10**; ledgers `content/<ch>_{publish,shorts}.json`, `DAILY_CAP=3` per key (id+slug union).
+- **Rails = 11** (covers-daily 12-15); ledgers `content/<ch>_{publish,shorts}.json`, `DAILY_CAP=3` per key (id+slug union).
 - **Accounts:** 1 ช่อง = 1 Google account; genx+dharma delegate to `ch3@example.invalid`.
