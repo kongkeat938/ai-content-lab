@@ -68,6 +68,9 @@ concurrency:
 
 jobs:
   build:
+    # A covers dispatch must not start a build: on 2026-12-15 it did, with no spec, and
+    # died in the retired compilation path while the covers job itself succeeded.
+    if: github.event_name != 'workflow_dispatch' || inputs.covers != 'true'
     runs-on: ubuntu-latest
     # A real build needs ~45 min (loop cached); 330 left a dead job blocking the
     # concurrency group for five hours.
