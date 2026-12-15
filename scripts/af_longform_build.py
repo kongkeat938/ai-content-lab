@@ -252,6 +252,12 @@ def main(argv: list[str]) -> int:
     # reads as "0 card(s)" and is refused for a fault it does not have.
     if a.receipt:
         total = duration(a.out)
+        # The receipt used to carry no true peak, so qa_gate's -3 dBFS veto could never
+        # fire on this rail (ramakien_05 measured -0.8 dBTP and would have graded A).
+        # av_audit owns the measurement; one owner, no second implementation.
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from av_audit import loudness
+        tp = loudness(a.out).get("true_peak")
         receipt = {
             "verdict": "pass",
             "engine": "explainer",
@@ -259,7 +265,8 @@ def main(argv: list[str]) -> int:
                            "duration_sec": round(sum(secs), 2)},
             "video_info": {"duration_sec": round(total, 2),
                            "chapters": len(sections),
-                           "chapter_seconds": [round(s, 2) for s in secs]},
+                           "chapter_seconds": [round(s, 2) for s in secs],
+                           "true_peak_dbfs": tp},
         }
         os.makedirs(os.path.dirname(os.path.abspath(a.receipt)) or ".", exist_ok=True)
         json.dump(receipt, open(a.receipt, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

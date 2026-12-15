@@ -54,7 +54,19 @@ def old_static_receipt() -> dict:
     }
 
 
+def tp_receipt(tp: float) -> dict:
+    # ramakien_05 measured -0.8 dBTP on the master the rail actually built. A receipt
+    # that carries no peak cannot be judged at all, so the rail now measures one.
+    r = good_receipt()
+    r["video_info"]["true_peak_dbfs"] = tp
+    return r
+
+
 def main() -> int:
+    if not qa_gate.grade(tp_receipt(-0.8))["blocked"]:
+        fail("a master at -0.8 dBTP passed the peak ceiling")
+    if qa_gate.grade(tp_receipt(-1.8))["blocked"]:
+        fail("a master at -1.8 dBTP was blocked; the limiter's own output must ship")
     g = qa_gate.grade(good_receipt())
     if g["blocked"] or g["grade"] not in ("A", "B"):
         fail(f"a good build was blocked or downgraded: {g}")

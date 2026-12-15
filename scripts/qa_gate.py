@@ -103,8 +103,12 @@ def grade(receipt: dict) -> dict:
         reasons.append(f"longest card holds {worst/60:.1f} min, over the "
                        f"{MAX_CARD_SEC/60:.0f} min limit: the screen goes static")
 
-    if tp is not None and float(tp) > -3.0:
-        reasons.append(f"true peak {tp} dBFS above the -3 dBFS ceiling")
+    # -1.5 dBTP is the master contract this operation ships to (a -14 LUFS file cannot
+    # peak lower without being crushed). The old -3.0 ceiling was never reachable in
+    # practice, so it vetoed nothing and the receipt did not even carry a peak: the
+    # ramakien_05 master measured -0.8 dBTP and would have graded A (2026-12-15).
+    if tp is not None and float(tp) > -1.5:
+        reasons.append(f"true peak {tp} dBFS above the -1.5 dBFS ceiling")
 
     # --- soft gates ---------------------------------------------------------
     if duration:
