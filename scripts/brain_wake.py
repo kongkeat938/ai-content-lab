@@ -66,6 +66,53 @@ def orphan_state() -> list[dict]:
     return ORPHAN.find_orphans(manifests, rails, ORPHAN.agent_channels(), ORPHAN.paused())
 
 
+def business_state(path: str | None = None, days: float = 7.0, floor: float = 0.02,
+                   stale_h: float = 36.0) -> dict:
+    """The YPP counter: rolling long-form watch-hours must not fall.
+
+    Every rail can be green while the business goes backwards. Measured
+    2026-12-15: the rolling 28-day long-form total fell 84.1 h (12-08) -> 76.5 h
+    (12-15) while the snapshot said ALL GREEN every hour, because nothing in it
+    read an outcome. A counter with an invariant carries the truth itself, so it
+    belongs in the snapshot, not only in a report nobody opens.
+    """
+    path = path or os.path.join(ROOT, "docs", "watch_hours.json")
+    try:
+        samples = json.load(open(path, encoding="utf-8")).get("samples", [])
+    except (OSError, ValueError) as exc:
+        return {"error": f"BLIND: cannot read {path} ({exc.__class__.__name__})"}
+
+    def longform(s: dict) -> float:
+        return sum(float(c.get("longform_watch_hours") or 0) for c in s.get("channels", {}).values())
+
+    usable = [s for s in samples if s.get("channels") and s.get("measured_at")]
+    if not usable:
+        return {"error": "BLIND: watch_hours.json holds no sample with channels"}
+    usable.sort(key=lambda s: s["measured_at"])
+    now = datetime.fromisoformat(usable[-1]["measured_at"])
+    latest = longform(usable[-1])
+    age_h = (datetime.now(timezone.utc) - now).total_seconds() / 3600
+    out = {"longform_hours": round(latest, 1),
+           "measured_at": usable[-1]["measured_at"],
+           "sample_age_h": round(age_h, 1)}
+    if age_h > stale_h:
+        out["stale"] = True
+    # Baseline = the median of the samples 2..14 days old, not one neighbouring day:
+    # measured 2026-12-15, the sample 7 days back read 76.8 h while the one a day later
+    # read 84.1 h, so a single-sample baseline called a 9% fall "flat" (-0.3%).
+    band = [longform(s) for s in usable
+            if 2.0 <= (now - datetime.fromisoformat(s["measured_at"])).total_seconds() / 86400 <= 14.0]
+    if band:
+        band.sort()
+        base = band[len(band) // 2] if len(band) % 2 else (band[len(band) // 2 - 1] + band[len(band) // 2]) / 2
+        out["baseline_hours"] = round(base, 1)
+        out["baseline_samples"] = len(band)
+        out["change_pct"] = round((latest - base) / base * 100, 1) if base else None
+        if base and latest < base * (1 - floor):
+            out["falling"] = True
+    return out
+
+
 def snapshot() -> dict:
     hb = heartbeat_state()
     asleep = hb.get("asleep") or hb.get("sleeping") or []
@@ -76,13 +123,30 @@ def snapshot() -> dict:
         "rails_failing": failing if isinstance(failing, list) else [failing],
         "heartbeat_error": hb.get("error"),
         "orphaned_clips": orphan_state(),
+        "business": business_state(),
         "channels": sorted(ORPHAN.agent_channels()),
     }
 
 
+def business_fault(biz: dict) -> str | None:
+    """One sentence when the YPP counter is falling, stale or unreadable."""
+    if biz.get("error"):
+        return f"cannot measure the YPP counter: {biz['error']}"
+    if biz.get("stale"):
+        return (f"the YPP counter is stale: last sample {biz['sample_age_h']} h old "
+                f"({biz['measured_at'][:16]})")
+    if biz.get("falling"):
+        return (f"long-form watch-hours are falling: {biz['longform_hours']} h in the last "
+                f"28 days vs a median {biz['baseline_hours']} h over the previous "
+                f"{biz.get('baseline_samples', 0)} samples ({biz['change_pct']}%) -- "
+                f"reach, not supply, is the constraint")
+    return None
+
+
 def build_prompt(snap: dict) -> str:
     clean = (not snap["rails_asleep"] and not snap.get("rails_failing")
-             and not snap["orphaned_clips"] and not snap["heartbeat_error"])
+             and not snap["orphaned_clips"] and not snap["heartbeat_error"]
+             and not business_fault(snap.get("business") or {}))
     body = json.dumps(snap, ensure_ascii=False, indent=2)
     if clean:
         task = ("The snapshot is clean. Reply 'ALL GREEN' with one sentence and stop. "
@@ -399,6 +463,9 @@ def main() -> int:
                           f"{[o['key'] for o in snap['orphaned_clips']]}")
         if snap["heartbeat_error"]:
             faults.append(f"cannot measure: {snap['heartbeat_error']}")
+        biz = business_fault(snap.get("business") or {})
+        if biz:
+            faults.append(biz)
         faults += channel_silences()
         if token:
             for f in recent_failures(a.repo, token):

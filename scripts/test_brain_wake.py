@@ -180,6 +180,57 @@ def test_a_clean_check_closes_its_own_issues():
     print("OK a clean check closes the brain-check issues it opened")
 
 
+
+def _wh(tmp_path, samples):
+    p = tmp_path / "watch_hours.json"
+    p.write_text(json.dumps({"samples": samples}), encoding="utf-8")
+    return str(p)
+
+
+def _sample(when, hours):
+    return {"measured_at": when, "days": 28, "start": "x", "end": "y",
+            "channels": {"dharma": {"longform_watch_hours": hours}, "genx": {}},
+            "total_watch_hours": hours}
+
+
+def test_a_falling_ypp_counter_is_not_green(tmp_path):
+    """Every rail can be green while the business goes backwards (measured 12-08..12-15)."""
+    from datetime import datetime, timedelta, timezone
+    now = datetime.now(timezone.utc)
+    path = _wh(tmp_path, [
+        _sample((now - timedelta(days=8)).isoformat(), 84.1),
+        _sample((now - timedelta(hours=2)).isoformat(), 76.5),
+    ])
+    biz = brain_wake.business_state(path=path)
+    assert biz.get("falling") is True, biz
+    assert biz["longform_hours"] == 76.5 and biz["baseline_hours"] == 84.1, biz
+    fault = brain_wake.business_fault(biz)
+    assert fault and "falling" in fault, fault
+    snap = {"rails_asleep": [], "rails_failing": [], "orphaned_clips": [],
+            "heartbeat_error": None, "business": biz, "channels": ["dharma"]}
+    assert "ALL GREEN" not in brain_wake.build_prompt(snap), \
+        "a falling counter still told the wake to say ALL GREEN"
+
+
+def test_a_rising_counter_and_a_stale_sample(tmp_path):
+    from datetime import datetime, timedelta, timezone
+    now = datetime.now(timezone.utc)
+    path = _wh(tmp_path, [
+        _sample((now - timedelta(days=9)).isoformat(), 70.0),
+        _sample((now - timedelta(hours=1)).isoformat(), 90.0),
+    ])
+    biz = brain_wake.business_state(path=path)
+    assert not biz.get("falling") and not biz.get("stale"), biz
+    assert brain_wake.business_fault(biz) is None, biz
+    path = _wh(tmp_path, [_sample((now - timedelta(hours=60)).isoformat(), 90.0)])
+    biz = brain_wake.business_state(path=path)
+    assert biz.get("stale") is True, biz
+    assert "stale" in (brain_wake.business_fault(biz) or ""), biz
+    snap = {"rails_asleep": [], "rails_failing": [], "orphaned_clips": [],
+            "heartbeat_error": None, "business": biz, "channels": ["dharma"]}
+    assert "ALL GREEN" not in brain_wake.build_prompt(snap), "a stale counter read as green"
+
+
 def main() -> int:
     fails = []
 
@@ -228,6 +279,16 @@ def main() -> int:
         test_a_clean_check_closes_its_own_issues()
     except AssertionError as exc:
         fails.append("close on clean: %s" % exc)
+
+    # 7. A falling YPP counter is a fault, not a green hour.
+    import tempfile
+    from pathlib import Path
+    for fn in (test_a_falling_ypp_counter_is_not_green, test_a_rising_counter_and_a_stale_sample):
+        with tempfile.TemporaryDirectory() as td:
+            try:
+                fn(Path(td))
+            except AssertionError as exc:
+                fails.append("YPP counter: %s" % exc)
 
     # 5. A failing rail is not an "asleep" rail; it must be reported separately.
     try:
