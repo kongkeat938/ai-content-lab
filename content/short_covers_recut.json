@@ -187,5 +187,12 @@
   "why": "dark (luma 29)",
   "luma": 104.6,
   "nearest_kept": 0.699
+ },
+ "R-JdLiKyzRA": {
+  "channel": "genx",
+  "at": "2026-12-15T15:06Z",
+  "why": "dark (luma 45)",
+  "luma": 78.6,
+  "nearest_kept": 0.568
  }
 }

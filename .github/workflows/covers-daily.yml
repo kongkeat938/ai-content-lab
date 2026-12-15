@@ -11,7 +11,7 @@ on:
     inputs:
       budget:
         description: "max thumbnails.set this run (50 quota units each)"
-        default: "100"
+        default: "80"
       channel:
         description: "genx or dharma (blank = both)"
         default: ""
@@ -51,7 +51,7 @@ jobs:
           YT_CH1_REFRESH_TOKEN: ${{ secrets.YT_CH1_REFRESH_TOKEN }}
           YT_CH2_REFRESH_TOKEN: ${{ secrets.YT_CH2_REFRESH_TOKEN }}
         run: |
-          ARGS="--apply --budget ${{ github.event.inputs.budget || '100' }}"
+          ARGS="--apply --budget ${{ github.event.inputs.budget || '80' }}"
           if [ -n "${{ github.event.inputs.channel }}" ]; then
             ARGS="$ARGS --channel ${{ github.event.inputs.channel }}"
           fi
