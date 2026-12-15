@@ -49,10 +49,7 @@ def get(token: str, url: str, params: dict) -> dict:
     return json.load(urllib.request.urlopen(req))
 
 
-def seconds(iso: str) -> int:
-    m = re.match(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", iso or "")
-    h, mi, s = (int(x or 0) for x in m.groups()) if m else (0, 0, 0)
-    return h * 3600 + mi * 60 + s
+from yt_duration import seconds  # noqa: E402  (one duration parser in the repo)
 
 
 def long_forms(token: str, limit: int = 50) -> list[dict]:

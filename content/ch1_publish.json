@@ -757,7 +757,7 @@
     },
     {
       "key": "ch1_auto_202651_g139",
-      "state": "published",
+      "state": "ready",
       "content": "content/ch1_auto_202651_g139",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-484411d5bad0-a74f6e/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-484411d5bad0-a74f6e/compilation.mp3",
@@ -796,10 +796,10 @@
           "true_peak_dbfs": -3.4
         }
       },
-      "video_id": "N_EMtzKZNc4",
-      "url": "https://youtu.be/N_EMtzKZNc4",
-      "playlist_added": true,
-      "thumbnail_set": true
+      "playlist_added": false,
+      "thumbnail_set": false,
+      "not_before": "2026-12-17T12:30:00Z",
+      "note": "2026-12-15: the recorded id N_EMtzKZNc4 is not on the channel (videos.list returns nothing), so the entry was never live -- it was adopted by title on 2026-12-15 and the id has since gone. Re-queued for the next free slot after 4teXTjRtZx4 (2026-12-16T12:30Z); publish_batch now prints DEAD ID for this."
     }
   ]
 }

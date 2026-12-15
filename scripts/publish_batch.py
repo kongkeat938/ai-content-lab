@@ -87,6 +87,18 @@ def next_slot(man: dict, now=None) -> str:
         day += timedelta(days=1)
 
 
+def dead_ids(man: dict, live_secs: dict) -> list:
+    """Entries that record a video_id the channel does not hold.
+
+    Measured 2026-12-15: ch1_auto_202651_g139 recorded N_EMtzKZNc4 as published, and
+    `videos.list` for that id returned nothing on genx -- a 90-minute build that was
+    never live, kept out of the queue by its own "published" state. A duration mismatch
+    needs a live video to compare against; a missing one needs this check.
+    """
+    return [(v.get("key"), v["video_id"]) for v in man.get("videos", [])
+            if v.get("video_id") and v["video_id"] not in live_secs]
+
+
 def duration_mismatches(man: dict, live_secs: dict, tol: float = 5.0) -> list:
     """Entries whose recorded video_id is a different, shorter/longer video.
 
@@ -489,6 +501,10 @@ def main() -> int:
                                    id=",".join(ids[i:i + 50])).execute()
             for it in res.get("items", []):
                 live_secs[it["id"]] = yt_duration.seconds(it["contentDetails"]["duration"])
+        for key, vid in dead_ids(man, live_secs):
+            print(f"  DEAD ID: {key} records {vid} as published, but the channel does not "
+                  f"hold that video -- the entry is not live", file=sys.stderr)
+            rc = 1
         for key, vid, want, got in duration_mismatches(man, live_secs):
             print(f"  STALE ID: {key} records {want/60:.1f} min but {vid} is only "
                   f"{got/60:.1f} min -- the recorded file is not the one that was uploaded",

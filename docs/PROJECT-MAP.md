@@ -115,6 +115,12 @@ All rails are GitHub Actions only (the pod is recycled when idle). Kill switch =
   measured 2026-12-15, `GH_TOKEN: ${ secrets.GITHUB_TOKEN }` (one brace) stayed literal, the step
   printed BLIND, `|| true` hid it, and 180 stale issues stayed open. Guard `test_workflow_yaml.py`
   (sweeps every workflow for a `${` that names a context but is not `$&#123;&#123;`).
+- Covers: `refresh_covers.py` (long-forms: repeats, luma, generic title) and
+  `refresh_short_covers.py` (Shorts: 8x8 signature, re-cuts every member of a repeat group
+  except the oldest, refuses a re-cut that lands under d8 3.0 of another live cover).
+  `docs/COVERS-2026-12-15.md` records the 15 cleared covers and the 7 unreadable ids.
+  A manifest video_id the channel does not hold is a `DEAD ID` (publish_batch exits 1;
+  guard `test_publish_dead_id.py`) -- measured 2026-12-15 on `ch1_auto_202651_g139`.
 - The retention number that decides watch-hours: `scripts/retention_check.py` (kept@2/10/25% per
   long-form from `audienceWatchRatio`; guard `test_retention_check.py`). Measured 2026-12-15:
   73-82% of every long-form audience leaves inside the first two minutes and a 3-9% tail stays

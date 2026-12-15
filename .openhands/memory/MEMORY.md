@@ -33,6 +33,10 @@
 - **"Rogue" = OURS** (`ax-workspace` auto-shorts); unrecorded live = orphan private → ลบ. **`videos.update` REPLACES snippet/status.**
 - **Repo is PUBLIC** (private halts rails): never commit a credential/address.
 - **Quota:** `videos.insert`, reset 08:00 UTC; **one live title = one video**; ชื่อซ้ำ = refuse.
+- **`published` ≠ live:** a recorded `video_id` the channel does not hold = `DEAD ID`
+  (`publish_batch` rc=1, guard `test_publish_dead_id.py`); 12-15 g139 = 90 นาทีไม่เคยขึ้น.
+- **Cover ซ้ำ:** `refresh_short_covers.py` (8x8, d8<1.5); art ที่ seed หนึ่งอาจเป็น **พื้นเรียบ**
+  → เลือก generator ด้วย `metrics()` เอง (detail ≥18, std ≥45); เพิ่มความสว่างด้วย **gamma** ไม่ใช่ multiply.
 - **Gate floor ต้องไม่ขัด platform cap** (1.8 GB/90 min ⇒ ≤2837 kbps): 2900 refused every long build.
   **Upscale ปฏิเสธที่ต้นทาง** (`make_poster(require_native=True)`, `gen_cover_image --min-width`).
 - **Long-form rails** (`topics/05`): `skip` ≠ `skip_pub`; xfade ≤6/pass; one encode pass then `-c copy`;
