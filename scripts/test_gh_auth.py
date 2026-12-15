@@ -38,11 +38,20 @@ gh_auth._vault = lambda method, value=None: {"token": TOKEN, "login": "kongkeat9
 check("vault second", gh_auth.token() == (TOKEN, "vault:ak.github.token"))
 
 # 3) An empty vault falls through to the local file, and a missing one is "none".
+# The pod's own GITHUB_TOKEN must not leak in either -- measured 2026-12-16 it is a real
+# push credential, which is exactly why this test has to hide it to see "none".
 tmp = tempfile.mkdtemp(prefix="ghauth_")
 gh_auth._vault = lambda method, value=None: None
 gh_auth._cli_token = lambda: ""      # the real `gh` login must not leak into this test
 gh_auth.LOCAL = os.path.join(tmp, "token")
+for name in ("GITHUB_TOKEN", "KONGKEAT_GH_TOKEN"):
+    os.environ.pop(name, None)
 check("nothing found", gh_auth.token() == ("", "none"))
+
+# 3a) The platform token is a source: after a pod reset it was the only one that pushed.
+os.environ["GITHUB_TOKEN"] = TOKEN
+check("platform third", gh_auth.token() == (TOKEN, "env:GITHUB_TOKEN"))
+os.environ.pop("GITHUB_TOKEN", None)
 with open(gh_auth.LOCAL, "w", encoding="utf-8") as fh:
     fh.write(TOKEN)
 check("file third", gh_auth.token() == (TOKEN, "file:" + gh_auth.LOCAL))

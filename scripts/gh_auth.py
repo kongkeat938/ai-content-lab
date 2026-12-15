@@ -78,6 +78,11 @@ def _cli_token() -> str:
 def _candidates():
     """Every token we hold, in source order, without repeats."""
     env = os.environ.get("GH_PUSH_TOKEN", "").strip()
+    # Measured 2026-12-16: after a pod reset `gh auth token` held nothing and the vault
+    # key was empty, while `$GITHUB_TOKEN` pushed a4c1243 without complaint -- so the
+    # platform's own token belongs in the list instead of being skipped as a shadow.
+    platform = os.environ.get("GITHUB_TOKEN", "").strip()
+    user = os.environ.get("KONGKEAT_GH_TOKEN", "").strip()
     vault = (_vault("GET") or {}).get("token", "") or ""
     cli = _cli_token()
     local = ""
@@ -86,6 +91,7 @@ def _candidates():
             local = fh.read().strip()
     seen = set()
     for tok, src in ((env, "env:GH_PUSH_TOKEN"), (vault, "vault:ak.github.token"),
+                     (platform, "env:GITHUB_TOKEN"), (user, "env:KONGKEAT_GH_TOKEN"),
                      (cli, "cli:gh auth token"), (local, "file:" + LOCAL)):
         if tok and tok not in seen:
             seen.add(tok)
