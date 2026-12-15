@@ -19,10 +19,12 @@ the entry instead of duplicating it, and a re-run never re-uploads.
 from __future__ import annotations
 
 import argparse
+import glob
 import json
 import re
 import os
 import re
+import subprocess
 import sys
 from datetime import datetime, timezone
 
@@ -347,6 +349,28 @@ def description_for(title: str, minutes: int, content: str) -> str:
             f"https://www.youtube.com/channel/UC7gCIu4G_7QCEJ8hJ-34zoQ")
 
 
+def _mmss(sec: float) -> str:
+    return "%02d:%02d" % (int(sec) // 60, int(sec) % 60)
+
+
+def _chapter_offsets(content: str, n: int) -> list[float]:
+    """Start of each section, summed from the committed voice files ([] if absent)."""
+    audio = os.path.join(content, "audio")
+    files = sorted(glob.glob(os.path.join(audio, "v*.mp3")))
+    if len(files) != n or not n:
+        return []
+    out, t = [], 0.0
+    for f in files:
+        out.append(t)
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                            "-of", "csv=p=0", f], capture_output=True, text=True)
+        try:
+            t += float(r.stdout.strip())
+        except ValueError:
+            return []
+    return out
+
+
 def story_description(title: str, minutes: int, content: str) -> str:
     spec_path = os.path.join(content, "spec.json")
     """The mural-story shape: the description must describe the story, not a lesson.
@@ -361,7 +385,15 @@ def story_description(title: str, minutes: int, content: str) -> str:
         with open(spec, encoding="utf-8") as fh:
             caps = [s.get("caption", "") for s in json.load(fh).get("sections", [])
                     if s.get("caption")]
-    chapters = "\n".join(f"{i}. {c}" for i, c in enumerate(caps, 1))
+    # YouTube only builds clickable chapters from lines that start with a timestamp,
+    # so the numbered list it used to write was plain text: no chapters, no key moments,
+    # nothing a viewer could jump to. The voice files are committed next to the spec,
+    # so the offsets are the same ones the build measured.
+    offsets = _chapter_offsets(content, len(caps))
+    if offsets:
+        chapters = "\n".join(f"{_mmss(t)} {c}" for t, c in zip(offsets, caps))
+    else:
+        chapters = "\n".join(f"{i}. {c}" for i, c in enumerate(caps, 1))
     credits = ""
     if spec_path and os.path.exists(spec_path):
         import attribution

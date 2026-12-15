@@ -42,4 +42,22 @@ for builder, folder in (("knowledge_description", "content/ch4_solve_07"),
 tl = m.topics_line(os.path.join(ROOT, "content/ch4_solve_07"))
 check("topics_line caps at 6 + remainder", tl.count(" · ") <= 6 and "และอีก" in tl)
 
+
+# YouTube builds chapters only from lines that start with a timestamp. The numbered
+# list this builder used to write was plain text: no chapters, no key moments.
+for folder in ("content/af_longform/ramakien_05", "content/af_longform/ramakien_04"):
+    path = os.path.join(ROOT, folder)
+    if not os.path.isdir(os.path.join(path, "audio")):
+        print(f"skip chapters/{folder} (no committed voice)")
+        continue
+    text = m.story_description("t", 17, path)
+    stamped = [l for l in text.splitlines() if re.match(r"^\d{2}:\d{2} ", l)]
+    check(f"chapters/{folder} are timestamped", len(stamped) >= 3)
+    if stamped:
+        check(f"chapters/{folder} start at 00:00", stamped[0].startswith("00:00 "))
+        secs = [int(l[:2]) * 60 + int(l[3:5]) for l in stamped]
+        check(f"chapters/{folder} strictly increase", secs == sorted(set(secs)))
+        check(f"chapters/{folder} every gap is >= 10 s",
+              all(b - a >= 10 for a, b in zip(secs, secs[1:])))
+
 sys.exit(1 if fails else 0)
