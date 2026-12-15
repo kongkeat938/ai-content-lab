@@ -948,6 +948,50 @@
       },
       "held_attempts": 1,
       "held_reason": "audio stops at 7 kHz (long-term spectrum) -- that is telephone-band, not a soundtrack"
+    },
+    {
+      "key": "pcsev_49551791212",
+      "state": "blocked",
+      "content": "content/af_longform/ramakien_03",
+      "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49551791212/video.mp4",
+      "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49551791212/compilation.mp3",
+      "thumbnail": "assets/branding/thumbs/pcsev_49551791212.jpg",
+      "duration_sec": 314.1,
+      "title": "อ่านยักษ์ให้ออก — ขนาด สี และทอง ที่จิตรกรรมวัดพระแก้วใช้เล่าเรื่อง · ฉบับที่ 8",
+      "description": "อ่านยักษ์ให้ออก — ขนาด สี และทอง ที่จิตรกรรมวัดพระแก้วใช้เล่าเรื่อง · ฉบับที่ 8\n\nเล่าเรื่องจากจิตรกรรมฝาผนังไทย 5 นาที — ทุกภาพคือภาพเขียนจริงบนผนัง ที่ยังมีให้ดูอยู่ทุกวันนี้ ทุกตอนอ้างถึงตัวบทเรื่องและตำแหน่งของภาพ ไม่แต่งเติมเหตุการณ์ ที่ไม่มีในภาพ\n\nลำดับเรื่องในคลิปนี้:\n1. ยักษ์ที่ตัวใหญ่กว่าทุกคน\n2. ยักษ์ครึ่งตัวกลางทะเล\n3. ใบหน้าคือคำเตือน\n4. ภาพเดี่ยวที่ไม่มีฉากหลัง\n5. ยักษ์ทองหน้ากำแพงเมือง\n6. เมื่อกองทัพมาถึงประตู\n7. ทองทั้งหลังคือที่ของอำนาจ\n8. ตัวเล็กแต่มีจำนวน\n9. มุมกว้างของทั้งสมรภูมิ\n10. ศาลาที่ลอยอยู่กลางเมฆ\n11. ผู้ที่อยู่เหนือกว่า\n12. ยักษ์ที่ใหญ่กว่าภูเขา\n13. สิ่งที่ภาพบอกโดยไม่ต้องเขียน\n\nภาพทุกภาพมีสัญญาอนุญาตเปิดเผย (CC0 / CC BY) และระบุผู้ถ่ายไว้ในเครดิตท้ายคลิป\n\nฝากกดติดตามช่อง PCSEV เพื่อรับเรื่องเล่าจากจิตรกรรมเรื่องใหม่ทุกสัปดาห์\n\n— ช่องพี่น้อง —\nFarmmer — ธรรมะก่อนนอน\nhttps://www.youtube.com/channel/UCM3QO5L_pmj34n1JVlbhh-w",
+      "tags": [
+        "จิตรกรรมฝาผนัง",
+        "รามเกียรติ์",
+        "วัดพระแก้ว",
+        "ศิลปะไทย",
+        "เรื่องเล่าไทย",
+        "ตำนาน",
+        "วรรณคดีไทย",
+        "ประวัติศาสตร์ไทย",
+        "ฟังเพลิน",
+        "Thai mural",
+        "Ramakien"
+      ],
+      "category_id": 27,
+      "privacy": "public",
+      "playlist": "PLU4aztRNvt28",
+      "qa": {
+        "grade": "D",
+        "blocked": true,
+        "reasons": [
+          "length 5.2 min is far from any usable format"
+        ],
+        "warnings": [
+          "length 5.2 min is outside the 15-40 min or 85-100 min or 110-130 min bands where a listener stays"
+        ],
+        "metrics": {
+          "duration_min": 5.2,
+          "chapters": 13,
+          "longest_card_min": 0.6,
+          "hook_sec": 13.1,
+          "true_peak_dbfs": null
+        }
+      }
     }
   ]
 }
