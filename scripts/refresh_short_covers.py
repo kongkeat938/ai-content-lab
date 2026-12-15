@@ -36,7 +36,7 @@ import tempfile
 import time
 
 import numpy as np
-from PIL import Image, ImageFilter, ImageStat
+from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -49,9 +49,6 @@ import set_thumbnails as ST  # noqa: E402
 
 SHORTS = {"genx": "content/ch1_shorts.json", "dharma": "content/ch2_shorts.json"}
 LEDGER = os.path.join(ROOT, "content", "short_covers_recut.json")
-SAME_BG = 0.95
-DISTINCT = 0.90
-DARK = 45.0
 GENS = ("contour", "moire", "reaction", "attractor", "voronoi", "truchet")
 PALS = ("midnight", "ink", "teal", "violet", "ember", "rose", "sage", "sand")
 
@@ -85,22 +82,8 @@ def live_image(video_id: str):
     return None
 
 
-def bg_sig(im) -> np.ndarray:
-    """The picture under the text: glyph strokes are thinner than the median window."""
-    g = (im.convert("L").resize((270, 480), Image.LANCZOS)
-         .filter(ImageFilter.MedianFilter(9)).resize((32, 32), Image.LANCZOS))
-    a = np.asarray(g, dtype=np.float32)
-    a -= a.mean()
-    n = float(np.linalg.norm(a)) or 1.0
-    return (a / n).ravel()
-
-
-def bg_sim(a: np.ndarray, b: np.ndarray) -> float:
-    return float(a @ b)
-
-
-def luma(im) -> float:
-    return float(ImageStat.Stat(im.convert("L")).mean[0])
+from cover_measure import (  # noqa: E402  -- one measure for long-form and Shorts
+    DARK, DISTINCT, SAME_BG, bg_sig, bg_sim, cover_of, luma)
 
 
 def shorts(slug: str) -> list[dict]:

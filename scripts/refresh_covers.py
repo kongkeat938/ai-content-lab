@@ -35,6 +35,8 @@ sys.path.insert(0, HERE)
 
 import add_release_to_manifest as ARM  # noqa: E402
 import yt_auth  # noqa: E402
+from cover_measure import (  # noqa: E402  -- one measure for long-form and Shorts
+    DARK, DISTINCT, SAME_BG, bg_sig, bg_sim, cover_of)
 
 CHANNELS = {
     "genx": {"manifest": "content/ch1_publish.json",
@@ -47,7 +49,8 @@ CHANNELS = {
                "cover_dir": "assets/branding/dharma/thumbs"},
 }
 
-SAME_COVER = 3.0   # 8x8 mean-abs-diff below this reads as "the same picture"
+SAME_COVER = SAME_BG   # background cosine at or above this reads as "the same picture"
+NOT_DISTINCT = DISTINCT  # a rebuilt cover must stay under this against every other cover
 
 
 def _img(data: bytes):
@@ -76,30 +79,29 @@ def luma(im) -> float:
 
 
 def repeated(rows, covers, tol: float = SAME_COVER) -> dict:
-    """video_id -> (the id whose cover it repeats, distance)."""
-    from PIL import ImageChops, ImageStat
+    """video_id -> (the id whose cover it repeats, background cosine)."""
+    sigs = {vid: bg_sig(im) for vid, im in covers.items()}
     out = {}
     for (v1, _t1), (v2, _t2) in itertools.combinations(rows, 2):
-        if v1 not in covers or v2 not in covers:
+        if v1 not in sigs or v2 not in sigs:
             continue
-        d = ImageStat.Stat(ImageChops.difference(_sig(covers[v1]),
-                                                 _sig(covers[v2]))).mean[0]
-        if d < tol:
-            out.setdefault(v1, (v2, d))
-            out.setdefault(v2, (v1, d))
+        sim = bg_sim(sigs[v1], sigs[v2])
+        if sim >= tol:
+            out.setdefault(v1, (v2, sim))
+            out.setdefault(v2, (v1, sim))
     return out
 
 
 def nearest(im, covers: dict, skip: str):
-    """(video_id, d8) of the closest other cover -- the thing a viewer would confuse."""
-    from PIL import ImageChops, ImageStat
+    """(video_id, background cosine) of the closest other cover -- what a viewer confuses."""
+    mine = bg_sig(im)
     best = None
     for vid, other in covers.items():
         if vid == skip:
             continue
-        d = ImageStat.Stat(ImageChops.difference(_sig(im), _sig(other))).mean[0]
-        if best is None or d < best[1]:
-            best = (vid, d)
+        sim = bg_sim(mine, bg_sig(other))
+        if best is None or sim > best[1]:
+            best = (vid, sim)
     return best
 
 
@@ -188,7 +190,7 @@ def _content_dir(video: dict) -> str:
 
 
 def _build_cover(key: str, text: str, background, covers: dict, vid: str, cover_dir: str):
-    """Build until the new cover clears SAME_COVER against every other cover in memory."""
+    """Build until the new cover is unlike every other cover in memory."""
     clash, rel, new_im = None, "", None
     for attempt in range(4):
         with tempfile.TemporaryDirectory() as tmp:
@@ -199,7 +201,7 @@ def _build_cover(key: str, text: str, background, covers: dict, vid: str, cover_
             return "", None, clash
         new_im = _img(open(os.path.join(ROOT, rel), "rb").read())
         clash = nearest(new_im, covers, vid)
-        if clash is None or clash[1] >= SAME_COVER:
+        if clash is None or clash[1] < NOT_DISTINCT:
             break
     return rel, new_im, clash
 
@@ -365,7 +367,7 @@ def main() -> int:
             vid = v["video_id"]
             why = []
             if vid in dups:
-                why.append(f"same as {dups[vid][0]} (d8 {dups[vid][1]:.1f})")
+                why.append(f"same as {dups[vid][0]} (sim {dups[vid][1]:.3f})")
             if vid in dark:
                 why.append(f"luma {dark[vid]:.0f}")
             print(f"  {vid}  {', '.join(why):38s} {v['title'][:40]}")

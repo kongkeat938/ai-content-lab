@@ -44,6 +44,17 @@ jobs:
       - name: Guard the measure (it must be able to FAIL)
         run: python3 scripts/test_refresh_short_covers.py
 
+      - name: Re-cut long-form covers that repeat another
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH1_REFRESH_TOKEN: ${{ secrets.YT_CH1_REFRESH_TOKEN }}
+          YT_CH2_REFRESH_TOKEN: ${{ secrets.YT_CH2_REFRESH_TOKEN }}
+        run: |
+          for ch in genx dharma; do
+            python3 scripts/refresh_covers.py --channel "$ch" --apply
+          done
+
       - name: Re-cut covers
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
@@ -62,7 +73,7 @@ jobs:
         run: |
           git config user.name "openhands"
           git config user.email "openhands@all-hands.dev"
-          git add content/short_covers_recut.json assets/branding/shorts 2>/dev/null || true
+          git add content/short_covers_recut.json assets/branding 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "nothing set this run"
             exit 0
