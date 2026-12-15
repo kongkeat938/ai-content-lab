@@ -126,6 +126,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--receipt", default="",
                     help="write the qa_gate receipt here (hook, chapters, durations)")
     ap.add_argument("--gap", type=float, default=0.5)
+    ap.add_argument("--voice-dir", default="",
+                    help="pre-rendered narration (v00.mp3, v01.mp3, ...) to use instead of gTTS")
     a = ap.parse_args(argv)
 
     spec = json.load(open(a.spec, encoding="utf-8"))
@@ -136,7 +138,12 @@ def main(argv: list[str]) -> int:
         voices, segs, secs = [], [], []
         for si, sec in enumerate(sections):
             vp = os.path.join(tmp, f"v{si:02d}.mp3")
-            dur = say(sec["text"], vp)
+            pre = os.path.join(a.voice_dir, f"v{si:02d}.mp3") if a.voice_dir else ""
+            if pre and os.path.exists(pre):
+                shutil.copy(pre, vp)
+                dur = duration(vp)
+            else:
+                dur = say(sec["text"], vp)
             voices.append(vp)
             secs.append(dur)
             cap = os.path.join(tmp, f"c{si:02d}.png")

@@ -292,7 +292,12 @@ jobs:
             # One question per video: the spec lists the sections, each with its own
             # narration, caption card and licensed images. The receipt it writes is the
             # one qa_gate and add_release_to_manifest already expect.
-            python3 scripts/af_longform_build.py --spec "$SPEC" \
+            # Narration rendered on the pod with edge-tts when it is committed next to the
+            # spec: the runner is refused by edge, and the gTTS fallback is 7 kHz wide, which
+            # av_audit holds as telephone band (runs 49535066629, 49540036944, 49545072547).
+            VOICE_DIR=""
+            [ -d "$CONTENT/audio" ] && VOICE_DIR="--voice-dir $CONTENT/audio"
+            python3 scripts/af_longform_build.py --spec "$SPEC" $VOICE_DIR \
               --out work/pcsev/video.mp4 --receipt work/pcsev/receipt.json
             ffmpeg -y -loglevel error -i work/pcsev/video.mp4 -vn -c:a libmp3lame \
               -b:a 192k work/pcsev/compilation.mp3
