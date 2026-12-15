@@ -370,6 +370,25 @@ def theme_from_content(content: str) -> str:
     return ""
 
 
+GENERIC_TAILS = {
+    "dharma": "หลับลึกถึงเช้า ปล่อยวางความเครียดทั้งวัน จิตสงบ",
+    "genx": "ฟังแล้วใจเบาลง ปล่อยวางความเหนื่อยล้า",
+    "kongkeat": "",
+}
+
+
+def is_generic_title(channel: str, title: str) -> bool:
+    """True when the title is the rail's default sentence, not a real title.
+
+    A build that started before the title fix still passes the old default, and its
+    job runs `git pull` before queueing -- so recognising the default here gives that
+    build its own hook without re-running four hours of 4K render.
+    """
+    tail = GENERIC_TAILS.get(channel)
+    base = title.split(SERIES)[0].strip()
+    return bool(tail) and base.endswith(tail)
+
+
 def distinct_title(channel: str, minutes: int, content: str) -> str:
     """Brand + length + this set's hook + the benefit. Falls back to brand + benefit."""
     brand, benefit = TITLE_BRANDS.get(channel, ("", ""))
@@ -482,7 +501,7 @@ def main() -> int:
 
     receipt = read_receipt(args.receipt)
     wanted = args.title
-    if args.theme_from_content:
+    if args.theme_from_content or is_generic_title(args.channel, args.title):
         wanted = distinct_title(args.channel, args.minutes, args.content)
     if not wanted:
         raise SystemExit("--title is empty and --theme-from-content was not given")
