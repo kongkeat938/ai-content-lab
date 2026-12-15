@@ -27,6 +27,7 @@ import os
 import re
 import sys
 import tempfile
+import time
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -71,6 +72,26 @@ def live_cover(video_id: str):
     fresh copy -- measuring the cached one re-flags a cover we already replaced."""
     return _img(fetch(f"https://i.ytimg.com/vi/{video_id}/maxresdefault.jpg"
                       f"?cb={int(datetime.datetime.now().timestamp())}"))
+
+
+def live_matches(video_id: str, path: str, tries: int = 3, wait: float = 6.0) -> bool:
+    """A 200 from thumbnails.set is not proof; the live image has to change.
+
+    Measured 2026-12-15 on Shorts: the call answered 200 while the CDN still served the
+    previous cover, so an "uploaded" counter alone would have reported a fix that was not
+    there.
+    """
+    mine = bg_sig(_img(open(path, "rb").read()))
+    for i in range(tries):
+        try:
+            live = live_cover(video_id)
+        except Exception:  # noqa: BLE001 -- a CDN hiccup is a retry, not a verdict
+            live = None
+        if live is not None and bg_sim(mine, bg_sig(live)) >= DISTINCT:
+            return True
+        if i + 1 < tries:
+            time.sleep(wait)
+    return False
 
 
 def luma(im) -> float:
@@ -359,6 +380,7 @@ def main() -> int:
     prev_dir = os.path.join(ROOT, "assets/branding/prev")
     os.makedirs(prev_dir, exist_ok=True)
     uploaded = 0
+    unverified = 0
 
     for slug, cfg in CHANNELS.items():
         if args.channel and args.channel != slug:
@@ -376,6 +398,20 @@ def main() -> int:
                 rows.append((v["video_id"], v["title"]))
             except Exception as exc:  # noqa: BLE001
                 print(f"  {v['video_id']}: no cover readable ({exc})")
+        # Measured 2026-12-16: three genx long-forms carry a manifest `thumbnail` that is
+        # not the picture on the channel (sim 0.11, -0.02, 0.18). The record is a claim;
+        # the live image is the truth, so say so every run instead of trusting the field.
+        drift = []
+        for v in live:
+            p = os.path.join(ROOT, v.get("thumbnail") or "")
+            if not v.get("thumbnail") or not os.path.exists(p):
+                continue
+            try:
+                if bg_sim(bg_sig(_img(open(p, "rb").read())),
+                          bg_sig(covers[v["video_id"]])) < DISTINCT:
+                    drift.append(v["video_id"])
+            except Exception:  # noqa: BLE001
+                pass
         dups = repeated(rows, covers)
         dark = {vid: luma(im) for vid, im in covers.items()
                 if luma(im) < ARM.COVER_LUMA_FLOOR}
@@ -388,7 +424,8 @@ def main() -> int:
         flagged = [v for v in live if (v["video_id"] in dups or v["video_id"] in dark)
                    and v["video_id"] not in fresh]
         print(f"\n== {slug}: {len(live)} live, {len(dups)} repeat another cover, "
-              f"{len(dark)} below luma {ARM.COVER_LUMA_FLOOR:.0f}, {len(flagged)} to re-cut")
+              f"{len(dark)} below luma {ARM.COVER_LUMA_FLOOR:.0f}, {len(flagged)} to re-cut"
+              + (f", {len(drift)} whose manifest file is not what is live" if drift else ""))
         for v in flagged:
             vid = v["video_id"]
             why = []
@@ -443,6 +480,10 @@ def main() -> int:
             except HttpError as exc:
                 print(f"    upload refused: {str(exc)[:120]}")
                 continue
+            if not live_matches(vid, os.path.join(ROOT, rel)):
+                print("    set but the live cover did not change", file=sys.stderr)
+                unverified += 1
+                continue
             v["thumbnail"] = rel
             v["cover_uploaded_at"] = datetime.datetime.now(
                 datetime.timezone.utc).isoformat(timespec="seconds")
@@ -452,9 +493,8 @@ def main() -> int:
             uploaded += 1
 
     if args.apply and uploaded:
-        print(f"\nuploaded {uploaded} covers; the CDN keeps the old image on the plain URL "
-              f"for a while, so verify with ?cb=<n>")
-    return 0
+        print(f"\nuploaded and verified {uploaded} covers")
+    return 1 if unverified else 0
 
 
 if __name__ == "__main__":

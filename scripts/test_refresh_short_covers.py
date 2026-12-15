@@ -40,6 +40,35 @@ def poster(bg: tuple[int, int, int], title: str, w: int = 360, h: int = 640) -> 
     return im
 
 
+def check_verify_set() -> None:
+    """A 200 from thumbnails.set is not proof: the live image must change."""
+    import tempfile
+
+    from PIL import Image, ImageDraw
+    tmp = tempfile.mkdtemp()
+    def mk(name, seed):
+        im = Image.new("RGB", (1080, 1920), (30, 30, 40))
+        d = ImageDraw.Draw(im)
+        for i in range(60):
+            x, y = (seed * 37 + i * 53) % 1080, (seed * 71 + i * 97) % 1920
+            d.rectangle([x, y, x + 120, y + 90],
+                        fill=((i * 40 + seed * 10) % 255, (i * 70) % 255, (i * 23 + 80) % 255))
+        p = os.path.join(tmp, name)
+        im.save(p)
+        return p
+    mine, other = mk("mine.jpg", 1), mk("other.jpg", 7)
+    real = R.live_image
+    try:
+        R.live_image = lambda vid: Image.open(other).convert("RGB")
+        check(not R.verify_set("x", mine, tries=2, wait=0),
+              "a set that did not change the live cover is not called a fix")
+        R.live_image = lambda vid: Image.open(mine).convert("RGB")
+        check(R.verify_set("x", mine, tries=2, wait=0),
+              "a set that did change the live cover verifies")
+    finally:
+        R.live_image = real
+
+
 def main() -> int:
     a = poster((10, 12, 20), "AAAA")
     a2 = poster((10, 12, 20), "BBBB")          # same picture, different text
@@ -78,6 +107,8 @@ def main() -> int:
     worst = max((R.bg_sim(x, y) for i, x in enumerate(kept) for y in kept[i + 1:]),
                 default=0.0)
     check(worst < R.SAME_BG, f"no two kept covers are one picture (worst {worst:.3f})")
+
+    check_verify_set()
 
     print()
     if bad:

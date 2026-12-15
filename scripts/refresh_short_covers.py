@@ -123,6 +123,24 @@ def plan(rows: list[dict], covers: dict) -> list[dict]:
     return out
 
 
+def verify_set(video_id: str, path: str, tries: int = 3, wait: float = 6.0) -> bool:
+    """Does the live cover now show the file we just set?
+
+    Measured 2026-12-15: `thumbnails.set` answered 200 while i.ytimg.com still served the
+    old image, so a run could spend 4,000 quota units and change nothing. The CDN settled
+    within seconds for every cover measured that day, so three reads a few seconds apart
+    separate "not yet" from "did not apply".
+    """
+    mine = bg_sig(Image.open(path).convert("RGB"))
+    for i in range(tries):
+        live = live_image(video_id)
+        if live is not None and bg_sim(mine, bg_sig(live)) >= DISTINCT:
+            return True
+        if i + 1 < tries:
+            time.sleep(wait)
+    return False
+
+
 def new_cover(entry: dict, kept: list[np.ndarray], tmp: str) -> tuple[str, float, float]:
     """Art seeded by this Short's own id, rejected while it resembles a kept cover."""
     seed = int(hashlib.md5(entry["id"].encode()).hexdigest()[:8], 16)
@@ -163,7 +181,7 @@ def main() -> int:
     args = ap.parse_args()
 
     ledger = json.load(open(LEDGER, encoding="utf-8")) if os.path.exists(LEDGER) else {}
-    total = {"plan": 0, "set": 0, "failed": 0, "kept": 0, "blind": 0}
+    total = {"plan": 0, "set": 0, "failed": 0, "unverified": 0, "kept": 0, "blind": 0}
     for slug in args.channel or ["genx", "dharma"]:
         rows = shorts(slug)
         covers = {}
@@ -201,17 +219,22 @@ def main() -> int:
                     print(f"    FAILED: {msg[:120]}")
                     total["failed"] += 1
                     continue
-                kept.append(bg_sig(Image.open(path).convert("RGB")))
                 total["set"] += 1
+                if not verify_set(t["id"], path):
+                    # Accepted by the API but not on the channel: do not call that a fix.
+                    total["unverified"] += 1
+                    print("    set but the live cover is still another picture", file=sys.stderr)
+                    continue
+                kept.append(bg_sig(Image.open(path).convert("RGB")))
                 ledger[t["id"]] = {"channel": slug, "at": time.strftime("%Y-%m-%dT%H:%MZ"),
                                    "why": t["why"], "luma": round(lum, 1),
                                    "nearest_kept": round(worst, 3)}
                 json.dump(ledger, open(LEDGER, "w", encoding="utf-8"),
                           ensure_ascii=False, indent=1)
-                print(f"    set (luma {lum:.0f}, nearest kept {worst:.3f})")
+                print(f"    set and live (luma {lum:.0f}, nearest kept {worst:.3f})")
     print(f"\nto re-cut {total['plan']}, keep {total['kept']}, unreadable {total['blind']}, "
-          f"set {total['set']}, failed {total['failed']}")
-    return 1 if total["failed"] else 0
+          f"set {total['set']}, unverified {total['unverified']}, failed {total['failed']}")
+    return 1 if (total["failed"] or total["unverified"]) else 0
 
 
 if __name__ == "__main__":
