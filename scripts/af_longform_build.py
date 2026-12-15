@@ -188,8 +188,25 @@ def main(argv: list[str]) -> int:
         subprocess.run([exe("ffmpeg"), "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", cat,
                         "-c", "copy", silent], check=True, stdin=subprocess.DEVNULL)
 
+        # A gTTS voice is ~7 kHz wide, which av_audit calls telephone-band and refuses; the
+        # ambient bed is what makes the soundtrack wideband (measured 2026-12-15: run
+        # 49535066629 held for "audio stops at 7 kHz"). make_compilation owns the bed logic.
+        mixed = voice
+        try:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import make_compilation as mc
+            bed = mc.bed_for(duration(voice), tmp, key=os.path.basename(os.path.dirname(a.out)))
+            if bed:
+                mixed = os.path.join(tmp, "voice_bed.wav")
+                mc.mix(voice, bed, mixed)
+            else:
+                print("  no bed passed the music test: the voice ships clean and the audio gate "
+                      "will hold a 7 kHz gTTS track", file=sys.stderr)
+        except Exception as e:                      # a bed is an improvement, never a blocker
+            print(f"  bed skipped: {e}", file=sys.stderr)
+
         os.makedirs(os.path.dirname(os.path.abspath(a.out)) or ".", exist_ok=True)
-        subprocess.run([exe("ffmpeg"), "-y", "-v", "error", "-i", silent, "-i", voice,
+        subprocess.run([exe("ffmpeg"), "-y", "-v", "error", "-i", silent, "-i", mixed,
                         "-filter_complex", "[1:a]loudnorm=I=-14:TP=-1.5:LRA=11[a]",
                         "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
                         "-ac", "2", "-ar", "48000", "-shortest", a.out], check=True, stdin=subprocess.DEVNULL)
