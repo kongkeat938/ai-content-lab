@@ -12,6 +12,7 @@ set_thumbnails.py push the result through the API.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -23,6 +24,12 @@ sys.path.insert(0, HERE)
 import add_release_to_manifest as arm  # noqa: E402
 
 MANIFEST = os.path.join(ROOT, "content/ch4_publish.json")
+
+
+def same_bytes(a: str, b: str) -> bool:
+    if not (os.path.exists(a) and os.path.exists(b)):
+        return False
+    return hashlib.md5(open(a, "rb").read()).digest() == hashlib.md5(open(b, "rb").read()).digest()
 
 
 def main(argv: list[str]) -> int:
@@ -44,11 +51,18 @@ def main(argv: list[str]) -> int:
                 if args.dry_run:
                     print(f"  {v['key']}: would rebuild as seeded art")
                     continue
-                path = arm.legacy_cover(v["key"], v["title"], "assets/branding/thumbs")
-                v["thumbnail"] = path
-                v["thumbnail_set"] = False
-                changed += 1
-                print(f"  {v['key']}: {path}")
+                target = os.path.join(ROOT, "assets/branding/thumbs", f"{v['key']}.jpg")
+                path = arm.legacy_cover(v["key"], v["title"], "work/covers")
+                built = os.path.join(ROOT, path)
+                if not same_bytes(built, target):
+                    os.replace(built, target)
+                    v["thumbnail"] = os.path.relpath(target, ROOT)
+                    v["thumbnail_set"] = False
+                    changed += 1
+                    print(f"  {v['key']}: rebuilt")
+                else:
+                    os.remove(built)
+                    print(f"  {v['key']}: unchanged")
             continue
         src = arm.cover_from_spec(spec, v["key"])
         if not src:
@@ -57,12 +71,23 @@ def main(argv: list[str]) -> int:
         if args.dry_run:
             print(f"  {v['key']}: would rebuild from {src}")
             continue
-        path = arm.story_cover(v["key"], v["title"], src, "assets/branding/thumbs")
-        if path:
-            v["thumbnail"] = path
+        target = os.path.join(ROOT, "assets/branding/thumbs", f"{v['key']}.jpg")
+        tmp = os.path.join(ROOT, "work", "covers", f"{v['key']}.new.jpg")
+        path = arm.story_cover(v["key"], v["title"], src, "work/covers")
+        built = os.path.join(ROOT, path) if path else ""
+        if built and os.path.abspath(built) != os.path.abspath(target):
+            os.replace(built, tmp)
+            built = tmp
+        if built and not same_bytes(built, target):
+            os.replace(built, target)
+            v["thumbnail"] = os.path.relpath(target, ROOT)
             v["thumbnail_set"] = False
             changed += 1
-            print(f"  {v['key']}: {path}")
+            print(f"  {v['key']}: rebuilt")
+        else:
+            if built and os.path.exists(built):
+                os.remove(built)
+            print(f"  {v['key']}: unchanged")
 
     if not args.dry_run and changed:
         with open(args.manifest, "w", encoding="utf-8") as fh:
