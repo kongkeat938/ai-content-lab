@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/night_auto_202651_r192.mp4",
+ "md5": "651970e7fe9c435802c78670ee0f7e79",
+ "duration": 5411.68,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.0,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 4.14,
+  "median_diff": 4.3,
+  "max_diff": 18.4,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.2828266972111555,
+  "blur": 5.54939990438247,
+  "cambi": null,
+  "sharpness": 654.6999605674238,
+  "contrast": 174.0,
+  "lufs": -14.0,
+  "lra": 1.7,
+  "true_peak": -3.3,
+  "silence_ratio": 0.010976154539810188,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": true,\n \"motion_visible\": true,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"mos\": 5,\n \"score\": 10,\n \"reasons\": [\n  \"ภาพเคลื่อนไหวสอดคล้องกับเนื้อหาธรรมะก่อนนอนอย่างลงตัว\",\n  \"ข้อความภาษาไทยคมชัด อ่านง่าย อยู่ในเฟรมที่เหมาะสม\",\n  \"เสียงบรรยายชัดเจน นุ่มนวล เหมาะสำหรับการฟังเพื่อกล่อมให้นอนหลับ\"\n ],\n \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพเคลื่อนไหวสอดคล้องกับเนื้อหาธรรมะก่อนนอนอย่างลงตัว",
+   "ข้อความภาษาไทยคมชัด อ่านง่าย อยู่ในเฟรมที่เหมาะสม",
+   "เสียงบรรยายชัดเจน นุ่มนวล เหมาะสำหรับการฟังเพื่อกล่อมให้นอนหลับ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-15T01:25:55+00:00"
+}
