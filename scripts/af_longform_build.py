@@ -34,9 +34,16 @@ def exe(name: str) -> str:
     p = shutil.which(name)
     if p:
         return p
-    import static_ffmpeg
-
-    static_ffmpeg.add_paths()
+    # scripts/ holds progress.py, which shadows the `progress` package that
+    # static_ffmpeg imports; drop the script dir from the path for this import only.
+    saved = list(sys.path)
+    here = os.path.dirname(os.path.abspath(__file__))
+    sys.path[:] = [x for x in sys.path if x not in ("", here)]
+    try:
+        import static_ffmpeg
+        static_ffmpeg.add_paths()
+    finally:
+        sys.path[:] = saved
     p = shutil.which(name)
     if not p:
         raise SystemExit(f"2: no {name}")

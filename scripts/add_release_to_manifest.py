@@ -59,6 +59,92 @@ def duration_of(receipt: dict, content: str, minutes: float) -> float:
 
 
 DEFAULT_IMAGE = "assets/images/img00_00.jpg"
+UA = {"User-Agent": "AF-content-bot/1.0 (educational video; contact: af@example.invalid)"}
+
+
+def cover_from_spec(spec_path: str, key: str) -> str:
+    """Download the story's own first mural and use it as the cover.
+
+    Measured 2026-12-14 on the live channel: nine videos carried the same stock
+    photo, because no rail passed --image and cover_source() fell back to
+    DEFAULT_IMAGE. A story episode always has its own picture, so use it.
+    """
+    import urllib.request
+    with open(spec_path, encoding="utf-8") as fh:
+        spec = json.load(fh)
+    try:
+        src = spec["sections"][0]["images"][0]["url"]
+    except (KeyError, IndexError):
+        return ""
+    out = os.path.join(ROOT, "work", "covers", f"{key}.jpg")
+    if os.path.exists(out) and os.path.getsize(out) > 20000:
+        return out
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    req = urllib.request.Request(src, headers=UA)
+    with urllib.request.urlopen(req, timeout=120) as r, open(out, "wb") as fh:
+        fh.write(r.read())
+    return out
+
+
+def story_cover(key: str, title: str, image: str, cover_dir: str) -> str:
+    """A thumbnail that reads at 168x94: the mural, a dark band, two short lines."""
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont
+    out = os.path.join(ROOT, cover_dir, f"{key}.jpg")
+    try:
+        src = Image.open(image).convert("RGB")
+    except (OSError, ValueError) as exc:
+        print(f"  cover not built ({exc})")
+        return ""
+    w, h = src.size
+    want = 16 / 9
+    if w / h > want:
+        nw = int(h * want)
+        src = src.crop(((w - nw) // 2, 0, (w - nw) // 2 + nw, h))
+    else:
+        nh = int(w / want)
+        src = src.crop((0, 0, w, nh))
+    src = src.resize((1280, 720), Image.LANCZOS)
+
+    band = Image.new("L", (1280, 720), 0)
+    bd = ImageDraw.Draw(band)
+    for i in range(300):
+        bd.rectangle([0, 720 - 300 + i, 1280, 720 - 300 + i + 1],
+                     fill=int(215 * (i / 300) ** 1.2))
+    src = Image.composite(Image.new("RGB", (1280, 720), (8, 8, 10)), src,
+                          band.filter(ImageFilter.GaussianBlur(6)))
+
+    d = ImageDraw.Draw(src)
+    font_dir = os.path.join(ROOT, "assets", "fonts")
+    size = 92
+    while size > 46:
+        f = ImageFont.truetype(os.path.join(font_dir, "Kanit-Bold.ttf"), size)
+        words, lines, cur = title.split(), [], ""
+        for wd in words:
+            trial = (cur + " " + wd).strip()
+            if d.textlength(trial, font=f) <= 1160:
+                cur = trial
+            else:
+                lines.append(cur)
+                cur = wd
+        if cur:
+            lines.append(cur)
+        if len(lines) <= 2 and all(d.textlength(l, font=f) <= 1160 for l in lines):
+            break
+        size -= 6
+    f = ImageFont.truetype(os.path.join(font_dir, "Kanit-Bold.ttf"), size)
+    y = 720 - 40 - len(lines) * int(size * 1.22)
+    for line in lines:
+        d.text((60 + 3, y + 3), line, font=f, fill=(0, 0, 0))
+        d.text((60, y), line, font=f, fill=(255, 255, 255))
+        y += int(size * 1.22)
+    tag = "จิตรกรรมวัดพระแก้ว"
+    tf = ImageFont.truetype(os.path.join(font_dir, "Prompt-SemiBold.ttf"), 30)
+    tw = d.textlength(tag, font=tf)
+    d.rectangle([40, 36, 40 + tw + 36, 36 + 52], fill=(0, 0, 0))
+    d.text((58, 48), tag, font=tf, fill=(255, 214, 102))
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    src.save(out, quality=90)
+    return os.path.relpath(out, ROOT)
 
 
 def cover_source(image: str) -> str:
@@ -447,14 +533,19 @@ def main() -> int:
     # ~37 min while the target was 30, and the text said 30).
     duration_sec = duration_of(receipt, args.content, args.minutes)
     shown_min = max(1, int(round(duration_sec / 60)))
-    is_story = os.path.exists(os.path.join(args.content, "spec.json"))
+    spec_path = os.path.join(args.content, "spec.json")
+    is_story = os.path.exists(spec_path)
+    cover_image = args.image
+    if is_story:
+        cover_image = cover_from_spec(spec_path, args.key) or args.image
     entry = {
         "key": args.key,
         "state": "ready",
         "content": args.content,
         "video_url": release_url(args.tag, "video.mp4"),
         "audio_url": release_url(args.tag, "compilation.mp3"),
-        "thumbnail": make_cover(args.key, title, args.image, cfg["cover_dir"]),
+        "thumbnail": (story_cover if is_story else make_cover)(
+            args.key, title, cover_image, cfg["cover_dir"]),
         "duration_sec": round(duration_sec, 1),
         "title": title,
         "description": (story_description if is_story else cfg["desc"])(

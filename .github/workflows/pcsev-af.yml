@@ -45,6 +45,9 @@ on:
       slot:
         description: "Concurrency slot. A run whose runner died stays in_progress for the whole timeout and holds its slot; retry in another slot (2026-12-13)"
         default: "auto"
+      covers:
+        description: "true = rebuild every story cover from its own mural and push it to the channel (no build, no upload)"
+        default: "false"
   schedule:
     # Every day 09:17 Thai (02:17 UTC). K, 2026-12-08: at least one video a day, and
     # never the same twelve questions twice -- so the schedule writes a fresh set from
@@ -372,3 +375,34 @@ jobs:
           git -c user.name=openhands -c user.email=openhands@all-hands.dev commit -m "pcsev: record $KEY as published" || true
           bash scripts/git_push_retry.sh
           exit $rc
+
+  # K 2026-12-15: "ทำไมใช้แต่ปกซ้ำๆกัน". Measured on the live grid: nine videos carried the
+  # same stock photo because no rail passed --image. Story episodes now build their cover
+  # from their own mural (story_cover in add_release_to_manifest); this job repairs the
+  # ones already published. thumbnails.set is idempotent and not on its own quota.
+  covers:
+    if: github.event_name == 'workflow_dispatch' && inputs.covers == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet Pillow numpy google-api-python-client google-auth google-auth-oauthlib
+      - name: Rebuild the story covers from their own murals
+        run: python3 scripts/regen_covers.py
+      - name: Push them to the channel
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 scripts/set_thumbnails.py --manifest content/ch4_publish.json
+      - name: Record the change
+        run: |
+          git add content/ch4_publish.json assets/branding/thumbs || true
+          git -c user.name=openhands -c user.email=openhands@all-hands.dev \
+            commit -m "pcsev: story covers rebuilt from their own murals" || true
+          bash scripts/git_push_retry.sh
