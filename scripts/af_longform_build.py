@@ -194,8 +194,23 @@ def main(argv: list[str]) -> int:
         mixed = voice
         try:
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import av_audit
             import make_compilation as mc
-            bed = mc.bed_for(duration(voice), tmp, key=os.path.basename(os.path.dirname(a.out)))
+            key = os.path.basename(os.path.dirname(a.out))
+            # A bed only widens the mix if it is itself wideband: assets/music holds beds that
+            # stop at 7 kHz (measured 2026-12-15), and one of those was picked, so the gate still
+            # heard telephone band. Choose by measurement, then let bed_for loop it.
+            pool = [b for b in mc.music_beds() if mc.is_music(b)]
+            wide = []
+            for b in pool:
+                try:
+                    if av_audit.audio_metrics(b)["bandwidth_khz"] >= 12:
+                        wide.append(b)
+                except Exception as e:
+                    print(f"  bed unmeasured {os.path.basename(b)}: {e}", file=sys.stderr)
+            ledger = os.path.join(ROOT, "content", "bed_ledger_kongkeat.json")
+            seed = mc._pick_unique_bed(wide, key, ledger) if wide else None
+            bed = mc.bed_for(duration(voice), tmp, seed_file=seed, key=key) if seed else None
             if bed:
                 mixed = os.path.join(tmp, "voice_bed.wav")
                 mc.mix(voice, bed, mixed)
