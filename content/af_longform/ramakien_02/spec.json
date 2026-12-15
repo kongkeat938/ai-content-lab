@@ -3,7 +3,7 @@
  "channel": "kongkeat-story",
  "sections": [
   {
-   "text": "ในภาพเดียวบนผนังวัดพระแก้ว มีทหารยืนเบียดกันจนแทบไม่มีที่ว่าง ตรงกลางมีร่างที่ใหญ่กว่าคนอื่นหลายเท่า รายล้อมด้วยกองทัพที่ยกอาวุธขึ้นพร้อมกัน ภาพแบบนี้มีอยู่หลายผนังในระเบียงคด และทุกผนังเล่าเหตุการณ์เดียวกัน คือสงครามครั้งใหญ่ในรามเกียรติ์ ที่กองทัพวานรยกข้ามทะเลมาถึงกรุงลงกา ถ้าเราเดินผ่านผนังนี้เร็ว ๆ เราจะเห็นแค่ความวุ่นวาย แต่ถ้าหยุดดูดี ๆ จะเห็นว่าช่างเขียนจัดคนในภาพเป็นชั้น ๆ อย่างเป็นระเบียบ ใครอยู่หน้า ใครอยู่หลัง ใครเป็นฝ่ายบุก ใครเป็นฝ่ายรับ",
+   "text": "ในภาพเดียวบนผนังวัดพระแก้ว มีทหารยืนเบียดกันจนแทบไม่มีที่ว่าง ตรงกลางมีร่างที่ใหญ่กว่าคนอื่นหลายเท่า รายล้อมด้วยกองทัพที่ยกอาวุธขึ้นพร้อมกัน ทุกผนังในระเบียงคดเล่าเหตุการณ์เดียวกัน คือสงครามครั้งใหญ่ในรามเกียรติ์",
    "caption": "สมรภูมิที่กินพื้นที่ทั้งผนัง",
    "images": [
     {
@@ -13,6 +13,21 @@
      "license": "CC0",
      "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Prof_Ranga_Sai\" title=\"User:Prof Ranga Sai\">Prof Ranga Sai</a>",
      "page": "https://commons.wikimedia.org/wiki/File:Ramakien_08.jpg"
+    }
+   ]
+  },
+  {
+   "text": "ถ้าเราเดินผ่านผนังนี้เร็ว ๆ เราจะเห็นแค่ความวุ่นวาย แต่ถ้าหยุดดูดี ๆ จะเห็นว่าช่างเขียนจัดคนในภาพเป็นชั้น ๆ อย่างเป็นระเบียบ ใครอยู่หน้า ใครอยู่หลัง ใครเป็นฝ่ายบุก ใครเป็นฝ่ายรับ และช่องว่างระหว่างคนก็ไม่ใช่ที่ว่างเปล่า แต่คือระยะที่ช่างเว้นไว้ให้ตาของเราเดินตาม",
+   "caption": "ชั้นของคนในภาพ",
+   "images": [
+    {
+     "q": "Ramakien 01.jpg",
+     "title": "Ramakien 01.jpg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Ramakien_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC0",
+     "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Prof_Ranga_Sai\" title=\"User:Prof Ranga Sai\">Prof Ranga Sai</a>",
+     "page": "https://commons.wikimedia.org/wiki/File:Ramakien_01.jpg",
+     "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Ramakien_01.jpg/960px-Ramakien_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
     }
    ]
   },
@@ -139,6 +154,21 @@
      "license": "CC0",
      "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Prof_Ranga_Sai\" title=\"User:Prof Ranga Sai\">Prof Ranga Sai</a>",
      "page": "https://commons.wikimedia.org/wiki/File:Ramakien_00.jpg"
+    }
+   ]
+  },
+  {
+   "text": "ผนังสุดท้ายที่เราดูยังเล่าเรื่องไม่จบ เพราะรามเกียรติ์ยาวกว่านี้มาก แต่ภาพที่เหลืออยู่บนผนังก็พอให้เราเห็นว่าคนสมัยก่อนเล่าเรื่องใหญ่ ๆ อย่างไร ด้วยภาพเพียงภาพเดียว เขาไม่ต้องเขียนคำอธิบายใต้ภาพ เพราะท่าทาง สีหน้า และการจัดวางคนทำหน้าที่นั้นแทนหมดแล้ว ครั้งหน้าที่เห็นจิตรกรรมเก่า ๆ ลองถามตัวเองว่าภาพนี้กำลังเล่าเรื่องอะไรให้เราฟังอยู่ และถ้าเราเคยเห็นภาพเหล่านี้ในหนังสือ แล้วคิดว่าเป็นแค่ของประดับผนัง ลองกลับไปดูอีกครั้งด้วยคำถามง่าย ๆ ว่า ในภาพนี้ใครกำลังทำอะไรกับใคร คำตอบที่ได้จะทำให้ภาพที่เคยดูเฉย ๆ กลายเป็นเรื่องที่อ่านได้จริง ๆ",
+   "caption": "เรื่องที่ภาพยังเล่าไม่จบ",
+   "images": [
+    {
+     "q": "Ramakien 02.jpg",
+     "title": "Ramakien 02.jpg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Ramakien_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC0",
+     "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Prof_Ranga_Sai\" title=\"User:Prof Ranga Sai\">Prof Ranga Sai</a>",
+     "page": "https://commons.wikimedia.org/wiki/File:Ramakien_02.jpg",
+     "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Ramakien_02.jpg/960px-Ramakien_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
     }
    ]
   }
