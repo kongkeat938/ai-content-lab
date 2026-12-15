@@ -68,9 +68,11 @@ concurrency:
 
 jobs:
   build:
-    # A covers dispatch must not start a build: on 2026-12-15 it did, with no spec, and
-    # died in the retired compilation path while the covers job itself succeeded.
-    if: github.event_name != 'workflow_dispatch' || inputs.covers != 'true'
+    # Covers first, in the same run: both jobs write content/ch4_publish.json, and running
+    # them in parallel on 2026-12-15 produced a merge conflict. A covers dispatch must not
+    # start a build (with no spec it fell into the retired compilation path).
+    needs: covers
+    if: always() && (github.event_name != 'workflow_dispatch' || inputs.covers != 'true')
     runs-on: ubuntu-latest
     # A real build needs ~45 min (loop cached); 330 left a dead job blocking the
     # concurrency group for five hours.
@@ -384,7 +386,10 @@ jobs:
   # from their own mural (story_cover in add_release_to_manifest); this job repairs the
   # ones already published. thumbnails.set is idempotent and not on its own quota.
   covers:
-    if: github.event_name == 'workflow_dispatch' && inputs.covers == 'true'
+    # Scheduled too: on 2026-12-15 the daily quota ran out with 17 covers unpushed, and a
+    # job that only ran on manual dispatch would leave them that way. It re-pushes only the
+    # covers whose bytes changed, so a daily run costs a handful of API calls.
+    if: (github.event_name == 'workflow_dispatch' && inputs.covers == 'true') || github.event_name == 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
