@@ -1016,7 +1016,7 @@
     },
     {
       "key": "night_auto_202651_r192",
-      "state": "ready",
+      "state": "held_unwatched",
       "content": "content/night_auto_202651_r192",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-1873128e3483-a74f6e/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-1873128e3483-a74f6e/compilation.mp3",
@@ -1051,7 +1051,10 @@
           "hook_sec": 24.2,
           "true_peak_dbfs": -3.3
         }
-      }
+      },
+      "publish_at": "2026-12-15T12:30:00Z",
+      "held_attempts": 1,
+      "held_reason": "mains hum 30.8 dB above its neighbours (50/60 Hz)"
     }
   ]
 }
