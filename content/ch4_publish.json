@@ -771,7 +771,8 @@
    },
    "video_id": "sj-miKydE1A",
    "url": "https://youtu.be/sj-miKydE1A",
-   "playlist_added": true
+   "playlist_added": true,
+   "thumbnail_set": false
   },
   {
    "key": "pcsev_49529589175",
@@ -815,7 +816,8 @@
     }
    },
    "held_attempts": 1,
-   "held_reason": "audio stops at 7 kHz (long-term spectrum) -- that is telephone-band, not a soundtrack; the reviewer did not pass this clip: REFUSE (the reviewer refused: เนื้อหาในคลิปพูดถึงภาพจิตรกรรมฝาผนังและตัวละครยักษ์ ซึ่งไม่ตรงกับหัวข้อเรื่อง 'แก้ปัญหาอย่างมีหลักฐาน 1 เรื่อง 2026-12-15' ที่กำหนดไว้; คะแนน MOS และ Score ไม่ผ่านเกณฑ์ขั้นต่ำเนื)"
+   "held_reason": "audio stops at 7 kHz (long-term spectrum) -- that is telephone-band, not a soundtrack; the reviewer did not pass this clip: REFUSE (the reviewer refused: เนื้อหาในคลิปพูดถึงภาพจิตรกรรมฝาผนังและตัวละครยักษ์ ซึ่งไม่ตรงกับหัวข้อเรื่อง 'แก้ปัญหาอย่างมีหลักฐาน 1 เรื่อง 2026-12-15' ที่กำหนดไว้; คะแนน MOS และ Score ไม่ผ่านเกณฑ์ขั้นต่ำเนื)",
+   "thumbnail_set": false
   },
   {
    "key": "pcsev_49535066629",
@@ -859,7 +861,8 @@
     }
    },
    "held_attempts": 1,
-   "held_reason": "audio stops at 7 kHz (long-term spectrum) -- that is telephone-band, not a soundtrack"
+   "held_reason": "audio stops at 7 kHz (long-term spectrum) -- that is telephone-band, not a soundtrack",
+   "thumbnail_set": false
   },
   {
    "key": "pcsev_49540036944",
@@ -903,7 +906,8 @@
     }
    },
    "held_attempts": 1,
-   "held_reason": "audio stops at 7 kHz (long-term spectrum) -- that is telephone-band, not a soundtrack"
+   "held_reason": "audio stops at 7 kHz (long-term spectrum) -- that is telephone-band, not a soundtrack",
+   "thumbnail_set": false
   },
   {
    "key": "pcsev_49545072547",
@@ -947,7 +951,8 @@
     }
    },
    "held_attempts": 1,
-   "held_reason": "audio stops at 7 kHz (long-term spectrum) -- that is telephone-band, not a soundtrack"
+   "held_reason": "audio stops at 7 kHz (long-term spectrum) -- that is telephone-band, not a soundtrack",
+   "thumbnail_set": false
   },
   {
    "key": "pcsev_49551791212",
@@ -991,7 +996,8 @@
      "hook_sec": 13.1,
      "true_peak_dbfs": null
     }
-   }
+   },
+   "thumbnail_set": false
   },
   {
    "key": "pcsev_49571366812",
@@ -1034,7 +1040,8 @@
    },
    "video_id": "1VMGA2sIGPw",
    "url": "https://youtu.be/1VMGA2sIGPw",
-   "playlist_added": true
+   "playlist_added": true,
+   "thumbnail_set": false
   },
   {
    "key": "pcsev_49637887661",
