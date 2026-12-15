@@ -399,7 +399,7 @@ jobs:
           YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
         run: |
           set -euo pipefail
-          python3 scripts/set_thumbnails.py --manifest content/ch4_publish.json
+          python3 scripts/push_covers.py --manifest content/ch4_publish.json
       - name: Record the change
         run: |
           git add content/ch4_publish.json assets/branding/thumbs || true
