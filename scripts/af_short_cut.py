@@ -18,7 +18,7 @@ import shutil
 import subprocess
 import sys
 
-W, H = 1080, 1920
+W, H = 2160, 3840   # af_upload refuses a Short that is not 4K vertical
 
 
 def exe(name: str) -> str:
@@ -47,7 +47,7 @@ def section_window(receipt: dict, section: int, pad: float) -> tuple[float, floa
 
 
 def cut(video: str, out: str, start: float, length: float) -> None:
-    # The blurred copy fills 1080x1920; the untouched frame sits in the middle at
+    # The blurred copy fills 2160x3840; the untouched frame sits in the middle at
     # full width, so no part of the mural is cropped away.
     vf = (
         "[0:v]split=2[bg][fg];"
@@ -60,7 +60,7 @@ def cut(video: str, out: str, start: float, length: float) -> None:
         exe("ffmpeg"), "-y", "-hide_banner", "-loglevel", "error",
         "-ss", f"{start:.3f}", "-t", f"{length:.3f}", "-i", video,
         "-filter_complex", vf, "-map", "[v]", "-map", "0:a:0",
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-r", "30",
+        "-c:v", "libx264", "-preset", "faster", "-crf", "20", "-r", "30",
         "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
         "-movflags", "+faststart", out,
     ], check=True, stdin=subprocess.DEVNULL)

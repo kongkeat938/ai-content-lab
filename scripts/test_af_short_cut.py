@@ -49,7 +49,7 @@ def main() -> int:
         af_short_cut.cut(src, out, 0.5, 2.0)
         info = af_short_cut.probe(out)
         vs = next(s for s in info["streams"] if s["codec_type"] == "video")
-        check("the cut is vertical 1080x1920", (vs["width"], vs["height"]) == (1080, 1920),
+        check("the cut is vertical 4K 2160x3840", (vs["width"], vs["height"]) == (2160, 3840),
               f"{vs['width']}x{vs['height']}")
         check("the cut is as long as asked", abs(float(info["format"]["duration"]) - 2.0) < 0.25,
               info["format"]["duration"])
