@@ -38,7 +38,7 @@ jobs:
 
       - name: Install fonts + Python deps
         run: |
-          bash scripts/apt_ready.sh fonts-tlwg-garuda fonts-tlwg-kinnari fonts-tlwg-norasi
+          bash scripts/apt_ready.sh ffmpeg fonts-tlwg-garuda fonts-tlwg-kinnari fonts-tlwg-norasi
           pip install --quiet -r requirements.txt
 
       - name: Guard the measure (it must be able to FAIL)
