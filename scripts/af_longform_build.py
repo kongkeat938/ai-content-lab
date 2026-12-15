@@ -232,7 +232,12 @@ def main(argv: list[str]) -> int:
 
         os.makedirs(os.path.dirname(os.path.abspath(a.out)) or ".", exist_ok=True)
         subprocess.run([exe("ffmpeg"), "-y", "-v", "error", "-i", silent, "-i", mixed,
-                        "-filter_complex", "[1:a]loudnorm=I=-14:TP=-1.5:LRA=11[a]",
+                        # loudnorm in one pass does not hold its own TP target through the
+                        # AAC encode: the master measured -0.8 dBTP against a -1.5 contract
+                        # (ramakien_05, 2026-12-15). The limiter is what makes the number.
+                        "-filter_complex",
+                        "[1:a]loudnorm=I=-14:TP=-1.5:LRA=11,"
+                        "alimiter=level_in=1:level_out=1:limit=0.79:attack=5:release=50:level=disabled[a]",
                         "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
                         "-ac", "2", "-ar", "48000", "-shortest", a.out], check=True, stdin=subprocess.DEVNULL)
     finally:

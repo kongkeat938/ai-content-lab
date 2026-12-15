@@ -201,13 +201,13 @@ def main(argv: list[str]) -> int:
             subprocess.run([ffmpeg(), "-y", "-v", "error", "-i", silent, "-i", voice, "-i", bed,
                             "-filter_complex",
                             f"[2:a]volume={a.bed}[b];[1:a][b]amix=inputs=2:duration=first:dropout_transition=0,"
-                            "loudnorm=I=-14:TP=-1.5:LRA=11[a]",
+                            "loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=level_in=1:level_out=1:limit=0.79:attack=5:release=50:level=disabled[a]",
                             "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac",
                             "-b:a", "192k", "-shortest", a.out],
                            check=True, stdin=subprocess.DEVNULL)
         else:
             subprocess.run([ffmpeg(), "-y", "-v", "error", "-i", silent, "-i", voice,
-                            "-filter_complex", "[1:a]loudnorm=I=-14:TP=-1.5:LRA=11[a]",
+                            "-filter_complex", "[1:a]loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=level_in=1:level_out=1:limit=0.79:attack=5:release=50:level=disabled[a]",
                             "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac",
                             "-b:a", "192k", "-shortest", a.out],
                            check=True, stdin=subprocess.DEVNULL)
