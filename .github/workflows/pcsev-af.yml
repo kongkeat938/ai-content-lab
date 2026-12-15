@@ -394,7 +394,7 @@ jobs:
           python-version: "3.12"
       - run: pip install --quiet Pillow numpy google-api-python-client google-auth google-auth-oauthlib
       - name: Rebuild the story covers from their own murals
-        run: python3 scripts/regen_covers.py
+        run: python3 scripts/regen_covers.py --legacy
       - name: Push them to the channel
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}

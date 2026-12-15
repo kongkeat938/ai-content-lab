@@ -29,6 +29,8 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--manifest", default=MANIFEST)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--legacy", action="store_true",
+                    help="also rebuild covers for entries with no spec.json (seeded art)")
     args = ap.parse_args(argv)
 
     with open(args.manifest, encoding="utf-8") as fh:
@@ -38,6 +40,15 @@ def main(argv: list[str]) -> int:
         content = v.get("content", "")
         spec = os.path.join(ROOT, content, "spec.json")
         if not content or not os.path.exists(spec):
+            if args.legacy and v.get("state") == "published":
+                if args.dry_run:
+                    print(f"  {v['key']}: would rebuild as seeded art")
+                    continue
+                path = arm.legacy_cover(v["key"], v["title"], "assets/branding/thumbs")
+                v["thumbnail"] = path
+                v["thumbnail_set"] = False
+                changed += 1
+                print(f"  {v['key']}: {path}")
             continue
         src = arm.cover_from_spec(spec, v["key"])
         if not src:

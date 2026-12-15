@@ -147,6 +147,67 @@ def story_cover(key: str, title: str, image: str, cover_dir: str) -> str:
     return os.path.relpath(out, ROOT)
 
 
+def legacy_cover(key: str, title: str, cover_dir: str) -> str:
+    """A distinct cover for an entry that has no art of its own.
+
+    Nine retired science-era videos shared one stock photo (measured 2026-12-15): the rail
+    never passed --image. Those content dirs hold text only, so the only honest way to stop
+    them looking identical is art generated from the key itself -- a hue per key, the title
+    on top, nothing that claims a picture the video does not have.
+    """
+    import colorsys
+    import hashlib
+
+    from PIL import Image, ImageDraw, ImageFont
+
+    out = os.path.join(ROOT, cover_dir, f"{key}.jpg")
+    seed = int(hashlib.sha256(key.encode()).hexdigest()[:8], 16)
+    hue = (seed * 0.61803398875) % 1.0  # golden-ratio spread, not a cluster
+    top = tuple(int(c * 255) for c in colorsys.hls_to_rgb(hue, 0.16, 0.55))
+    bottom = tuple(int(c * 255) for c in colorsys.hls_to_rgb((hue + 0.08) % 1.0, 0.06, 0.7))
+    img = Image.new("RGB", (1280, 720))
+    px = img.load()
+    for y in range(720):
+        t = y / 719
+        row = tuple(int(top[i] * (1 - t) + bottom[i] * t) for i in range(3))
+        for x in range(1280):
+            px[x, y] = row
+    d = ImageDraw.Draw(img, "RGBA")
+    for i in range(-720, 1280, 46):
+        d.line([(i, 720), (i + 720, 0)], fill=(255, 255, 255, 12), width=2)
+    d.ellipse([880, -180, 1500, 320], fill=(255, 255, 255, 10))
+
+    font_dir = os.path.join(ROOT, "assets", "fonts")
+    size = 88
+    while size > 44:
+        f = ImageFont.truetype(os.path.join(font_dir, "Kanit-Bold.ttf"), size)
+        lines, cur = [], ""
+        for wd in title.split():
+            trial = (cur + " " + wd).strip()
+            if d.textlength(trial, font=f) <= 1100:
+                cur = trial
+            else:
+                lines.append(cur)
+                cur = wd
+        if cur:
+            lines.append(cur)
+        if len(lines) <= 3 and all(d.textlength(l, font=f) <= 1100 for l in lines):
+            break
+        size -= 6
+    f = ImageFont.truetype(os.path.join(font_dir, "Kanit-Bold.ttf"), size)
+    total = len(lines) * int(size * 1.2)
+    y = (720 - total) // 2
+    for line in lines:
+        w = d.textlength(line, font=f)
+        d.text(((1280 - w) / 2 + 3, y + 3), line, font=f, fill=(0, 0, 0))
+        d.text(((1280 - w) / 2, y), line, font=f, fill=(255, 255, 255))
+        y += int(size * 1.2)
+    d.rectangle([(1280 - 260) // 2, y + 16, (1280 + 260) // 2, y + 22], fill=(255, 196, 80, 220))
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    img.save(out, quality=90)
+    return os.path.relpath(out, ROOT)
+
+
 def cover_source(image: str) -> str:
     """The picture a cover is built on.
 
