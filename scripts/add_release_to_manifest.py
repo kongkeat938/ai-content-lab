@@ -164,6 +164,49 @@ def cover_source(image: str) -> str:
     return ""
 
 
+COVER_TEXT_MAX = 34
+COVER_LUMA_FLOOR = 45
+
+
+def cover_line(title: str) -> str:
+    """The words a cover carries: the hook, not the whole title.
+
+    Measured 2026-12-15 on the live channel: a 1280x720 cover held the full 80-character
+    title in three small lines -- unreadable at phone size -- and the newest cover sat on
+    a near-black frame, so the thumbnail was a dark rectangle with tiny text.
+    """
+    parts = [p.strip() for p in title.split("\u00b7") if p.strip()]
+    parts = [p for p in parts if not re.fullmatch(r"\u0e09\u0e1a\u0e31\u0e1a\u0e17\u0e35\u0e48 \d+", p)]
+    hook = " \u00b7 ".join(parts[1:]) if len(parts) > 1 else ""
+    if len(hook) < 10:
+        # An edition number is not a hook, and a bare benefit is too thin to stand alone.
+        hook = " \u00b7 ".join(parts) if parts else title
+    if len(hook) > COVER_TEXT_MAX:
+        cut = hook[:COVER_TEXT_MAX]
+        if " " in cut:
+            cut = cut[:cut.rindex(" ")]
+        hook = cut if len(cut) >= 12 else hook[:COVER_TEXT_MAX]
+    return hook.strip(" \u00b7")
+
+
+def ensure_legible(im, floor: float = COVER_LUMA_FLOOR):
+    """A cover nobody can see is not a cover: lift a too-dark frame to the floor."""
+    from PIL import Image, ImageEnhance, ImageStat
+    mean = ImageStat.Stat(im.convert("L")).mean[0]
+    if mean >= floor:
+        return im, mean
+    # Solve for the gain instead of guessing: the poster's own vignette and scrim pull
+    # a lifted frame back down (measured: gain 3.4 on a mean-10 frame reached only 33).
+    lifted, gain = im, 1.0
+    for _ in range(3):
+        gain *= min(4.0, (floor / max(mean, 1.0)) * 1.25)
+        lifted = ImageEnhance.Brightness(im).enhance(gain)
+        mean = ImageStat.Stat(lifted.convert("L")).mean[0]
+        if mean >= floor:
+            break
+    return lifted, mean
+
+
 def make_cover(key: str, title: str, image: str, cover_dir: str) -> str:
     """Build a 1280x720 cover from a poster image so the upload has a real
     thumbnail. Best-effort: a missing Pillow is not fatal."""
@@ -180,8 +223,12 @@ def make_cover(key: str, title: str, image: str, cover_dir: str) -> str:
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
             big = os.path.join(tmp, "big.jpg")
-            make_poster.build(image, big, title, "", 6, "", "")
-            Image.open(big).convert("RGB").resize((1280, 720), Image.LANCZOS).save(out, quality=88)
+            make_poster.build(image, big, cover_line(title), "", 6, "", "")
+            cover = Image.open(big).convert("RGB").resize((1280, 720), Image.LANCZOS)
+            cover, luma = ensure_legible(cover)
+            if luma < COVER_LUMA_FLOOR:
+                print(f"  WARNING: cover stays dark (mean luma {luma:.0f})")
+            cover.save(out, quality=88)
         return os.path.relpath(out, ROOT)
     except Exception as exc:  # noqa: BLE001
         print(f"  cover not built ({exc}); the upload will use the channel default")
@@ -409,6 +456,25 @@ def theme_from_content(content: str) -> str:
     return ""
 
 
+GENERIC_TAILS = {
+    "dharma": "หลับลึกถึงเช้า ปล่อยวางความเครียดทั้งวัน จิตสงบ",
+    "genx": "ฟังแล้วใจเบาลง ปล่อยวางความเหนื่อยล้า",
+    "kongkeat": "",
+}
+
+
+def is_generic_title(channel: str, title: str) -> bool:
+    """True when the title is the rail's default sentence, not a real title.
+
+    A build that started before the title fix still passes the old default, and its
+    job runs `git pull` before queueing -- so recognising the default here gives that
+    build its own hook without re-running four hours of 4K render.
+    """
+    tail = GENERIC_TAILS.get(channel)
+    base = title.split(SERIES)[0].strip()
+    return bool(tail) and base.endswith(tail)
+
+
 def distinct_title(channel: str, minutes: int, content: str) -> str:
     """Brand + length + this set's hook + the benefit. Falls back to brand + benefit."""
     brand, benefit = TITLE_BRANDS.get(channel, ("", ""))
@@ -521,7 +587,7 @@ def main() -> int:
 
     receipt = read_receipt(args.receipt)
     wanted = args.title
-    if args.theme_from_content:
+    if args.theme_from_content or is_generic_title(args.channel, args.title):
         wanted = distinct_title(args.channel, args.minutes, args.content)
     if not wanted:
         raise SystemExit("--title is empty and --theme-from-content was not given")

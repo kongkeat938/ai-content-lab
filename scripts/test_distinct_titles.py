@@ -76,6 +76,14 @@ def main() -> int:
             fails.append(f"no usable fallback title: {fallback!r}")
         check("fallback keeps the brand", fallback.startswith("ธรรมะก่อนนอน 90 นาที"), True)
 
+        # A build that started before the fix still passes the old default sentence:
+        # recognising it is what gives that build its own hook without a re-render.
+        old_dharma = "ธรรมะก่อนนอน 90 นาที หลับลึกถึงเช้า ปล่อยวางความเครียดทั้งวัน จิตสงบ · ฉบับที่ 9"
+        check("the rail default is recognised", M.is_generic_title("dharma", old_dharma), True)
+        check("a real title is not", M.is_generic_title("dharma", ta), False)
+        check("another channel's default is not",
+              M.is_generic_title("genx", old_dharma), False)
+
         # genx must not borrow dharma's brand.
         tg = M.distinct_title("genx", 90, a)
         if not tg.startswith("ข้อคิดชีวิต 90 นาที"):

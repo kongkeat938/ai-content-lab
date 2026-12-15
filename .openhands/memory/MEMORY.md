@@ -47,6 +47,10 @@
 - **rail ตายตอน IMPORT** → `test_workflow_deps.py`; **stdin → SIGTTIN** → `stdin=DEVNULL`.
 - **PIL 2 กับดักเงียบ:** stale `ImageDraw` after `blend/composite`; use `Image.blend`, not `composite`.
 - **รูปซ้ำ 3 ชั้น:** 1 รูป/1 ประโยค (`SCENE_ART`); AI art ตาย → procedural scene, `backdrop` TARGET 88; pan สลับทิศ.
+- **หนึ่งชื่อ = หนึ่งคลิปจริง ๆ** (`unique_title` ทำ unique แค่ *เลขฉบับ* → 5 long-form
+  ชื่อเดียวกัน 76/80 ตัว วิว 186→71→101→88→9); ชื่อกลาง = บรรทัดเปิดของชุด (`distinct_title`),
+  ปกพิมพ์แค่ hook ≤34 ตัว + `ensure_legible` luma ≥45; **wake ต้องมี counter ธุรกิจ**
+  (`business`: ชม. long-form 28 วัน vs median 2..14 วัน) ไม่งั้นสัปดาห์ที่ร่วง 9% ยัง ALL GREEN.
 - **CTA ซ้ำ:** dedupe `spoken_sequence` (`test_short_no_repeat_line.py`).
 - **ตรวจคลิปที่อัพแล้ว:** yt-dlp = 403 จาก pod → `i.ytimg.com/vi/<id>/maxresdefault.jpg`.
 - **Comment writes need `force-ssl`** → the pinned Short CTA 403s on every upload (needs K's re-consent).

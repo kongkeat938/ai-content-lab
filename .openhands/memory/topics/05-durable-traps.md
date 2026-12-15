@@ -403,3 +403,22 @@ prevent the upscale at the source instead.
   $(printf 'x-access-token:%s' "$(gh auth token)"|base64 -w0)"` เพราะ credential helper ถามรหัส.
 - **วัด Actions ได้โดยไม่ต้องมี token**: หน้า HTML สาธารณะของ workflow + `react-app.embeddedData`
   ให้ run id/สถานะ; log ต้องมี auth. **issue สาธารณะ** บอกได้ว่าสมองเตือนอะไรไปแล้ว.
+
+## 2026-12-15 — reach, not supply, is the constraint (measured)
+- **One title = one video, for real.** `unique_title()` only made the *edition number*
+  unique, so five dharma long-forms read `…จิตสงบ · ฉบับที่ 2/3/4/5/7` (76/80 chars
+  identical). Reach fell with each: 186 → 71 → 101 → 88 → 9 views. Now the middle of the
+  title is the set's own opening line (`distinct_title`), and the cover prints only that
+  hook (<=34 chars). Guards `test_distinct_titles.py`, `test_cover_legible.py`.
+- **A cover can be a black rectangle**: the newest maxresdefault.jpg was a near-black
+  frame with 3 small lines. `ensure_legible()` lifts mean luma to 45; the gain must be
+  *solved* (`floor/mean*1.25`, iterate) because the poster's vignette+scrim eat 3.4x.
+- **The wake said ALL GREEN through a 9% slide.** `brain_wake.snapshot()` now carries a
+  `business` block (rolling 28-day long-form hours vs the **median** of samples 2..14 days
+  old; a single 7-day sample read 76.8 h while the next day read 84.1 h and hid the fall).
+  A fall >2%, a sample older than 36 h, or an unreadable file is a named fault.
+- **Retention curve (dharma long-form, live):** 100% at 1% of the video, 25-40% at 2%
+  (~2 min), 8-13% at 10%. Watch time/view ~13 min. 76.5 h/28 d = 2.7 h/day; YPP needs
+  11 h/day, so reach must roughly 4x.
+- **Shorts get zero views sometimes** (12-13: 2/6, 12-14: 3/3) with correct 4K + metadata;
+  the cause is not the file. Check the live title/cover pair before blaming the build.

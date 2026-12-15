@@ -52,6 +52,7 @@ prospect rail were all deleted with their guards (git history keeps them:
 | `publish-shorts.yml` | 01/09/17:30 | uploads Shorts (writes the playlist link itself) | reach + subs |
 | `publish-batch.yml` | `17 */3` + push on a manifest | uploads ready long-form for **both** channels (matrix dharma/genx, one queue each); every upload takes the next free 19:30 Bangkok slot and records it on the entry, so two files can never share a minute | the long-form pipeline; guard `test_publish_batch_channels.py` (a build must have a publisher) + `test_publish_slot.py` |
 | `night-compilation.yml` | Mon/Wed/Fri 02:17 | builds dharma compilations, **≤ 120 min** (measured 2026-11-29: 90 min -> 209 runner-min, 120 min -> 239 = 2.33 min per content min, ledger `docs/night-runs.json`; xfade merges ≤ 6 streams a pass) | **watch-hours engine** |
+| `add_release_to_manifest.py` `--theme-from-content` (2026-12-15) | called by both long-form rails | **one title = one video**: the middle of the title is the set's own opening line (`ธรรมะก่อนนอน 90 นาที · นอนไม่หลับใช่ไหม · หลับลึกถึงเช้า`), and the cover carries only that hook (<=34 chars) lifted to a mean-luma floor of 45. Measured 2026-12-15: five live dharma long-forms shared 76 of 80 title characters, differing only in `ฉบับที่ N`, and reach fell 186 -> 71 -> 101 -> 88 -> 9 views; the newest cover was a near-black frame with three lines of small text | reach; guards `test_distinct_titles.py` (fails if two sets build one title) + `test_cover_legible.py` (fails on a dark or over-long cover) |
 | `rail-due.yml` (was `longform-due.yml`) | hourly | reads each rail's own cron and dispatches a run when a fire came and went with none (grace 120-240 min, never while one is queued) -- the cron dropped 3 builds on 2026-11-21..27 and stopped `publish-shorts` for 20 h on 2026-12-01 | keeps the watch-hours engine and the Shorts drip fed; `scripts/longform_due.py`, guard `test_longform_due.py` |
 | `longform-standard.yml` | manual dispatch | approved `longform_clip.py` on a runner, gated by `clip_standard`; **never uploads** | long-form lever |
 | `grow-shorts-pool.yml` | daily 22:00 | writes the next Shorts scripts | feeds publish-shorts |
@@ -112,7 +113,7 @@ All rails are GitHub Actions only (the pod is recycled when idle). Kill switch =
   rail recovers (`--close` on success). The workflow that calls it must hand it a real token --
   measured 2026-12-15, `GH_TOKEN: ${ secrets.GITHUB_TOKEN }` (one brace) stayed literal, the step
   printed BLIND, `|| true` hid it, and 180 stale issues stayed open. Guard `test_workflow_yaml.py`
-  (sweeps every workflow for a `${` that names a context but is not `${{`).
+  (sweeps every workflow for a `${` that names a context but is not `$&#123;&#123;`).
 - The hourly view meter: `scripts/af_hourly_watch.py` reads the public watch page (no credential);
   when YouTube answers 503 it falls back to the uploads playlist through the Data API, and when
   neither answers it exits 2 BLIND rather than recording zero. Guard `test_af_hourly_watch.py`.
