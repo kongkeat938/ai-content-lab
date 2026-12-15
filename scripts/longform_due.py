@@ -212,8 +212,16 @@ def stale_runs(active: list[dict], timeout_min: int, now: datetime,
     return out
 
 
+def _cadence_runs(runs: list[dict]) -> list[dict]:
+    """Runs that count toward a rail's cadence. A workflow can do side work (pcsev-af's
+    "aux: covers" run rebuilds thumbnails without building or publishing); letting that
+    satisfy the calendar hid a dropped daily build on 2026-12-15."""
+    return [r for r in runs if not str(r.get("display_title") or "").startswith("aux:")]
+
+
 def _state(wid: int) -> tuple[datetime | None, bool]:
-    runs = _gh(f"/repos/{REPO}/actions/workflows/{wid}/runs?per_page=20").get("workflow_runs", [])
+    runs = _cadence_runs(
+        _gh(f"/repos/{REPO}/actions/workflows/{wid}/runs?per_page=20").get("workflow_runs", []))
     # Any status other than "completed" occupies the rail: GitHub reports a run
     # waiting on a concurrency group as "pending" (not "queued"), and a dispatch
     # while one is pending cancels it -- measured 2026-12-13, rail-due dispatched
@@ -236,8 +244,8 @@ def check(target: str, dispatch: bool) -> int:
         return 0
     wid = _workflow_id(target)
     last, running = _state(wid)
-    active = [r for r in _gh(f"/repos/{REPO}/actions/workflows/{wid}/runs?per_page=20")
-              .get("workflow_runs", []) if r.get("status") != "completed"]
+    active = _cadence_runs([r for r in _gh(f"/repos/{REPO}/actions/workflows/{wid}/runs?per_page=20")
+                            .get("workflow_runs", []) if r.get("status") != "completed"])
     zombies = stale_runs(active, run_timeout_minutes(os.path.join(WORKFLOWS, f"{target}.yml")),
                          datetime.now(timezone.utc))
     for run, age_min in zombies:

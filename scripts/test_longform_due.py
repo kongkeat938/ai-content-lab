@@ -176,8 +176,32 @@ def state_problems() -> list[str]:
     return out
 
 
+def aux_run_problems() -> list[str]:
+    """A side run is not a build. On 2026-12-15 a 09:12 covers run reset the pcsev-af clock,
+    so the day's dropped 02:17 build looked served and was never backfilled."""
+    out = []
+    real = D._gh
+    D._gh = lambda path: {"workflow_runs": [
+        {"id": 1, "status": "completed", "conclusion": "success",
+         "created_at": "2026-12-15T09:12:00Z", "display_title": "aux: covers"},
+        {"id": 2, "status": "completed", "conclusion": "success",
+         "created_at": "2026-12-14T02:17:00Z", "display_title": "build: pcsev"},
+    ]}
+    try:
+        when, running = D._state(1)
+    finally:
+        D._gh = real
+    if when is None or when.date() != datetime(2026, 12, 14, tzinfo=timezone.utc).date():
+        out.append("an aux (covers) run was counted as the last build, so a dropped "
+                   "daily build stays invisible")
+    if running:
+        out.append("an aux run counted as a build in flight")
+    return out
+
+
 def main() -> int:
-    bad = cases() + real_cadence_problems() + workflow_problems() + state_problems()
+    bad = (cases() + real_cadence_problems() + workflow_problems() + state_problems()
+           + aux_run_problems())
     bad.extend(check_cron_fields())
     for b in bad:
         print(f"FAIL: {b}")

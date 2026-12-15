@@ -1,5 +1,10 @@
 name: pcsev-af
 
+# A covers run is not a build. It used to be indistinguishable in the run history, so on
+# 2026-12-15 a 09:12 covers run made the day's dropped 02:17 build look served and
+# scripts/longform_due.py never backfilled it. "aux:" runs are skipped by the cadence check.
+run-name: "${{ inputs.covers == 'true' && 'aux: covers' || 'build: pcsev' }}"
+
 # AF's rail for PCSEV (ch4). K, 2026-12-01: the agent keeps dharma + genx; AF owns this
 # channel and runs it on its own schedule.
 #
