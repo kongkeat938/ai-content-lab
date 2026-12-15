@@ -33,10 +33,12 @@
 - **"Rogue" = OURS** (`ax-workspace` auto-shorts); unrecorded live = orphan private → ลบ. **`videos.update` REPLACES snippet/status.**
 - **Repo is PUBLIC** (private halts rails): never commit a credential/address.
 - **Quota:** `videos.insert`, reset 08:00 UTC; **one live title = one video**; ชื่อซ้ำ = refuse.
-- **`published` ≠ live:** a recorded `video_id` the channel does not hold = `DEAD ID`
-  (`publish_batch` rc=1, guard `test_publish_dead_id.py`); 12-15 g139 = 90 นาทีไม่เคยขึ้น.
-- **Cover ซ้ำ:** `refresh_short_covers.py` (8x8, d8<1.5); art ที่ seed หนึ่งอาจเป็น **พื้นเรียบ**
-  → เลือก generator ด้วย `metrics()` เอง (detail ≥18, std ≥45); เพิ่มความสว่างด้วย **gamma** ไม่ใช่ multiply.
+- **`published` ≠ live:** id ที่ช่องไม่มี = `DEAD ID` (`publish_batch` rc=1, guard
+  `test_publish_dead_id.py`); 12-15 g139 = 90 นาทีไม่เคยขึ้น.
+- **Cover ซ้ำ = วัดที่ "ภาพ" ไม่ใช่ตัวหนังสือ:** 8x8 d8 ตาบอด (ปกเดียวกันต่างคำ = d8 สูง) →
+  ตัด **แถบ 9:16 กลาง** ออกจาก canvas 1280x720 (maxres ของ Short = เฟรมวิดีโอ + ปกแปะกลาง),
+  median 9px ลบตัวอักษร, 32x32 cosine ≥0.95 = ภาพเดียวกัน, luma <45 = มืด; guard
+  `test_refresh_short_covers.py`. `thumbnails.set` = **50 quota/ใบ** → rail `covers-daily.yml`.
 - **Gate floor ต้องไม่ขัด platform cap** (1.8 GB/90 min ⇒ ≤2837 kbps): 2900 refused every long build.
   **Upscale ปฏิเสธที่ต้นทาง** (`make_poster(require_native=True)`, `gen_cover_image --min-width`).
 - **Long-form rails** (`topics/05`): `skip` ≠ `skip_pub`; xfade ≤6/pass; one encode pass then `-c copy`;

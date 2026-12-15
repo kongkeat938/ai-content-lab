@@ -1,0 +1,71 @@
+name: covers-daily
+
+# K (2026-12-15): "ยังมีภาพปกซ้ำกันอีกเยอะเลย ... ถึงตัวหนังสือบนหน้าปกไม่ซ้ำกันก็ไม่ได้".
+# Measured: 331 live Shorts wear a cover that is either near-black (median luma 29) or the
+# same picture as another (background cosine >= 0.95). `thumbnails.set` costs 50 quota
+# units, so 331 covers is 16,550 units -- two days of a shared 10,000/day project quota
+# that must also carry the uploads. This rail spends a fixed budget a day until the plan
+# reports nothing left; `content/short_covers_recut.json` is the ledger that resumes it.
+on:
+  workflow_dispatch:
+    inputs:
+      budget:
+        description: "max thumbnails.set this run (50 quota units each)"
+        default: "100"
+      channel:
+        description: "genx or dharma (blank = both)"
+        default: ""
+  schedule:
+    - cron: "20 8 * * *"   # 08:20 UTC = 15:20 Thai, after the 08:00 UTC quota reset
+
+permissions:
+  contents: write
+
+concurrency:
+  group: covers-daily
+  cancel-in-progress: false
+
+jobs:
+  recut:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install fonts + Python deps
+        run: |
+          bash scripts/apt_ready.sh fonts-tlwg-garuda fonts-tlwg-kinnari fonts-tlwg-norasi
+          pip install --quiet -r requirements.txt
+
+      - name: Guard the measure (it must be able to FAIL)
+        run: python3 scripts/test_refresh_short_covers.py
+
+      - name: Re-cut covers
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH1_REFRESH_TOKEN: ${{ secrets.YT_CH1_REFRESH_TOKEN }}
+          YT_CH2_REFRESH_TOKEN: ${{ secrets.YT_CH2_REFRESH_TOKEN }}
+        run: |
+          ARGS="--apply --budget ${{ github.event.inputs.budget || '100' }}"
+          if [ -n "${{ github.event.inputs.channel }}" ]; then
+            ARGS="$ARGS --channel ${{ github.event.inputs.channel }}"
+          fi
+          python3 scripts/refresh_short_covers.py $ARGS
+
+      - name: Record what was set
+        if: always()
+        run: |
+          git config user.name "openhands"
+          git config user.email "openhands@all-hands.dev"
+          git add content/short_covers_recut.json assets/branding/shorts 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "nothing set this run"
+            exit 0
+          fi
+          git commit -m "covers: re-cut Shorts covers ($(date -u +%Y-%m-%dT%H:%MZ)) [skip ci]"
+          bash scripts/git_push_retry.sh

@@ -1,15 +1,28 @@
 #!/usr/bin/env python3
-"""Re-cut the live Shorts whose cover repeats another Short's cover.
+"""Re-cut live Shorts whose cover a viewer would read as the same picture as another.
 
-Measured 2026-12-15 (K: "ไปแก้ภาพปกเก่าที่อัพไปแล้วที่ภาพซ้ำกันให้หมด ทั้งคลิปยาวและสั้น"):
-`refresh_covers.py` cleared the long-forms (17 genx + 25 dharma, 0 repeats left), but the
-227 dharma and 167 genx Shorts were never measured. This reads each live cover from the
-CDN, compares the 8x8 luminance signature (the same measure `refresh_covers.py` uses),
-and re-cuts every member of a repeat group except the oldest, from its own title and its
-own procedural art seed, so no two live Shorts wear the same picture.
+Measured 2026-12-15 (K: "ยังมีภาพปกซ้ำกันอีกเยอะเลย ... ถึงตัวหนังสือบนหน้าปกไม่ซ้ำกันก็ไม่ได้").
+The first pass compared 8x8 mean luminance (`refresh_covers._sig`) and found 15 repeats.
+It was blind in two ways, both measured on the 224 readable dharma Shorts:
 
-    python3 scripts/refresh_short_covers.py                        # report only
-    python3 scripts/refresh_short_covers.py --channel dharma --limit 40 --apply
+  1. The measure reads the TEXT. Two covers cut from one art piece but titled differently
+     differ in every 8x8 cell, so d8 stayed above 1.5 while the picture underneath was
+     identical (UXr5BJku0Ro / PdPu9IHiQTo: background cosine 0.999).
+  2. Almost every cover is near-black: median luma 28.8 on dharma (199 of 224 under 45),
+     32.6 on genx. A black poster with gold text reads as the same cover whatever is
+     painted behind the text.
+
+So this tool measures the BACKGROUND, not the text: the cover is shrunk to 270x480, run
+through a 9px median filter (glyph strokes are thinner than that and vanish), shrunk to
+32x32 and mean/std normalised. Two covers whose backgrounds correlate >= SAME_BG are one
+picture. A cover under DARK luma is re-cut regardless. Every kept cover must be under
+DISTINCT from every cover kept before it, so a re-cut cannot create a new repeat.
+
+    python3 scripts/refresh_short_covers.py                       # report only
+    python3 scripts/refresh_short_covers.py --channel dharma --budget 120 --apply
+
+`thumbnails.set` costs 50 quota units, so --budget caps the uploads per run (default 120
+= 6,000 units) and content/short_covers_recut.json makes the next run resume.
 """
 from __future__ import annotations
 
@@ -17,8 +30,13 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import sys
 import tempfile
+import time
+
+import numpy as np
+from PIL import Image, ImageFilter, ImageStat
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -30,17 +48,59 @@ import refresh_covers as RC  # noqa: E402
 import set_thumbnails as ST  # noqa: E402
 
 SHORTS = {"genx": "content/ch1_shorts.json", "dharma": "content/ch2_shorts.json"}
+LEDGER = os.path.join(ROOT, "content", "short_covers_recut.json")
+SAME_BG = 0.95
+DISTINCT = 0.90
+DARK = 45.0
+GENS = ("contour", "moire", "reaction", "attractor", "voronoi", "truchet")
+PALS = ("midnight", "ink", "teal", "violet", "ember", "rose", "sage", "sand")
+
+
+def cover_of(im):
+    """The cover itself out of YouTube's 16:9 canvas.
+
+    Measured 2026-12-15: maxresdefault for a Short is NOT the cover -- it is the video's
+    own frame with the portrait cover pasted down the middle (1280x720, cover 405 wide).
+    Reading the whole canvas called a bright new cover "dark (luma 44)" and made two
+    different covers look alike. Every Shorts cover we cut is 1080x1920, so on a 16:9
+    canvas the cover is the centred 9:16 strip; a strip that is missing just means the
+    centre of the frame, which is still the right thing to compare.
+    """
+    w, h = im.size
+    if w / h < 1.6:
+        return im
+    sw = round(h * 9 / 16)
+    left = (w - sw) // 2
+    return im.crop((left, 0, left + sw, h)) if left > 0 else im
 
 
 def live_image(video_id: str):
     """maxres, then hq: a Short uploaded minutes ago has no maxres yet (404)."""
     for name in ("maxresdefault", "hqdefault", "mqdefault"):
         try:
-            return RC._img(RC.fetch(f"https://i.ytimg.com/vi/{video_id}/{name}.jpg"
-                                    f"?cb={int(__import__('time').time())}"))
+            return cover_of(RC._img(RC.fetch(f"https://i.ytimg.com/vi/{video_id}/{name}.jpg"
+                                             f"?cb={int(time.time())}")))
         except Exception:  # noqa: BLE001 -- a missing size is not an error
             continue
     return None
+
+
+def bg_sig(im) -> np.ndarray:
+    """The picture under the text: glyph strokes are thinner than the median window."""
+    g = (im.convert("L").resize((270, 480), Image.LANCZOS)
+         .filter(ImageFilter.MedianFilter(9)).resize((32, 32), Image.LANCZOS))
+    a = np.asarray(g, dtype=np.float32)
+    a -= a.mean()
+    n = float(np.linalg.norm(a)) or 1.0
+    return (a / n).ravel()
+
+
+def bg_sim(a: np.ndarray, b: np.ndarray) -> float:
+    return float(a @ b)
+
+
+def luma(im) -> float:
+    return float(ImageStat.Stat(im.convert("L")).mean[0])
 
 
 def shorts(slug: str) -> list[dict]:
@@ -56,144 +116,119 @@ def shorts(slug: str) -> list[dict]:
     return rows
 
 
-def clusters(rows: list[dict], covers: dict, tol: float) -> list[list[dict]]:
-    """Connected groups of covers that read as the same picture, oldest first."""
-    from PIL import ImageChops, ImageStat
-    ids = [r["id"] for r in rows]
-    parent = {i: i for i in ids}
-
-    def find(x):
-        while parent[x] != x:
-            parent[x] = parent[parent[x]]
-            x = parent[x]
-        return x
-
-    for i, a in enumerate(ids):
-        for b in ids[i + 1:]:
-            d = ImageStat.Stat(ImageChops.difference(RC._sig(covers[a]),
-                                                     RC._sig(covers[b]))).mean[0]
-            if d < tol:
-                parent[find(a)] = find(b)
-    out: dict[str, list[dict]] = {}
-    for r in rows:
-        out.setdefault(find(r["id"]), []).append(r)
-    return [g for g in out.values() if len(g) > 1]
-
-
-def groups(slug: str, verbose: bool = True, tol: float = 1.5) -> tuple[list[dict], dict]:
-    rows = shorts(slug)
-    covers = {}
-    missing = []
-    for r in rows:
-        im = live_image(r["id"])
-        if im is None:
-            missing.append(r["id"])
-            continue
-        covers[r["id"]] = im
-    live_rows = [r for r in rows if r["id"] in covers]
+def plan(rows: list[dict], covers: dict) -> list[dict]:
+    """Oldest first: keep a cover only if it is bright enough and unlike every kept one."""
+    kept: list[dict] = []
     out = []
-    for group in clusters(live_rows, covers, tol):
-        oldest = group[0]
-        for r in group[1:]:
-            out.append({"id": r["id"], "title": r["title"], "repeats": oldest["id"],
-                        "distance": round(RC.nearest(covers[r["id"]], covers,
-                                                     r["id"])[1], 2), "keep": False})
-        out.append({"id": oldest["id"], "title": oldest["title"],
-                    "repeats": group[1]["id"],
-                    "distance": round(RC.nearest(covers[oldest["id"]], covers,
-                                                 oldest["id"])[1], 2), "keep": True})
-    if verbose:
-        n_cut = sum(1 for g in out if not g["keep"])
-        print(f"== {slug}: {len(live_rows)} live Shorts readable, {len(missing)} unreadable, "
-              f"{len(out) - n_cut} groups at d8<{tol}, {n_cut} covers to re-cut")
-        for g in out:
-            print(f"  {g['id']} d8={g['distance']:4.1f} group-of {g['repeats']} "
-                  f"{'KEEP' if g['keep'] else 're-cut'}  {g['title'][:44]}")
-    return out, covers
+    for r in rows:
+        im = covers.get(r["id"])
+        if im is None:
+            out.append({**r, "why": None, "skip": "no cover readable"})
+            continue
+        sig, lum = bg_sig(im), luma(im)
+        worst = max(((bg_sim(sig, k["sig"]), k["id"]) for k in kept), default=(0.0, "-"))
+        why = None
+        if lum < DARK:
+            why = f"dark (luma {lum:.0f})"
+        elif worst[0] >= SAME_BG:
+            why = f"same picture as {worst[1]} ({worst[0]:.3f})"
+        if why:
+            out.append({**r, "sig": sig, "luma": lum, "why": why, "worst": worst[0]})
+        else:
+            kept.append({"id": r["id"], "sig": sig, "luma": lum})
+            out.append({**r, "sig": sig, "luma": lum, "why": None, "worst": worst[0]})
+    return out
 
 
-GENS = ("contour", "moire", "reaction", "attractor", "voronoi", "truchet")
-PALS = ("midnight", "ink", "teal", "violet", "ember", "rose", "sage", "sand")
-
-
-def new_cover(entry: dict, taken: dict, tmp: str) -> tuple[str, float]:
-    """Render art from a seed of this Short's own id, keeping only a render with structure.
-
-    Measured 2026-12-15: `truchet` and `dgrowth` on some seeds paint a flat field with a
-    few border lines (mean 159, std 29, no detail) -- that cover reads as empty. The
-    first generator whose own `metrics()` show detail and contrast is used instead, so a
-    cover is never a blank colour.
-    """
+def new_cover(entry: dict, kept: list[np.ndarray], tmp: str) -> tuple[str, float, float]:
+    """Art seeded by this Short's own id, rejected while it resembles a kept cover."""
     seed = int(hashlib.md5(entry["id"].encode()).hexdigest()[:8], 16)
     art_path = os.path.join(tmp, f"art_{entry['id']}.png")
-    best = None
-    for i, name in enumerate(GENS):
-        im = generative_art.generate(name, seed + i, 1080, PALS[(seed + i) % len(PALS)])
-        m = generative_art.metrics(im)
-        score = m["detail"] * min(1.0, m["std"] / 45.0)
-        if best is None or score > best[0]:
-            best = (score, im)
-        if m["detail"] >= 18 and m["std"] >= 45:
-            best = (score, im)
-            break
-    best[1].save(art_path)
     out = os.path.join(ROOT, "assets", "branding", "shorts", f"{entry['id']}.jpg")
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    MST.build(art_path, None, entry["title"], out)
-    near = RC.nearest(RC._img(open(out, "rb").read()), taken, entry["id"])
-    return out, (near[1] if near else 99.0)
+    cand = os.path.join(tmp, f"cand_{entry['id']}.jpg")
+    best = None
+    for i, name in enumerate(GENS):
+        for j, pal in enumerate(PALS):
+            im = generative_art.generate(name, seed + i + j * 7, 1080, pal)
+            m = generative_art.metrics(im)
+            if m["detail"] < 18 or m["std"] < 45:
+                continue  # a flat field reads as an empty cover
+            im.save(art_path)
+            MST.build(art_path, None, entry["title"], cand)
+            made = Image.open(cand).convert("RGB")
+            sig, lum = bg_sig(made), luma(made)
+            worst = max((bg_sim(sig, k) for k in kept), default=0.0)
+            if lum >= DARK + 15 and worst < DISTINCT:
+                shutil.copyfile(cand, out)
+                return out, worst, lum
+            if best is None or worst < best[1]:
+                best = (cand, worst, lum)
+    if best is None:
+        raise SystemExit(f"{entry['id']}: no generator produced a structured cover")
+    shutil.copyfile(best[0], out)
+    return out, best[1], best[2]
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--channel", default="", help="genx | dharma (default: both)")
-    ap.add_argument("--apply", action="store_true")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--channel", choices=sorted(SHORTS), action="append")
     ap.add_argument("--limit", type=int, default=0)
-    ap.add_argument("--json", action="store_true")
-    ap.add_argument("--only", action="append", help="video id (repeatable): re-cut it now")
-    ap.add_argument("--tol", type=float, default=1.5,
-                    help="8x8 mean-abs-diff under which two covers are the same picture")
-    a = ap.parse_args()
-    slugs = [a.channel] if a.channel else list(SHORTS)
-    total = {"groups": 0, "recut": 0, "set": 0, "failed": 0}
-    for slug in slugs:
-        out, covers = groups(slug, verbose=not a.json, tol=a.tol)
-        todo = [g for g in out if not g["keep"]]
-        if a.only:
-            todo = [{"id": i, "title": next((r["title"] for r in shorts(slug)
-                                             if r["id"] == i), ""), "repeats": "",
-                     "distance": 0.0, "keep": False} for i in a.only]
-        total["groups"] += len(out)
-        total["recut"] += len(todo)
-        if not a.apply or not todo:
-            continue
-        token = ST.access_token(slug)
-        if a.limit:
-            todo = todo[:a.limit]
+    ap.add_argument("--budget", type=int, default=120,
+                    help="max thumbnails.set per run (50 quota units each)")
+    ap.add_argument("--apply", action="store_true")
+    args = ap.parse_args()
+
+    ledger = json.load(open(LEDGER, encoding="utf-8")) if os.path.exists(LEDGER) else {}
+    total = {"plan": 0, "set": 0, "failed": 0, "kept": 0, "blind": 0}
+    for slug in args.channel or ["genx", "dharma"]:
+        rows = shorts(slug)
+        covers = {}
+        for r in rows:
+            im = live_image(r["id"])
+            if im is not None:
+                covers[r["id"]] = im
+        todo = plan(rows, covers)
+        need = [t for t in todo if t.get("why")]
+        print(f"== {slug}: {len(covers)} live Shorts readable, {len(rows) - len(covers)} "
+              f"unreadable, {len(need)} covers to re-cut (dark <{DARK:.0f} or same picture "
+              f">={SAME_BG}), {len(todo) - len(need)} keep")
+        total["plan"] += len(need)
+        total["kept"] += len(todo) - len(need)
+        total["blind"] += len(rows) - len(covers)
+        if args.limit:
+            need = need[:args.limit]
+        kept = [t["sig"] for t in todo if "sig" in t and not t.get("why")]
         with tempfile.TemporaryDirectory() as tmp:
-            for entry in todo:
-                path, dist = new_cover(entry, covers, tmp)
-                if dist < RC.SAME_COVER:
-                    print(f"  {entry['id']}: new cover still d8={dist:.2f} -- not set")
+            for t in need:
+                if args.apply and total["set"] >= args.budget:
+                    print(f"  {t['id']}: deferred (budget {args.budget} reached)")
+                    continue
+                print(f"  {t['id']}: {t['why']}")
+                if not args.apply:
+                    continue
+                path, worst, lum = new_cover(t, kept, tmp)
+                ok, msg = ST.set_thumbnail(t["id"], path, ST.access_token(slug))
+                if not ok:
+                    if "quotaExceeded" in msg:
+                        # Expected on a busy day: 50 units a cover against one shared
+                        # 10,000/day project quota. Stop cleanly; the next tick resumes.
+                        print("    quota spent; stopping this run", file=sys.stderr)
+                        break
+                    print(f"    FAILED: {msg[:120]}")
                     total["failed"] += 1
                     continue
-                good, msg = ST.set_thumbnail(entry["id"], path, token)
-                if good:
-                    total["set"] += 1
-                    covers[entry["id"]] = RC._img(open(path, "rb").read())
-                    print(f"  {entry['id']}: set (nearest other cover d8={dist:.1f})")
-                elif "quotaExceeded" in msg:
-                    print(f"  {entry['id']}: deferred (quota resets 08:00 UTC)")
-                    break
-                else:
-                    print(f"  {entry['id']}: FAIL {msg}")
-                    total["failed"] += 1
-    if a.json:
-        print(json.dumps(total, ensure_ascii=False))
-    else:
-        print(f"\nrepeat groups {total['groups']}, to re-cut {total['recut']}, "
-              f"set {total['set']}, failed {total['failed']}")
-    return 0
+                kept.append(bg_sig(Image.open(path).convert("RGB")))
+                total["set"] += 1
+                ledger[t["id"]] = {"channel": slug, "at": time.strftime("%Y-%m-%dT%H:%MZ"),
+                                   "why": t["why"], "luma": round(lum, 1),
+                                   "nearest_kept": round(worst, 3)}
+                json.dump(ledger, open(LEDGER, "w", encoding="utf-8"),
+                          ensure_ascii=False, indent=1)
+                print(f"    set (luma {lum:.0f}, nearest kept {worst:.3f})")
+    print(f"\nto re-cut {total['plan']}, keep {total['kept']}, unreadable {total['blind']}, "
+          f"set {total['set']}, failed {total['failed']}")
+    return 1 if total["failed"] else 0
 
 
 if __name__ == "__main__":

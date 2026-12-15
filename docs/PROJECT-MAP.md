@@ -116,8 +116,11 @@ All rails are GitHub Actions only (the pod is recycled when idle). Kill switch =
   printed BLIND, `|| true` hid it, and 180 stale issues stayed open. Guard `test_workflow_yaml.py`
   (sweeps every workflow for a `${` that names a context but is not `$&#123;&#123;`).
 - Covers: `refresh_covers.py` (long-forms: repeats, luma, generic title) and
-  `refresh_short_covers.py` (Shorts: 8x8 signature, re-cuts every member of a repeat group
-  except the oldest, refuses a re-cut that lands under d8 3.0 of another live cover).
+  `refresh_short_covers.py` (Shorts: the 9:16 strip out of YouTube's 16:9 canvas, 9px median
+  filter so the TEXT is not what gets compared, 32x32 cosine >= 0.95 = one picture, luma < 45
+  = dark; re-cuts everything that fails, keeps every kept cover < 0.90 from the others).
+  Daily rail `.github/workflows/covers-daily.yml` (15:20 Thai) spends 100 `thumbnails.set`
+  a day -- 50 quota units each -- and resumes from `content/short_covers_recut.json`.
   `docs/COVERS-2026-12-15.md` records the 15 cleared covers and the 7 unreadable ids.
   A manifest video_id the channel does not hold is a `DEAD ID` (publish_batch exits 1;
   guard `test_publish_dead_id.py`) -- measured 2026-12-15 on `ch1_auto_202651_g139`.
