@@ -115,6 +115,11 @@ All rails are GitHub Actions only (the pod is recycled when idle). Kill switch =
   measured 2026-12-15, `GH_TOKEN: ${ secrets.GITHUB_TOKEN }` (one brace) stayed literal, the step
   printed BLIND, `|| true` hid it, and 180 stale issues stayed open. Guard `test_workflow_yaml.py`
   (sweeps every workflow for a `${` that names a context but is not `$&#123;&#123;`).
+- The retention number that decides watch-hours: `scripts/retention_check.py` (kept@2/10/25% per
+  long-form from `audienceWatchRatio`; guard `test_retention_check.py`). Measured 2026-12-15:
+  73-82% of every long-form audience leaves inside the first two minutes and a 3-9% tail stays
+  for hours; the watch time that counts comes from RELATED_VIDEO at 3.4-4.0 min/view. Read
+  `docs/RETENTION-2026-12-15.md` before changing a long-form opening.
 - The hourly view meter: `scripts/af_hourly_watch.py` reads the public watch page (no credential);
   when YouTube answers 503 it falls back to the uploads playlist through the Data API, and when
   neither answers it exits 2 BLIND rather than recording zero. Guard `test_af_hourly_watch.py`.

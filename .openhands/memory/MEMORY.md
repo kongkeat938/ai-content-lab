@@ -52,6 +52,9 @@
   ชื่อเดียวกัน 76/80 ตัว วิว 186→71→101→88→9); ชื่อกลาง = บรรทัดเปิดของชุด (`distinct_title`),
   ปกพิมพ์แค่ hook ≤34 ตัว + `ensure_legible` luma ≥45; **wake ต้องมี counter ธุรกิจ**
   (`business`: ชม. long-form 28 วัน vs median 2..14 วัน) ไม่งั้นสัปดาห์ที่ร่วง 9% ยัง ALL GREEN.
+- **Retention คือประตูจริง (12-15):** 9 long-form 77-82% ออกจากคลิปก่อน 2% (คลิป 90 นาที = ~2 นาที)
+  แล้วเหลือหาง 3-9% ที่อยู่เป็นชั่วโมง; watch-hour ที่นับได้มาจาก **RELATED_VIDEO 3.4-4.0 นาที/วิว**
+  (SHORTS 26.7k วิว ≈ 0 ชม. YPP) → `retention_check.py`, `docs/RETENTION-2026-12-15.md`.
 - **CTA ซ้ำ:** dedupe `spoken_sequence` (`test_short_no_repeat_line.py`).
 - **ตรวจคลิปที่อัพแล้ว:** yt-dlp = 403 จาก pod → `i.ytimg.com/vi/<id>/maxresdefault.jpg`.
 - **Comment writes need `force-ssl`** → the pinned Short CTA 403s on every upload (needs K's re-consent).

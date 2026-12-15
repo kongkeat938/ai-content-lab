@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""The retention reading must report the cliff, not a flattering average.
+
+The failure this guards: a report that shows a view count and calls the video fine.
+`retention_check.py` is fed a fake channel here -- a curve that collapses in the first
+two minutes and one that holds -- and has to print the collapse.
+"""
+from __future__ import annotations
+
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import retention_check as rc  # noqa: E402
+
+ok = 0
+bad = 0
+
+
+def check(cond: bool, label: str) -> None:
+    global ok, bad
+    if cond:
+        ok += 1
+        print("ok  ", label)
+    else:
+        bad += 1
+        print("FAIL", label)
+
+
+CLIFF = [(i / 100, 1.0 if i == 1 else 0.25 if i == 2 else 0.06) for i in range(1, 101)]
+HOLDS = [(i / 100, 1.0 if i == 1 else 0.72 if i == 2 else 0.55) for i in range(1, 101)]
+
+
+def fake_get(token, url, params):
+    if url.endswith("/channels"):
+        return {"items": [{"contentDetails": {"relatedPlaylists": {"uploads": "UU1"}}}]}
+    if url.endswith("/playlistItems"):
+        return {"items": [{"contentDetails": {"videoId": "cliff"}},
+                          {"contentDetails": {"videoId": "holds"}},
+                          {"contentDetails": {"videoId": "short"}}]}
+    if url.endswith("/videos"):
+        return {"items": [
+            {"id": "cliff", "contentDetails": {"duration": "PT1H34M"},
+             "statistics": {"viewCount": "100"}, "snippet": {"title": "a"}},
+            {"id": "holds", "contentDetails": {"duration": "PT1H30M"},
+             "statistics": {"viewCount": "500"}, "snippet": {"title": "b"}},
+            {"id": "short", "contentDetails": {"duration": "PT45S"},
+             "statistics": {"viewCount": "9000"}, "snippet": {"title": "c"}},
+        ]}
+    if "youtubeanalytics" in url:
+        vid = params["filters"].split("==")[1]
+        return {"rows": [list(p) for p in (CLIFF if vid == "cliff" else HOLDS)]}
+    raise AssertionError(url)
+
+
+def main() -> int:
+    check(rc.seconds("PT1H34M") == 5640, "seconds() reads 1h34m")
+    check(rc.seconds("PT45S") == 45, "seconds() reads 45s")
+    check(rc.seconds("") == 0, "seconds() of an empty string is 0")
+    check(rc.at(CLIFF, 0.02) == 0.25, "at() picks the bucket nearest 2%")
+    check(rc.at([], 0.02) is None, "at() of no curve is None, not zero")
+
+    real_get = rc.get
+    rc.get = fake_get
+    try:
+        forms = rc.long_forms("tok")
+        check([v["id"] for v in forms] == ["cliff", "holds"],
+              "a 45 s upload is not a long-form")
+
+        os.environ["YT_CH1_REFRESH_TOKEN"] = "tok"
+        real_tok = rc.access_token
+        rc.access_token = lambda refresh: "tok"
+        try:
+            import io
+            from contextlib import redirect_stdout
+            buf = io.StringIO()
+            sys.argv = ["retention_check.py", "--slug", "genx"]
+            with redirect_stdout(buf):
+                rc.main()
+            out = buf.getvalue()
+        finally:
+            rc.access_token = real_tok
+    finally:
+        rc.get = real_get
+
+    check("kept 2%=0.25" in out, "the collapsing video shows 25% kept at 2%")
+    check("kept 2%=0.72" in out, "the holding video shows 72% kept at 2%")
+    check("the 2-minute cliff" in out, "the report names the cliff instead of a view count")
+    check("75% of viewers leave" in out, "the worst case is 75% gone, and it says so")
+    check("9000" not in out, "the 9,000-view Short is not in a long-form report")
+
+    print()
+    if bad:
+        print(f"FAILED ({bad} failure(s))")
+        return 1
+    print(f"PASS: {ok} checks")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
