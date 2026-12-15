@@ -42,6 +42,9 @@ def exe(name: str) -> str:
     try:
         import static_ffmpeg
         static_ffmpeg.add_paths()
+    except ImportError:
+        # the pod has no static_ffmpeg; a system ffmpeg on PATH is enough to rehearse a build
+        pass
     finally:
         sys.path[:] = saved
     p = shutil.which(name)
@@ -211,7 +214,7 @@ def main(argv: list[str]) -> int:
             wide = []
             for b in pool:
                 try:
-                    if av_audit.audio_metrics(b)["bandwidth_khz"] >= 12:
+                    if (av_audit.audio_metrics(b).get("bandwidth_khz") or 0) >= 12:
                         wide.append(b)
                 except Exception as e:
                     print(f"  bed unmeasured {os.path.basename(b)}: {e}", file=sys.stderr)
