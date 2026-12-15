@@ -54,6 +54,11 @@ def main() -> int:
     wf = open(wf_path, encoding="utf-8").read() if os.path.exists(wf_path) else ""
     check("pcsev passes the measured receipt to the manifest",
           "--receipt work/pcsev/receipt.json" in wf)
+    # Run 49529589175: the spec's title was resolved, then overwritten with the daily
+    # compilation headline, so the reviewer refused a mural clip for not matching the title.
+    check("a spec's own title survives the title step",
+          'elif [ -n "$TITLE" ]' in wf,
+          "Resolve the title must keep the TITLE that Pick the content set derived from the spec")
 
     if FAILS:
         print(f"\nFAILED: {FAILS}")

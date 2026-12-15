@@ -236,6 +236,11 @@ jobs:
         run: |
           if [ -n "$IN_TITLE" ]; then
             printf 'TITLE=%s\n' "$IN_TITLE" >> "$GITHUB_ENV"
+          elif [ -n "$TITLE" ]; then
+            # "Pick the content set" already resolved the spec's own title. Overwriting it here
+            # with the daily compilation headline made the reviewer judge a mural clip against
+            # "แก้ปัญหาอย่างมีหลักฐาน 1 เรื่อง" and refuse it (run 49529589175).
+            echo "title kept from the spec: $TITLE"
           else
             N=$(ls "$CONTENT"/*.txt 2>/dev/null | wc -l)
             # No minute claim: the real length depends on the pieces, and a title that
