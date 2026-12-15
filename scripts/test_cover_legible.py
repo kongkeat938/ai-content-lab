@@ -65,6 +65,20 @@ def main() -> int:
             luma = ImageStat.Stat(im.convert("L")).mean[0]
             check("cover is legible", luma >= M.COVER_LUMA_FLOOR, f"mean luma {luma:.0f}")
 
+    # 4. A pale mural must not swallow the title. Measured 2026-12-15 on ramakien_05:
+    # white text on Wat Phra Kaew's pale paving vanished at phone size, so story_cover
+    # now lays a near-opaque band under the words.
+    with tempfile.TemporaryDirectory() as tmp:
+        src = os.path.join(tmp, "pale.jpg")
+        Image.new("RGB", (1600, 900), (186, 178, 168)).save(src, quality=92)
+        M.story_cover("k2", "รามเกียรติ์: กวางทองตัวเดียวที่จุดสงครามทั้งเรื่อง", src, tmp)
+        path = os.path.join(tmp, "k2.jpg")
+        check("story_cover wrote a file", os.path.exists(path), path)
+        if os.path.exists(path):
+            im = Image.open(path)
+            band = ImageStat.Stat(im.convert("L").crop((40, 520, 1240, 710))).mean[0]
+            check("title band stays dark on a pale mural", band <= 110, f"band luma {band:.0f}")
+
     for f in fails:
         print("FAIL", f)
     print("OK test_cover_legible" if not fails else "FAILED test_cover_legible")

@@ -109,9 +109,12 @@ def story_cover(key: str, title: str, image: str, cover_dir: str) -> str:
 
     band = Image.new("L", (1280, 720), 0)
     bd = ImageDraw.Draw(band)
+    # The mural's bottom is often pale stone, and white text on pale stone is unreadable
+    # at 168x94 (measured on the ramakien_05 cover: the title vanished into the paving).
+    # The band is now near-opaque under the words and fades upward into the picture.
     for i in range(300):
         bd.rectangle([0, 720 - 300 + i, 1280, 720 - 300 + i + 1],
-                     fill=int(215 * (i / 300) ** 1.2))
+                     fill=int(238 * (i / 300) ** 0.75))
     src = Image.composite(Image.new("RGB", (1280, 720), (8, 8, 10)), src,
                           band.filter(ImageFilter.GaussianBlur(6)))
 
@@ -135,9 +138,10 @@ def story_cover(key: str, title: str, image: str, cover_dir: str) -> str:
         size -= 6
     f = ImageFont.truetype(os.path.join(font_dir, "Kanit-Bold.ttf"), size)
     y = 720 - 40 - len(lines) * int(size * 1.22)
+    stroke = max(2, size // 22)
     for line in lines:
-        d.text((60 + 3, y + 3), line, font=f, fill=(0, 0, 0))
-        d.text((60, y), line, font=f, fill=(255, 255, 255))
+        d.text((60, y), line, font=f, fill=(255, 255, 255),
+               stroke_width=stroke, stroke_fill=(0, 0, 0))
         y += int(size * 1.22)
     tag = "จิตรกรรมวัดพระแก้ว"
     tf = ImageFont.truetype(os.path.join(font_dir, "Prompt-SemiBold.ttf"), 30)
