@@ -611,7 +611,8 @@
       "video_id": "YsA-Ha2yPWg",
       "url": "https://youtu.be/YsA-Ha2yPWg",
       "playlist_added": true,
-      "cover_uploaded_at": "2026-12-15T08:44:55+00:00"
+      "cover_uploaded_at": "2026-12-15T08:44:55+00:00",
+      "thumbnail_set": true
     },
     {
       "key": "ch1_auto_202650_g123",
@@ -797,7 +798,9 @@
       },
       "publish_at": "2026-12-16T12:30:00Z",
       "video_id": "N_EMtzKZNc4",
-      "url": "https://youtu.be/N_EMtzKZNc4"
+      "url": "https://youtu.be/N_EMtzKZNc4",
+      "thumbnail_set": true,
+      "playlist_added": true
     }
   ]
 }
