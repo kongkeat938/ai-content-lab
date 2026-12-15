@@ -51,7 +51,8 @@ jobs:
       - name: Install ffmpeg + upload deps
         run: |
           bash scripts/apt_ready.sh ffmpeg
-          pip install --quiet google-api-python-client google-auth
+          # upload_gate measures the file with av_audit, which needs numpy and Pillow
+          pip install --quiet google-api-python-client google-auth numpy Pillow
 
       - name: Check the file is 4K before anything leaves the runner
         run: python3 scripts/af_upload.py --file "$FILE" --title "$TITLE" --kind "$KIND" --dry-run
