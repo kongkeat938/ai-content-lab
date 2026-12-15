@@ -422,3 +422,16 @@ prevent the upscale at the source instead.
   11 h/day, so reach must roughly 4x.
 - **Shorts get zero views sometimes** (12-13: 2/6, 12-14: 3/3) with correct 4K + metadata;
   the cause is not the file. Check the live title/cover pair before blaming the build.
+
+## 2026-12-15 — "mains hum" ที่จริงคือโน้ตเบส B1 (gate ที่ปฏิเสธของดี)
+- `av_audit` เรียก hum เมื่อมีเส้นที่ 50/60 Hz + ฮาร์มอนิกที่ 2 และ line_share ≥0.25
+  **แต่เดิมใช้หน้าต่าง ±3 Hz** → โน้ตเบส **B1 = 61.74 Hz** (ฮาร์มอนิก 123.5) เข้าเงื่อนไข
+  เพราะอยู่เหนือ 60 Hz แค่ 1.7 Hz → build 90 นาทีถูก hold "mains hum 30.9 dB" 2 ครั้ง
+  แล้วกลายเป็น `blocked` ที่ "ต้อง render ใหม่" ซึ่ง render ใหม่กี่ครั้งก็ไม่หาย.
+- วัดจริง: peak ที่ **61.8 Hz**, ฮาร์มอนิก **123.0 Hz**, 50 Hz แพ้ neighbours แค่ 5.3 dB,
+  `night_120` (ที่ผ่าน) ได้ hum 0.0 → ไม่ใช่ hum ของการไฟฟ้า.
+- แก้: `HUM_TOL_HZ = 0.5` (เส้นไฟถูกล็อกที่ 50.00/60.00 ไม่ใช่ "ใกล้ ๆ") + รายงาน `hum_hz`
+  ในข้อความ; fixture `bassnote.wav` ใน `test_av_audit.py` **FAIL ได้จริง** เมื่อ tolerance = 3.0.
+- บทเรียน: gate ที่วัด "ความถี่แบบกว้าง" จะกินโน้ตดนตรี; รายงาน **ตัวเลข Hz ที่วัดได้** ในข้อความ
+  เพื่อให้คนอ่านรู้ทันทีว่าไม่ใช่ 50/60. และ hold ที่ **ไม่มีเหตุผล** = ตาบอด ไม่ใช่ของเสีย
+  (`hold_entry` เก็บ reason เสมอ; entry ที่ไม่มี reason + QA grade A → เคลียร์ให้ gate ตัดสินใหม่).

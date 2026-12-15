@@ -54,6 +54,7 @@ HUM_OVER_LOCAL_DB = 10.0  # measured: clean speech sits at 5-6 dB over its neigh
 MIN_BANDWIDTH_KHZ = 7.5   # ITU-T wideband speech ends at 7 kHz; under that it is a telephone line
 WARN_BANDWIDTH_KHZ = 15.0  # a 24 kHz TTS source stops at 12 kHz: report it, do not pretend
 MIN_STEREO_CORR = 0.0    # negative correlation = phase-inverted channels
+HUM_TOL_HZ = 0.5   # a mains line is line-locked: 50.00 or 60.00 Hz, not a semitone above it
 CLIP_RUN = 3             # consecutive full-scale samples = a clipped waveform, not a peak
 PATCH = 512              # sharpness/blockiness are measured on native 512-px patches
 MIN_SHARPNESS = 6.0      # sharpest patch of a 3x3 grid: 6 means the whole frame is flat
@@ -163,7 +164,11 @@ def audio_metrics(path: str) -> dict:
         spec = np.sqrt(ps)
         spec_db = 20 * np.log10(np.maximum(spec, 1e-12))
         def tone_over_local(f0: float) -> float:
-            band = (freqs >= f0 - 3) & (freqs <= f0 + 3)
+            # A mains line is locked to the grid: 50.00 or 60.00 Hz, not "somewhere near".
+            # Measured 2026-12-15: a +/-3 Hz band refused a 90-minute build for hum 30.9 dB
+            # at 61.8 Hz with a harmonic at 123.0 Hz -- that is B1 (61.74 Hz) in the music
+            # bed, a semitone above the mains, and no amount of re-rendering removes it.
+            band = (freqs >= f0 - HUM_TOL_HZ) & (freqs <= f0 + HUM_TOL_HZ)
             neigh = ((freqs >= f0 - 20) & (freqs <= f0 - 6)) | ((freqs >= f0 + 6) & (freqs <= f0 + 20))
             if not (band.any() and neigh.any()):
                 return 0.0
@@ -183,17 +188,21 @@ def audio_metrics(path: str) -> dict:
             level test alone called a pink-noise bed "hum" (measured 2026-12-12:
             10.2 dB at 50 Hz on a noise fixture).
             """
-            band = (freqs >= f0 - 3) & (freqs <= f0 + 3)
+            band = (freqs >= f0 - HUM_TOL_HZ) & (freqs <= f0 + HUM_TOL_HZ)
             total_band = float(ps[band].sum())
             return float(ps[band].max()) / total_band if total_band > 0 else 0.0
 
-        hum = 0.0
+        hum, hum_hz = 0.0, 0.0
         for f0 in (50.0, 60.0):
             fund, second = tone_over_local(f0), tone_over_local(2 * f0)
             if (fund >= 10.0 and second >= 6.0
                     and line_share(f0) >= 0.25 and line_share(2 * f0) >= 0.25):
-                hum = max(hum, fund)
+                if fund > hum:
+                    hum = fund
+                    band = (freqs >= f0 - HUM_TOL_HZ) & (freqs <= f0 + HUM_TOL_HZ)
+                    hum_hz = float(freqs[band][np.argmax(spec_db[band])])
         m["hum_db_over_local"] = round(hum, 1)
+        m["hum_hz"] = round(hum_hz, 1) if hum_hz else None
         total = float(ps.sum()) or 1e-20
         m["hf_share_4k"] = round(float(ps[freqs >= 4000].sum()) / total, 5)
         m["hf_share_10k"] = round(float(ps[freqs >= 10000].sum()) / total, 6)
@@ -330,7 +339,8 @@ def audio_problems(m: dict) -> list[str]:
     if m.get("silence_share", 0) > MAX_SILENCE_SHARE:
         out.append(f"{m['silence_share']:.0%} of the audio is silence (limit {MAX_SILENCE_SHARE:.0%})")
     if m.get("hum_db_over_local", 0) >= HUM_OVER_LOCAL_DB:
-        out.append(f"mains hum {m['hum_db_over_local']:.1f} dB above its neighbours (50/60 Hz)")
+        out.append(f"mains hum {m['hum_db_over_local']:.1f} dB at "
+                   f"{m.get('hum_hz') or '?'} Hz, above its neighbours (50/60 Hz line)")
     bw = m.get("bandwidth_khz")
     if bw is not None and 0 < bw < MIN_BANDWIDTH_KHZ:
         out.append(f"audio stops at {bw:.0f} kHz (long-term spectrum) -- that is telephone-band, "

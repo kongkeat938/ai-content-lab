@@ -6,6 +6,7 @@ describes, measures it, and requires the verdict:
 
   * narrowband telephone audio (ITU-T wideband speech ends at 7 kHz) -> refused
   * mains hum (a narrow 50 Hz tone over its neighbours)             -> refused
+  * a bass note a semitone above the mains (B1, 61.74 Hz + 123.5 Hz) -> NOT hum
   * clipped waveform (flat tops, not transients)                    -> refused
   * a quiet master (YouTube only turns down, never boosts)          -> refused
   * true peak over the EBU R 128 ceiling                            -> refused
@@ -88,6 +89,18 @@ def main() -> int:
             "[0]volume=0.05[a];[1]volume=0.025[b];[2]volume=0.012[c];"
             "[a][b][c]amix=inputs=3[h];[h][3]amix=inputs=2:duration=first",
             "-ac", "2", "-c:a", "pcm_s16le", p("hum.wav")])
+        # A musical bass note is a harmonic series too, and B1 sits 1.7 Hz above the
+        # 60 Hz mains. Measured 2026-12-15: a finished 90-minute build was refused for
+        # "mains hum 30.9 dB" that was this note in its bed; a fresh render could not
+        # have fixed it, so the band has to be the mains line, not +/-3 Hz around it.
+        # The carrier is high-passed so the note really stands over its neighbours; a
+        # speech bed with its own low noise would hide it and prove nothing.
+        ff(["-f", "lavfi", "-i", "sine=f=61.74:d=6:r=48000", "-f", "lavfi",
+            "-i", "sine=f=123.48:d=6:r=48000", "-i", p("clean.wav"),
+            "-filter_complex",
+            "[2]highpass=f=200[car];[0]volume=0.06[a];[1]volume=0.03[b];"
+            "[a][b]amix=inputs=2[hh];[hh][car]amix=inputs=2:duration=first:normalize=0",
+            "-ac", "2", "-c:a", "pcm_s16le", p("bassnote.wav")])
         ff(["-i", p("clean.wav"), "-af", "volume=60", "-c:a", "pcm_s16le", p("clip.wav")])
         ff(["-i", p("clean.wav"), "-af", "volume=0.03", "-c:a", "pcm_s16le", p("quiet.wav")])
         ff(["-i", p("clean.wav"), "-af", "volume=12,alimiter=limit=1.0:level=disabled",
@@ -101,6 +114,7 @@ def main() -> int:
         cases = [
             ("telephone.wav", False, "telephone", False),
             ("hum.wav", False, "hum", False),
+            ("bassnote.wav", False, None, True),
             ("clip.wav", False, "clipped", False),
             ("quiet.wav", False, "LUFS", False),
             ("hot.wav", False, "dBTP", False),

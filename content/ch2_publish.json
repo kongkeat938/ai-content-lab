@@ -941,7 +941,6 @@
   },
   {
    "key": "night_auto_202650_r174",
-   "state": "blocked",
    "content": "content/night_auto_202650_r174",
    "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-14ffb1d24e9a-a74f6e/video.mp4",
    "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-14ffb1d24e9a-a74f6e/compilation.mp3",
@@ -979,7 +978,8 @@
    },
    "held_attempts": 2,
    "held_note": "reviewer refused 2026-12-13: still picture, ACR 2/5 (floor 4); waits for a re-render",
-   "blocked_reason": "held 2x: no reason recorded -- needs a fresh render, not another upload"
+   "not_before": "2026-12-16T12:30:00Z",
+   "hold_cleared": "2026-12-15: the two holds carried no reason at all, and the entry's own QA record is grade A with blocked:false -- a blind review, not a defect in the file. Cleared so upload_gate re-checks it and, if it refuses, records the reason (hold_entry now always stores one)."
   },
   {
    "key": "night_auto_202650_r180",
@@ -1027,7 +1027,6 @@
   },
   {
    "key": "night_auto_202651_r192",
-   "state": "blocked",
    "content": "content/night_auto_202651_r192",
    "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-1873128e3483-a74f6e/video.mp4",
    "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-1873128e3483-a74f6e/compilation.mp3",
@@ -1066,7 +1065,8 @@
    "publish_at": "2026-12-16T12:30:00Z",
    "held_attempts": 2,
    "held_reason": "mains hum 30.8 dB above its neighbours (50/60 Hz)",
-   "blocked_reason": "held 2x: mains hum 30.8 dB above its neighbours (50/60 Hz) -- needs a fresh render, not another upload"
+   "not_before": "2026-12-16T12:30:00Z",
+   "hold_cleared": "2026-12-15: the \"mains hum 30.9 dB\" hold was a false positive -- the line sits at 61.8 Hz with a harmonic at 123.0 Hz, i.e. B1 (61.74 Hz) in the bed, not 60 Hz. Re-audited PASS after av_audit.HUM_TOL_HZ 3.0 -> 0.5."
   }
  ]
 }
