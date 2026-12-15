@@ -6,19 +6,20 @@
 ## 🎯 Business (`docs/DECISION-2026-11-09.md`, `PLAN-YPP-2026-11-29.md`)
 - **YPP = long-form ONLY** (Shorts don't count). dharma = most long-form hours → concentrate there.
 - **Pace 2026-12-15:** long-form 76.5 h/28 d = 2.7 h/day; 4,000 h needs **11 h/day = 4.0x**.
-  Views/clip ≈ 3.5/day × ~6 min (dharma) ⇒ **~30 live long-forms = target**; supply, not length, is the lever.
+  Views/clip ≈ 3.5/day × ~6 min ⇒ **~30 live long-forms = target**; supply, not length, is the lever.
 - **Distribution collapsed 12-05→12-14** (dharma views/day 6,137→329→492; Shorts ~1,000→0).
-  YouTube tests ~1,000 impressions then stops; near-duplicate TTS volume correlates with **0 views**.
-  **Do not scale repetitive volume**; raise variety, keep cadence 1 long-form/day/channel.
+  YouTube tests ~1,000 impressions then stops; near-duplicate TTS = **0 views**.
+  **Do not scale repetitive volume**; keep 1 long-form/day/channel.
 - **2 นาทีแรกผูกผล** (dharma 25%@2 min, เป้า ≥40%); fade-in 4s→1s = +12 dB. Shorts >48 s อ่อน → 30–45 s.
 - **Cadence: step up, don't jump** ("repetitious"). **`content/PAUSED`** / `content/STOP` = switch.
 
 ## 🔑 Principles (K)
-- Verify **live**: live API > real output file > a test that can FAIL > a doc. Best = counter + invariant.
-- **An LLM is not a primary source.** **A guard must be able to FAIL**; never hardcode what it sweeps.
-- **Time to K = Thai `HH:MM`** (UTC+7). K is on a phone → only `yt_auth_device.py`, never noVNC.
+- **PCSEV**: P→C→S→E→**V**. Verify **live**: live API > real output file > a test that can FAIL > a doc.
+  Best = a **counter with an invariant**.
+- **An LLM is not a primary source.** **A guard must FAIL**; never hardcode what it sweeps.
+- **Time to K = Thai `HH:MM`** (UTC+7). K on a phone → `yt_auth_device.py`, never noVNC.
 - **ak decides and publishes alone** (2026-11-21/29): gates + cap + YouTube rules still bind.
-- **Pod:** `pip -r requirements.txt` + `static-ffmpeg`; **commit before long runs**; heavy renders = Actions.
+- **Pod:** `pip -r requirements.txt` + `static-ffmpeg`; **commit before long runs**; heavy = Actions.
 
 ## 🧭 Traps still true (detail in `topics/`, esp. `05-durable-traps.md`)
 - **A one-brace expression is literal:** `GH_TOKEN: ${ secrets.X }` never substituted → step BLIND,
@@ -29,7 +30,7 @@
 - **A refusal must advise from the projection it refused on**, never a second probe
   (`fits_minutes()`, 2026-12-14: "95 min refused, 96 min advised").
 - **Unreadable = BLIND, not zero:** feed 503 → Data API fallback → exit 2 (`af_hourly_watch.py`).
-- **"Rogue" = OURS**; unrecorded live = orphan private → ลบ. **`videos.update` REPLACES snippet/status.**
+- **"Rogue" = OURS** (`ax-workspace` auto-shorts); unrecorded live = orphan private → ลบ. **`videos.update` REPLACES snippet/status.**
 - **Repo is PUBLIC** (private halts rails): never commit a credential/address.
 - **Quota:** `videos.insert`, reset 08:00 UTC; **one live title = one video**; ชื่อซ้ำ = refuse.
 - **Gate floor ต้องไม่ขัด platform cap** (1.8 GB/90 min ⇒ ≤2837 kbps): 2900 refused every long build.
