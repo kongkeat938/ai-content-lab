@@ -39,6 +39,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import encode_budget  # noqa: E402
 import make_poster  # noqa: E402
+import sense  # noqa: E402
 
 W, H = 3840, 2160      # 4K (K, 2026-11-23)
 FPS = 25
@@ -113,6 +114,32 @@ def card_motion(index: int, fps: int = FPS) -> str:
     x = f"(iw-iw/zoom)*(0.5+0.45*sin(PI*on/{int(cycle * 1.5)}+{phase}))"
     return (f"scale={int(W * MOTION_SCALE)}:{int(H * MOTION_SCALE)},"
             f"zoompan=z='{z}':d=1:x='{x}':y='(ih-ih/zoom)/2':s={W}x{H}:fps={fps}")
+
+
+# Measured on the shipped genx 87-min file (2026-12-15), 40 s windows at 300/2400/4800 s:
+# real cards move 3.75, 1.77 and 3.62, and the slowest 10 s window is 1.32; a held still
+# is 0.00 and the file the review gate refused as "ภาพนิ่งค้างตลอดทั้งคลิป" was 0.62.
+# 1.0 sits between the still and the slowest real card, so a still cannot pass and a
+# low-texture card is not refused for being calm.
+MOTION_FLOOR = 1.0
+
+
+def motion_gate(card: str, zoom: str, tmp: str, secs: float = 8.0) -> float:
+    """Render a few seconds of the real card chain and measure how much it moves.
+
+    The build's verify measured loudness, peak, bitrate and size -- never whether the
+    picture moves -- so a still card cost five hours of render and was refused by the
+    review gate afterwards (2026-12-14). This measures the chain the render will use,
+    before the render, in under a minute.
+    """
+    out = os.path.join(tmp, "motion_gate.mp4")
+    run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", card,
+         "-vf", f"fps={FPS},{zoom},format=yuv420p", "-t", str(secs),
+         "-c:v", "libx264", "-preset", "veryfast", "-crf", "30",
+         "-pix_fmt", "yuv420p", out])
+    moved = float(sense.movement(out, secs)["mean_diff"])
+    os.remove(out)
+    return moved
 
 
 def grade_still(src: str, dst: str) -> None:
@@ -447,6 +474,14 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
         # BASE_CRF gives the level, one card across the ladder gives the curve. The
         # first card alone was 2.4x off on 2026-12-14 and cost a 4.5 h render that
         # the verifier then refused (1187 kbps).
+        moved = motion_gate(cards[0], zooms[0], tmp)
+        print(f"  card motion {moved:.2f} (floor {MOTION_FLOOR})", file=sys.stderr)
+        if moved < MOTION_FLOOR:
+            raise SystemExit(
+                f"the card moves {moved:.2f}, under the {MOTION_FLOOR} floor: the review "
+                f"gate would refuse this file as a still picture after the render. "
+                f"Refused before it.")
+
         probe = rate_model(cards, tmp)
         crf, projected_gb = choose_crf(probe, total_secs)
         projected_kbps = encode_budget.kbps_of(probe(crf)) * encode_budget.MODEL_SAFETY
@@ -521,6 +556,7 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
         info_out = {"out": out, "duration_sec": round(duration(out), 2),
                     "video": f"{W}x{H}", "fps": FPS, "chapters": len(segs),
                     "card_scale": CARD_SCALE, "crf": crf,
+                    "motion_mean_diff": round(moved, 2), "motion_floor": MOTION_FLOOR,
                     "projected_kbps": round(projected_kbps),
                     "projected_gb": round(projected_gb, 2),
                     "file_gb": round(os.path.getsize(out) / 1e9, 2),

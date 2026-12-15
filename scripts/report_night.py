@@ -38,7 +38,13 @@ def body_for(r: dict) -> str:
         f"- loudness: {ai.get('lufs', '?')} LUFS",
         f"- true peak (mp3): {ai.get('true_peak_dbfs', '?')} dBFS",
         f"- true peak (mp4): {vi.get('true_peak_dbfs', '?')} dBFS",
-        f"- video: {vi.get('video', '?')}",
+        f"- video: {vi.get('video', '?')} at CRF {vi.get('crf', '?')}, "
+        f"{vi.get('projected_kbps', '?')} kbps, {vi.get('file_gb', '?')} GB",
+        # Whether the picture moves is the number the review gate refused a shipped
+        # file over (2026-12-14: "ภาพนิ่งค้างตลอดทั้งคลิป", mean_diff 0.62). A verdict
+        # word cannot be checked; this can.
+        f"- picture change: {vi.get('motion_mean_diff', 'not measured')} "
+        f"(the build refuses a card under {vi.get('motion_floor', 1.0)})",
         f"- verdict: {r.get('verdict', '?')}",
         "",
         "This issue was created by an AI agent (OpenHands) on behalf of the project owner.",

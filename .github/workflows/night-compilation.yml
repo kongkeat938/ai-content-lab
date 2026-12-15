@@ -106,17 +106,15 @@ jobs:
         # length this rail has actually completed.
         run: |
           MIN="${{ inputs.minutes || '60' }}"
-          # Measured 2026-12-14: with the card grade baked into the still the 4K
-          # timeline encodes at 0.59x realtime (it was 0.31x while the grade ran on
-          # every frame, and that is why the 12-14 genx and night runs sat past the
-          # 330-min wall). 90 min of content therefore needs ~153 min of encode plus
-          # ~45 min of TTS, probing, mux and verify: 2.2 runner-min per content-min.
-          # RATE carries a small margin; re-measure it on the next 90-min run.
-          RATE=2.4
+          # Measured 2026-12-14/15 on the first builds that finished after the grade
+          # moved to the still: genx 257 min of runner for 87.5 min of content (2.94)
+          # and night 270 min for 90.2 (3.0). That is the number this guard must use --
+          # the 2.6 it used before approved 90-min builds that then died at the wall.
+          RATE=3.0
           CAP=290            # the 330-min job minus setup, mux and upload margin
           NEED=$(python3 -c "print(int($MIN*$RATE))")
           if [ "$MIN" -gt 90 ] || [ "$NEED" -gt "$CAP" ]; then
-            echo "::error::${MIN} min needs ~${NEED} min of runner at the measured 2.4 min/content-min, and the rail caps at 90 min of content (a 90-min native-4K file measured 1.68 GB on 2026-12-13; the build refuses a Release asset over 1.95 GB)."
+            echo "::error::${MIN} min needs ~${NEED} min of runner at the measured 3.0 min/content-min, and the rail caps at 90 min of content (a 90-min native-4K file measured 1.68 GB on 2026-12-13; the build refuses a Release asset over 1.95 GB)."
             exit 1
           fi
           echo "ok: ${MIN} min of content (~${NEED} min of runner) inside the 330-min job"
