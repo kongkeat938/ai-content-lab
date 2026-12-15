@@ -105,20 +105,25 @@ jobs:
           fi
           if [ -n "$CONTENT" ]; then
             echo "content set given: $CONTENT"
-            [ -n "$TITLE" ] || echo "TITLE=แก้ปัญหาอย่างมีหลักฐาน 12 เรื่อง" >> "$GITHUB_ENV"
+            # The 2026-12-14 direction retired the science sets. A manual rebuild must name
+            # its own title; falling back to the old headline would ship the retired theme.
+            [ -n "$TITLE" ] || { echo "::error::TITLE is required when CONTENT is given"; exit 1; }
             exit 0
           fi
+          # K 2026-12-14 retired the 12-question science sets. The schedule now builds the
+          # next mural story that has no manifest entry; an empty queue is red, because a
+          # silent no-op would look like a working channel.
           rc=0
-          OUT=$(python3 scripts/pcsev_next_set.py) || rc=$?
+          OUT=$(python3 scripts/pcsev_next_story.py) || rc=$?
           if [ "$rc" -ne 0 ]; then
-            echo "::error::no content set to build (pcsev_next_set.py exit $rc) — write content/ch4_solve_NN"
+            echo "::error::no mural story queued — write content/af_longform/<episode>/spec.json"
             exit 1
           fi
           SET=$(printf '%s\n' "$OUT" | sed -n 1p)
           SET_TITLE=$(printf '%s\n' "$OUT" | sed -n 2p)
-          echo "CONTENT=$SET" >> "$GITHUB_ENV"
+          python3 scripts/spec_env.py "$SET" >> "$GITHUB_ENV"
           if [ -z "$TITLE" ]; then echo "TITLE=$SET_TITLE" >> "$GITHUB_ENV"; fi
-          echo "picked $SET — title: ${TITLE:-$SET_TITLE}"
+          echo "picked story $SET — title: ${TITLE:-$SET_TITLE}"
 
       - uses: actions/setup-python@v5
         with:
