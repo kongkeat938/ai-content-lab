@@ -125,6 +125,10 @@ def main() -> int:
         info = {"pieces": [{"name": "01_open", "duration_sec": 12.0}]}
         real_probe = mcv.probe_rate
         mcv.probe_rate = lambda card, crf, tmp, secs=6.0: 100_000   # 800 kbps
+        # A flat colour card is also a still, so the motion gate would refuse it first
+        # (and did, 2026-12-15). This case is about the bitrate floor, so it is opened.
+        real_floor = mcv.MOTION_FLOOR
+        mcv.MOTION_FLOOR = 0.0
         try:
             mcv.build(audio, info, imgdir, os.path.join(tmp, "out.mp4"), "ทดสอบ")
             refused, msg = False, ""
@@ -133,6 +137,7 @@ def main() -> int:
             refused = "too flat" in msg
         finally:
             mcv.probe_rate = real_probe
+            mcv.MOTION_FLOOR = real_floor
         check(refused, f"a flat projection is refused before the render ({msg[:70]})")
 
     # A card built at the video's own size is a real 4K image, not an upscale.
