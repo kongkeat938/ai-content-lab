@@ -5,7 +5,7 @@
  "videos": [
   {
    "key": "ch4_family_long_01",
-   "state": "published",
+   "state": "unlisted",
    "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/ch4-family-long-01/video.mp4",
    "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/ch4-family-long-01/compilation.mp3",
    "duration_sec": 1242.0,
@@ -34,11 +34,13 @@
    "duration_requested_sec": 3600,
    "duration_note": "live video 8Xiq1ganmRs is 20.7 min (lengthSeconds 1242, read 2026-12-08); the entry recorded 3600 s, which was the requested length -- the 60-minute file was never the one uploaded. Recorded as measured so publish_batch's stale-id gate stops flagging it; the video is family-era and superseded, and is not re-uploaded.",
    "thumbnail": "assets/branding/thumbs/ch4_family_long_01.jpg",
-   "thumbnail_set": true
+   "thumbnail_set": true,
+   "unlisted_at": "2026-12-16T09:54:35Z",
+   "unlisted_reason": "compilation with no demand: 0.6 long-form watch-hours across all 19 live videos in 28 days (YouTube Analytics API, 2026-11-18..2026-12-16); the channel is the mural series now"
   },
   {
    "key": "ch4_family_long_02",
-   "state": "published",
+   "state": "unlisted",
    "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/ch4-family-long-e7f2e6c36c3c-af6a96/video.mp4",
    "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/ch4-family-long-e7f2e6c36c3c-af6a96/compilation.mp3",
    "thumbnail": "assets/branding/thumbs/ch4_family_long_02.jpg",
@@ -61,11 +63,13 @@
    "privacy": "public",
    "video_id": "BnUOckow0-Q",
    "url": "https://youtu.be/BnUOckow0-Q",
-   "thumbnail_set": true
+   "thumbnail_set": true,
+   "unlisted_at": "2026-12-16T09:54:37Z",
+   "unlisted_reason": "compilation with no demand: 0.6 long-form watch-hours across all 19 live videos in 28 days (YouTube Analytics API, 2026-11-18..2026-12-16); the channel is the mural series now"
   },
   {
    "key": "ch4_auto_202645_long",
-   "state": "published",
+   "state": "unlisted",
    "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/ch4-family-long-29b0708e056a-af6a96/video.mp4",
    "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/ch4-family-long-29b0708e056a-af6a96/compilation.mp3",
    "thumbnail": "assets/branding/thumbs/ch4_auto_202645_long.jpg",
@@ -88,11 +92,13 @@
    "privacy": "public",
    "video_id": "6Vs7vTUTMN0",
    "url": "https://youtu.be/6Vs7vTUTMN0",
-   "thumbnail_set": true
+   "thumbnail_set": true,
+   "unlisted_at": "2026-12-16T09:54:39Z",
+   "unlisted_reason": "compilation with no demand: 0.6 long-form watch-hours across all 19 live videos in 28 days (YouTube Analytics API, 2026-11-18..2026-12-16); the channel is the mural series now"
   },
   {
    "key": "ch4_auto_202646_long",
-   "state": "published",
+   "state": "unlisted",
    "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/ch4-family-long-7dd2c1371163-af6a96/video.mp4",
    "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/ch4-family-long-7dd2c1371163-af6a96/compilation.mp3",
    "thumbnail": "assets/branding/thumbs/ch4_auto_202646_long.jpg",
@@ -130,11 +136,13 @@
    "video_id": "X2UiFPUnKIc",
    "url": "https://youtu.be/X2UiFPUnKIc",
    "thumbnail_set": true,
-   "playlist_added": true
+   "playlist_added": true,
+   "unlisted_at": "2026-12-16T09:54:41Z",
+   "unlisted_reason": "compilation with no demand: 0.6 long-form watch-hours across all 19 live videos in 28 days (YouTube Analytics API, 2026-11-18..2026-12-16); the channel is the mural series now"
   },
   {
    "key": "kongkeat_comp_90_2026-11-22",
-   "state": "published",
+   "state": "unlisted",
    "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/longform-kongkeat_comp_90_2026-11-22/video.mp4",
    "thumbnail": "assets/branding/thumbs/kongkeat_comp_90_2026-11-22.jpg",
    "duration_sec": 5830.5,
@@ -160,11 +168,13 @@
    "note": "97.2 min, 16 knowledge parts written by team scriptwriter; verify_night PASS (-15.1 LUFS, TP -3.1, bed 13.6 dB). Release asset not uploaded yet (push 403).",
    "video_id": "v1zuKqbhBe4",
    "url": "https://youtu.be/v1zuKqbhBe4",
-   "thumbnail_set": true
+   "thumbnail_set": true,
+   "unlisted_at": "2026-12-16T09:54:44Z",
+   "unlisted_reason": "compilation with no demand: 0.6 long-form watch-hours across all 19 live videos in 28 days (YouTube Analytics API, 2026-11-18..2026-12-16); the channel is the mural series now"
   },
   {
    "key": "pcsev_46671392810",
-   "state": "published",
+   "state": "unlisted",
    "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_46671392810/video.mp4",
    "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_46671392810/compilation.mp3",
    "thumbnail": "assets/branding/thumbs/pcsev_46671392810.jpg",
@@ -190,11 +200,13 @@
    "url": "https://youtu.be/kUhvzsrg66I",
    "playlist_added": true,
    "thumbnail_set": true,
-   "thumbnail_note": "assets/branding/thumbs/pcsev_46671392810.jpg was referenced but never committed; the video keeps the thumbnail YouTube serves"
+   "thumbnail_note": "assets/branding/thumbs/pcsev_46671392810.jpg was referenced but never committed; the video keeps the thumbnail YouTube serves",
+   "unlisted_at": "2026-12-16T09:54:46Z",
+   "unlisted_reason": "compilation with no demand: 0.6 long-form watch-hours across all 19 live videos in 28 days (YouTube Analytics API, 2026-11-18..2026-12-16); the channel is the mural series now"
   },
   {
    "key": "pcsev_46784356846",
-   "state": "published",
+   "state": "unlisted",
    "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_46784356846/video.mp4",
    "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_46784356846/compilation.mp3",
    "thumbnail": "assets/branding/thumbs/pcsev_46784356846.jpg",
@@ -219,11 +231,13 @@
    "video_id": "KN26gslKweM",
    "url": "https://youtu.be/KN26gslKweM",
    "thumbnail_set": true,
-   "playlist_added": true
+   "playlist_added": true,
+   "unlisted_at": "2026-12-16T09:54:48Z",
+   "unlisted_reason": "compilation with no demand: 0.6 long-form watch-hours across all 19 live videos in 28 days (YouTube Analytics API, 2026-11-18..2026-12-16); the channel is the mural series now"
   },
   {
    "key": "pcsev_46795522243",
-   "state": "published",
+   "state": "unlisted",
    "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_46795522243/video.mp4",
    "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_46795522243/compilation.mp3",
    "thumbnail": "assets/branding/thumbs/pcsev_46795522243.jpg",
@@ -248,11 +262,13 @@
    "video_id": "cjPw-jw0Lh4",
    "url": "https://youtu.be/cjPw-jw0Lh4",
    "thumbnail_set": true,
-   "playlist_added": true
+   "playlist_added": true,
+   "unlisted_at": "2026-12-16T09:54:50Z",
+   "unlisted_reason": "compilation with no demand: 0.6 long-form watch-hours across all 19 live videos in 28 days (YouTube Analytics API, 2026-11-18..2026-12-16); the channel is the mural series now"
   },
   {
    "key": "pcsev_47485162114",
-   "state": "published",
+   "state": "unlisted",
    "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_47485162114/video.mp4",
    "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_47485162114/compilation.mp3",
    "thumbnail": "assets/branding/thumbs/pcsev_47485162114.jpg",
@@ -277,11 +293,13 @@
    "video_id": "mVAyEh9p0NA",
    "url": "https://youtu.be/mVAyEh9p0NA",
    "playlist_added": true,
-   "thumbnail_set": true
+   "thumbnail_set": true,
+   "unlisted_at": "2026-12-16T09:54:52Z",
+   "unlisted_reason": "compilation with no demand: 0.6 long-form watch-hours across all 19 live videos in 28 days (YouTube Analytics API, 2026-11-18..2026-12-16); the channel is the mural series now"
   },
   {
    "key": "pcsev_47727347722",
-   "state": "published",
+   "state": "unlisted",
    "content": "content/ch4_solve_01",
    "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_47727347722/video.mp4",
    "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_47727347722/compilation.mp3",
@@ -307,11 +325,13 @@
    "video_id": "yzMHKq9o0I8",
    "url": "https://youtu.be/yzMHKq9o0I8",
    "playlist_added": true,
-   "thumbnail_set": true
+   "thumbnail_set": true,
+   "unlisted_at": "2026-12-16T09:54:54Z",
+   "unlisted_reason": "compilation with no demand: 0.6 long-form watch-hours across all 19 live videos in 28 days (YouTube Analytics API, 2026-11-18..2026-12-16); the channel is the mural series now"
   },
   {
    "key": "pcsev_47810809582",
-   "state": "published",
+   "state": "unlisted",
    "content": "content/ch4_solve_02",
    "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_47810809582/video.mp4",
    "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_47810809582/compilation.mp3",
@@ -337,7 +357,9 @@
    "video_id": "3RQXK5i_TbY",
    "url": "https://youtu.be/3RQXK5i_TbY",
    "playlist_added": true,
-   "thumbnail_set": false
+   "thumbnail_set": false,
+   "unlisted_at": "2026-12-16T09:54:56Z",
+   "unlisted_reason": "compilation with no demand: 0.6 long-form watch-hours across all 19 live videos in 28 days (YouTube Analytics API, 2026-11-18..2026-12-16); the channel is the mural series now"
   },
   {
    "key": "pcsev_48004619434",
@@ -367,7 +389,7 @@
   },
   {
    "key": "pcsev_48211238326",
-   "state": "published",
+   "state": "unlisted",
    "content": "content/ch4_solve_04",
    "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_48211238326/video.mp4",
    "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_48211238326/compilation.mp3",
@@ -393,11 +415,13 @@
    "video_id": "18czSGFZVPY",
    "url": "https://youtu.be/18czSGFZVPY",
    "thumbnail_set": false,
-   "playlist_added": true
+   "playlist_added": true,
+   "unlisted_at": "2026-12-16T09:54:59Z",
+   "unlisted_reason": "compilation with no demand: 0.6 long-form watch-hours across all 19 live videos in 28 days (YouTube Analytics API, 2026-11-18..2026-12-16); the channel is the mural series now"
   },
   {
    "key": "pcsev_48797233178",
-   "state": "published",
+   "state": "unlisted",
    "content": "content/ch4_solve_05",
    "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_48797233178/video.mp4",
    "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_48797233178/compilation.mp3",
@@ -423,7 +447,9 @@
    "video_id": "slV9LDgruRQ",
    "url": "https://youtu.be/slV9LDgruRQ",
    "thumbnail_set": false,
-   "playlist_added": true
+   "playlist_added": true,
+   "unlisted_at": "2026-12-16T09:55:01Z",
+   "unlisted_reason": "compilation with no demand: 0.6 long-form watch-hours across all 19 live videos in 28 days (YouTube Analytics API, 2026-11-18..2026-12-16); the channel is the mural series now"
   },
   {
    "key": "pcsev_48930782053",
@@ -481,7 +507,7 @@
   },
   {
    "key": "pcsev_49092710711",
-   "state": "published",
+   "state": "unlisted",
    "content": "content/ch4_solve_06",
    "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49092710711/video.mp4",
    "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49092710711/compilation.mp3",
@@ -508,7 +534,9 @@
    "url": "https://youtu.be/OEQdKdtfFSQ",
    "thumbnail_set": false,
    "playlist_added": true,
-   "privacy_changed_at": "2026-12-13T11:31:47Z"
+   "privacy_changed_at": "2026-12-13T11:31:47Z",
+   "unlisted_at": "2026-12-16T09:55:03Z",
+   "unlisted_reason": "compilation with no demand: 0.6 long-form watch-hours across all 19 live videos in 28 days (YouTube Analytics API, 2026-11-18..2026-12-16); the channel is the mural series now"
   },
   {
    "key": "pcsev_49198064216",
@@ -596,7 +624,7 @@
   },
   {
    "key": "pcsev_49244879621",
-   "state": "published",
+   "state": "unlisted",
    "content": "content/ch4_solve_03",
    "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49244879621/video.mp4",
    "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49244879621/compilation.mp3",
@@ -637,11 +665,13 @@
    "video_id": "Y_Rk03RD15Q",
    "url": "https://youtu.be/Y_Rk03RD15Q",
    "thumbnail_set": false,
-   "playlist_added": true
+   "playlist_added": true,
+   "unlisted_at": "2026-12-16T09:55:04Z",
+   "unlisted_reason": "compilation with no demand: 0.6 long-form watch-hours across all 19 live videos in 28 days (YouTube Analytics API, 2026-11-18..2026-12-16); the channel is the mural series now"
   },
   {
    "key": "pcsev_49347308102",
-   "state": "published",
+   "state": "unlisted",
    "content": "content/ch4_daily_20261214",
    "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49347308102/video.mp4",
    "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49347308102/compilation.mp3",
@@ -680,7 +710,9 @@
    "video_id": "tDL3aLzaKZs",
    "url": "https://youtu.be/tDL3aLzaKZs",
    "thumbnail_set": false,
-   "playlist_added": true
+   "playlist_added": true,
+   "unlisted_at": "2026-12-16T09:55:06Z",
+   "unlisted_reason": "compilation with no demand: 0.6 long-form watch-hours across all 19 live videos in 28 days (YouTube Analytics API, 2026-11-18..2026-12-16); the channel is the mural series now"
   },
   {
    "key": "pcsev_ramakien_01",
