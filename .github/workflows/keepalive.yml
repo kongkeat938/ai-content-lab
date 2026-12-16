@@ -33,8 +33,12 @@ jobs:
           python-version: "3.12"
       - name: Wake what is asleep
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # A run started by the default GITHUB_TOKEN cannot start another run -- GitHub blocks it,
+          # so every dispatch from this step was a no-op and the rails never chained (measured
+          # 2026-12-16: 96 scheduled beats a day produced one run). The PAT that already wakes the
+          # brain is the token that can actually dispatch here.
+          GH_TOKEN: ${{ secrets.GITHUB_PAT || secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_PAT || secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           # A successful wake exits 1 (the rail was overdue when measured), and `bash -e` would
