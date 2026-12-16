@@ -127,6 +127,17 @@ def main() -> int:
         for want in ("banding", "loudness", "crisp"):
             if want not in text:
                 problems.append(f"the refusal never mentioned {want}: {text[:200]}")
+    # Still frames: a moving shot scores none, a held card scores one long hold. Measured
+    # 2026-12-16 on three shipped 90-minute builds: 8, 12 and 24 stills in the first
+    # 120 s. The detector must separate the two fixtures or the gate proves nothing.
+    if g["freezes_120s"] is None:
+        problems.append("the still-frame detector could not measure a clean clip (BLIND)")
+    elif g["freezes_120s"] > av_quality.MAX_FREEZES:
+        problems.append(f"a moving clip was called a slideshow ({g['freezes_120s']} stills)")
+    if b["max_freeze_s"] is None:
+        problems.append("the still-frame detector could not measure the held card (BLIND)")
+    elif b["max_freeze_s"] <= av_quality.MAX_FREEZE_SECONDS:
+        problems.append(f"a held card was not seen as a still ({b['max_freeze_s']:.1f} s)")
     if problems:
         print("FAILED")
         for p in problems:

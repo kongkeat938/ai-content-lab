@@ -22,7 +22,6 @@ import argparse
 import glob
 import importlib.util
 import json
-import math
 import os
 import random
 import subprocess
@@ -192,37 +191,25 @@ AUDIO_PEAK_MAX = -3.3
 
 
 def sequence_to_length(parts: list, target_seconds: float) -> tuple:
-    """Repeat the piece list until it reaches the target, with a longer breath
-    between cycles than between pieces.
+    """The narration plays once; length is made up with the music bed.
 
-    A sleep file is meant to be left playing, so repetition is the format, not a
-    defect -- but a whole cycle must not butt straight onto itself. The gap
-    between cycles is the same silence file, sized separately.
+    Measured 2026-12-16: every long-form release repeated its pieces 5-9 times
+    (receipt `cycles`), and average view duration never reached one cycle (AVD
+    88-774 s against cycles of 620-1978 s), so the repeats bought no watch time
+    while costing 7.7x the render. YouTube's monetization policy also bars
+    content that "looks like it's made with a template" and asks that "the
+    substance of each video be materially varied", which a rotated repeat of the
+    same pieces is not. The bed is extended instead -- see `plan_lengths`.
 
-    Each cycle is rotated by its index, so a listener who leaves the file playing
-    does not hear the identical sequence back to back; the pieces and the total
-    length are unchanged, only their order shifts.
-
-    Returns (file list, cycles).
+    Returns (file list, cycles); cycles is always 1 now.
     """
-    if not parts or target_seconds <= 0:
-        return list(parts), 1
-    one = sum(duration(p) for p in parts)
-    if one <= 0:
-        return list(parts), 1
-    # A whole cycle is the unit -- a partial cycle would cut the set in half -- but
-    # rounding up doubles the file when the body already fills most of the target.
-    # Measured 2026-12-12: a 14 min ask became 24.2 min of voice and 24 cards, and the
-    # runner died at 90 min. The nearest cycle keeps the ask and the file together,
-    # and a tie rounds up so the file never comes in under the length in its title
-    # (45 s asked, 18 s a cycle: 2.5 rounds to 3, not to 2 -- Python's round() gives 2).
-    cycles = max(1, int(math.floor(target_seconds / one + 0.5)))
-    n = len(parts)
-    seq = []
-    for c in range(cycles):
-        r = c % n
-        seq.extend(parts[r:] + parts[:r])
-    return seq, cycles
+    return list(parts), 1
+
+
+def plan_lengths(narration_sec: float, target_sec: float) -> float:
+    """Bed length for one narration pass: the longer of the two."""
+    return max(narration_sec, target_sec)
+
 
 
 def bed_for(seconds: float, work: str, seed_file: str | None = None,
@@ -286,7 +273,7 @@ def mix(voice: str, bed: str, out: str,
     run(["ffmpeg", "-y", "-loglevel", "error", "-i", voice, "-i", bed,
          "-filter_complex",
          f"[1:a]volume={gain:.2f}dB,afade=t=in:st=0:d=8[m];"
-         f"[0:a][m]amix=inputs=2:duration=first:normalize=0,"
+         f"[0:a][m]amix=inputs=2:duration=longest:normalize=0,"
          f"alimiter=limit=0.85[out]",
          "-map", "[out]", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", out])
     print(f"  bed {b_lufs} -> {target_bed:.1f} LUFS "
@@ -345,17 +332,11 @@ def main() -> None:
 
     part_files = [os.path.join(a.work, f"part_{i['name']}.mp3") for i in infos]
 
-    cycles = 1
+    part_files, cycles = sequence_to_length(part_files, a.minutes * 60)
     if a.minutes > 0:
-        # The hook plays once; only the body repeats to reach the target. Asking
-        # sequence_to_length for the full target would let the hook count toward
-        # it, and the file would come out short by the hook's length.
-        hook_sec = hook["duration_sec"] if hook else 0.0
-        body_files = part_files[len(part_files) - len(scripts):]
-        body_files, cycles = sequence_to_length(body_files, a.minutes * 60 - hook_sec)
-        part_files = ([part_files[0]] if hook else []) + body_files
-        print(f"repeating the {len(scripts)} pieces x{cycles} to reach "
-              f"{a.minutes:.0f} min")
+        one_pass = sum(duration(p) for p in part_files)
+        print(f"narration {one_pass / 60:.1f} min played once; the bed fills the "
+              f"rest of {a.minutes:.0f} min")
 
     voice = os.path.join(a.work, "voice.wav")
     concat(part_files, voice)
@@ -369,11 +350,17 @@ def main() -> None:
     mixed = voice
     bed_used = False
     if a.bed == "yes":
-        bed = bed_for(total, a.work, a.bed_file, a.key or a.out, a.bed_ledger)
+        bed = bed_for(plan_lengths(total, a.minutes * 60), a.work, a.bed_file,
+                      a.key or a.out, a.bed_ledger)
         if bed:
             mixed = os.path.join(a.work, "mixed.wav")
             mix(voice, bed, mixed, a.bed_headroom)
             bed_used = True
+        elif a.minutes > 0:
+            # Without a bed the file can only be as long as the narration, and a
+            # title that promises more would be a false claim. Refuse instead.
+            sys.exit(f"no bed available, so {a.minutes:.0f} min cannot be reached "
+                     f"without repeating the narration -- refused")
         else:
             # No real music available: ship the clean narration rather than a hum.
             print("no validator-passing bed in assets/music; shipping the voice "

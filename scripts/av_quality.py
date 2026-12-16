@@ -18,6 +18,12 @@ Picture (no reference needed):
                    as None, never as a pass.
   * sharpness   -- variance of the Laplacian (Pech-Pacheco et al., 2000), measured on the
                    caption band, so blurred Thai text is caught.
+  * still frames -- ffmpeg freezedetect over the first two minutes. A card that does not
+                   move passes blockiness, blur, banding and sharpness untouched, so none
+                   of them can see it. Measured 2026-12-16 on three shipped 90-minute
+                   builds: 8, 12 and 24 stills in the first 120 s, with no scene cut at
+                   all -- the opening is a slideshow, and the clip with 24 stills held
+                   viewers 87 s while the one with 12 held 714 s.
 
 Sound (ITU-R BS.1770-4, the algorithm behind EBU R128 and every streaming target):
   * integrated loudness (LUFS), loudness range (LRA), true peak (dBTP), silence ratio.
@@ -65,6 +71,9 @@ LUFS_TARGET = -14.0
 LUFS_TOL = 1.5
 MAX_TRUE_PEAK = -1.0
 MAX_SILENCE_RATIO = 0.35
+FREEZE_WINDOW = 120.0      # the window a viewer decides in, and where the stills are
+MAX_FREEZES = 2            # stills in that window; a moving shot produces none
+MAX_FREEZE_SECONDS = 3.0   # one long hold is a still even when it is the only one
 MIN_MOS = 4                # P.910: 4 = Good
 MAX_BANDING = 0.60         # proxy only, when libvmaf is missing. Measured 2026-12-05:
                            # 0.19 on the shipped 4K clip, 0.38 on a smooth synthetic
@@ -117,6 +126,34 @@ def blockiness(video: str, seconds: float = SAMPLE_SECONDS) -> float | None:
 
 def blur(video: str, seconds: float = SAMPLE_SECONDS) -> float | None:
     return _mean_metadata(video, "blurdetect=low=0.1:high=0.5", "lavfi.blur", seconds)
+
+
+def freeze_stats(video: str, seconds: float = FREEZE_WINDOW,
+                 clip_seconds: float | None = None) -> dict | None:
+    """Stills in the first `seconds`: how many, and the longest hold.
+
+    freezedetect reports a still when the picture changes by less than n per frame for
+    at least d. A slow zoom keeps changing pixels, so a moving shot scores zero; a card
+    held on screen scores one long freeze, which is why the duration is checked as well
+    as the count. A still that runs to the end of the clip never prints freeze_duration,
+    so its length is taken from where it started.
+    """
+    try:
+        p = _ffmpeg("-t", str(seconds), "-i", video,
+                    "-vf", "freezedetect=n=0.003:d=1,metadata=mode=print:file=-",
+                    "-an", "-f", "null", "-", timeout=max(600, int(seconds * 6)))
+    except subprocess.TimeoutExpired:
+        return None
+    if p.returncode != 0:
+        return None
+    text = p.stdout + p.stderr
+    starts = [float(x) for x in re.findall(r"freeze_start=([0-9.]+)", text)]
+    ends = re.findall(r"freeze_end=([0-9.]+)", text)
+    durs = [float(x) for x in re.findall(r"freeze_duration=([0-9.]+)", text)]
+    if len(starts) > len(ends):
+        horizon = min(seconds, clip_seconds) if clip_seconds else seconds
+        durs.append(max(0.0, horizon - starts[-1]))
+    return {"events": len(starts), "max_seconds": max(durs, default=0.0)}
 
 
 def cambi(video: str, seconds: float = 3, width: int = 540, timeout: int = 240) -> float | None:
@@ -288,6 +325,9 @@ def measure(video: str) -> dict:
         "silence_ratio": silence_ratio(video) if info["has_audio"] else None,
         **(loudness(video) if info["has_audio"] else {}),
     }
+    stills = freeze_stats(video, clip_seconds=info["duration"])
+    r["freezes_120s"] = stills["events"] if stills else None
+    r["max_freeze_s"] = stills["max_seconds"] if stills else None
     if r["cambi"] is None:
         samples = banding_samples(video, info["duration"])
         r["banding_samples"] = samples
@@ -327,6 +367,14 @@ def measure(video: str) -> dict:
           r["contrast"] is not None and r["contrast"] < MIN_CONTRAST,
           f"picture is flat (luminance spread {r['contrast']:.0f} < {MIN_CONTRAST})"
           if r["contrast"] is not None else "")
+    check("freezes_120s", r["freezes_120s"],
+          r["freezes_120s"] is not None and r["freezes_120s"] > MAX_FREEZES,
+          f"the opening is a slideshow ({r['freezes_120s']} stills in the first "
+          f"{FREEZE_WINDOW:.0f} s > {MAX_FREEZES})" if r["freezes_120s"] is not None else "")
+    check("max_freeze_s", r["max_freeze_s"],
+          r["max_freeze_s"] is not None and r["max_freeze_s"] > MAX_FREEZE_SECONDS,
+          f"one card is held for {r['max_freeze_s']:.1f} s without moving "
+          f"(> {MAX_FREEZE_SECONDS} s)" if r["max_freeze_s"] is not None else "")
 
     if info["has_audio"]:
         lufs = r.get("lufs")
