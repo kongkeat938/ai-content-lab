@@ -175,7 +175,14 @@ def main() -> int:
     ap.add_argument("--content", required=True, help="directory of numbered .txt pieces")
     ap.add_argument("--work", required=True)
     ap.add_argument("--out", help="where the mp4/mp3 land (default: --work)")
-    ap.add_argument("--minutes", type=float, default=120.0)
+    ap.add_argument("--minutes", type=float, default=0.0,
+                    help="target length; 0 (default) means the narration's own "
+                         "length. A longer target is filled with the music bed, "
+                         "never by repeating the narration -- but the bed then "
+                         "dominates the file and the -14 LUFS master can exceed "
+                         "the -3.3 dBFS peak gate (measured 2026-12-16: a 20 s "
+                         "voice under 220 s of bed could not be normalised to "
+                         "-14 without a -2.2 dBFS peak)")
     ap.add_argument("--image", default=None,
                     help="cover source image; omit to generate a unique one")
     ap.add_argument("--image-prompt", default="",
