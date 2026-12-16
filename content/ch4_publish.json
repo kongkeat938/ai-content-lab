@@ -757,7 +757,7 @@
    },
    "video_id": "ppFL5GdafFE",
    "url": "https://youtu.be/ppFL5GdafFE",
-   "thumbnail_set": false,
+   "thumbnail_set": true,
    "playlist_added": true
   },
   {
@@ -804,7 +804,7 @@
    "video_id": "sj-miKydE1A",
    "url": "https://youtu.be/sj-miKydE1A",
    "playlist_added": true,
-   "thumbnail_set": false
+   "thumbnail_set": true
   },
   {
    "key": "pcsev_49529589175",
@@ -1073,7 +1073,7 @@
    "video_id": "1VMGA2sIGPw",
    "url": "https://youtu.be/1VMGA2sIGPw",
    "playlist_added": true,
-   "thumbnail_set": false
+   "thumbnail_set": true
   },
   {
    "key": "pcsev_49637887661",
@@ -1154,7 +1154,8 @@
      "hook_sec": 24.4,
      "true_peak_dbfs": -1.6
     }
-   }
+   },
+   "thumbnail_set": false
   }
  ]
 }
