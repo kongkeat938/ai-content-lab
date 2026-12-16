@@ -98,9 +98,40 @@ def titles(token: str, ids: list[str]) -> dict:
     return out
 
 
-def durations(token: str, ids: list[str]) -> dict:
-    """Map video id -> length in seconds, from the Data API's ISO-8601 duration."""
+MANIFESTS = ("content/ch1_publish.json", "content/ch2_publish.json",
+             "content/ch4_publish.json")
+
+
+def manifest_durations(root: str = "") -> dict:
+    """video id -> seconds, from the manifests this repo already publishes from.
+
+    The Data API and the Analytics API are separate quotas, but telling a long-form from a
+    Short used to ask the Data API -- so on a day the 10,000 units were spent (2026-12-16,
+    403 on every channel) the retention KPI went dark exactly when a baseline was needed.
+    Every published entry records its duration and its video id, so the answer is on disk.
+    """
     out = {}
+    for rel in MANIFESTS:
+        path = os.path.join(root, rel)
+        if not os.path.exists(path):
+            continue
+        try:
+            with open(path, encoding="utf-8") as fh:
+                data = json.load(fh)
+        except (OSError, ValueError):
+            continue
+        entries = data if isinstance(data, list) else (data.get("videos") or data.get("entries") or [])
+        for e in entries:
+            vid, dur = e.get("video_id"), e.get("duration_sec")
+            if vid and dur:
+                out[vid] = float(dur)
+    return out
+
+
+def durations(token: str, ids: list[str], root: str = "") -> dict:
+    """Map video id -> length in seconds, manifest first, Data API for anything else."""
+    out = {k: v for k, v in manifest_durations(root).items() if k in set(ids)}
+    ids = [i for i in ids if i not in out]
     for i in range(0, len(ids), 50):
         req = urllib.request.Request(
             "https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id="
