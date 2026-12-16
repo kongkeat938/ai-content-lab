@@ -1786,6 +1786,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "210": {
+      "video_id": "e5pLt3QagZU",
+      "url": "https://youtu.be/e5pLt3QagZU",
+      "title": "คืนนี้ลองพลิกฝ่ามือหงายขึ้นเพื่อรับความผ่อนคลาย #Shorts",
+      "posted_at": "2026-12-16T19:48:58+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/210/thumb_210.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
