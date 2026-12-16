@@ -710,6 +710,12 @@ def main() -> int:
     # ~37 min while the target was 30, and the text said 30).
     duration_sec = duration_of(receipt, args.content, args.minutes)
     shown_min = max(1, int(round(duration_sec / 60)))
+    # A title that names a length must name the measured one, not the target
+    # (2026-12-16: "90 นาที" would have gone onto a 12 minute file once the
+    # repeated narration was removed).
+    sys.path.insert(0, HERE)
+    import title_truth  # noqa: E402
+    title = title_truth.align(title, max(1, int(duration_sec // 60)))
     spec_path = os.path.join(args.content, "spec.json")
     is_story = os.path.exists(spec_path)
     cover_image = args.image

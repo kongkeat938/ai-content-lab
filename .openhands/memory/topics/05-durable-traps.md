@@ -435,3 +435,45 @@ prevent the upscale at the source instead.
 - บทเรียน: gate ที่วัด "ความถี่แบบกว้าง" จะกินโน้ตดนตรี; รายงาน **ตัวเลข Hz ที่วัดได้** ในข้อความ
   เพื่อให้คนอ่านรู้ทันทีว่าไม่ใช่ 50/60. และ hold ที่ **ไม่มีเหตุผล** = ตาบอด ไม่ใช่ของเสีย
   (`hold_entry` เก็บ reason เสมอ; entry ที่ไม่มี reason + QA grade A → เคลียร์ให้ gate ตัดสินใหม่).
+
+## 2026-12-16 — narration loop, the peak ceiling, and the title claim (detail moved out of MEMORY.md)
+
+**The defect.** Every long-form release was a 10-16 minute narration repeated 5-9 times
+(`receipt.audio_info.cycles`), with the piece order rotated per cycle so the seam was hard to
+hear. Measured across the catalog: r30=9, r38=8, r54=7, r172=6, r192=7, r195=6, r196=5.
+
+**Why the repeats bought nothing.** Average view duration never reached one cycle:
+
+| release | AVD | cycle length |
+|---|---|---|
+| r30 | 714 s | 620 s |
+| r38 | 273 s | 710 s |
+| r54 | 88 s | 813 s |
+| r2 | 286 s | 1,978 s |
+
+Viewers leave at the first cycle boundary. Watch minutes = views x AVD, and AVD is set by the
+content, not by the file length -- so a 93 minute file and a 12 minute file earn the same minutes
+per view, while the 93 minute file costs 7.7x the runner (185 vs 24 min).
+
+**The policy wording (read at source, `support.google.com/youtube/answer/1311392`, 2026-12-16).**
+Real sentences: "Generic or repetitive content includes content that looks like it's made with a
+template, or that may feel repetitive to viewers after watching several videos in a row from the
+same channel"; "the substance of each video should be materially varied"; allowed: "Same intro and
+outro for your videos, but the bulk of your content is different"; "each video has a distinct
+storyline, focus, or concept". Phrases that are NOT on that page (a model asserted them four
+times): "so similar that viewers ... can't tell the difference", "generated using a program or
+template", "audio or visual elements are repeated over and over without variation", "synthetic
+voices ... robotic", "little to no narrative explanation", "lightly edited", "talks specifically
+about the subject you're featuring". The watch-hour list IS real, on `answer/72851`: private,
+unlisted, deleted, ad campaigns, Shorts, livestreams not converted to VOD.
+
+**The peak ceiling (why 60-90 minute targets cannot simply be filled with music).** Measured with
+ffmpeg: a 20 s voice at -14 LUFS under 220 s of bed at -30 LUFS mixes to -21.9 LUFS / -8.3 dBFS;
+normalising that to -14 LUFS lands at -2.2 dBFS true peak, over the -3.3 dBFS gate
+(`AUDIO_PEAK_MAX`). A bed-heavy master therefore refuses. The format has to be the narration's
+own length, not a fixed 60/90 minutes.
+
+**The title must name the measured length.** `title_truth.align()` rewrites the first "<n> นาที"
+to the floored real minutes, applied in `add_release_to_manifest.py` where `duration_of()` already
+gives the measured seconds. Guard `test_title_truth.py` (floor, never round up; only the first
+claim; unreadable duration leaves the title alone).
