@@ -747,5 +747,19 @@
   "why": "dark (luma 29)",
   "luma": 90.6,
   "nearest_kept": 0.68
+ },
+ "GlB5TmID7Xg": {
+  "channel": "genx",
+  "at": "2026-12-16T19:01Z",
+  "why": "same picture as 1nkX0GmKb_g (0.960)",
+  "luma": 91.3,
+  "nearest_kept": 0.807
+ },
+ "ow-Qnx7VMzQ": {
+  "channel": "dharma",
+  "at": "2026-12-16T19:02Z",
+  "why": "same picture as vzCDRTVvPuE (0.973)",
+  "luma": 111.9,
+  "nearest_kept": 0.812
  }
 }
