@@ -232,11 +232,17 @@ def video_stats(token: str, start: str, end: str, keep: int = 60) -> dict:
         except urllib.error.HTTPError as exc:
             if exc.code != 400:      # 400 = unknown metric; anything else is real
                 raise
+            try:
+                why = exc.read().decode()[:180]
+            except Exception:
+                why = ""
+            print(f"  metric set rejected: {metrics.split(',')[-1]} -> {why}")
             last = exc
             continue
         cols = metrics.split(",")
+        # A dimensioned row starts with the dimension value (the video id), then the metrics.
         return {"metrics": cols,
-                "videos": [dict(zip(cols, r)) for r in rows[:keep]]}
+                "videos": [dict(zip(["video"] + cols, r)) for r in rows[:keep]]}
     raise last
 
 

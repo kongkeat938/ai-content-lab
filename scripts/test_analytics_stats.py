@@ -29,7 +29,7 @@ def main() -> int:
         if "impressionBasedCtr" in metrics:
             raise urllib.error.HTTPError("x", 400, "unknown metric", None, None)
         if "impressions,impressionsCtr" in metrics:
-            return [["VIDA", 10, 120.0, 40.0, 200, 5.0]]
+            return [["VIDA", 10, 120.0, 40.0, 25.0, 200, 5.0]]
         return [["VIDA", 10, 120.0, 40.0, 25.0]]
 
     analytics.analytics = fake
