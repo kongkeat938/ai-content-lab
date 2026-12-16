@@ -194,5 +194,558 @@
   "why": "dark (luma 45)",
   "luma": 78.6,
   "nearest_kept": 0.568
+ },
+ "itYihiAWLDA": {
+  "channel": "genx",
+  "at": "2026-12-16T10:03Z",
+  "why": "same picture as FGWPYwuVOmI (0.984)",
+  "luma": 92.9,
+  "nearest_kept": 0.608
+ },
+ "QWTq5CxY0YE": {
+  "channel": "genx",
+  "at": "2026-12-16T10:03Z",
+  "why": "dark (luma 40)",
+  "luma": 93.7,
+  "nearest_kept": 0.643
+ },
+ "xAqZMSJVqLQ": {
+  "channel": "genx",
+  "at": "2026-12-16T10:04Z",
+  "why": "dark (luma 42)",
+  "luma": 108.5,
+  "nearest_kept": 0.697
+ },
+ "fXhMHtQb2Xc": {
+  "channel": "genx",
+  "at": "2026-12-16T10:04Z",
+  "why": "same picture as VGapo1wk95Y (0.990)",
+  "luma": 68.3,
+  "nearest_kept": 0.503
+ },
+ "e4ldo3ykf9c": {
+  "channel": "genx",
+  "at": "2026-12-16T10:04Z",
+  "why": "same picture as VGapo1wk95Y (0.972)",
+  "luma": 95.2,
+  "nearest_kept": 0.61
+ },
+ "PwrmCllMm1M": {
+  "channel": "genx",
+  "at": "2026-12-16T10:04Z",
+  "why": "same picture as VGapo1wk95Y (0.994)",
+  "luma": 93.6,
+  "nearest_kept": 0.797
+ },
+ "PaN7wZeqxsw": {
+  "channel": "genx",
+  "at": "2026-12-16T10:04Z",
+  "why": "dark (luma 32)",
+  "luma": 85.9,
+  "nearest_kept": 0.735
+ },
+ "K3rguqF5__0": {
+  "channel": "genx",
+  "at": "2026-12-16T10:04Z",
+  "why": "same picture as FGWPYwuVOmI (0.993)",
+  "luma": 76.4,
+  "nearest_kept": 0.602
+ },
+ "AEJEVTpRwIo": {
+  "channel": "genx",
+  "at": "2026-12-16T10:04Z",
+  "why": "same picture as wAQXOP7vyG4 (0.985)",
+  "luma": 94.1,
+  "nearest_kept": 0.635
+ },
+ "JrgccUyCtBE": {
+  "channel": "genx",
+  "at": "2026-12-16T10:04Z",
+  "why": "same picture as FGWPYwuVOmI (0.994)",
+  "luma": 86.3,
+  "nearest_kept": 0.539
+ },
+ "uKrE3wzZDlk": {
+  "channel": "genx",
+  "at": "2026-12-16T10:04Z",
+  "why": "same picture as FGWPYwuVOmI (0.976)",
+  "luma": 94.8,
+  "nearest_kept": 0.634
+ },
+ "Ft2tdrQPoG8": {
+  "channel": "genx",
+  "at": "2026-12-16T10:04Z",
+  "why": "dark (luma 31)",
+  "luma": 79.9,
+  "nearest_kept": 0.63
+ },
+ "FFNUx7DUeOM": {
+  "channel": "genx",
+  "at": "2026-12-16T10:04Z",
+  "why": "dark (luma 42)",
+  "luma": 86.8,
+  "nearest_kept": 0.728
+ },
+ "qAD-4spdOvE": {
+  "channel": "genx",
+  "at": "2026-12-16T10:05Z",
+  "why": "dark (luma 36)",
+  "luma": 89.8,
+  "nearest_kept": 0.669
+ },
+ "b-utkYBkHv4": {
+  "channel": "genx",
+  "at": "2026-12-16T10:05Z",
+  "why": "dark (luma 35)",
+  "luma": 93.5,
+  "nearest_kept": 0.651
+ },
+ "YN3bAbsG4fg": {
+  "channel": "genx",
+  "at": "2026-12-16T10:05Z",
+  "why": "dark (luma 40)",
+  "luma": 85.5,
+  "nearest_kept": 0.71
+ },
+ "KBd4wU3xVGY": {
+  "channel": "genx",
+  "at": "2026-12-16T10:05Z",
+  "why": "dark (luma 38)",
+  "luma": 68.1,
+  "nearest_kept": 0.598
+ },
+ "Ok21F6WI2c8": {
+  "channel": "genx",
+  "at": "2026-12-16T10:05Z",
+  "why": "dark (luma 38)",
+  "luma": 91.5,
+  "nearest_kept": 0.655
+ },
+ "PA_o5bqMWAA": {
+  "channel": "genx",
+  "at": "2026-12-16T10:05Z",
+  "why": "dark (luma 41)",
+  "luma": 82.7,
+  "nearest_kept": 0.737
+ },
+ "r_369YvzPms": {
+  "channel": "genx",
+  "at": "2026-12-16T10:05Z",
+  "why": "dark (luma 26)",
+  "luma": 84.9,
+  "nearest_kept": 0.642
+ },
+ "Uv4Na3OBPhc": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:06Z",
+  "why": "dark (luma 45)",
+  "luma": 84.4,
+  "nearest_kept": 0.788
+ },
+ "grA_xVfWEsY": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:06Z",
+  "why": "dark (luma 40)",
+  "luma": 82.3,
+  "nearest_kept": 0.613
+ },
+ "oTfzbBNyIPg": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:06Z",
+  "why": "dark (luma 44)",
+  "luma": 96.5,
+  "nearest_kept": 0.688
+ },
+ "jhtsWDRUdcE": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:06Z",
+  "why": "same picture as 79fKZzBmMos (0.997)",
+  "luma": 93.4,
+  "nearest_kept": 0.678
+ },
+ "09Lyjy4sFIw": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:06Z",
+  "why": "dark (luma 44)",
+  "luma": 105.5,
+  "nearest_kept": 0.603
+ },
+ "09rBJu9Iqk8": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:06Z",
+  "why": "same picture as 4MHbzxWCFis (0.963)",
+  "luma": 115.8,
+  "nearest_kept": 0.771
+ },
+ "fkcbDPstRxA": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:06Z",
+  "why": "same picture as 4MHbzxWCFis (0.973)",
+  "luma": 91.1,
+  "nearest_kept": 0.671
+ },
+ "fGWOD4lXkuE": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:06Z",
+  "why": "dark (luma 35)",
+  "luma": 92.4,
+  "nearest_kept": 0.619
+ },
+ "dcEr2qR3UU4": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:06Z",
+  "why": "same picture as RXMrd94vWKs (0.992)",
+  "luma": 88.5,
+  "nearest_kept": 0.536
+ },
+ "MFtU8KyvnZY": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:06Z",
+  "why": "dark (luma 39)",
+  "luma": 112.9,
+  "nearest_kept": 0.727
+ },
+ "Ab3hhKzHZyY": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:06Z",
+  "why": "dark (luma 40)",
+  "luma": 104.0,
+  "nearest_kept": 0.629
+ },
+ "vsh6jv3cV5g": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:07Z",
+  "why": "same picture as 7HH4oqSL2yg (0.979)",
+  "luma": 106.7,
+  "nearest_kept": 0.666
+ },
+ "GwZu3ZQZDRY": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:07Z",
+  "why": "dark (luma 37)",
+  "luma": 109.0,
+  "nearest_kept": 0.663
+ },
+ "K4W6SyKoLeM": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:07Z",
+  "why": "dark (luma 45)",
+  "luma": 94.9,
+  "nearest_kept": 0.685
+ },
+ "pl-el1XyeXc": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:07Z",
+  "why": "same picture as 21BEmghClt8 (0.980)",
+  "luma": 91.6,
+  "nearest_kept": 0.66
+ },
+ "H8YVMnEzbE8": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:07Z",
+  "why": "dark (luma 40)",
+  "luma": 84.0,
+  "nearest_kept": 0.605
+ },
+ "GG5PpcKsEPg": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:07Z",
+  "why": "same picture as I_tCxlmrCMw (0.970)",
+  "luma": 101.3,
+  "nearest_kept": 0.627
+ },
+ "UXr5BJku0Ro": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:07Z",
+  "why": "dark (luma 44)",
+  "luma": 95.2,
+  "nearest_kept": 0.682
+ },
+ "8ae9_c68fZ8": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:07Z",
+  "why": "same picture as 79fKZzBmMos (0.970)",
+  "luma": 93.6,
+  "nearest_kept": 0.593
+ },
+ "nJrSaJMjq24": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:07Z",
+  "why": "same picture as i9NyT5pgEzg (0.967)",
+  "luma": 71.8,
+  "nearest_kept": 0.605
+ },
+ "NUpcJgCPsrU": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:07Z",
+  "why": "same picture as 4MHbzxWCFis (0.977)",
+  "luma": 92.3,
+  "nearest_kept": 0.681
+ },
+ "PdPu9IHiQTo": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:07Z",
+  "why": "same picture as 4MHbzxWCFis (0.976)",
+  "luma": 100.8,
+  "nearest_kept": 0.785
+ },
+ "_a1AnQ36Faw": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:07Z",
+  "why": "same picture as bUOyRISOVcY (0.975)",
+  "luma": 103.7,
+  "nearest_kept": 0.762
+ },
+ "NZGgd1hpkjc": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:07Z",
+  "why": "same picture as F-2IqXLdE1A (0.989)",
+  "luma": 100.8,
+  "nearest_kept": 0.717
+ },
+ "w5BUfTQzjFE": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:07Z",
+  "why": "dark (luma 37)",
+  "luma": 93.7,
+  "nearest_kept": 0.7
+ },
+ "R12d6qXl7o4": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:08Z",
+  "why": "same picture as 4MHbzxWCFis (0.957)",
+  "luma": 95.6,
+  "nearest_kept": 0.676
+ },
+ "S29EGM5gOPE": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:08Z",
+  "why": "dark (luma 42)",
+  "luma": 87.9,
+  "nearest_kept": 0.742
+ },
+ "QqIuBMRBQew": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:08Z",
+  "why": "same picture as bjhORBHwmPE (0.973)",
+  "luma": 89.7,
+  "nearest_kept": 0.707
+ },
+ "AqS9sTJeWGw": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:08Z",
+  "why": "same picture as bjhORBHwmPE (0.965)",
+  "luma": 83.1,
+  "nearest_kept": 0.683
+ },
+ "6iCi6g-Zl0E": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:08Z",
+  "why": "dark (luma 37)",
+  "luma": 77.9,
+  "nearest_kept": 0.711
+ },
+ "GXNk7WqV8tk": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:08Z",
+  "why": "dark (luma 40)",
+  "luma": 81.6,
+  "nearest_kept": 0.718
+ },
+ "3p1fdvIpZe8": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:08Z",
+  "why": "dark (luma 42)",
+  "luma": 99.9,
+  "nearest_kept": 0.725
+ },
+ "_0SL0bDK5OQ": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:08Z",
+  "why": "dark (luma 38)",
+  "luma": 91.0,
+  "nearest_kept": 0.539
+ },
+ "_APobqDNTbM": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:08Z",
+  "why": "dark (luma 35)",
+  "luma": 85.1,
+  "nearest_kept": 0.715
+ },
+ "UNm4ynEVDq0": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:08Z",
+  "why": "dark (luma 42)",
+  "luma": 80.2,
+  "nearest_kept": 0.701
+ },
+ "lBaP085Yl-M": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:08Z",
+  "why": "dark (luma 39)",
+  "luma": 108.0,
+  "nearest_kept": 0.682
+ },
+ "jPgOFb2euY8": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:08Z",
+  "why": "dark (luma 39)",
+  "luma": 108.5,
+  "nearest_kept": 0.692
+ },
+ "MBcC0ufpXrc": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:09Z",
+  "why": "dark (luma 36)",
+  "luma": 99.0,
+  "nearest_kept": 0.764
+ },
+ "VeIdGBEQrcc": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:09Z",
+  "why": "dark (luma 35)",
+  "luma": 101.1,
+  "nearest_kept": 0.747
+ },
+ "DIh-fbmwFkY": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:09Z",
+  "why": "dark (luma 34)",
+  "luma": 107.5,
+  "nearest_kept": 0.721
+ },
+ "OiyIOGV9XeI": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:09Z",
+  "why": "dark (luma 42)",
+  "luma": 86.3,
+  "nearest_kept": 0.65
+ },
+ "E8XxcuvQYQ4": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:09Z",
+  "why": "dark (luma 38)",
+  "luma": 86.8,
+  "nearest_kept": 0.782
+ },
+ "bNpY2xESySg": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:09Z",
+  "why": "dark (luma 38)",
+  "luma": 81.1,
+  "nearest_kept": 0.698
+ },
+ "Xd_il7UEG-I": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:09Z",
+  "why": "dark (luma 40)",
+  "luma": 80.2,
+  "nearest_kept": 0.757
+ },
+ "CsbGvF9PzKo": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:09Z",
+  "why": "dark (luma 33)",
+  "luma": 98.5,
+  "nearest_kept": 0.7
+ },
+ "-mTQPsKMxck": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:09Z",
+  "why": "dark (luma 37)",
+  "luma": 99.4,
+  "nearest_kept": 0.699
+ },
+ "9hhEkthKp4Q": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:09Z",
+  "why": "dark (luma 33)",
+  "luma": 96.9,
+  "nearest_kept": 0.671
+ },
+ "CatJuzTuJS4": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:09Z",
+  "why": "dark (luma 36)",
+  "luma": 80.0,
+  "nearest_kept": 0.636
+ },
+ "9uDeri_Wct8": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:09Z",
+  "why": "dark (luma 32)",
+  "luma": 91.2,
+  "nearest_kept": 0.723
+ },
+ "Ga5HBwNxRcU": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:10Z",
+  "why": "dark (luma 31)",
+  "luma": 84.0,
+  "nearest_kept": 0.739
+ },
+ "fTpjQqTrGks": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:10Z",
+  "why": "dark (luma 35)",
+  "luma": 84.1,
+  "nearest_kept": 0.734
+ },
+ "pu02M2KFDsg": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:10Z",
+  "why": "dark (luma 33)",
+  "luma": 101.3,
+  "nearest_kept": 0.788
+ },
+ "ymcdRgU4RJY": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:10Z",
+  "why": "dark (luma 40)",
+  "luma": 109.7,
+  "nearest_kept": 0.696
+ },
+ "uX3hZKllz_A": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:10Z",
+  "why": "dark (luma 36)",
+  "luma": 82.4,
+  "nearest_kept": 0.678
+ },
+ "87GzZrZtEwk": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:10Z",
+  "why": "dark (luma 33)",
+  "luma": 92.1,
+  "nearest_kept": 0.571
+ },
+ "rOopfDMNiwQ": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:10Z",
+  "why": "dark (luma 31)",
+  "luma": 91.5,
+  "nearest_kept": 0.783
+ },
+ "eCHjuSu6EKI": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:10Z",
+  "why": "dark (luma 34)",
+  "luma": 92.2,
+  "nearest_kept": 0.835
+ },
+ "yJQtHpXhz0Q": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:10Z",
+  "why": "dark (luma 43)",
+  "luma": 91.5,
+  "nearest_kept": 0.783
+ },
+ "zKX2DB71ENw": {
+  "channel": "dharma",
+  "at": "2026-12-16T10:10Z",
+  "why": "dark (luma 29)",
+  "luma": 90.6,
+  "nearest_kept": 0.68
  }
 }
