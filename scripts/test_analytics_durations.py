@@ -47,13 +47,9 @@ def main() -> int:
         check("known ids never reach the Data API", calls == [] and out == {"VIDA": 989.0, "VIDB": 45.0},
               f"{calls} {out}")
 
-        try:
-            analytics.durations("tok", ["VIDA", "UNKNOWN"], root=tmp)
-        except urllib.error.HTTPError:
-            pass
-        else:
-            raise SystemExit("FAIL an unknown id must still be asked for, and a 403 must surface")
-        check("an unknown id still goes to the API and its 403 surfaces", True)
+        out = analytics.durations("tok", ["VIDA", "UNKNOWN"], root=tmp)
+        check("an unknown id is asked for, and its 403 costs only that id",
+              calls == [1] and out == {"VIDA": 989.0}, f"{calls} {out}")
     print("PASS test_analytics_durations")
     return 0
 

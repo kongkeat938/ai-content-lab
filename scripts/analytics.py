@@ -129,17 +129,30 @@ def manifest_durations(root: str = "") -> dict:
 
 
 def durations(token: str, ids: list[str], root: str = "") -> dict:
-    """Map video id -> length in seconds, manifest first, Data API for anything else."""
-    out = {k: v for k, v in manifest_durations(root).items() if k in set(ids)}
-    ids = [i for i in ids if i not in out]
-    for i in range(0, len(ids), 50):
+    """Map video id -> length in seconds, manifest first, Data API for anything else.
+
+    A 403 on the Data API used to raise, and the caller turned that into "BLIND" for the
+    whole channel -- even though every video this repo published is in a manifest. A failed
+    lookup now costs only the ids the repo has never seen, and says so on stderr.
+    """
+    known = manifest_durations(root)
+    out = {i: known[i] for i in ids if i in known}
+    rest = [i for i in ids if i not in out]
+    for i in range(0, len(rest), 50):
+        batch = rest[i:i + 50]
         req = urllib.request.Request(
             "https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id="
-            + ",".join(ids[i:i + 50]), headers={"Authorization": f"Bearer {token}"})
-        with urllib.request.urlopen(req, timeout=30) as fh:
-            for it in json.load(fh).get("items", []):
-                out[it["id"]] = yt_duration.seconds(
-                    it["contentDetails"]["duration"])
+            + ",".join(batch), headers={"Authorization": f"Bearer {token}"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as fh:
+                for it in json.load(fh).get("items", []):
+                    out[it["id"]] = yt_duration.seconds(
+                        it["contentDetails"]["duration"])
+        except urllib.error.HTTPError as exc:
+            print(f"  durations: {len(rest)} ids are not in a manifest and the Data API "
+                  f"answered {exc.code}; classifying from the {len(out)} the repo knows",
+                  file=sys.stderr)
+            break
     return out
 
 
