@@ -38,6 +38,26 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Read the 2026-11-06 title+cover change against its control
+        # 469 titles were rewritten that day and nothing ever compared them to the videos that
+        # were left alone. The read is cheap (Analytics only, no Data API units) and it is the
+        # number that decides whether more metadata work is worth a week.
+        continue-on-error: true
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH1_REFRESH_TOKEN: ${{ secrets.YT_CH1_REFRESH_TOKEN }}
+          YT_CH2_REFRESH_TOKEN: ${{ secrets.YT_CH2_REFRESH_TOKEN }}
+          YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
+        run: |
+          set +e
+          { for c in genx dharma kongkeat; do
+              python3 scripts/measure_changes.py --channel "$c" --control
+              echo
+            done; } > docs/change_measurement.txt 2>&1
+          cat docs/change_measurement.txt
+          git add docs/change_measurement.txt
+
       - name: Measure watch-hours and append to the history
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
@@ -63,7 +83,7 @@ jobs:
           PY
           git config user.name "openhands"
           git config user.email "openhands@all-hands.dev"
-          git add docs/watch_hours.json
+          git add docs/watch_hours.json docs/change_measurement.txt
           if git diff --cached --quiet; then
             echo "no change"
             exit 0

@@ -39,6 +39,12 @@ from channel_admin import _get  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHANGE_DAY = date(2026, 11, 6)  # the day titles + thumbnails + SEO were applied
+# The channel's own manifest already knows every long-form it published and how long it is,
+# so the measurement does not need the Data API -- which is spent by 02:25 most days (403 on
+# 2026-12-16) while the Analytics API it actually needs still answers.
+CHANNEL_MANIFEST = {"genx": "content/ch1_publish.json",
+                    "dharma": "content/ch2_publish.json",
+                    "kongkeat": "content/ch4_publish.json"}
 
 
 def secs(iso: str) -> int:
@@ -72,6 +78,17 @@ def longform(ids: list[str], token: str) -> dict[str, int]:
     return out
 
 
+def longform_from_manifest(channel: str) -> dict[str, int]:
+    path = os.path.join(ROOT, CHANNEL_MANIFEST.get(channel, ""))
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    entries = data if isinstance(data, list) else (data.get("videos") or data.get("entries") or [])
+    return {e["video_id"]: int(e["duration_sec"]) for e in entries
+            if e.get("video_id") and e.get("duration_sec") and e["duration_sec"] > 180}
+
+
 def views_window(token: str, start: date, end: date, ids: set[str]) -> dict[str, int]:
     """Views per video in [start, end] from the Analytics API (lags ~3 days)."""
     if end < start:
@@ -101,7 +118,9 @@ def main() -> int:
     with open(os.path.join(ROOT, "docs", "title_changes.json"), encoding="utf-8") as fh:
         changed = {c["id"] for c in json.load(fh)["changes"]}
 
-    lf = longform(uploads(token), token)
+    lf = longform_from_manifest(args.channel)
+    if not lf:
+        lf = longform(uploads(token), token)
     treat = {i for i in lf if i in changed}
     ctrl = {i for i in lf if i not in changed}
 
