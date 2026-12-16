@@ -208,6 +208,48 @@ def content_type_hours(token: str, cid: str, start: str, end: str) -> dict:
     return {row[0]: row[1] for row in rows}   # e.g. {'shorts': 2126.0, 'videoOnDemand': 2664.0}
 
 
+
+# What a title or a cover can actually be judged by. YouTube exposes impressions and the
+# impression-based CTR under two spellings depending on the API version, and asking for a
+# metric that does not exist is a 400 -- so the set is probed once and the working names are
+# recorded with the sample, instead of guessing in a later analysis.
+STATS_METRIC_SETS = (
+    "views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,"
+    "impressions,impressionBasedCtr",
+    "views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,"
+    "impressions,impressionsCtr",
+    "views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage",
+)
+
+
+def video_stats(token: str, start: str, end: str, keep: int = 60) -> dict:
+    """Per-video rows: views, watch time, AVD, APV, impressions, CTR (if offered)."""
+    last = None
+    for metrics in STATS_METRIC_SETS:
+        try:
+            rows = analytics(token, start, end, metrics, dims="video", sort="-views",
+                             max_results=200)
+        except urllib.error.HTTPError as exc:
+            if exc.code != 400:      # 400 = unknown metric; anything else is real
+                raise
+            last = exc
+            continue
+        cols = metrics.split(",")
+        return {"metrics": cols,
+                "videos": [dict(zip(cols, r)) for r in rows[:keep]]}
+    raise last
+
+
+def traffic_sources(token: str, start: str, end: str) -> list:
+    """Where the views came from: search, browse, suggested, external, Shorts feed..."""
+    try:
+        rows = analytics(token, start, end, "views,estimatedMinutesWatched",
+                         dims="insightTrafficSourceType")
+    except urllib.error.HTTPError:
+        return []
+    return [{"source": r[0], "views": r[1], "minutes": r[2]} for r in rows]
+
+
 def report(name: str, token: str, start: str, end: str, show_videos: bool) -> dict:
     head = analytics(token, start, end,
                      "views,estimatedMinutesWatched,averageViewDuration,"
@@ -256,6 +298,10 @@ def main() -> int:
     ap.add_argument("--retention", action="store_true",
                     help="long-form videos: retention at 2:00 (the growth metric)")
     ap.add_argument("--json", metavar="PATH", help="also write the totals to this file")
+    ap.add_argument("--stats", action="store_true",
+                    help="per-video impressions/CTR/AVD and the traffic-source split")
+    ap.add_argument("--stats-file", default="docs/video_stats.json",
+                    help="append a stats sample here (kept to 30 samples)")
     args = ap.parse_args()
 
     end = date.today().isoformat()
@@ -274,6 +320,32 @@ def main() -> int:
             out["channels"][name] = r
         except urllib.error.HTTPError as exc:
             print(f"\n=== {name}: FAILED {exc.code} {exc.read().decode()[:160]}")
+
+    if args.stats:
+        path = args.stats_file
+        hist = {"samples": []}
+        if os.path.exists(path):
+            try:
+                with open(path, encoding="utf-8") as fh:
+                    hist = json.load(fh)
+            except ValueError:
+                hist = {"samples": []}
+        sample = {"measured_at": out["measured_at"], "days": args.days,
+                  "start": start, "end": end, "channels": {}}
+        for name in names:
+            env, _cid = CHANNELS[name]
+            tok = access_token(env)
+            try:
+                sample["channels"][name] = {"video": video_stats(tok, start, end),
+                                            "traffic": traffic_sources(tok, start, end)}
+            except urllib.error.HTTPError as exc:
+                sample["channels"][name] = {"BLOCKED": f"HTTP {exc.code}"}
+                print(f"  {name}: stats BLOCKED {exc.code}")
+        hist["samples"] = (hist.get("samples") or [])[-29:] + [sample]
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(hist, fh, ensure_ascii=False, indent=1)
+        print(f"\nstats: {path} ({len(hist['samples'])} samples)")
 
     if args.retention:
         # The panel's number to watch for seven days: retention at 2:00 on each
