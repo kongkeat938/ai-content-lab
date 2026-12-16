@@ -1775,6 +1775,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "236": {
+      "video_id": "ow-Qnx7VMzQ",
+      "url": "https://youtu.be/ow-Qnx7VMzQ",
+      "title": "คืนนี้ลองหายใจเข้าลึกๆเพื่อขับความเหนื่อยล้าออกไป #Shorts",
+      "posted_at": "2026-12-16T17:17:39+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/236/thumb_236.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }

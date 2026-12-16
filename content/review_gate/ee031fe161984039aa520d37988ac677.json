@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch2_shorts/236/short_236.mp4",
+ "md5": "ee031fe161984039aa520d37988ac677",
+ "duration": 38.088,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -13.6,
+ "motion": {
+  "frames": 38,
+  "mean_diff": 26.36,
+  "median_diff": 23.12,
+  "max_diff": 97.2,
+  "cuts": 18,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.2259766910299006,
+  "blur": 5.934628295681063,
+  "cambi": null,
+  "sharpness": 503.5777115692515,
+  "contrast": 235.0,
+  "lufs": -14.2,
+  "lra": 1.0,
+  "true_peak": -2.9,
+  "silence_ratio": 0.0,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยงามและตรงกับเนื้อหาเกี่ยวกับการผ่อนคลาย\", \"ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรม\", \"มีเสียงพูดชัดเจนและเข้ากับบรรยากาศ\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงามและตรงกับเนื้อหาเกี่ยวกับการผ่อนคลาย",
+   "ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรม",
+   "มีเสียงพูดชัดเจนและเข้ากับบรรยากาศ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-16T17:17:25+00:00"
+}
