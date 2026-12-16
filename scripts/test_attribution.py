@@ -53,10 +53,13 @@ def main() -> int:
               all("CC" in l and "commons.wikimedia.org" in l for l in lines), str(lines))
         block = attribution.credits_block(path)
         check("the block names the source", "Wikimedia Commons" in block)
+        check("every image keeps its own link",
+              block.count("https://commons.wikimedia.org/wiki/") == 3, block)
+        check("the author and licence are written once per author",
+              block.count("Hzh") == 1 and block.count("Photo & Co") == 1, block)
         capped = attribution.credits_block(path, max_chars=120)
-        check("a cap keeps whole lines only",
-              all(l.startswith("- ") or "Wikimedia" in l for l in capped.splitlines())
-              and len(capped) <= 200, capped)
+        check("a budget too small for the header returns nothing, never half a block",
+              capped == "", capped)
     print("PASS test_attribution")
     return 0
 

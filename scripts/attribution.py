@@ -45,20 +45,53 @@ def credits_lines(spec: dict) -> list[str]:
 
 
 def credits_block(spec_path: str, max_chars: int = 0) -> str:
+    """The block as it goes into a description: author and licence once, then every file.
+
+    One line per image cost ~140 characters, so a 31-image episode ran past the 3,600 the
+    caller allows and the last four images were dropped in silence -- CC BY attribution that
+    names neither author nor source is not attribution. Grouping by author puts the author and
+    licence once and each file's URL on its own line, which fits 31 images in ~2,800.
+    """
     with open(spec_path, encoding="utf-8") as fh:
         spec = json.load(fh)
     lines = credits_lines(spec)
     if not lines:
         return ""
-    text = HEADER + "\n" + "\n".join(lines)
+    groups: dict[tuple[str, str], list[str]] = {}
+    for sec in spec.get("sections", []):
+        for img in sec.get("images", []):
+            page = img.get("page") or ""
+            if not page:
+                continue
+            key = (artist_name(img.get("artist", "")), img.get("license", "?"))
+            bucket = groups.setdefault(key, [])
+            if page not in bucket:
+                bucket.append(page)
+    blocks = []
+    for (artist, lic), pages in groups.items():
+        head = f"- {artist} — {lic} — {len(pages)} ภาพ"
+        blocks.append(head + "\n" + "\n".join(pages))
+    text = HEADER + "\n\n" + "\n\n".join(blocks)
+    if max_chars and len(text) > max_chars and len(HEADER) + 2 > max_chars:
+        print(f"WARNING: a {max_chars}-character budget cannot hold the credit header",
+              file=sys.stderr)
+        return ""
     if max_chars and len(text) > max_chars:
-        kept, used = [], len(HEADER) + 1
-        for line in lines:
-            if used + len(line) + 1 > max_chars:
+        short = text.replace("https://commons.wikimedia.org/wiki/", "commons:")
+        if len(short) <= max_chars:
+            return short
+        kept, used = [], len(HEADER) + 2
+        for block in blocks:
+            if used + len(block) + 2 > max_chars:
                 break
-            kept.append(line)
-            used += len(line) + 1
-        text = HEADER + "\n" + "\n".join(kept)
+            kept.append(block)
+            used += len(block) + 2
+        missing = sum(b.count("\n") for b in blocks[len(kept):])
+        print(f"WARNING: {missing} image credits do not fit in {max_chars} characters",
+              file=sys.stderr)
+        if not kept:
+            return ""
+        text = HEADER + "\n\n" + "\n\n".join(kept)
     return text
 
 
