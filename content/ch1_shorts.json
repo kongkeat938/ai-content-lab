@@ -1381,6 +1381,17 @@
       "privacy": "public",
       "probe": true,
       "probe_voice": "alt"
+    },
+    "149": {
+      "video_id": "GlB5TmID7Xg",
+      "url": "https://youtu.be/GlB5TmID7Xg",
+      "title": "คุณมีสิทธิ์ตัดขาดจากอดีตเพื่อเดินหน้าต่ออย่างเบาสบาย #Shorts",
+      "posted_at": "2026-12-16T17:32:23+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/149/thumb_149.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }

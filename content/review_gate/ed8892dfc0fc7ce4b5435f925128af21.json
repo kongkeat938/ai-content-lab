@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/149/short_149.mp4",
+ "md5": "ed8892dfc0fc7ce4b5435f925128af21",
+ "duration": 41.4,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -13.5,
+ "motion": {
+  "frames": 41,
+  "mean_diff": 32.02,
+  "median_diff": 24.61,
+  "max_diff": 106.0,
+  "cuts": 19,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.9364958039867108,
+  "blur": 5.148694837209302,
+  "cambi": null,
+  "sharpness": 913.5624921231661,
+  "contrast": 255.0,
+  "lufs": -14.1,
+  "lra": 1.1,
+  "true_peak": -2.9,
+  "silence_ratio": 0.0,
+  "verdict": "PASS"
+ },
+ "model_text": "{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true, \"audio_audible\": true, \"audio_kind\": \"speech\", \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยงาม สอดคล้องกับเนื้อหาเกี่ยวกับการก้าวผ่านอดีต\", \"ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรมและตรงเวลา\", \"เสียงพูดชัดเจนและดนตรีประกอบเข้ากันได้ดี\", \"ไม่มีตำหนิที่รบกวนการรับชม\"], \"verdict\": \"PASS\"}",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงาม สอดคล้องกับเนื้อหาเกี่ยวกับการก้าวผ่านอดีต",
+   "ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรมและตรงเวลา",
+   "เสียงพูดชัดเจนและดนตรีประกอบเข้ากันได้ดี",
+   "ไม่มีตำหนิที่รบกวนการรับชม"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-16T17:32:17+00:00"
+}
