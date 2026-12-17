@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/night_auto_202651_r199.mp4",
+ "md5": "b4384ff44c3f394314f4c8441b901fe6",
+ "duration": 798.24,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.0,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 3.44,
+  "median_diff": 3.19,
+  "max_diff": 12.4,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.0435217370517926,
+  "blur": 5.769952322709163,
+  "cambi": null,
+  "sharpness": 579.8678709366357,
+  "contrast": 225.0,
+  "lufs": -14.0,
+  "lra": 1.5,
+  "true_peak": -3.4,
+  "silence_ratio": 0.01651829149128082,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": true,\n \"motion_visible\": true,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"mos\": 5,\n \"score\": 10,\n \"reasons\": [\n  \"ภาพแอนิเมชันยามค่ำคืนเข้ากับเนื้อหาธรรมะก่อนนอนและช่วยให้นอนหลับ\",\n  \"ข้อความภาษาไทยชัดเจน อ่านง่าย ไม่ล้นเฟรม\",\n  \"เสียงบรรยายธรรมะชัดเจน นุ่มนวล เหมาะกับการฟังก่อนนอน\",\n  \"องค์ประกอบทั้งหมดสอดคล้องและมีคุณภาพดีเยี่ยม\"\n ],\n \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพแอนิเมชันยามค่ำคืนเข้ากับเนื้อหาธรรมะก่อนนอนและช่วยให้นอนหลับ",
+   "ข้อความภาษาไทยชัดเจน อ่านง่าย ไม่ล้นเฟรม",
+   "เสียงบรรยายธรรมะชัดเจน นุ่มนวล เหมาะกับการฟังก่อนนอน",
+   "องค์ประกอบทั้งหมดสอดคล้องและมีคุณภาพดีเยี่ยม"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-17T08:04:28+00:00"
+}
