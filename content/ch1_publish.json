@@ -750,7 +750,9 @@
       },
       "publish_at": "2026-12-18T12:30:00Z",
       "video_id": "2mBg1Pvqtco",
-      "url": "https://youtu.be/2mBg1Pvqtco"
+      "url": "https://youtu.be/2mBg1Pvqtco",
+      "thumbnail_set": true,
+      "playlist_added": true
     }
   ]
 }
