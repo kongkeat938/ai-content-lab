@@ -761,5 +761,19 @@
   "why": "same picture as vzCDRTVvPuE (0.973)",
   "luma": 111.9,
   "nearest_kept": 0.812
+ },
+ "0EfjOBGmZnU": {
+  "channel": "genx",
+  "at": "2026-12-17T15:14Z",
+  "why": "same picture as l62KXuY31mE (0.966)",
+  "luma": 92.3,
+  "nearest_kept": 0.738
+ },
+ "e5pLt3QagZU": {
+  "channel": "dharma",
+  "at": "2026-12-17T15:15Z",
+  "why": "same picture as vzCDRTVvPuE (0.964)",
+  "luma": 96.7,
+  "nearest_kept": 0.681
  }
 }
