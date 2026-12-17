@@ -30,7 +30,7 @@
 - **The cap counts the union of id+slug keys**; one upload = one stamp (`DEDUPE_MINUTES`).
 - **A refusal must advise from the projection it refused on** (`fits_minutes()`).
 - **Unreadable = BLIND, not zero** (exit 2). A dead source read as "clean" = false pass.
-- **"Rogue" = OURS**; unrecorded live = orphan private → ลบ. `videos.update` REPLACES snippet/status.
+- **"Rogue" = OURS** (`ax-workspace` auto-shorts); unrecorded live = orphan private → ลบ. `videos.update` REPLACES snippet/status.
 - **Repo is PUBLIC** → never commit a credential/address. **Quota:** `videos.insert`, reset 08:00 UTC.
 - **Gate floor ต้องไม่ขัด platform cap** (1.8 GB/90 min ⇒ ≤2837 kbps); **upscale ปฏิเสธที่ต้นทาง**.
 - **Long-form rails:** `skip` ≠ `skip_pub`; xfade ≤6/pass; one encode pass then `-c copy`;
