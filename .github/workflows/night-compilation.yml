@@ -105,10 +105,12 @@ jobs:
         # sets the floor. 90 min measured 209 min on 2026-11-29 and is the longest
         # length this rail has actually completed.
         run: |
-          MIN="${{ inputs.minutes || '0' }}"
-          # 0 = the narration's own length (default since 2026-12-16: repeating the
-          # pieces 5-9x bought no watch time and a bed-heavy master cannot reach
-          # -14 LUFS inside the -3.3 dBFS peak gate).
+          MIN="${{ inputs.minutes || '90' }}"
+          # A scheduled run asks for 90 min (the longest length this rail has
+          # finished) and the bed carries everything past the narration; a manual
+          # run may pass 0 for the narration's own length. Measured 2026-12-17 on a
+          # 90-min build: narration 10.2 min played once, master -14.9 LUFS, TP
+          # -3.3 dBFS -- inside the gates, so the bed-heavy shape is viable.
           # Measured 2026-12-14/15 on the first builds that finished after the grade
           # moved to the still: genx 257 min of runner for 87.5 min of content (2.94)
           # and night 270 min for 90.2 (3.0). That is the number this guard must use --
@@ -268,7 +270,7 @@ jobs:
             --content "${{ steps.pick.outputs.content }}" \
             --work work/night \
             --out work/night \
-            --minutes "${{ inputs.minutes || '0' }}" \
+            --minutes "${{ inputs.minutes || '90' }}" \
             --image-style dharma \
             --hook-file content/hooks/dharma.md \
             ${{ steps.longbed.outputs.bed != '' && format('--bed-file {0}', steps.longbed.outputs.bed) || (inputs.bed_file != '' && format('--bed-file {0}', inputs.bed_file) || '') }} \
@@ -334,7 +336,7 @@ jobs:
           CONTENT="${{ steps.pick.outputs.content }}"
           KEY="${{ inputs.key }}"; KEY="${KEY:-$(basename "$CONTENT")}"
           TITLE="${{ inputs.title }}"
-          MIN="${{ inputs.minutes || '60' }}"
+          MIN="${{ inputs.minutes || '90' }}"
           # The length in the title must be the length of the file: measured
           # 2026-11-28, a 30-min build was queued as "ธรรมะก่อนนอน 120 นาที" and is
           # live with that claim. The manifest also refuses a repeated title now.
