@@ -296,6 +296,24 @@ def coalesce(segs: list[tuple[str, float]], max_cards: int) -> list[tuple[str, f
     return out
 
 
+def fill_to_audio(segs: list[tuple[str, float]], adur: float) -> list[tuple[str, float]]:
+    """Hold the last card so the picture covers the whole audio track.
+
+    Measured 2026-12-17: the bed now carries the target length while the pieces
+    last one narration pass, so a 90-minute build had a 10-minute picture; the
+    `-shortest` mux then cut the file to 609 s (and its first ten minutes, which
+    are voice-heavy, measured -11.0 LUFS). Extending the last segment keeps the
+    audio and the picture the same length.
+    """
+    if not segs:
+        return segs
+    tail = adur - sum(d for _, d in segs)
+    if tail <= 0.05:
+        return list(segs)
+    name, dur = segs[-1]
+    return [*segs[:-1], (name, dur + tail)]
+
+
 def label_for(name: str) -> str:
     """A human chapter label from a piece name: `03_others` -> `03 others`."""
     base = os.path.splitext(os.path.basename(name))[0]
@@ -449,6 +467,8 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
     segs = coalesce(piece_boundaries(info), max_cards)
     if not segs:
         raise SystemExit("info has no pieces; cannot lay out chapters")
+    adur = duration(audio)
+    segs = fill_to_audio(segs, adur)
     tmp = tempfile.mkdtemp(prefix="chapvid_")
     try:
         first = ensure_image(images, segs[0][0], style, prompt)
@@ -523,8 +543,6 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
                   f"{max(sizes)}, then joined with -c copy", file=sys.stderr)
             pic = merge_clips(cards, [d for _, d in segs], fade, tmp, crf,
                               zooms=zooms)
-
-        adur = duration(audio)
 
         def encode(dst: str, gain_db: float = 0.0) -> None:
             # A clean loop is the strongest watch-time lever measured on these

@@ -52,6 +52,29 @@ def main() -> int:
           "duration=longest" in source,
           "the bed must keep playing after the narration ends")
 
+    # The picture must cover the audio, or the `-shortest` mux cuts the file back
+    # to the narration (measured 2026-12-17: a 90-minute build came out 609 s and
+    # failed the loudness gate at -11.0 LUFS).
+    import make_chapter_video  # noqa: E402
+
+    info = {"pieces": [{"name": f"p{i}", "duration_sec": 60.0} for i in range(6)],
+            "cycles": 1}
+    segs = make_chapter_video.coalesce(make_chapter_video.piece_boundaries(info), 60)
+    filled = make_chapter_video.fill_to_audio(segs, 5400.0)
+    check("a 90 min audio is covered by the picture timeline",
+          abs(sum(d for _, d in filled) - 5400.0) < 0.1,
+          f"{sum(d for _, d in filled)}s")
+    old = {"pieces": [{"name": f"p{i}", "duration_sec": 60.0} for i in range(6)],
+           "cycles": 9}
+    osegs = make_chapter_video.coalesce(make_chapter_video.piece_boundaries(old), 60)
+    kept = make_chapter_video.fill_to_audio(osegs, 3200.0)
+    check("a timeline longer than the audio is left alone",
+          abs(sum(d for _, d in kept) - sum(d for _, d in osegs)) < 0.1,
+          f"{sum(d for _, d in kept)}s")
+    check("the chapter renderer fills the picture to the audio length",
+          "segs = fill_to_audio(" in Path(make_chapter_video.__file__).read_text(encoding="utf-8"),
+          "make_chapter_video must call fill_to_audio in build()")
+
     if failures:
         print(f"\nFAIL: {len(failures)} check(s) failed -- narration must play once")
         return 1
