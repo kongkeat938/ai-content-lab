@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/259/short_259.mp4",
+ "md5": "2cf90acc2f8267f293eb2e508ea9612e",
+ "duration": 41.833333,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.6,
+ "motion": {
+  "frames": 42,
+  "mean_diff": 28.94,
+  "median_diff": 21.51,
+  "max_diff": 97.3,
+  "cuts": 18,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.959799465116279,
+  "blur": 5.151942132890365,
+  "cambi": null,
+  "sharpness": 1139.903445153163,
+  "contrast": 255.0,
+  "lufs": -14.2,
+  "lra": 2.6,
+  "true_peak": -2.9,
+  "silence_ratio": 0.22268125277036854,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยและตรงกับเนื้อหาเกี่ยวกับการเลือกความเงียบและความสงบ\", \"ข้อความภาษาไทยชัดเจน ไม่อ่านล้นเฟรม\", \"มีการเคลื่อนไหวของภาพหลากหลาย\", \"เสียงพูดชัดเจน ดนตรีประกอบเข้ากับบรรยากาศ\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยและตรงกับเนื้อหาเกี่ยวกับการเลือกความเงียบและความสงบ",
+   "ข้อความภาษาไทยชัดเจน ไม่อ่านล้นเฟรม",
+   "มีการเคลื่อนไหวของภาพหลากหลาย",
+   "เสียงพูดชัดเจน ดนตรีประกอบเข้ากับบรรยากาศ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-17T04:34:48+00:00"
+}
