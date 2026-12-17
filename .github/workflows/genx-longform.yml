@@ -25,8 +25,8 @@ on:
   workflow_dispatch:
     inputs:
       minutes:
-        description: "Target length in minutes, max 90 (a 90-min native-4K file at the measured CRF was 1.68 GB on 2026-12-13; the build refuses a file over 1.95 GB, so the size is enforced, not guessed)"
-        default: "90"
+        description: "Target length in minutes; 0 (default) = the narration's own length, filled with the music bed, never by repeating the narration"
+        default: "0"
       content:
         description: "Content directory (blank = generate a fresh set)"
         default: ""
@@ -74,7 +74,8 @@ jobs:
         # per content minute. 90 is the longest length any 4K build here has
         # finished (209 minutes of runner on 2026-11-29).
         run: |
-          MIN="${{ inputs.minutes || '60' }}"
+          MIN="${{ inputs.minutes || '0' }}"
+          # 0 = the narration's own length (same default as night-compilation since 2026-12-16).
           # Measured 2026-12-14/15 on the first builds that finished after the grade
           # moved to the still: genx 257 min of runner for 87.5 min of content (2.94)
           # and night 270 min for 90.2 (3.0). That is the number this guard must use --
@@ -82,7 +83,7 @@ jobs:
           RATE=3.0
           CAP=290            # the 330-min job minus setup, mux and upload margin
           NEED=$(python3 -c "print(int($MIN*$RATE))")
-          if [ "$MIN" -gt 90 ] || [ "$NEED" -gt "$CAP" ]; then
+          if [ "$MIN" -gt 0 ] && { [ "$MIN" -gt 90 ] || [ "$NEED" -gt "$CAP" ]; }; then
             echo "::error::${MIN} min needs ~${NEED} min of runner at the measured 3.0 min/content-min, and the rail caps at 90 min of content (a 90-min native-4K file measured 1.68 GB on 2026-12-13; the build refuses a Release asset over 1.95 GB)."
             exit 1
           fi
@@ -185,7 +186,7 @@ jobs:
             --content "${{ steps.pick.outputs.content }}" \
             --work work/night \
             --out work/night \
-            --minutes "${{ inputs.minutes || '60' }}" \
+            --minutes "${{ inputs.minutes || '0' }}" \
             --image-style genx \
             --hook-file content/hooks/genx.md \
             --bed-ledger content/bed_ledger_genx.json \
@@ -244,8 +245,9 @@ jobs:
           CONTENT="${{ steps.pick.outputs.content }}"
           KEY="${{ inputs.key }}"; KEY="${KEY:-$(basename "$CONTENT")}"
           TITLE="${{ inputs.title }}"
-          MIN="${{ inputs.minutes || '60' }}"
-          # The length in the title must be the length of the file.
+          MIN="${{ inputs.minutes || '0' }}"
+          # The length in the title must be the length of the file. With 0 the number is
+          # a placeholder: add_release_to_manifest aligns it to the measured minutes.
           TITLE="${TITLE:-ข้อคิดชีวิต ${MIN} นาที ฟังแล้วใจเบาลง ปล่อยวางความเหนื่อยล้า}"
           # One title per video: with no explicit title, the hook comes from the set.
           THEME=""
