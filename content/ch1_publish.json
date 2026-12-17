@@ -703,7 +703,9 @@
       },
       "publish_at": "2026-12-17T12:30:00Z",
       "video_id": "mPnuzHoadAY",
-      "url": "https://youtu.be/mPnuzHoadAY"
+      "url": "https://youtu.be/mPnuzHoadAY",
+      "thumbnail_set": true,
+      "playlist_added": true
     }
   ]
 }
