@@ -28,6 +28,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import subprocess
@@ -54,6 +55,10 @@ XFADE = 1.5
 # ~130 one-per-piece cards; grouping them keeps a picture change every few minutes
 # (the panel's guidance) without an unbounded filter chain on CI.
 MAX_CARDS = 30
+# Longest a single card may stay on screen once the bed carries the tail: the
+# review gate refused a file where one card held 4.6 min (2026-12-14), and the
+# 90-minute builds that passed changed the picture about every 3 min.
+MAX_CARD_SEC = 180.0
 # Streams per xfade filtergraph. Measured 2026-11-28 on a 16 GB runner: 2 inputs
 # peak at 2.1 GB, 8 at 4.6 GB (+0.41 GB per 4K input), so a single 30-input chain
 # needs ~14 GB -- the 30-min build reached 15.9 GB, 83 MB available, then exited
@@ -296,22 +301,28 @@ def coalesce(segs: list[tuple[str, float]], max_cards: int) -> list[tuple[str, f
     return out
 
 
-def fill_to_audio(segs: list[tuple[str, float]], adur: float) -> list[tuple[str, float]]:
-    """Hold the last card so the picture covers the whole audio track.
+def fill_to_audio(segs: list[tuple[str, float]], adur: float,
+                  max_cards: int = MAX_CARDS) -> list[tuple[str, float]]:
+    """Lay the cards out over the whole audio track, not just the narration.
 
     Measured 2026-12-17: the bed now carries the target length while the pieces
     last one narration pass, so a 90-minute build had a 10-minute picture; the
     `-shortest` mux then cut the file to 609 s (and its first ten minutes, which
-    are voice-heavy, measured -11.0 LUFS). Extending the last segment keeps the
-    audio and the picture the same length.
+    are voice-heavy, measured -11.0 LUFS).
+
+    The tail is not handed to the last card: one card held for 80 minutes is the
+    "still picture" the review gate refused on 2026-12-14 (24 cards left one on
+    screen 4.6 min). The cards are cycled instead, so the picture changes every
+    `MAX_CARD_SEC` at most, exactly like the 30-card 90-minute builds that passed.
     """
     if not segs:
         return segs
-    tail = adur - sum(d for _, d in segs)
-    if tail <= 0.05:
+    total = sum(d for _, d in segs)
+    if adur - total <= 0.05:
         return list(segs)
-    name, dur = segs[-1]
-    return [*segs[:-1], (name, dur + tail)]
+    n = min(max_cards, max(len(segs), math.ceil(adur / MAX_CARD_SEC)))
+    each = adur / n
+    return [(segs[i % len(segs)][0], each) for i in range(n)]
 
 
 def label_for(name: str) -> str:

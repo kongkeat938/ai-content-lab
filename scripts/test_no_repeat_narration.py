@@ -74,6 +74,13 @@ def main() -> int:
     check("the chapter renderer fills the picture to the audio length",
           "segs = fill_to_audio(" in Path(make_chapter_video.__file__).read_text(encoding="utf-8"),
           "make_chapter_video must call fill_to_audio in build()")
+    longest = max(d for _, d in filled)
+    check("no single card holds the screen past the 3-minute floor",
+          longest <= make_chapter_video.MAX_CARD_SEC + 0.1,
+          f"{longest:.0f}s on one card")
+    check("the filled timeline stays inside the card cap",
+          len(filled) <= make_chapter_video.MAX_CARDS,
+          f"{len(filled)} cards")
 
     if failures:
         print(f"\nFAIL: {len(failures)} check(s) failed -- narration must play once")
