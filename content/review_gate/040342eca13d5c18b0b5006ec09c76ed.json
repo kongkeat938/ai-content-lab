@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/ch1_auto_202651_g154.mp4",
+ "md5": "040342eca13d5c18b0b5006ec09c76ed",
+ "duration": 5399.2,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -16.9,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 3.77,
+  "median_diff": 4.12,
+  "max_diff": 5.8,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.3668961992031872,
+  "blur": 6.032187537848605,
+  "cambi": null,
+  "sharpness": 411.7263788213548,
+  "contrast": 174.0,
+  "lufs": -14.9,
+  "lra": 12.0,
+  "true_peak": -3.2,
+  "silence_ratio": 0.011757647984886651,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพแอนิเมชันบรรยากาศยามค่ำคืนและสายฝนเข้ากับเนื้อหาข้อคิดก่อนนอน\", \"ข้อความภาษาไทยคมชัด ้อ่านง่าย ไม่ล้นเฟรม\", \"เสียงพูดนุ่มนวลชัดเจน ไม่มีเสียงรบกวน เข้าคู่กับภาพและธีมของคลิปได้อย่างสมบูรณ์แบบ\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพแอนิเมชันบรรยากาศยามค่ำคืนและสายฝนเข้ากับเนื้อหาข้อคิดก่อนนอน",
+   "ข้อความภาษาไทยคมชัด ้อ่านง่าย ไม่ล้นเฟรม",
+   "เสียงพูดนุ่มนวลชัดเจน ไม่มีเสียงรบกวน เข้าคู่กับภาพและธีมของคลิปได้อย่างสมบูรณ์แบบ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-17T07:11:29+00:00"
+}
