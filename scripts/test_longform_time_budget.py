@@ -74,12 +74,17 @@ def read_lengths(wf: str) -> list:
 
 
 def read_cap(wf: str) -> int:
-    """The longest length the workflow itself refuses to run."""
-    m = re.search(r'"\$MIN"\s*-gt\s*(\d+)', wf)
-    if not m:
+    """The longest length the workflow itself refuses to run.
+
+    A rail may first test `"$MIN" -gt 0` to tell "auto" from "a request" (0 = the
+    narration's own length, added 2026-12-16); the cap is the largest bound it
+    compares the length against, not the first one.
+    """
+    found = [int(v) for v in re.findall(r'"\$MIN"\s*-gt\s*(\d+)', wf)]
+    if not found:
         raise SystemExit("FAIL: no length cap in the workflow; a rail that takes a "
                          "free length can be cancelled mid render")
-    return int(m.group(1))
+    return max(found)
 
 
 def read_timeout(wf: str) -> int:

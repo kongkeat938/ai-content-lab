@@ -367,7 +367,8 @@ def _chapter_offsets(content: str, n: int) -> list[float]:
     for f in files:
         out.append(t)
         r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
-                            "-of", "csv=p=0", f], capture_output=True, text=True)
+                            "-of", "csv=p=0", f], capture_output=True, text=True,
+                            stdin=subprocess.DEVNULL)
         try:
             t += float(r.stdout.strip())
         except ValueError:
