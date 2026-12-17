@@ -17,6 +17,11 @@ on:
       - "scripts/**"
       - ".github/workflows/**"
       - "requirements.txt"
+      # The suite reads these files (test_rogue_truth, test_pcsev,
+      # test_memory_budget), so an edit here can turn it red -- measured
+      # 2026-12-17: a memory-only commit slipped past the filter and left main
+      # red on a check nothing had run against the new text.
+      - ".openhands/memory/**"
   pull_request:
   schedule:
     - cron: "20 18 * * *"   # 01:20 Thai -- the full suite once a day, whatever changed
