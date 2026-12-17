@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch2_shorts/293/short_293.mp4",
+ "md5": "94cf847ddedccb5c6fb616258d708e3c",
+ "duration": 39.336,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.6,
+ "motion": {
+  "frames": 39,
+  "mean_diff": 26.73,
+  "median_diff": 22.45,
+  "max_diff": 99.1,
+  "cuts": 17,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.231223784053156,
+  "blur": 5.953938398671096,
+  "cambi": null,
+  "sharpness": 1076.9359866883265,
+  "contrast": 239.0,
+  "lufs": -14.2,
+  "lra": 2.2,
+  "true_peak": -2.9,
+  "silence_ratio": 0.23940748932275777,
+  "verdict": "PASS"
+ },
+ "model_text": "{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true, \"audio_audible\": true, \"audio_kind\": \"speech\", \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสอดคล้องกับเนื้อหาเกี่ยวกับการผ่อนคลายและลมหายใจ\", \"ข้อความภาษาไทยชัดเจน ไม่อ่นยากและไม่ล้นเฟรม\", \"ภาพเคลื่อนไหวต่อเนื่องสวยงาม\", \"เสียงพูดชัดเจนและเข้ากับภาพ\"], \"verdict\": \"PASS\"}",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสอดคล้องกับเนื้อหาเกี่ยวกับการผ่อนคลายและลมหายใจ",
+   "ข้อความภาษาไทยชัดเจน ไม่อ่นยากและไม่ล้นเฟรม",
+   "ภาพเคลื่อนไหวต่อเนื่องสวยงาม",
+   "เสียงพูดชัดเจนและเข้ากับภาพ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-17T20:07:37+00:00"
+}

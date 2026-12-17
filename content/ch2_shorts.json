@@ -1797,6 +1797,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "293": {
+      "video_id": "LcUN08utN8Q",
+      "url": "https://youtu.be/LcUN08utN8Q",
+      "title": "คืนนี้ลองนับลมหายใจลึกๆ เพื่อหยุดความคิดกังวลไร้สาเหตุ #Shorts",
+      "posted_at": "2026-12-17T20:07:44+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/293/thumb_293.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
