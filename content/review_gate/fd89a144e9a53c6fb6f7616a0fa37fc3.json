@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/ch1_auto_202651_g159.mp4",
+ "md5": "fd89a144e9a53c6fb6f7616a0fa37fc3",
+ "duration": 670.12,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.0,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 3.88,
+  "median_diff": 3.65,
+  "max_diff": 18.2,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.050872171314741,
+  "blur": 5.517855294820717,
+  "cambi": null,
+  "sharpness": 512.9387910773055,
+  "contrast": 232.0,
+  "lufs": -14.0,
+  "lra": 1.6,
+  "true_peak": -3.4,
+  "silence_ratio": 0.007396094729302215,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพบรรยากาศฝนตก ค่ำคืน เหมาะกับคอนเทนต์นอนไม่หลับและข้อคิดก่อนนอน\", \"ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม\", \"มีการเคลื่อนไหวของภาพอย่างต่อเนื่อง\", \"เสียงพูดนุ่มนวล ชัดเจน เข้ากับภาพและธีมของเรื่องเป็นอย่างดี\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพบรรยากาศฝนตก ค่ำคืน เหมาะกับคอนเทนต์นอนไม่หลับและข้อคิดก่อนนอน",
+   "ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม",
+   "มีการเคลื่อนไหวของภาพอย่างต่อเนื่อง",
+   "เสียงพูดนุ่มนวล ชัดเจน เข้ากับภาพและธีมของเรื่องเป็นอย่างดี"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-18T10:30:12+00:00"
+}
