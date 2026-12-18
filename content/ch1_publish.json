@@ -849,6 +849,50 @@
       "url": "https://youtu.be/AVsRmy-v0oE",
       "thumbnail_set": true,
       "playlist_added": true
+    },
+    {
+      "key": "ch1_auto_202651_g159",
+      "state": "ready",
+      "content": "content/ch1_auto_202651_g159",
+      "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-d42a30deb35a-a74f6e/video.mp4",
+      "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-d42a30deb35a-a74f6e/compilation.mp3",
+      "thumbnail": "assets/branding/genx/thumbs/ch1_auto_202651_g159.jpg",
+      "duration_sec": 670.1,
+      "title": "ข้อคิดชีวิต 11 นาที · คืนนี้นอนไม่หลับใช่ไหม · ใจเบาลง",
+      "description": "รวมข้อคิดและปรัชญาชีวิตสำหรับคนวัยทำงาน 11 นาที ฟังเพลิน ๆ ช่วยให้ใจสงบ ได้มุมมองใหม่กับเรื่องที่แบกมาทั้งวัน\n\nเปิดฟังได้ทุกเวลา ทั้งตอนพัก ตอนขับรถ หรือก่อนนอน ไม่ต้องเพ่ง ไม่ต้องตั้งใจ แค่ฟังเสียงนุ่ม ๆ ไปเรื่อย ๆ\n\nฟังต่อเป็นชุด ข้อคิดดี ๆ ทั้งวัน: https://www.youtube.com/playlist?list=PLXEV3B3DcgsU\n\nตอนในคลิปนี้: open · body · breath · letgo · forgive · gratitude\n\nฝากกดติดตามช่อง ตาต้า GenX — ปรัชญาชีวิต เพื่อรับข้อคิดใหม่ ๆ ที่ช่วยให้ใจเบาลง\n\n— ช่องพี่น้อง —\nFarmmer — ธรรมะก่อนนอน\nhttps://www.youtube.com/channel/UCM3QO5L_pmj34n1JVlbhh-w",
+      "tags": [
+        "ปรัชญาชีวิต",
+        "ข้อคิดชีวิต",
+        "แง่คิด",
+        "กำลังใจ",
+        "คนวัยทำงาน",
+        "ปล่อยวาง",
+        "ความสุข",
+        "รักตัวเอง",
+        "คิดมาก",
+        "จิตสงบ",
+        "ฟังเพลิน",
+        "GenX",
+        "ให้กำลังใจตัวเอง"
+      ],
+      "category_id": 22,
+      "privacy": "public",
+      "playlist": "PLXEV3B3DcgsU",
+      "qa": {
+        "grade": "B",
+        "blocked": false,
+        "reasons": [],
+        "warnings": [
+          "length 11.2 min is outside the 15-40 min or 85-100 min or 110-130 min bands where a listener stays"
+        ],
+        "metrics": {
+          "duration_min": 11.2,
+          "chapters": 7,
+          "longest_card_min": 2.4,
+          "hook_sec": 26.3,
+          "true_peak_dbfs": -3.4
+        }
+      }
     }
   ]
 }
