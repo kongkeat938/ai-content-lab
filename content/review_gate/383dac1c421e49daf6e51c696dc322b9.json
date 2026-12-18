@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/night_auto_202651_r203.mp4",
+ "md5": "383dac1c421e49daf6e51c696dc322b9",
+ "duration": 5398.918,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.0,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 4.01,
+  "median_diff": 4.34,
+  "max_diff": 6.5,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.28133096812749,
+  "blur": 6.231639717131474,
+  "cambi": null,
+  "sharpness": 465.9691588257866,
+  "contrast": 89.0,
+  "lufs": -15.3,
+  "lra": 12.9,
+  "true_peak": -3.2,
+  "silence_ratio": 0.022079921384247733,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": true,\n \"motion_visible\": true,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"mos\": 5,\n \"score\": 10,\n \"reasons\": [\n  \"ภาพอนิเมชั่นบรรยากาศยามค่ำคืนและพระจันทร์ ตรงกับคอนเซปต์ธรรมะก่อนนอนสำหรับฟังตอนนอน\",\n  \"ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม และมีการเคลื่อนไหวของภาพที่เหมาะสม ไม่ใช่นิ่งค้าง\",\n  \"เสียงบรรยายธรรมะชัดเจน ไม่มีเสียงรบกวน เข้ากันได้ดีกับบรรยากาศของภาพ\"\n ],\n \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพอนิเมชั่นบรรยากาศยามค่ำคืนและพระจันทร์ ตรงกับคอนเซปต์ธรรมะก่อนนอนสำหรับฟังตอนนอน",
+   "ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม และมีการเคลื่อนไหวของภาพที่เหมาะสม ไม่ใช่นิ่งค้าง",
+   "เสียงบรรยายธรรมะชัดเจน ไม่มีเสียงรบกวน เข้ากันได้ดีกับบรรยากาศของภาพ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-18T12:27:11+00:00"
+}
