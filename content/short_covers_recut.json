@@ -775,5 +775,26 @@
   "why": "same picture as vzCDRTVvPuE (0.964)",
   "luma": 96.7,
   "nearest_kept": 0.681
+ },
+ "TsuYDfsgvio": {
+  "channel": "genx",
+  "at": "2026-12-18T15:09Z",
+  "why": "same picture as Cy1R3p-b7Pk (0.974)",
+  "luma": 116.3,
+  "nearest_kept": 0.669
+ },
+ "5Trvkh8YuF0": {
+  "channel": "genx",
+  "at": "2026-12-18T15:09Z",
+  "why": "same picture as Cy1R3p-b7Pk (0.983)",
+  "luma": 94.6,
+  "nearest_kept": 0.767
+ },
+ "LcUN08utN8Q": {
+  "channel": "dharma",
+  "at": "2026-12-18T15:10Z",
+  "why": "same picture as HXx8wtyWilI (0.976)",
+  "luma": 87.7,
+  "nearest_kept": 0.722
  }
 }
