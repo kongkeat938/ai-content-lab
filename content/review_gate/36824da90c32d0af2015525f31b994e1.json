@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/284/short_284.mp4",
+ "md5": "36824da90c32d0af2015525f31b994e1",
+ "duration": 37.44,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.8,
+ "motion": {
+  "frames": 37,
+  "mean_diff": 31.08,
+  "median_diff": 24.81,
+  "max_diff": 107.8,
+  "cuts": 18,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.9554441528239204,
+  "blur": 5.035036920265781,
+  "cambi": null,
+  "sharpness": 1151.0963221354018,
+  "contrast": 255.0,
+  "lufs": -14.2,
+  "lra": 2.1,
+  "true_peak": -3.0,
+  "silence_ratio": 0.2770493856837607,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n  \"picture_matches_topic\": true,\n  \"text_readable\": true,\n  \"motion_visible\": true,\n  \"audio_audible\": true,\n  \"audio_kind\": \"speech\",\n  \"mos\": 5,\n  \"score\": 10,\n  \"reasons\": [\n    \"ภาพและข้อความสอดคล้องกับเนื้อหาเกี่ยวกับการปล่อยวางและความสบายใจ\",\n    \"ข้อความภาษาไทยชัดเจน ไม่อ่านล้นเฟรม และมีการเคลื่อนไหวของภาพประกอบดี\",\n    \"เสียงพูดชัดเจน จังหวะและโทนเสียงเข้ากับบรรยากาศของคลิป\"\n  ],\n  \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพและข้อความสอดคล้องกับเนื้อหาเกี่ยวกับการปล่อยวางและความสบายใจ",
+   "ข้อความภาษาไทยชัดเจน ไม่อ่านล้นเฟรม และมีการเคลื่อนไหวของภาพประกอบดี",
+   "เสียงพูดชัดเจน จังหวะและโทนเสียงเข้ากับบรรยากาศของคลิป"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-18T05:04:49+00:00"
+}

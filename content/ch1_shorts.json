@@ -1425,6 +1425,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "284": {
+      "video_id": "TsuYDfsgvio",
+      "url": "https://youtu.be/TsuYDfsgvio",
+      "title": "คุณไม่ต้องแบกหน้ายิ้มรับความอึดอัดอีกต่อไป #Shorts",
+      "posted_at": "2026-12-18T05:05:00+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/284/thumb_284.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
