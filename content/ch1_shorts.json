@@ -1447,6 +1447,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "285": {
+      "video_id": "h0QInwcdWa4",
+      "url": "https://youtu.be/h0QInwcdWa4",
+      "title": "คุณอนุญาตให้ตัวเองนั่งนิ่งๆ โดยไม่ต้องทำอะไร #Shorts",
+      "posted_at": "2026-12-18T21:30:38+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/285/thumb_285.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }

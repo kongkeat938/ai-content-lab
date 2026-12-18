@@ -1,0 +1,52 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/285/short_285.mp4",
+ "md5": "c401f028506e118aa683648cf04ba898",
+ "duration": 35.76,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.8,
+ "motion": {
+  "frames": 36,
+  "mean_diff": 32.89,
+  "median_diff": 21.66,
+  "max_diff": 108.2,
+  "cuts": 17,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.935680681063123,
+  "blur": 4.969129993355482,
+  "cambi": null,
+  "sharpness": 1137.2882457159517,
+  "contrast": 255.0,
+  "lufs": -14.2,
+  "lra": 1.8,
+  "true_peak": -3.0,
+  "silence_ratio": 0.2838821029082774,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพตรงกับเนื้อหาเกี่ยวกับการพักผ่อนและความสงบ\", \"ข้อความภาษาไทยอ่านง่าย ชัดเจน ไม่ล้นเฟรม\", \"วิดีโอมีการเคลื่อนไหว ไม่ค้าง\", \"มีเสียงพูดบรรยายชัดเจน ตรงกับภาพ\", \"คุณภาพโดยรวมยอดเยี่ยม\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพตรงกับเนื้อหาเกี่ยวกับการพักผ่อนและความสงบ",
+   "ข้อความภาษาไทยอ่านง่าย ชัดเจน ไม่ล้นเฟรม",
+   "วิดีโอมีการเคลื่อนไหว ไม่ค้าง",
+   "มีเสียงพูดบรรยายชัดเจน ตรงกับภาพ",
+   "คุณภาพโดยรวมยอดเยี่ยม"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-18T21:30:03+00:00"
+}
