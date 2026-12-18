@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/286/short_286.mp4",
+ "md5": "44d1ed34ae98d1e0781d9682b69ab151",
+ "duration": 36.366667,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.9,
+ "motion": {
+  "frames": 36,
+  "mean_diff": 33.62,
+  "median_diff": 25.1,
+  "max_diff": 107.5,
+  "cuts": 18,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.9439638039867109,
+  "blur": 5.067604830564784,
+  "cambi": null,
+  "sharpness": 1824.3285333046958,
+  "contrast": 252.0,
+  "lufs": -14.3,
+  "lra": 1.9,
+  "true_peak": -3.0,
+  "silence_ratio": 0.2713095483839638,
+  "verdict": "PASS"
+ },
+ "model_text": "{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true, \"audio_audible\": true, \"audio_kind\": \"speech\", \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพตรงกับเนื้อหาเกี่ยวกับสิทธิในการเลือกรับรู้เรื่องทุกข์\", \"ข้อความภาษาไทยอ่านง่ายและจัดวางในตำแหน่งที่เหมาะสม\", \"มีภาพเคลื่อนไหวและวิดีโอประกอบหลากหลาย\", \"เสียงพูดชัดเจนและเข้าคู่กับภาพประกอบอย่างลงตัว\"], \"verdict\": \"PASS\"}",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพตรงกับเนื้อหาเกี่ยวกับสิทธิในการเลือกรับรู้เรื่องทุกข์",
+   "ข้อความภาษาไทยอ่านง่ายและจัดวางในตำแหน่งที่เหมาะสม",
+   "มีภาพเคลื่อนไหวและวิดีโอประกอบหลากหลาย",
+   "เสียงพูดชัดเจนและเข้าคู่กับภาพประกอบอย่างลงตัว"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-18T12:28:49+00:00"
+}

@@ -1436,6 +1436,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "286": {
+      "video_id": "5Trvkh8YuF0",
+      "url": "https://youtu.be/5Trvkh8YuF0",
+      "title": "คุณมีสิทธิ์เลือกไม่รับรู้เรื่องทุกข์ของใครบ้าง #Shorts",
+      "posted_at": "2026-12-18T12:28:54+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/286/thumb_286.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
