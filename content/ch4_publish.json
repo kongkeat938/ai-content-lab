@@ -357,7 +357,7 @@
       "video_id": "3RQXK5i_TbY",
       "url": "https://youtu.be/3RQXK5i_TbY",
       "playlist_added": true,
-      "thumbnail_set": false,
+      "thumbnail_set": true,
       "unlisted_at": "2026-12-16T09:54:56Z",
       "unlisted_reason": "compilation with no demand: 0.6 long-form watch-hours across all 19 live videos in 28 days (YouTube Analytics API, 2026-11-18..2026-12-16); the channel is the mural series now"
     },
@@ -414,7 +414,7 @@
       "playlist": "PLU4aztRNvt28",
       "video_id": "18czSGFZVPY",
       "url": "https://youtu.be/18czSGFZVPY",
-      "thumbnail_set": false,
+      "thumbnail_set": true,
       "playlist_added": true,
       "unlisted_at": "2026-12-16T09:54:59Z",
       "unlisted_reason": "compilation with no demand: 0.6 long-form watch-hours across all 19 live videos in 28 days (YouTube Analytics API, 2026-11-18..2026-12-16); the channel is the mural series now"
@@ -446,7 +446,7 @@
       "playlist": "PLU4aztRNvt28",
       "video_id": "slV9LDgruRQ",
       "url": "https://youtu.be/slV9LDgruRQ",
-      "thumbnail_set": false,
+      "thumbnail_set": true,
       "playlist_added": true,
       "unlisted_at": "2026-12-16T09:55:01Z",
       "unlisted_reason": "compilation with no demand: 0.6 long-form watch-hours across all 19 live videos in 28 days (YouTube Analytics API, 2026-11-18..2026-12-16); the channel is the mural series now"
@@ -532,7 +532,7 @@
       "playlist": "PLU4aztRNvt28",
       "video_id": "OEQdKdtfFSQ",
       "url": "https://youtu.be/OEQdKdtfFSQ",
-      "thumbnail_set": false,
+      "thumbnail_set": true,
       "playlist_added": true,
       "privacy_changed_at": "2026-12-13T11:31:47Z",
       "unlisted_at": "2026-12-16T09:55:03Z",
@@ -664,7 +664,7 @@
       },
       "video_id": "Y_Rk03RD15Q",
       "url": "https://youtu.be/Y_Rk03RD15Q",
-      "thumbnail_set": false,
+      "thumbnail_set": true,
       "playlist_added": true,
       "unlisted_at": "2026-12-16T09:55:04Z",
       "unlisted_reason": "compilation with no demand: 0.6 long-form watch-hours across all 19 live videos in 28 days (YouTube Analytics API, 2026-11-18..2026-12-16); the channel is the mural series now"
@@ -709,7 +709,7 @@
       },
       "video_id": "tDL3aLzaKZs",
       "url": "https://youtu.be/tDL3aLzaKZs",
-      "thumbnail_set": false,
+      "thumbnail_set": true,
       "playlist_added": true,
       "unlisted_at": "2026-12-16T09:55:06Z",
       "unlisted_reason": "compilation with no demand: 0.6 long-form watch-hours across all 19 live videos in 28 days (YouTube Analytics API, 2026-11-18..2026-12-16); the channel is the mural series now"
@@ -1114,9 +1114,10 @@
           "true_peak_dbfs": -1.7
         }
       },
-      "thumbnail_set": false,
+      "thumbnail_set": true,
       "video_id": "Zmk7iJQqUng",
-      "url": "https://youtu.be/Zmk7iJQqUng"
+      "url": "https://youtu.be/Zmk7iJQqUng",
+      "playlist_added": true
     },
     {
       "key": "pcsev_49713748418",
