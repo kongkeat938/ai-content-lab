@@ -1,21 +1,21 @@
-=== genx: long-form 20 (treated 6, control 14)
-PRE  2026-10-23..2026-11-05   POST 2026-11-06..2026-12-15
+=== genx: long-form 22 (treated 6, control 16)
+PRE  2026-10-23..2026-11-05   POST 2026-11-06..2026-12-16
   treated  n= 6  PRE     0 views (0.0/day)
-  control  n=14  PRE     0 views (0.0/day)
-  treated  n= 6  POST   244 views (6.1/day)
-  control  n=14  POST   402 views (10.1/day)
+  control  n=16  PRE     0 views (0.0/day)
+  treated  n= 6  POST   245 views (6.0/day)
+  control  n=16  POST   432 views (10.5/day)
 
-=== dharma: long-form 30 (treated 12, control 18)
-PRE  2026-10-23..2026-11-05   POST 2026-11-06..2026-12-15
+=== dharma: long-form 32 (treated 12, control 20)
+PRE  2026-10-23..2026-11-05   POST 2026-11-06..2026-12-16
   treated  n=12  PRE   362 views (25.9/day)
-  control  n=18  PRE     0 views (0.0/day)
-  treated  n=12  POST   816 views (20.4/day)
-  control  n=18  POST  1124 views (28.1/day)
+  control  n=20  PRE     0 views (0.0/day)
+  treated  n=12  POST   816 views (19.9/day)
+  control  n=20  POST  1127 views (27.5/day)
 
-=== kongkeat: long-form 19 (treated 4, control 15)
-PRE  2026-10-23..2026-11-05   POST 2026-11-06..2026-12-15
+=== kongkeat: long-form 20 (treated 4, control 16)
+PRE  2026-10-23..2026-11-05   POST 2026-11-06..2026-12-16
   treated  n= 4  PRE     0 views (0.0/day)
-  control  n=15  PRE     0 views (0.0/day)
+  control  n=16  PRE     0 views (0.0/day)
   treated  n= 4  POST    16 views (0.4/day)
-  control  n=15  POST    50 views (1.2/day)
+  control  n=16  POST    63 views (1.5/day)
 
