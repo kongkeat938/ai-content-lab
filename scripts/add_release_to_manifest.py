@@ -323,14 +323,60 @@ def _topic_from_text(path: str) -> str:
     return ""
 
 
+def _piece_label(path: str) -> str:
+    """A Thai label for one piece: its own first line, else the topic, else the slug.
+
+    Measured 2026-12-19 on the live r199 description: the pieces are named
+    `01_open.txt`..`08_metta.txt` and open with a sentence rather than a question,
+    so `_topic_from_text` found nothing and the description shipped
+    "บทที่ผ่านมา: open · body · breath · letgo · forgive · gratitude" to a Thai
+    audience -- English slugs on a Thai channel page, unreadable and unsearchable.
+    """
+    topic = _topic_from_text(path)
+    if topic:
+        return topic[:60]
+    try:
+        with open(path, encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if len(line) >= 4 and not line.startswith("#"):
+                    return line[:60]
+    except OSError:
+        pass
+    return re.sub(r"^\d+_", "", os.path.basename(path)[:-4]).replace("_", " ")
+
+
+def _piece_candidates(path: str) -> list:
+    out = []
+    topic = _topic_from_text(path)
+    if topic:
+        out.append(topic[:60])
+    try:
+        with open(path, encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if len(line) >= 4 and not line.startswith("#"):
+                    out.append(line[:60])
+    except OSError:
+        pass
+    out.append(re.sub(r"^\d+_", "", os.path.basename(path)[:-4]).replace("_", " "))
+    return out
+
+
 def topic_names(content: str) -> list:
+    """One label per piece, never the same label twice.
+
+    Every piece in a night set opens with the same transition ("ต่อจากลมหายใจเมื่อครู่"),
+    so taking the first line verbatim produced eight identical chapter names. The
+    first candidate line no earlier piece used wins.
+    """
     names = []
     if os.path.isdir(content):
         for f in sorted(os.listdir(content)):
             if not f.endswith(".txt"):
                 continue
-            names.append(_topic_from_text(os.path.join(content, f))
-                         or re.sub(r"^\d+_", "", f[:-4]).replace("_", " "))
+            cands = _piece_candidates(os.path.join(content, f))
+            names.append(next((c for c in cands if c not in names), cands[-1]))
     return names
 
 
@@ -343,7 +389,17 @@ def topics_line(content: str, limit: int = 6) -> str:
 
 def description_for(title: str, minutes: int, content: str) -> str:
     topics = topics_line(content)
-    return (f"ฟังเสียงบรรยายธรรมะก่อนนอน {minutes} นาที ช่วยกล่อมจิตใจให้สงบ "
+    # YouTube builds clickable chapters only from lines that start with a timestamp.
+    # The offsets come from the per-piece voice files when they are committed; a set
+    # that has none keeps the plain summary line instead of guessing at times.
+    names = topic_names(content)
+    chapters = ""
+    offsets = _chapter_offsets(content, len(names))
+    if offsets and len(names) >= 3 and all(b - a >= 10 for a, b in zip(offsets, offsets[1:])):
+        chapters = ("ตอนในคลิปนี้:\n"
+                    + "\n".join(f"{_mmss(t)} {n}" for t, n in zip(offsets, names)) + "\n\n")
+    return (f"{chapters}"
+            f"ฟังเสียงบรรยายธรรมะก่อนนอน {minutes} นาที ช่วยกล่อมจิตใจให้สงบ "
             f"ปล่อยวางเรื่องกังวลและความเครียดสะสมทั้งวัน เหมาะกับคนที่นอนไม่หลับและคิดมากตอนกลางคืน\n\n"
             f"เปิดทิ้งไว้ได้ทั้งคืน ไม่ต้องเพ่ง ไม่ต้องตั้งใจ แค่หลับตาฟังเสียงเบา ๆ ไปพร้อมลมหายใจ\n\n"
             f"ฟังต่อเป็นชุด หลับยาวทั้งคืน: https://www.youtube.com/playlist?list=PLBpZCGnd7Q5Y\n\n"

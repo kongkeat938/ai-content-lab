@@ -39,6 +39,22 @@ for builder, folder in (("knowledge_description", "content/ch4_solve_07"),
         check(f"{builder}/{folder} has no file slug", not re.search(r"[a-z]+_[a-z]+", line[0]))
         check(f"{builder}/{folder} contains Thai", bool(re.search(r"[\u0e00-\u0e7f]{10,}", line[0])))
 
+# Measured 2026-12-19 on the live r199 description: the night sets name their pieces
+# 01_open.txt .. 08_metta.txt and every piece opens with the same transition line, so
+# the description shipped "open · body · breath · letgo ..." and then repeated the
+# transition eight times. Labels must be Thai and never repeat.
+for folder in ("content/night_auto_202651_r199", "content/ch1_auto_202651_g157",
+               "content/night_01"):
+    path = os.path.join(ROOT, folder)
+    if not os.path.isdir(path):
+        print(f"skip labels/{folder} (missing)")
+        continue
+    names = m.topic_names(path)
+    check(f"labels/{folder} are all Thai", all(re.search(r"[\u0e00-\u0e7f]", n) for n in names))
+    check(f"labels/{folder} never repeat", len(names) == len(set(names)))
+    check(f"labels/{folder} carry no file slug",
+          not any(re.fullmatch(r"[a-z][a-z_]*", n) for n in names))
+
 tl = m.topics_line(os.path.join(ROOT, "content/ch4_solve_07"))
 check("topics_line caps at 6 + remainder", tl.count(" · ") <= 6 and "และอีก" in tl)
 
