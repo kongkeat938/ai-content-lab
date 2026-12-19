@@ -62,4 +62,4 @@
 - **`gen_video_ai.py` = text-to-video จริง** (HF Space `Lightricks/ltx-video-distilled`, ฟรี ไม่มี account):
   720x1280 (max side 1280, ≤8.5 s/ช็อต) → join + bed −14 LUFS; **frozen shot = REFUSE** (`MOTION_FLOOR`).
 - **ZeroGPU quota ต่อ IP ~3 calls** (3 s = 120 s GPU, 8 s = 150 s) → `--from-shots` ต่อจากที่เซฟไว้;
-  **720x1280 ไม่ใช่ 4K master** — เป็น motion insert; `upload_gate` ปฏิเสธถ้าเอาไปอัพตรง ๆ.
+  `--slow 2 --size 1080x1920` = 14.3 วิ จาก 3 ช็อต (motion จริง ไม่ใช่ภาพนิ่ง); **720x1280 ไม่ใช่ 4K master**.

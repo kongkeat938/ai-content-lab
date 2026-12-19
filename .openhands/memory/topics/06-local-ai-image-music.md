@@ -84,10 +84,19 @@ Consequences baked into `scripts/gen_video_ai.py`:
 * a shot whose frames do not move is refused — measured frame-diff mean: candle 5.55,
   slow aerial drift 0.62, a `-loop 1` still 0.00 → floor 0.15.
 
-Demo built from three real Space shots: `docs/portfolio/media/genvideo_dharma_motion_7s.mp4` —
-720x1280, 6.83 s, 30 fps, bt709, −13.9 LUFS, TP −3.3 dBFS, LRA 2.4,
-motion mean 5.44 with last-quarter 6.48 (moving to the last frame).
-Guard `scripts/test_gen_video_ai.py` (21 checks; fails when `MOTION_FLOOR` is removed).
+Screen time from scarce shots: `--slow F` retimes with `minterpolate` (mci/aobmc/bidir)
+and `--size WxH` re-frames, so three shots became 14.3 s. Cost measured: 0.6x slow on a
+3 s 720x1280 clip = 35 s of 4-core CPU per shot; the whole 3-shot 1080x1920 build = 81 s.
+
+Demo `docs/portfolio/media/genvideo_dharma_motion_14s.mp4`: three real Space shots
+(mountain fog, temple incense, candle flame) at 2x slow motion — 1080x1920, 14.30 s,
+30 fps, −14.0 LUFS, TP −2.9 dBFS (house gate is −3.0 + 0.5 tolerance = −2.5), motion mean
+2.94 / last-quarter 3.33, `measure_shots` = 3 distinct looks. The bed is muxed through
+`make_short.mux_guarded`: a WAV-only −3.3 ceiling still muxed to −2.9 dBFS, which is why
+the overshoot loop exists.
+
+Guard `scripts/test_gen_video_ai.py` (27 checks; fails when `MOTION_FLOOR` is removed;
+also checks the muxed true peak, `--slow` length and `--size`).
 
 Trap: `import static_ffmpeg` dies inside `scripts/` because `scripts/progress.py`
 shadows the `progress` package (`ModuleNotFoundError: No module named 'progress.bar'`).

@@ -153,10 +153,18 @@ def check_shot(shot: dict, floor: float = MOTION_FLOOR) -> dict:
     return shot
 
 
-def normalise_clip(src: str, dst: str, w: int = W, h: int = H) -> None:
+def normalise_clip(src: str, dst: str, w: int = W, h: int = H,
+                   slow: float = 1.0) -> None:
+    vf = []
+    if slow > 1.01:
+        # Scarce shots: stretch the real motion instead of repeating a still.
+        vf.append(f"setpts={slow:.3f}*PTS")
+        vf.append("minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:"
+                  "me_mode=bidir:vsbmc=1")
+    vf += [f"scale={w}:{h}:force_original_aspect_ratio=decrease",
+           f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2", "setsar=1", f"fps={FPS}"]
     run(["ffmpeg", "-y", "-loglevel", "error", "-i", src,
-         "-vf", (f"scale={w}:{h}:force_original_aspect_ratio=decrease,"
-                 f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps={FPS}"),
+         "-vf", ",".join(vf),
          "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p",
          "-color_primaries", "bt709", "-color_trc", "bt709",
          "-colorspace", "bt709", "-an", dst])
@@ -180,7 +188,8 @@ def _xfade_pass(clips: list, out: str, fade: float) -> None:
     run(cmd)
 
 
-def join(clips: list, out: str, fade: float = 0.4, workdir: str | None = None) -> str:
+def join(clips: list, out: str, fade: float = 0.4, workdir: str | None = None,
+         slow: float = 1.0, w: int = W, h: int = H) -> str:
     """Crossfade the shots into one file, at most 6 streams per pass (house rule)."""
     if not clips:
         raise ShotFailed("nothing to join")
@@ -188,7 +197,7 @@ def join(clips: list, out: str, fade: float = 0.4, workdir: str | None = None) -
     norm = []
     for i, c in enumerate(clips):
         dst = os.path.join(workdir, f"n{i:02d}.mp4")
-        normalise_clip(c, dst)
+        normalise_clip(c, dst, w, h, slow)
         norm.append(dst)
     while len(norm) > 6:
         nxt = []
@@ -209,13 +218,10 @@ def join(clips: list, out: str, fade: float = 0.4, workdir: str | None = None) -
 
 
 def bed(audio: str, seconds: float, out: str) -> str:
-    """Loop the bed to the picture's length, then pin it to -14 LUFS."""
-    raw = out + ".raw.wav"
+    """Loop the bed to the picture's length (loudness is `mux_guarded`'s job)."""
     run(["ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "-1",
-         "-i", audio, "-t", f"{seconds:.3f}", "-c:a", "pcm_s16le", raw])
-    import make_short as MS  # house two-pass loudnorm
-    MS.normalise(raw, out)
-    os.remove(raw)
+         "-i", audio, "-t", f"{seconds:.3f}", "-ar", "48000",
+         "-c:a", "pcm_s16le", out])
     return out
 
 
@@ -229,6 +235,10 @@ def main(argv: list | None = None) -> int:
     ap.add_argument("--width", type=int, default=W)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--fade", type=float, default=0.4)
+    ap.add_argument("--slow", type=float, default=1.0,
+                    help="stretch each shot by this factor (motion-interpolated) "
+                         "-- screen time from scarce quota")
+    ap.add_argument("--size", default=f"{W}x{H}", help="output frame, WxH")
     ap.add_argument("--audio", help="music bed (mp3/wav); pinned to -14 LUFS")
     ap.add_argument("--motion-floor", type=float, default=MOTION_FLOOR)
     ap.add_argument("--space", default=SPACE)
@@ -297,20 +307,27 @@ def main(argv: list | None = None) -> int:
         return EXIT_SHOT
 
     try:
-        join([s["src"] for s in made], args.out, args.fade)
-        info = probe(args.out)
+        ow, oh = (int(x) for x in args.size.lower().split("x"))
+        silent = args.out + ".v.mp4" if args.audio else args.out
+        join([s["src"] for s in made], silent, args.fade,
+             slow=args.slow, w=ow, h=oh)
+        info = probe(silent)
         if args.audio:
-            tmp = args.out + ".bed.wav"
-            bed(args.audio, info["dur"], tmp)
-            muxed = args.out + ".mux.mp4"
-            run(["ffmpeg", "-y", "-loglevel", "error", "-i", args.out,
-                 "-i", tmp, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
-                 "-c:a", "aac", "-b:a", "192k", "-shortest", muxed])
-            os.replace(muxed, args.out)
-            os.remove(tmp)
+            work = tempfile.mkdtemp(prefix="genvideo-mux-")
+            try:
+                wav = bed(args.audio, info["dur"], os.path.join(work, "bed.wav"))
+                import make_short as MS  # house loudnorm + mux-overshoot loop
+                MS.mux_guarded(silent, wav, args.out, work)
+            finally:
+                shutil.rmtree(work, ignore_errors=True)
+                if os.path.exists(silent):
+                    os.remove(silent)
             info = probe(args.out)
     except subprocess.CalledProcessError as exc:
         print(f"JOIN FAILED: {(exc.stderr or '')[-400:]}", file=sys.stderr)
+        return EXIT_JOIN
+    except RuntimeError as exc:
+        print(f"MUX FAILED: {exc}", file=sys.stderr)
         return EXIT_JOIN
 
     meta = {"space": None if args.from_shots else args.space,

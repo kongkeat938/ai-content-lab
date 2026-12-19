@@ -12,7 +12,9 @@ guard proves the parts that decide whether a file ships:
   4. a run whose second shot fails writes NO output and exits 5 (a partial set
      never ships);
   5. `content/STOP` stops the rail before it calls the Space at all (exit 3);
-  6. a run can finish from saved shots (`--from-shots`) after the quota wall.
+  6. a run can finish from saved shots (`--from-shots`) after the quota wall;
+  7. `--slow` stretches real motion (screen time from scarce quota) and `--size`
+     re-frames the output.
 
     python3 scripts/test_gen_video_ai.py
 """
@@ -20,6 +22,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -46,6 +49,16 @@ def moving_clip(path: str, seconds: float = 1.5, src: str = "testsrc") -> str:
                     "-c:v", "libx264", "-crf", "23", "-pix_fmt", "yuv420p", path],
                    check=True)
     return path
+
+
+def loudness(path: str) -> tuple:
+    """(integrated LUFS, true peak dBFS) measured on the real file."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", path, "-af",
+                        "ebur128=peak=true", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    i = re.findall(r"I:\s*(-?\d+\.\d+)\s*LUFS", r.stderr)
+    tp = re.findall(r"Peak:\s*(-?\d+\.\d+)\s*dBFS", r.stderr)
+    return (float(i[-1]) if i else 999.0, float(tp[-1]) if tp else 999.0)
 
 
 def frozen_clip(path: str, seconds: float = 1.5) -> str:
@@ -156,6 +169,22 @@ def main() -> int:
         check("metadata carries the output sha256",
               len(meta.get("out", {}).get("sha256", "")) == 64)
 
+        # 7. slow motion + resize
+        out4 = os.path.join(td, "slow", "s.mp4")
+        GV.generate = lambda p, **kw: {"prompt": p, "seed": 7, "src": ok_clip,
+                                       "wall": 0.0}
+        try:
+            code = GV.main(["--prompt", "a", "--prompt", "b", "--out", out4,
+                            "--slow", "2", "--size", "540x960"])
+        finally:
+            GV.generate = real_generate
+        info4 = GV.probe(out4) if os.path.exists(out4) else {"w": 0, "h": 0, "dur": 0}
+        check("slow build doubles the length",
+              abs(info4["dur"] - (2 * 1.5 * 2 - 0.8)) < 0.45,
+              f"{info4['dur']:.2f}s vs 5.20s")
+        check("slow build honours --size",
+              (info4["w"], info4["h"]) == (540, 960), f"{info4['w']}x{info4['h']}")
+
         # 6. finish a run from saved shots -- no Space call at all
         saved = os.path.join(td, "saved")
         os.makedirs(saved)
@@ -176,6 +205,30 @@ def main() -> int:
         saved_meta = json.load(open(meta3, encoding="utf-8")) if os.path.exists(meta3) else {}
         check("saved-shot metadata says so",
               saved_meta.get("joined_from_saved") is True)
+
+        # 8. the bed is pinned to the house loudness and the MUXED true peak
+        #    clears -3.0 dBFS (AAC overshoot is real: a WAV-only ceiling lost it)
+        bed_wav = os.path.join(td, "bed.wav")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi",
+                        "-i", "sine=frequency=220:sample_rate=48000:duration=8",
+                        "-c:a", "pcm_s16le", bed_wav], check=True)
+        out5 = os.path.join(td, "aud", "a.mp4")
+        GV.generate = lambda p, **kw: {"prompt": p, "seed": 7, "src": ok_clip,
+                                       "wall": 0.0}
+        try:
+            code = GV.main(["--prompt", "a", "--prompt", "b", "--out", out5,
+                            "--audio", bed_wav])
+        finally:
+            GV.generate = real_generate
+        i, tp = loudness(out5) if os.path.exists(out5) else (999.0, 999.0)
+        check("bed build exits 0", code == 0, f"exit {code}")
+        check("bed at the house loudness", abs(i + 14.0) < 1.0, f"{i} LUFS")
+        check("muxed true peak clears -3.0 dBFS", tp <= -3.0, f"{tp} dBFS")
+        has_a = subprocess.run(
+            ["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries",
+             "stream=codec_name", "-of", "csv=p=0", out5],
+            capture_output=True, text=True).stdout.strip() if os.path.exists(out5) else ""
+        check("audio stream present", has_a == "aac", has_a or "none")
 
     print(f"\n{'FAILED' if fails else 'PASSED'} ({fails} failures)")
     return 1 if fails else 0
