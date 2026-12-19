@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/ch1_auto_202651_g161.mp4",
+ "md5": "e7db051d6cc0999e1bc9c4f107840f26",
+ "duration": 570.12,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.0,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 3.43,
+  "median_diff": 3.25,
+  "max_diff": 17.1,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.0714129800796814,
+  "blur": 5.835565561752988,
+  "cambi": null,
+  "sharpness": 395.85837132445664,
+  "contrast": 120.0,
+  "lufs": -14.0,
+  "lra": 1.8,
+  "true_peak": -3.4,
+  "silence_ratio": 0.010891457938679577,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n  \"picture_matches_topic\": true,\n  \"text_readable\": true,\n  \"motion_visible\": true,\n  \"audio_audible\": true,\n  \"audio_kind\": \"speech\",\n  \"mos\": 5,\n  \"score\": 10,\n  \"reasons\": [\n    \"ภาพเคลื่อนไหวและบรรยากาศตรงกับเนื้อหาข้อคิดและธรรมะก่อนนอน\",\n    \"ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม\",\n    \"เสียงพูดนุ่มนวล ชัดเจน เข้ากับบรรยากาศการผ่อนคลาย\"\n  ],\n  \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพเคลื่อนไหวและบรรยากาศตรงกับเนื้อหาข้อคิดและธรรมะก่อนนอน",
+   "ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม",
+   "เสียงพูดนุ่มนวล ชัดเจน เข้ากับบรรยากาศการผ่อนคลาย"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-19T10:21:35+00:00"
+}
