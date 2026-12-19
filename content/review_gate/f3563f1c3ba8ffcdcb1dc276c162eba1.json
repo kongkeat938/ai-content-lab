@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/night_auto_202651_r205.mp4",
+ "md5": "f3563f1c3ba8ffcdcb1dc276c162eba1",
+ "duration": 871.64,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.0,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 2.26,
+  "median_diff": 2.2,
+  "max_diff": 7.4,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.0916904780876495,
+  "blur": 5.928133386454183,
+  "cambi": null,
+  "sharpness": 429.53615810904193,
+  "contrast": 209.0,
+  "lufs": -14.0,
+  "lra": 1.8,
+  "true_peak": -3.4,
+  "silence_ratio": 0.009217251388187783,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพแอนิเมชันบรรยากาศยามค่ำคืนเข้ากับเรื่องธรรมะก่อนนอน\", \"ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม\", \"เสียงบรรยายชัดเจน น้ำเสียงนุ่มนวล เหมาะสำหรับการกล่อมให้นอนหลับ\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพแอนิเมชันบรรยากาศยามค่ำคืนเข้ากับเรื่องธรรมะก่อนนอน",
+   "ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม",
+   "เสียงบรรยายชัดเจน น้ำเสียงนุ่มนวล เหมาะสำหรับการกล่อมให้นอนหลับ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-19T08:59:57+00:00"
+}
