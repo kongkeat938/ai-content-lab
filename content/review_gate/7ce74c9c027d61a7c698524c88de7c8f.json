@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/ch1_auto_202651_g160.mp4",
+ "md5": "7ce74c9c027d61a7c698524c88de7c8f",
+ "duration": 649.508,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -16.9,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 3.47,
+  "median_diff": 3.15,
+  "max_diff": 17.4,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.042603796812749,
+  "blur": 6.1064301872509965,
+  "cambi": null,
+  "sharpness": 515.3644927017772,
+  "contrast": 195.0,
+  "lufs": -14.0,
+  "lra": 1.6,
+  "true_peak": -3.4,
+  "silence_ratio": 0.004668499849116561,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพแอนิเมชันเคลื่อนไหวเข้ากับเนื้อหาธรรมะก่อนนอนอย่างลงตัว\", \"ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม\", \"เสียงพูดนุ่มนวลชัดเจน ไม่มีเสียงรบกวน เหมาะกับการฟังเพื่อความสงบ\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพแอนิเมชันเคลื่อนไหวเข้ากับเนื้อหาธรรมะก่อนนอนอย่างลงตัว",
+   "ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม",
+   "เสียงพูดนุ่มนวลชัดเจน ไม่มีเสียงรบกวน เหมาะกับการฟังเพื่อความสงบ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-19T04:39:02+00:00"
+}
