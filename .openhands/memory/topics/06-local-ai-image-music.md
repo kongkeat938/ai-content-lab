@@ -91,9 +91,18 @@ and `--size WxH` re-frames, so three shots became 14.3 s. Cost measured: 0.6x sl
 Demo `docs/portfolio/media/genvideo_dharma_motion_14s.mp4`: three real Space shots
 (mountain fog, temple incense, candle flame) at 2x slow motion — 1080x1920, 14.30 s,
 30 fps, −14.0 LUFS, TP −2.9 dBFS (house gate is −3.0 + 0.5 tolerance = −2.5), motion mean
-2.94 / last-quarter 3.33, `measure_shots` = 3 distinct looks. The bed is muxed through
-`make_short.mux_guarded`: a WAV-only −3.3 ceiling still muxed to −2.9 dBFS, which is why
-the overshoot loop exists.
+3.19 / last-quarter 3.46, opens and closes on black (YAVG 17.9 / 21.7). The bed is muxed
+through `make_short.mux_guarded`: a WAV-only −3.3 ceiling still muxed to −2.9 dBFS, which is
+why the overshoot loop exists. The bed itself gets `afade` in/out (tail measured −27.3 dB).
+
+**Trap: `measure_shots` cannot count this kind of piece.** The same three scenes measure
+**3 shots** without fades (baseline 16.49) and **1 shot** with them (baseline 20.45), and the
+incense shot's own within-window motion (26-38) is as large as the change between scenes
+(54-56), so no baseline (mean or median) separates them. Consequences measured 2026-12-19:
+`clip_standard` would refuse an AI-motion piece as "one still is a slide-show" (`MIN_SCENES=2`),
+so **do not put one on an upload rail** until the metric is replaced (needs a real visual
+embedding, e.g. CLIP, not a frame-diff ratio). A fade also inflates the ratio by itself --
+exclude near-black windows first if this metric is ever repaired.
 
 Guard `scripts/test_gen_video_ai.py` (27 checks; fails when `MOTION_FLOOR` is removed;
 also checks the muxed true peak, `--slow` length and `--size`).

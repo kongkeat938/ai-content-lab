@@ -55,13 +55,13 @@
     }
   ],
   "out": {
-    "path": "/workspace/project/ai-content-lab/work/genvideo/dharma_motion_20s.mp4",
-    "sha256": "df830718dcbd71dabab4cd94d0f59793adb722f3ad7e4a7b42c7716b6e279a3e",
+    "path": "/workspace/project/ai-content-lab/work/genvideo/dharma_motion_14s.mp4",
+    "sha256": "74d1af39fab5493113a67e5db3eccf72f78093181da00358eb41b1663fbe9c96",
     "w": 1080,
     "h": 1920,
     "frames": 429,
     "dur": 14.3
   },
   "audio": "assets/music/bed-calm-soft-piano-wav.mp3",
-  "built": "2026-12-19T07:28:10Z"
+  "built": "2026-12-19T08:03:53Z"
 }

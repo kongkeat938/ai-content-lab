@@ -189,7 +189,8 @@ def _xfade_pass(clips: list, out: str, fade: float) -> None:
 
 
 def join(clips: list, out: str, fade: float = 0.4, workdir: str | None = None,
-         slow: float = 1.0, w: int = W, h: int = H) -> str:
+         slow: float = 1.0, w: int = W, h: int = H,
+         fade_in: float = 0.0, fade_out: float = 0.0) -> str:
     """Crossfade the shots into one file, at most 6 streams per pass (house rule)."""
     if not clips:
         raise ShotFailed("nothing to join")
@@ -214,13 +215,30 @@ def join(clips: list, out: str, fade: float = 0.4, workdir: str | None = None,
         shutil.copy(norm[0], out)
     else:
         _xfade_pass(norm, out, fade)
+    if fade_in > 0 or fade_out > 0:
+        dur = probe(out)["dur"]
+        vf = []
+        if fade_in > 0:
+            vf.append(f"fade=t=in:st=0:d={fade_in}")
+        if fade_out > 0:
+            vf.append(f"fade=t=out:st={max(0.0, dur - fade_out):.3f}:d={fade_out}")
+        tmp = out + ".fade.mp4"
+        run(["ffmpeg", "-y", "-loglevel", "error", "-i", out, "-vf", ",".join(vf),
+             "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p",
+             "-color_primaries", "bt709", "-color_trc", "bt709",
+             "-colorspace", "bt709", "-an", tmp])
+        os.replace(tmp, out)
     return out
 
 
-def bed(audio: str, seconds: float, out: str) -> str:
+def bed(audio: str, seconds: float, out: str, fade_in: float = 0.5,
+        fade_out: float = 1.0) -> str:
     """Loop the bed to the picture's length (loudness is `mux_guarded`'s job)."""
+    af = [f"afade=t=in:st=0:d={fade_in}"]
+    if fade_out > 0:
+        af.append(f"afade=t=out:st={max(0.0, seconds - fade_out):.3f}:d={fade_out}")
     run(["ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "-1",
-         "-i", audio, "-t", f"{seconds:.3f}", "-ar", "48000",
+         "-i", audio, "-t", f"{seconds:.3f}", "-af", ",".join(af), "-ar", "48000",
          "-c:a", "pcm_s16le", out])
     return out
 
@@ -235,6 +253,10 @@ def main(argv: list | None = None) -> int:
     ap.add_argument("--width", type=int, default=W)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--fade", type=float, default=0.4)
+    ap.add_argument("--fade-in", type=float, default=0.0,
+                    help="fade up from black (seconds)")
+    ap.add_argument("--fade-out", type=float, default=0.0,
+                    help="fade down to black (seconds)")
     ap.add_argument("--slow", type=float, default=1.0,
                     help="stretch each shot by this factor (motion-interpolated) "
                          "-- screen time from scarce quota")
@@ -310,12 +332,14 @@ def main(argv: list | None = None) -> int:
         ow, oh = (int(x) for x in args.size.lower().split("x"))
         silent = args.out + ".v.mp4" if args.audio else args.out
         join([s["src"] for s in made], silent, args.fade,
-             slow=args.slow, w=ow, h=oh)
+             slow=args.slow, w=ow, h=oh,
+             fade_in=args.fade_in, fade_out=args.fade_out)
         info = probe(silent)
         if args.audio:
             work = tempfile.mkdtemp(prefix="genvideo-mux-")
             try:
-                wav = bed(args.audio, info["dur"], os.path.join(work, "bed.wav"))
+                wav = bed(args.audio, info["dur"], os.path.join(work, "bed.wav"),
+                          fade_out=args.fade_out or 1.0)
                 import make_short as MS  # house loudnorm + mux-overshoot loop
                 MS.mux_guarded(silent, wav, args.out, work)
             finally:

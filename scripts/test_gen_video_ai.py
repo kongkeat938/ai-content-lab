@@ -61,6 +61,17 @@ def loudness(path: str) -> tuple:
     return (float(i[-1]) if i else 999.0, float(tp[-1]) if tp else 999.0)
 
 
+def yavg(path: str, at: str = "first") -> float:
+    """Mean luma of the first or last frame -- 0 = black."""
+    seek = ["-sseof", "-0.15"] if at == "last" else []
+    r = subprocess.run(["ffmpeg", "-hide_banner", *seek, "-i", path, "-vf",
+                        "signalstats,metadata=print:key=lavfi.signalstats.YAVG",
+                        "-vframes", "1", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    m = re.findall(r"YAVG=([\d.]+)", r.stderr)
+    return float(m[-1]) if m else 255.0
+
+
 def frozen_clip(path: str, seconds: float = 1.5) -> str:
     """One still held for the whole clip -- the shape a stuck model returns."""
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi",
@@ -184,6 +195,21 @@ def main() -> int:
               f"{info4['dur']:.2f}s vs 5.20s")
         check("slow build honours --size",
               (info4["w"], info4["h"]) == (540, 960), f"{info4['w']}x{info4['h']}")
+
+        # 7b. fades: the piece must open from black and close into black
+        out6 = os.path.join(td, "fade", "f.mp4")
+        GV.generate = lambda p, **kw: {"prompt": p, "seed": 7, "src": ok_clip,
+                                       "wall": 0.0}
+        try:
+            code = GV.main(["--prompt", "a", "--prompt", "b", "--out", out6,
+                            "--fade-in", "0.8", "--fade-out", "0.8"])
+        finally:
+            GV.generate = real_generate
+        head = yavg(out6, "first") if os.path.exists(out6) else 255.0
+        tail = yavg(out6, "last") if os.path.exists(out6) else 255.0
+        check("fade build exits 0", code == 0, f"exit {code}")
+        check("opens from black", head < 30, f"YAVG {head:.1f}")
+        check("closes into black", tail < 30, f"YAVG {tail:.1f}")
 
         # 6. finish a run from saved shots -- no Space call at all
         saved = os.path.join(td, "saved")
