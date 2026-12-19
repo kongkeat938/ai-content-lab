@@ -756,7 +756,7 @@
   },
   {
    "key": "ch1_auto_202651_g157",
-   "state": "published",
+   "state": "withdrawn",
    "content": "content/ch1_auto_202651_g157",
    "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-18dd1b737d36-a74f6e/video.mp4",
    "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-18dd1b737d36-a74f6e/compilation.mp3",
@@ -795,11 +795,11 @@
      "true_peak_dbfs": -3.1
     }
    },
-   "publish_at": "2026-12-19T12:30:00Z",
    "video_id": "zExE9lnAQiA",
    "url": "https://youtu.be/zExE9lnAQiA",
    "thumbnail_set": true,
-   "playlist_added": true
+   "playlist_added": true,
+   "withdrawn_reason": "pre-fix 90-minute file set private 2026-12-19"
   },
   {
    "key": "ch1_auto_202651_g158",
