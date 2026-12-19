@@ -21,8 +21,26 @@ sys.path.insert(0, HERE)
 import publish_batch  # noqa: E402
 
 
-def main() -> int:
+WORKFLOW = os.path.join(os.path.dirname(HERE), ".github", "workflows", "publish-batch.yml")
+
+
+def workflow_defaults_to_slot() -> list[str]:
+    """A cron tick has no inputs, so the slot must be the workflow's own default.
+
+    Measured 2026-12-18: three dharma long-forms went public in the same minute
+    because `--publish-at` was only passed on a dispatch, never on a cron tick.
+    """
     bad: list[str] = []
+    text = open(WORKFLOW, encoding="utf-8").read()
+    if 'PUB="slot"' not in text and "PUB=slot" not in text:
+        bad.append("publish-batch.yml never defaults PUB to slot, so a cron tick uploads public")
+    if "--publish-at $PUB" not in text:
+        bad.append("publish-batch.yml no longer passes --publish-at to the publisher")
+    return bad
+
+
+def main() -> int:
+    bad: list[str] = workflow_defaults_to_slot()
     now = datetime(2026, 12, 2, 6, 0, tzinfo=timezone.utc)   # 13:00 Thai
     man = {"videos": []}
     first = publish_batch.next_slot(man, now)

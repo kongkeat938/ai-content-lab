@@ -101,6 +101,12 @@ jobs:
           # 'slot' is resolved inside the script, per entry: the next 19:30 Bangkok
           # (12:30 UTC) that no entry already claims. One run can then schedule
           # several files on consecutive days instead of all in the same minute.
+          # A cron tick carries no inputs, and leaving the slot empty is what put
+          # three dharma long-forms live in the same minute on 2026-12-18. Default
+          # to the slot unless the caller asked for `public` explicitly.
+          if [ -z "$PUB" ] && [ "${{ github.event.inputs.privacy }}" != "public" ]; then
+            PUB="slot"
+          fi
           if [ -n "$PUB" ]; then ARGS="$ARGS --publish-at $PUB"; fi
           python3 scripts/publish_batch.py --manifest "${{ matrix.manifest }}" $ARGS
 
