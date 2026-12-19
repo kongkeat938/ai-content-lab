@@ -77,13 +77,13 @@ def next_slot(man: dict, now=None) -> str:
     """
     from datetime import datetime, timedelta, timezone
     now = now or datetime.now(timezone.utc)
-    # Only a file that is still waiting for its slot holds one. An entry that already
-    # went public keeps its publish_at as a record, and counting those blocked every
-    # future day: measured 2026-12-19, dharma's next slot was 2026-12-22 because three
-    # live videos still carried theirs.
+    # Every entry that still carries a slot holds it -- including one whose video is
+    # already public, because the manifest cannot tell "live now" from "waiting for
+    # 19:30" (both store privacy=public). Only a withdrawn entry gives its day back.
+    # Measured 2026-12-19: keying on privacy=public handed r204's own 12-19 slot to
+    # the next upload, the same-minute collision this function exists to prevent.
     used = {v.get("publish_at") for v in man.get("videos", [])
-            if v.get("publish_at") and v.get("privacy") != "public"
-            and v.get("state") != "withdrawn"}
+            if v.get("publish_at") and v.get("state") != "withdrawn"}
     day = now.date()
     while True:
         slot = datetime(day.year, day.month, day.day, 12, 30, tzinfo=timezone.utc)

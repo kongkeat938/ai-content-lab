@@ -42,20 +42,22 @@ def workflow_defaults_to_slot() -> list[str]:
 def main() -> int:
     bad: list[str] = workflow_defaults_to_slot()
     now = datetime(2026, 12, 2, 6, 0, tzinfo=timezone.utc)   # 13:00 Thai
-    # A video that already went public keeps its publish_at as a record; it must not
-    # keep holding the day. Measured 2026-12-19: three live videos pushed dharma's
-    # next slot to 2026-12-22.
-    man_public = {"videos": [
-        {"key": "a", "video_id": "x", "privacy": "public", "publish_at": "2026-12-02T12:30:00Z"},
-        {"key": "b", "video_id": "y", "privacy": "public", "publish_at": "2026-12-03T12:30:00Z"}]}
-    if publish_batch.next_slot(man_public, now) != "2026-12-02T12:30:00Z":
-        bad.append("a public video still holds its slot: "
-                   + publish_batch.next_slot(man_public, now))
-    man_waiting = {"videos": [
-        {"key": "c", "privacy": "private", "publish_at": "2026-12-02T12:30:00Z"}]}
-    if publish_batch.next_slot(man_waiting, now) != "2026-12-03T12:30:00Z":
-        bad.append("a file still waiting for its slot lost the day: "
-                   + publish_batch.next_slot(man_waiting, now))
+    # A scheduled upload stores privacy=public (it is the requested privacy, and
+    # publishAt keeps it private), so the slot must be held for anything that is not
+    # withdrawn -- otherwise the next upload takes the same minute. Measured
+    # 2026-12-19: r204's own 12-19 slot was handed out again.
+    man_scheduled = {"videos": [
+        {"key": "a", "video_id": "x", "privacy": "public", "state": "published",
+         "publish_at": "2026-12-02T12:30:00Z"}]}
+    if publish_batch.next_slot(man_scheduled, now) != "2026-12-03T12:30:00Z":
+        bad.append("a scheduled upload lost its slot: "
+                   + publish_batch.next_slot(man_scheduled, now))
+    man_withdrawn = {"videos": [
+        {"key": "b", "video_id": "y", "privacy": "private", "state": "withdrawn",
+         "publish_at": "2026-12-02T12:30:00Z"}]}
+    if publish_batch.next_slot(man_withdrawn, now) != "2026-12-02T12:30:00Z":
+        bad.append("a withdrawn entry still holds its slot: "
+                   + publish_batch.next_slot(man_withdrawn, now))
     man = {"videos": []}
     first = publish_batch.next_slot(man, now)
     if first != "2026-12-02T12:30:00Z":
