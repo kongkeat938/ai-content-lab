@@ -114,6 +114,28 @@ def check_expression_braces(name: str, text: str) -> list[str]:
     return out
 
 
+def check_selftest_room() -> list[str]:
+    """selftest runs the same suite as `tests`, so it needs at least as much wall.
+
+    Measured 2026-12-16..18: selftest carried timeout-minutes: 30 while the suite
+    had grown to 31-40 min, so every scheduled run was cancelled at the wall and
+    health reported it STALE (97.8 h without a success). The number is not fixed
+    here -- it is compared against the workflow that runs the same files.
+    """
+    def timeout(name: str) -> int | None:
+        import yaml
+        blob = yaml.safe_load(open(os.path.join(WORKFLOWS, name), encoding="utf-8"))
+        for job in (blob.get("jobs") or {}).values():
+            if isinstance(job, dict) and job.get("timeout-minutes"):
+                return int(job["timeout-minutes"])
+        return None
+
+    tests, self_ = timeout("tests.yml"), timeout("selftest.yml")
+    if tests and self_ and self_ < tests:
+        return [f"selftest.yml gives {self_} min to the same suite tests.yml gives {tests} min"]
+    return []
+
+
 def main() -> int:
     files = sorted(glob.glob(os.path.join(WORKFLOWS, "*.yml")))
     if not files:
@@ -128,6 +150,8 @@ def main() -> int:
         problems += check_schedule_block(name, text)
         problems += check_duplicate_keys(name, text)
         problems += check_expression_braces(name, text)
+
+    problems += check_selftest_room()
 
     if problems:
         print("malformed workflow(s):")
