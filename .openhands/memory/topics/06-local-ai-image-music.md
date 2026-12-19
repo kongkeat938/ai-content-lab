@@ -61,3 +61,35 @@ the audio length, so the guard could never fail. Build the defect with an explic
 `/tmp/demo1/build_multi.sh`: 5 AI scenes → 720p timeline, crossfades, Thai narration,
 AI music, two-pass `loudnorm`. Measured: 19.000 s, 1280×720 yuv420p(tv, bt709), 25 fps,
 −14.9 LUFS, true peak −1.5 dBFS, LRA 5.8, last-quarter frame-diff 0.98 (motion to the end).
+
+## Text-to-video: the one free route that moves (measured 2026-12-19)
+
+Still-image routes above all end in a photo, and moving the camera over it still
+reads as a still. A **video** model was measured instead:
+
+| Route | Result |
+|---|---|
+| HF Space `Lightricks/ltx-video-distilled`, `/text_to_video` via `gradio_client` | **works, no account**: 512x896 2 s = 9.8 s wall; 720x1280 3 s = 16.0 s wall (2.97 s, 89 frames, h264 30 fps). Sliders: side 256–1280, duration 0.3–8.5 s |
+| same Space, after ~3 calls | **`You have exceeded your ZeroGPU quota (120s requested vs -60s left)`** — the allowance is per IP; a 3 s shot reserves 120 s of GPU, an 8 s shot 150 s. `Try again in 0:00:00` is not a real countdown (2026-10-28 saw ~20 h) |
+| `HF_TOKEN` | would raise the allowance; **none is set** on this pod, and a free HF account is the only way to get one |
+
+Consequences baked into `scripts/gen_video_ai.py`:
+
+* ask for the **longest** shot you need (8.5 s costs 150 s of quota vs 120 s for 3 s),
+  because the per-call reservation dominates;
+* the Space caps a side at 1280, so a shot is **720x1280** — a motion insert for the
+  4K timeline, never a 4K master (`upload_gate` refuses it as one, correctly);
+* a quota answer is a **refusal** (exit 4, no file), not a retry loop; `--from-shots DIR`
+  joins the shots a run already saved;
+* a shot whose frames do not move is refused — measured frame-diff mean: candle 5.55,
+  slow aerial drift 0.62, a `-loop 1` still 0.00 → floor 0.15.
+
+Demo built from three real Space shots: `docs/portfolio/media/genvideo_dharma_motion_7s.mp4` —
+720x1280, 6.83 s, 30 fps, bt709, −13.9 LUFS, TP −3.3 dBFS, LRA 2.4,
+motion mean 5.44 with last-quarter 6.48 (moving to the last frame).
+Guard `scripts/test_gen_video_ai.py` (21 checks; fails when `MOTION_FLOOR` is removed).
+
+Trap: `import static_ffmpeg` dies inside `scripts/` because `scripts/progress.py`
+shadows the `progress` package (`ModuleNotFoundError: No module named 'progress.bar'`).
+Copy the binaries to `/tmp/bin` and put that on `PATH` instead.
+

@@ -24,3 +24,5 @@ websocket-client>=1.7
 # back to a per-camp OpenAI-compatible route from <PREFIX>_BASE_URL/_API_KEY/_MODEL.
 g4f>=0.5
 pyyaml>=6              # YAML parsing for the workflow tag guard
+# Optional: only needed by scripts/gen_video_ai.py (free HF Space text-to-video).
+gradio-client>=1.3

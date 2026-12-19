@@ -1,0 +1,67 @@
+{
+  "space": null,
+  "joined_from_saved": true,
+  "shots": [
+    {
+      "prompt": "Slow aerial drift over misty Thai mountains at sunrise, floating fog between ridges, cinematic, photoreal",
+      "seed": null,
+      "wall": 0.0,
+      "info": {
+        "w": 720,
+        "h": 1280,
+        "frames": 89,
+        "dur": 2.966667
+      },
+      "motion": {
+        "frames": 89,
+        "mean": 0.623,
+        "last_quarter": 0.608
+      },
+      "sha256": "685e514ea987f6117692499d7098e706b0a8e87c6752578ae1fde95b771e829f"
+    },
+    {
+      "prompt": "incense smoke drifting upward in a dark Thai temple hall, warm candlelight, slow push in, photoreal, cinematic",
+      "seed": null,
+      "wall": 0.0,
+      "info": {
+        "w": 720,
+        "h": 1280,
+        "frames": 89,
+        "dur": 2.966667
+      },
+      "motion": {
+        "frames": 89,
+        "mean": 9.395,
+        "last_quarter": 9.594
+      },
+      "sha256": "b23b105a8c40760dec8d4eb5eac3c79cd311ee0825fb6406ad2e06f66cced570"
+    },
+    {
+      "prompt": "A single candle flame in a dark Thai temple hall, smoke drifting, slow push in, cinematic, photoreal",
+      "seed": null,
+      "wall": 0.0,
+      "info": {
+        "w": 512,
+        "h": 896,
+        "frames": 57,
+        "dur": 1.9
+      },
+      "motion": {
+        "frames": 57,
+        "mean": 5.549,
+        "last_quarter": 5.21
+      },
+      "sha256": "72c9634b20f9c46a9f2924669024e342400c3ebf301fbff186cdf4037a20c3a1"
+    }
+  ],
+  "out": {
+    "path": "/workspace/project/ai-content-lab/out/genvideo/dharma_motion_01.mp4",
+    "sha256": "8a7a6342f80d972ef9f804c632b3c28ae7618a716bf98564e1d2e3131257df7e",
+    "w": 720,
+    "h": 1280,
+    "frames": 203,
+    "dur": 6.833
+  },
+  "audio": "assets/music/bed-calm-soft-piano-wav.mp3",
+  "built": "2026-12-19T06:46:47Z"
+}
