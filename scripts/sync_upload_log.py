@@ -187,6 +187,30 @@ def reconcile_manifest(manifest: dict, live: list[dict]) -> list[str]:
     return added
 
 
+def dedupe(manifest: dict) -> list[str]:
+    """Drop a second entry for a video already recorded under an earlier key.
+
+    A union merge of two writers can leave both `293` and `live-<id>` for the same
+    upload (measured 2026-12-18 on ch2_shorts.json, which turned test_manifest_ids
+    red). Numbered keys win because the pool indexes by them.
+    """
+    shorts = manifest.get("shorts") or {}
+    seen: set[str] = set()
+    dropped: list[str] = []
+    for key in sorted(shorts, key=lambda k: (str(k).startswith("live-"), str(k))):
+        entry = shorts[key] if isinstance(shorts[key], dict) else {}
+        vid = entry.get("video_id")
+        if not vid:
+            continue
+        if vid in seen:
+            dropped.append(key)
+        else:
+            seen.add(vid)
+    for key in dropped:
+        shorts.pop(key, None)
+    return dropped
+
+
 def merge_into_manifest(path: str, live: list[dict]) -> list[str]:
     """Re-read the manifest at write time and add only what is still missing.
 
@@ -199,7 +223,10 @@ def merge_into_manifest(path: str, live: list[dict]) -> list[str]:
     with open(path, encoding="utf-8") as fh:
         manifest = json.load(fh)
     added = reconcile_manifest(manifest, live)
-    if added:
+    dropped = dedupe(manifest)
+    for key in dropped:
+        print(f"  dropped the second entry for the same upload: {key}")
+    if added or dropped:
         with open(path, "w", encoding="utf-8") as fh:
             json.dump(manifest, fh, ensure_ascii=False, indent=1)
             fh.write("\n")

@@ -155,6 +155,19 @@ def main() -> int:
           got["153"]["title"] == "recorded by the publisher", str(got.get("153")))
     check("a genuinely new upload is still added", "live-brandnew" in got, str(list(got)))
 
+    # A union merge of two writers left 293 and live-LcUN08utN8Q for the same upload
+    # in ch2_shorts.json on 2026-12-18, and test_manifest_ids went red in CI. The
+    # sync now drops the second entry and keeps the numbered key the pool indexes by.
+    dup = {"shorts": {
+        "293": {"video_id": "LcUN08utN8Q", "posted_at": "2026-12-18T10:00:00Z"},
+        "live-LcUN08utN8Q": {"video_id": "LcUN08utN8Q", "posted_at": "2026-12-18T10:00:00Z"},
+        "294": {"video_id": "other", "posted_at": "2026-12-18T11:00:00Z"}}}
+    dropped = S.dedupe(dup)
+    check("a second entry for the same upload is dropped", dropped == ["live-LcUN08utN8Q"], str(dropped))
+    check("the numbered key survives", "293" in dup["shorts"] and "294" in dup["shorts"], str(list(dup["shorts"])))
+    check("a manifest with no duplicate is left alone",
+          S.dedupe({"shorts": {"1": {"video_id": "a"}, "2": {"video_id": "b"}}}) == [], "dropped something")
+
     bad = CHECKS.count(False)
     print(f"\n{len(CHECKS) - bad}/{len(CHECKS)} checks passed")
     return 1 if bad else 0
