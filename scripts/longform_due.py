@@ -219,6 +219,37 @@ def _cadence_runs(runs: list[dict]) -> list[dict]:
     return [r for r in runs if not str(r.get("display_title") or "").startswith("aux:")]
 
 
+BACKOFF_MIN = 45.0
+
+
+def recent_failure_age(runs: list[dict], now: datetime,
+                       minutes: float = BACKOFF_MIN) -> float | None:
+    """Age in minutes of the newest completed run when it FAILED, else None.
+
+    Measured 2026-12-19: pcsev-af failed four times in seven minutes ("no mural
+    story queued") because a rail whose last run failed is still "due", so rail-due
+    re-dispatched it on every tick. A broken rail must stay red, not spin.
+    """
+    done = [r for r in _cadence_runs(runs) if r.get("status") == "completed"]
+    if not done:
+        return None
+    newest = max(done, key=lambda r: r.get("created_at") or "")
+    if newest.get("conclusion") not in ("failure", "timed_out"):
+        return None
+    stamp = newest.get("updated_at") or newest.get("created_at")
+    try:
+        when = datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    age = (now - when).total_seconds() / 60
+    return age if 0 <= age < minutes else None
+
+
+def _recent_failure(wid: int) -> float | None:
+    runs = _gh(f"/repos/{REPO}/actions/workflows/{wid}/runs?per_page=5").get("workflow_runs", [])
+    return recent_failure_age(runs, datetime.now(timezone.utc))
+
+
 def _state(wid: int) -> tuple[datetime | None, bool]:
     runs = _cadence_runs(
         _gh(f"/repos/{REPO}/actions/workflows/{wid}/runs?per_page=20").get("workflow_runs", []))
@@ -260,6 +291,11 @@ def check(target: str, dispatch: bool) -> int:
                                grace_min=conf["grace"])
     print(f"{target}: {'DUE' if due else 'ok'} -- {why}")
     if not (due and dispatch):
+        return 0
+    age = _recent_failure(wid)
+    if age is not None:
+        print(f"{target}: DUE but its last run failed {age:.0f} min ago -- backing off "
+              f"{BACKOFF_MIN:.0f} min instead of re-dispatching a broken rail")
         return 0
     body = json.dumps({"ref": "main", "inputs": conf["inputs"]}).encode()
     req = urllib.request.Request(

@@ -199,9 +199,39 @@ def aux_run_problems() -> list[str]:
     return out
 
 
+def backoff_problems() -> list[str]:
+    """A broken rail must stay red, not be re-dispatched on every tick.
+
+    Measured 2026-12-19: pcsev-af failed four times in seven minutes with "no mural
+    story queued", because a rail whose last run failed is still "due".
+    """
+    out = []
+    now = datetime(2026, 12, 19, 1, 0, tzinfo=timezone.utc)
+    def run(conclusion, created, updated):
+        return {"status": "completed", "conclusion": conclusion,
+                "created_at": created, "updated_at": updated}
+    if D.recent_failure_age(
+            [run("failure", "2026-12-19T00:57:00Z", "2026-12-19T00:58:00Z")], now) is None:
+        out.append("a failure two minutes ago did not trigger the backoff")
+    if D.recent_failure_age(
+            [run("success", "2026-12-19T00:57:00Z", "2026-12-19T00:58:00Z")], now) is not None:
+        out.append("a success triggered the backoff")
+    if D.recent_failure_age(
+            [run("cancelled", "2026-12-19T00:57:00Z", "2026-12-19T00:58:00Z")], now) is not None:
+        out.append("a superseded run triggered the backoff")
+    if D.recent_failure_age(
+            [run("failure", "2026-12-18T20:00:00Z", "2026-12-18T20:01:00Z")], now) is not None:
+        out.append("a five-hour-old failure still blocks the dispatch")
+    if D.recent_failure_age(
+            [run("success", "2026-12-19T00:40:00Z", "2026-12-19T00:41:00Z"),
+             run("failure", "2026-12-19T00:57:00Z", "2026-12-19T00:58:00Z")], now) is None:
+        out.append("the newest run must decide, not any older success")
+    return out
+
+
 def main() -> int:
     bad = (cases() + real_cadence_problems() + workflow_problems() + state_problems()
-           + aux_run_problems())
+           + aux_run_problems() + backoff_problems())
     bad.extend(check_cron_fields())
     for b in bad:
         print(f"FAIL: {b}")
