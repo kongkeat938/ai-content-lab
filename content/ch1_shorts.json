@@ -1469,6 +1469,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "287": {
+      "video_id": "-GbDu-vq2ik",
+      "url": "https://youtu.be/-GbDu-vq2ik",
+      "title": "คุณไม่ต้องค้นหาคำตอบของทุกเรื่องที่เจ็บปวด #Shorts",
+      "posted_at": "2026-12-19T15:41:09+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/287/thumb_287.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }

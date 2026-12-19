@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/287/short_287.mp4",
+ "md5": "0e644c2b433078f855d7e03b06cf0ee7",
+ "duration": 36.816,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.8,
+ "motion": {
+  "frames": 37,
+  "mean_diff": 32.93,
+  "median_diff": 24.64,
+  "max_diff": 109.9,
+  "cuts": 18,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.9597920166112954,
+  "blur": 5.018263518272425,
+  "cambi": null,
+  "sharpness": 1151.8280961411383,
+  "contrast": 255.0,
+  "lufs": -14.2,
+  "lra": 2.0,
+  "true_peak": -2.9,
+  "silence_ratio": 0.28296463494132984,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพตรงกับเนื้อหาเกี่ยวกับข้อคิดและการปล่อยวาง\", \"ข้อความภาษาไทยชัดเจน ไม่อันล้นเฟรม\", \"ภาพมีการเคลื่อนไหว ไม่ค้าง\", \"เสียงพูดชัดเจน เข้าคู่กับภาพได้ดี\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพตรงกับเนื้อหาเกี่ยวกับข้อคิดและการปล่อยวาง",
+   "ข้อความภาษาไทยชัดเจน ไม่อันล้นเฟรม",
+   "ภาพมีการเคลื่อนไหว ไม่ค้าง",
+   "เสียงพูดชัดเจน เข้าคู่กับภาพได้ดี"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-19T15:41:00+00:00"
+}
