@@ -1036,9 +1036,9 @@
           "true_peak_dbfs": -3.4
         }
       },
-      "publish_at": "2026-12-23T12:30:00Z",
-      "held_attempts": 1,
-      "held_reason": "the reviewer did not pass this clip: REFUSE (the reviewer refused: ข้อความภาษาไทยตัดขาดหายและล้นเฟรม อ่านไม่ออก เช่นคำว่า 'ลับถึงเช้า' และ 'รรมะก่อนนอน'; คุณภาพข้อความซ้อนทับดูไม่เป็นมืออาชีพ; the reviewer scored it 2/5 on the ACR scale (floor i)"
+      "publish_at": "2026-12-24T12:30:00Z",
+      "held_attempts": 2,
+      "held_reason": "the reviewer did not pass this clip: REFUSE (the reviewer refused: ข้อความภาษาไทยตัดขาดและล้นเฟรม อ่านไม่ออก; คุณภาพภาพและข้อความมีตำหนิชัดเจนรบกวนการรับชม; the reviewer scored it 2/5 on the ACR scale (floor is 4 = Good))"
     }
   ]
 }
