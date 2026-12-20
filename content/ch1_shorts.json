@@ -1480,6 +1480,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "293": {
+      "video_id": "6Ut8L0qhcSU",
+      "url": "https://youtu.be/6Ut8L0qhcSU",
+      "title": "คุณไม่ต้องวิ่งตามความคาดหวังของใครให้เหนื่อยล้า #Shorts",
+      "posted_at": "2026-12-20T04:15:25+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/293/thumb_293.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
