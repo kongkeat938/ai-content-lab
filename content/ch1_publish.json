@@ -1082,8 +1082,8 @@
           "true_peak_dbfs": -3.5
         }
       },
-      "publish_at": "2026-12-23T12:30:00Z",
-      "held_attempts": 1,
+      "publish_at": "2026-12-25T12:30:00Z",
+      "held_attempts": 2,
       "held_reason": "mains hum 13.5 dB at 49.6 Hz, above its neighbours (50/60 Hz line)"
     }
   ]
