@@ -1121,7 +1121,7 @@
     },
     {
       "key": "pcsev_49713748418",
-      "state": "ready",
+      "state": "published",
       "content": "content/af_longform/ramakien_06",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49713748418/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49713748418/compilation.mp3",
@@ -1158,7 +1158,9 @@
           "true_peak_dbfs": -1.6
         }
       },
-      "thumbnail_set": false
+      "thumbnail_set": false,
+      "video_id": "Jz-fyeIST5U",
+      "url": "https://youtu.be/Jz-fyeIST5U"
     },
     {
       "key": "pcsev_50462408816",
