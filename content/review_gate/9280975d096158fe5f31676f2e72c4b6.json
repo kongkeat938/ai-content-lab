@@ -6,7 +6,7 @@
  "width": 3840,
  "height": 2160,
  "refusals": [
-  "the reviewer refused: ข้อความภาษาไทยตัดขาดหายและล้นเฟรม อ่านไม่ออก เช่นคำว่า 'ลับถึงเช้า' และ 'รรมะก่อนนอน'; คุณภาพข้อความซ้อนทับดูไม่เป็นมืออาชีพ",
+  "the reviewer refused: ข้อความภาษาไทยตัดขาดและล้นเฟรม อ่านไม่ออก; คุณภาพภาพและข้อความมีตำหนิชัดเจนรบกวนการรับชม",
   "the reviewer scored it 2/5 on the ACR scale (floor is 4 = Good)"
  ],
  "model": "gemini-3.5-flash-lite",
@@ -32,7 +32,7 @@
   "silence_ratio": 0.008131640440225789,
   "verdict": "PASS"
  },
- "model_text": "```json\n{\n  \"picture_matches_topic\": true,\n  \"text_readable\": false,\n  \"motion_visible\": true,\n  \"audio_audible\": true,\n  \"audio_kind\": \"speech\",\n  \"mos\": 2,\n  \"score\": 4,\n  \"reasons\": [\n    \"ข้อความภาษาไทยตัดขาดหายและล้นเฟรม อ่านไม่ออก เช่นคำว่า 'ลับถึงเช้า' และ 'รรมะก่อนนอน'\",\n    \"คุณภาพข้อความซ้อนทับดูไม่เป็นมืออาชีพ\"\n  ],\n  \"verdict\": \"REFUSE\"\n}\n```",
+ "model_text": "```json\n{\n  \"picture_matches_topic\": true,\n  \"text_readable\": false,\n  \"motion_visible\": true,\n  \"audio_audible\": true,\n  \"audio_kind\": \"speech\",\n  \"mos\": 2,\n  \"score\": 4,\n  \"reasons\": [\n    \"ข้อความภาษาไทยตัดขาดและล้นเฟรม อ่านไม่ออก\",\n    \"คุณภาพภาพและข้อความมีตำหนิชัดเจนรบกวนการรับชม\"\n  ],\n  \"verdict\": \"REFUSE\"\n}\n```",
  "seen": {
   "picture_matches_topic": true,
   "text_readable": false,
@@ -42,11 +42,11 @@
   "mos": 2,
   "score": 4,
   "reasons": [
-   "ข้อความภาษาไทยตัดขาดหายและล้นเฟรม อ่านไม่ออก เช่นคำว่า 'ลับถึงเช้า' และ 'รรมะก่อนนอน'",
-   "คุณภาพข้อความซ้อนทับดูไม่เป็นมืออาชีพ"
+   "ข้อความภาษาไทยตัดขาดและล้นเฟรม อ่านไม่ออก",
+   "คุณภาพภาพและข้อความมีตำหนิชัดเจนรบกวนการรับชม"
   ],
   "verdict": "REFUSE"
  },
  "verdict": "REFUSE",
- "recorded_at": "2026-12-20T09:03:51+00:00"
+ "recorded_at": "2026-12-20T09:11:30+00:00"
 }
