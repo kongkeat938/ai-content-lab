@@ -7,9 +7,8 @@
 - **YPP = long-form ONLY** (Shorts don't count). dharma = most long-form hours → concentrate there.
 - **Pace 2026-12-15:** long-form 76.5 h/28 d = 2.7 h/day; 4,000 h needs **11 h/day = 4.0x**.
   Views/clip ≈ 3.5/day × ~6 min (dharma) ⇒ **~30 live long-forms = target**; supply, not length, is the lever.
-- **Distribution collapsed 12-05→12-14** (dharma views/day 6,137→329→492; Shorts ~1,000→0).
-  YouTube tests ~1,000 impressions then stops; near-duplicate TTS volume correlates with **0 views**.
-  **Do not scale repetitive volume**; raise variety, keep cadence 1 long-form/day/channel.
+- **Distribution collapsed 12-05→12-14** (dharma 6,137→329→492 views/day). YouTube ทดสอบ
+  ~1,000 impressions แล้วหยุด; near-duplicate volume = 0 views → **อย่าเพิ่มปริมาณซ้ำ**, เพิ่มความหลากหลาย.
 - **2 นาทีแรกผูกผล** (dharma 25%@2 min, เป้า ≥40%); fade-in 4s→1s = +12 dB. Shorts >48 s อ่อน → 30–45 s.
 - **Cadence: step up, don't jump** ("repetitious"). **`content/PAUSED`** / `content/STOP` = switch.
 
@@ -35,6 +34,8 @@
 - **"Rogue" = OURS**; unrecorded live = orphan private → ลบ. **`videos.update` REPLACES snippet/status.**
 - **Repo is PUBLIC** (private halts rails): never commit a credential/address.
 - **Quota:** `videos.insert`, reset 08:00 UTC; **one live title = one video**; ชื่อซ้ำ = refuse.
+- **AI disclosure = `containsSyntheticMedia`** (write-only — `videos.list` ไม่คืน) → `ai_label.py`
+  + ledger `content/ai_labels.json`; 50 units/คลิป; uploader ทุกตัวส่ง flag แล้ว (791 เดิม = 0 ติดป้าย).
 - **Gate floor ต้องไม่ขัด platform cap** (1.8 GB/90 min ⇒ ≤2837 kbps): 2900 refused every long build.
   **Upscale ปฏิเสธที่ต้นทาง** (`make_poster(require_native=True)`, `gen_cover_image --min-width`).
 - **Long-form rails** (`topics/05`): `skip` ≠ `skip_pub`; xfade ≤6/pass; one encode pass then `-c copy`;

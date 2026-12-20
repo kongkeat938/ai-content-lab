@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""Backfill YouTube's "Altered or Synthetic" disclosure on existing uploads.
+
+`videos.list` never returns `containsSyntheticMedia` (the API reference says it is
+"echoed in write responses, not returned by videos.list"), so the only proof a clip
+is labelled is the write echo from `videos.update` -- which this tool records in
+`content/ai_labels.json`. Measured 2026-12-19: 726 uploads across four channels, none
+carrying the flag, because no publisher ever sent it.
+
+`videos.update` costs 50 quota units, so the budget matters: uploads cost 1,600 each
+and must keep working. `--limit` defaults to 40 (2,000 units) and the ledger stops a
+second spend on the same id.
+
+    python3 scripts/ai_label.py --report
+    python3 scripts/ai_label.py --apply --limit 40
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+from datetime import datetime, timezone
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+LEDGER = os.path.join(ROOT, "content", "ai_labels.json")
+UPDATE_COST = 50
+# Everything the API accepts back in `status`; read-only keys (uploadStatus,
+# madeForKids, failureReason, rejectionReason) are dropped or update fails.
+WRITABLE = ("privacyStatus", "license", "embeddable", "publicStatsViewable",
+            "selfDeclaredMadeForKids", "publishAt")
+
+
+def credentials(refresh: str):
+    from google.auth.transport.requests import Request
+    from google.oauth2.credentials import Credentials
+
+    creds = Credentials(
+        token=None, refresh_token=refresh,
+        token_uri="https://oauth2.googleapis.com/token",
+        client_id=os.environ["YT_CLIENT_ID"],
+        client_secret=os.environ["YT_CLIENT_SECRET"])
+    creds.refresh(Request())
+    return creds
+
+
+def service(refresh: str):
+    from googleapiclient.discovery import build
+
+    return build("youtube", "v3", credentials=credentials(refresh),
+                 cache_discovery=False)
+
+
+def status_body(video_id: str, status: dict) -> dict:
+    """The whole writable status back, plus the disclosure flag."""
+    keep = {k: status[k] for k in WRITABLE if k in status}
+    keep["containsSyntheticMedia"] = True
+    return {"id": video_id, "status": keep}
+
+
+def uploads(yt) -> tuple[str, list]:
+    """(channel_id, video ids) newest first."""
+    ch = yt.channels().list(part="contentDetails", mine=True).execute()["items"][0]
+    playlist = ch["contentDetails"]["relatedPlaylists"]["uploads"]
+    ids, token = [], None
+    while True:
+        res = yt.playlistItems().list(part="contentDetails", playlistId=playlist,
+                                      maxResults=50, pageToken=token).execute()
+        ids += [i["contentDetails"]["videoId"] for i in res.get("items", [])]
+        token = res.get("nextPageToken")
+        if not token:
+            return ch["id"], ids
+
+
+def load_ledger(path: str = LEDGER) -> dict:
+    if not os.path.exists(path):
+        return {"labelled": {}}
+    with open(path, encoding="utf-8") as fh:
+        doc = json.load(fh)
+    doc.setdefault("labelled", {})
+    return doc
+
+
+def save_ledger(doc: dict, path: str = LEDGER) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(doc, fh, ensure_ascii=False, indent=1, sort_keys=True)
+    os.replace(tmp, path)
+
+
+def pending(ids: list, ledger: dict) -> list:
+    done = ledger.get("labelled", {})
+    return [i for i in ids if i not in done]
+
+
+def interleave(lists: list) -> list:
+    """One clip from each channel in turn, so no channel waits behind another."""
+    out, i = [], 0
+    while True:
+        row = [lst[i] for lst in lists if i < len(lst)]
+        if not row:
+            return out
+        out += row
+        i += 1
+
+
+def is_quota_error(err: Exception) -> bool:
+    text = str(err)
+    return "quotaExceeded" in text or "quota" in text.lower() and "403" in text
+
+
+def channels() -> list:
+    out = []
+    for env in ("YT_CH1_REFRESH_TOKEN", "YT_CH2_REFRESH_TOKEN",
+                "YT_CH3_REFRESH_TOKEN", "YT_CH4_REFRESH_TOKEN"):
+        value = os.environ.get(env)
+        if value:
+            out.append((env.split("_")[1].lower(), env, value))
+    return out
+
+
+def report() -> int:
+    ledger = load_ledger()
+    total = 0
+    for slug, env, refresh in channels():
+        try:
+            ch_id, ids = uploads(service(refresh))
+        except Exception as err:  # noqa: BLE001 - a dead token must not stop the rest
+            print(f"{slug}: cannot read channel -- {str(err)[:110]}")
+            continue
+        left = pending(ids, ledger)
+        total += len(ids)
+        print(f"{slug} {ch_id}: {len(ids)} uploads, "
+              f"{len(ids) - len(left)} labelled, {len(left)} to go")
+    print(f"total uploads {total}; ledger {LEDGER} "
+          f"({len(ledger['labelled'])} ids recorded)")
+    return 0
+
+
+def apply(limit: int) -> int:
+    ledger = load_ledger()
+    spent = 0
+    owners, queues = {}, []
+    for slug, env, refresh in channels():
+        try:
+            yt = service(refresh)
+            ch_id, ids = uploads(yt)
+        except Exception as err:  # noqa: BLE001
+            print(f"{slug}: cannot read channel -- {str(err)[:110]}")
+            continue
+        todo = pending(ids, ledger)
+        queues.append(todo)
+        for vid in todo:
+            owners[vid] = (slug, ch_id, yt)
+        print(f"{slug}: {len(todo)} pending")
+    order = interleave(queues)[:limit]
+    print(f"labelling {len(order)} clips, one per channel in turn")
+    for vid in order:
+        slug, ch_id, yt = owners[vid]
+        try:
+            cur = yt.videos().list(part="status", id=vid).execute()["items"][0]
+            res = yt.videos().update(part="status",
+                                     body=status_body(vid, cur["status"])).execute()
+        except Exception as err:  # noqa: BLE001
+            if is_quota_error(err):
+                print(f"quota is spent after {spent} updates; stopping cleanly")
+                save_ledger(ledger)
+                return 0
+            print(f"  {vid}: refused -- {str(err)[:110]}")
+            continue
+        ok = bool(res.get("status", {}).get("containsSyntheticMedia"))
+        print(f"  {vid} ({slug}): labelled={ok}")
+        if ok:
+            ledger["labelled"][vid] = {
+                "at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "channel": ch_id, "slug": slug}
+            spent += 1
+            save_ledger(ledger)
+        time.sleep(0.2)
+    save_ledger(ledger)
+    print(f"labelled {spent} clips this run ({spent * UPDATE_COST} quota units)")
+    return 0
+
+
+def main(argv: list | None = None) -> int:
+    ap = argparse.ArgumentParser(description="backfill the AI (A/S) disclosure")
+    ap.add_argument("--report", action="store_true", help="count what is left")
+    ap.add_argument("--apply", action="store_true", help="write the flag")
+    ap.add_argument("--limit", type=int, default=40,
+                    help=f"updates this run (default 40 = {40 * UPDATE_COST} units)")
+    args = ap.parse_args(argv)
+    if args.apply:
+        return apply(args.limit)
+    return report()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

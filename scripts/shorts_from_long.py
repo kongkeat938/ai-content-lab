@@ -242,7 +242,8 @@ def upload(args, metrics: dict) -> int:
                                  "ฟังก่อนนอน", "Shorts"],
                         "categoryId": "22"},
             "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False,
-                       "license": "youtube", "embeddable": True}}
+                       "license": "youtube", "embeddable": True,
+                       "containsSyntheticMedia": True}}
     if upload_gate.precheck(args.out, title=title):
         r = subprocess.run([sys.executable, os.path.join(HERE, "watch_listen.py"),
                             "--video", args.out, "--expect", (title + " " + description)[:400],

@@ -292,7 +292,8 @@ def main() -> int:
                 "defaultAudioLanguage": "th",
             },
             "status": {"privacyStatus": args.privacy, "selfDeclaredMadeForKids": False,
-                       "license": "youtube", "embeddable": True},
+                       "license": "youtube", "embeddable": True,
+                       "containsSyntheticMedia": True},
         }
         if upload_gate.precheck(out, title=body['snippet']['title']):
             r = subprocess.run([sys.executable, os.path.join(HERE, "watch_listen.py"),

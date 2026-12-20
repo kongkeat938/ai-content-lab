@@ -138,6 +138,7 @@ def build_body(ep: dict, privacy: str) -> dict:
             "privacyStatus": privacy,
             "selfDeclaredMadeForKids": bool(p.get("made_for_kids", False)),
             "license": "youtube",
+            "containsSyntheticMedia": True,
             "embeddable": True,
         },
     }

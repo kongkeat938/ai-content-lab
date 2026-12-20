@@ -477,3 +477,17 @@ own length, not a fixed 60/90 minutes.
 to the floored real minutes, applied in `add_release_to_manifest.py` where `duration_of()` already
 gives the measured seconds. Guard `test_title_truth.py` (floor, never round up; only the first
 claim; unreadable duration leaves the title alone).
+
+## AI disclosure (A/S) — write-only flag, 2026-12-19
+`videos.list` **never** returns `containsSyntheticMedia`; the API reference says it is
+"echoed in write responses, not returned by videos.list". So the only proof a clip is
+labelled is the echo of `videos.update` / `videos.insert`, and it must be recorded by us.
+Measured: **791 uploads across 4 channels, 0 labelled** — no publisher ever sent the flag,
+and nothing could have noticed, because there is no read path. `videos.update(part=status)`
+replaces the whole status: send back `privacyStatus`, `license`, `embeddable`,
+`publicStatsViewable`, `selfDeclaredMadeForKids`, `publishAt` (a scheduled clip loses its
+slot otherwise) and drop `uploadStatus`/`madeForKids` or the call 400s. Cost **50 units per
+clip**: 791 clips = 39,550 units ≈ 4 days at 6,000/day, and every upload still needs 1,600,
+so backfill in batches (default 40) and interleave channels so none waits behind another.
+`scripts/ai_label.py` (+ `content/ai_labels.json` ledger, `test_ai_label.py` 16 checks);
+`test_every_publisher_gates.py` fails any uploader whose insert body lacks the flag.

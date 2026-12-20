@@ -572,6 +572,7 @@ def main() -> int:
                 "selfDeclaredMadeForKids": False,
                 "license": "youtube",
                 "embeddable": True,
+                "containsSyntheticMedia": True,
             },
         }
         # A scheduled release is the safe way to hit a fixed slot: YouTube holds

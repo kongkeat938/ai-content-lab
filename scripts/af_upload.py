@@ -104,7 +104,8 @@ def main(argv: list[str]) -> int:
         "snippet": {"title": a.title[:100], "description": a.description[:4900],
                     "tags": [t.strip() for t in a.tags.split(",") if t.strip()],
                     "categoryId": "27", "defaultLanguage": "th", "defaultAudioLanguage": "th"},
-        "status": {"privacyStatus": a.privacy, "selfDeclaredMadeForKids": False},
+        "status": {"privacyStatus": a.privacy, "selfDeclaredMadeForKids": False,
+                   "containsSyntheticMedia": True},
     }
     media = MediaFileUpload(a.file, chunksize=8 * 1024 * 1024, resumable=True, mimetype="video/mp4")
     if upload_gate.precheck(a.file, title=a.title):

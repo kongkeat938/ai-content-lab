@@ -1280,7 +1280,8 @@ def main() -> int:
                 "defaultAudioLanguage": "th",
             },
             "status": {"privacyStatus": args.privacy, "selfDeclaredMadeForKids": False,
-                       "license": "youtube", "embeddable": True},
+                       "license": "youtube", "embeddable": True,
+                       "containsSyntheticMedia": True},
         }
         print(f"uploading {sid} ({os.path.getsize(out)/1e6:.1f} MB) ...")
         try:

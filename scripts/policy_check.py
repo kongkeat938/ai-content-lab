@@ -124,6 +124,10 @@ def main() -> int:
         "- **Uploads** declare `selfDeclaredMadeForKids=False` and are our own narration "
         "(edge-tts) over public-domain stories + CC0 assets with attribution -- not a "
         "fake-persona deepfake.",
+        "- **AI disclosure**: every publisher sends `containsSyntheticMedia=True` on insert "
+        "(`test_every_publisher_gates.py` fails without it) and `ai_label.py` backfills the "
+        "existing library; the API cannot read the flag back, so the ledger "
+        "`content/ai_labels.json` holds the server's write echo.",
         "",
         "## Engagement API writes (the only surface that could fake engagement)",
     ]

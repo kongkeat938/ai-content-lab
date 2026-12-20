@@ -39,6 +39,14 @@ def main() -> int:
             fails.append(f"{name} uploads without importing upload_gate")
         elif gate_at < 0 or gate_at > upload_at:
             fails.append(f"{name} calls videos().insert before asking the gate (precheck)")
+        # YouTube's Altered or Synthetic disclosure is write-only (videos.list never
+        # returns it), so the only way to know a clip is labelled is that the insert
+        # body carried the flag. Measured 2026-12-19: 726 uploads, not one labelled.
+        flag_at = text.find("containsSyntheticMedia")
+        if flag_at < 0:
+            fails.append(f"{name} uploads without containsSyntheticMedia (no AI label)")
+        elif flag_at > upload_at:
+            fails.append(f"{name} sets containsSyntheticMedia after videos().insert")
     if not found:
         fails.append("no publisher was found -- this test would pass while every clip is ungated")
 

@@ -200,7 +200,8 @@ def main() -> int:
         },
         "status": {"privacyStatus": args.privacy,
                    "selfDeclaredMadeForKids": False,
-                   "license": "youtube", "embeddable": True},
+                   "license": "youtube", "embeddable": True,
+                   "containsSyntheticMedia": True},
     }
     if args.dry_run:
         print(json.dumps({"channel": slug, "story": sid, "body": body,
