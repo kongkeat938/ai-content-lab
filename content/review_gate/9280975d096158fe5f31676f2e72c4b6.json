@@ -1,0 +1,52 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/ch1_auto_202651_g162.mp4",
+ "md5": "9280975d096158fe5f31676f2e72c4b6",
+ "duration": 634.22,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [
+  "the reviewer refused: ข้อความภาษาไทยตัดขาดหายและล้นเฟรม อ่านไม่ออก เช่นคำว่า 'ลับถึงเช้า' และ 'รรมะก่อนนอน'; คุณภาพข้อความซ้อนทับดูไม่เป็นมืออาชีพ",
+  "the reviewer scored it 2/5 on the ACR scale (floor is 4 = Good)"
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.0,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 3.58,
+  "median_diff": 3.2,
+  "max_diff": 21.1,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.0694946334661355,
+  "blur": 5.868346920318725,
+  "cambi": null,
+  "sharpness": 529.178955631254,
+  "contrast": 139.0,
+  "lufs": -14.0,
+  "lra": 1.7,
+  "true_peak": -3.4,
+  "silence_ratio": 0.008131640440225789,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n  \"picture_matches_topic\": true,\n  \"text_readable\": false,\n  \"motion_visible\": true,\n  \"audio_audible\": true,\n  \"audio_kind\": \"speech\",\n  \"mos\": 2,\n  \"score\": 4,\n  \"reasons\": [\n    \"ข้อความภาษาไทยตัดขาดหายและล้นเฟรม อ่านไม่ออก เช่นคำว่า 'ลับถึงเช้า' และ 'รรมะก่อนนอน'\",\n    \"คุณภาพข้อความซ้อนทับดูไม่เป็นมืออาชีพ\"\n  ],\n  \"verdict\": \"REFUSE\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": false,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 2,
+  "score": 4,
+  "reasons": [
+   "ข้อความภาษาไทยตัดขาดหายและล้นเฟรม อ่านไม่ออก เช่นคำว่า 'ลับถึงเช้า' และ 'รรมะก่อนนอน'",
+   "คุณภาพข้อความซ้อนทับดูไม่เป็นมืออาชีพ"
+  ],
+  "verdict": "REFUSE"
+ },
+ "verdict": "REFUSE",
+ "recorded_at": "2026-12-20T09:03:51+00:00"
+}
