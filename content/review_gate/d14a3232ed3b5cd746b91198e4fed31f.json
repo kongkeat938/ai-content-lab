@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch2_shorts/169/short_169.mp4",
+ "md5": "d14a3232ed3b5cd746b91198e4fed31f",
+ "duration": 40.896,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.7,
+ "motion": {
+  "frames": 41,
+  "mean_diff": 27.41,
+  "median_diff": 23.43,
+  "max_diff": 93.1,
+  "cuts": 19,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.2363846013289037,
+  "blur": 6.002536930232558,
+  "cambi": null,
+  "sharpness": 999.6038256038844,
+  "contrast": 250.0,
+  "lufs": -14.3,
+  "lra": 2.3,
+  "true_peak": -2.9,
+  "silence_ratio": 0.2743350938967136,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": true,\n \"motion_visible\": true,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"mos\": 5,\n \"score\": 10,\n \"reasons\": [\n  \"ภาพสวยงามและสอดคล้องกับเรื่องราวนิทานก่อนนอน\",\n  \"ข้อความภาษาไทยอ่านง่าย ชัดเจน และอยู่ในเฟรมที่เหมาะสม\",\n  \"เสียงพูดชัดเจน ดนตรีประกอบเข้ากับบรรยากาศการผ่อนคลาย\"\n ],\n \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงามและสอดคล้องกับเรื่องราวนิทานก่อนนอน",
+   "ข้อความภาษาไทยอ่านง่าย ชัดเจน และอยู่ในเฟรมที่เหมาะสม",
+   "เสียงพูดชัดเจน ดนตรีประกอบเข้ากับบรรยากาศการผ่อนคลาย"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-20T15:39:16+00:00"
+}
