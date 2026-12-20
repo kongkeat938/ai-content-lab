@@ -1158,9 +1158,10 @@
           "true_peak_dbfs": -1.6
         }
       },
-      "thumbnail_set": false,
+      "thumbnail_set": true,
       "video_id": "Jz-fyeIST5U",
-      "url": "https://youtu.be/Jz-fyeIST5U"
+      "url": "https://youtu.be/Jz-fyeIST5U",
+      "playlist_added": true
     },
     {
       "key": "pcsev_50462408816",
