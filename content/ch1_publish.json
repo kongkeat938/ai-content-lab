@@ -1043,7 +1043,7 @@
     },
     {
       "key": "ch1_auto_202651_g163",
-      "state": "ready",
+      "state": "held_unwatched",
       "content": "content/ch1_auto_202651_g163",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-e5f5839a75c7-a74f6e/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-e5f5839a75c7-a74f6e/compilation.mp3",
@@ -1081,7 +1081,10 @@
           "hook_sec": 26.3,
           "true_peak_dbfs": -3.5
         }
-      }
+      },
+      "publish_at": "2026-12-23T12:30:00Z",
+      "held_attempts": 1,
+      "held_reason": "mains hum 13.5 dB at 49.6 Hz, above its neighbours (50/60 Hz line)"
     }
   ]
 }
