@@ -810,5 +810,19 @@
   "why": "same picture as IqIOseYdnfI (0.972)",
   "luma": 84.5,
   "nearest_kept": 0.625
+ },
+ "-GbDu-vq2ik": {
+  "channel": "genx",
+  "at": "2026-12-20T14:41Z",
+  "why": "same picture as FXYsfHiYfAY (0.968)",
+  "luma": 70.0,
+  "nearest_kept": 0.688
+ },
+ "lzo8G0WQm-8": {
+  "channel": "genx",
+  "at": "2026-12-20T14:41Z",
+  "why": "same picture as IqIOseYdnfI (0.969)",
+  "luma": 79.8,
+  "nearest_kept": 0.697
  }
 }
