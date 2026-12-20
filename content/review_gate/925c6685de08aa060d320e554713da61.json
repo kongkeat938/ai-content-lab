@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/night_auto_202651_r207.mp4",
+ "md5": "925c6685de08aa060d320e554713da61",
+ "duration": 757.84,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.0,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 3.36,
+  "median_diff": 3.02,
+  "max_diff": 21.4,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.0855206494023906,
+  "blur": 5.926246215139443,
+  "cambi": null,
+  "sharpness": 501.09720801108165,
+  "contrast": 165.0,
+  "lufs": -14.0,
+  "lra": 1.7,
+  "true_peak": -3.4,
+  "silence_ratio": 0.005693319170273408,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพแอนิเมชันบรรยากาศยามค่ำคืนและดวงจันทร์ตรงกับเนื้อหาธรรมะก่อนนอน\", \"ข้อความภาษาไทยอ่านง่าย ชัดเจน ไม่ล้นเฟรม\", \"ภาพมีการเคลื่อนไหวลื่นไหล ไม่นิ่งค้าง\", \"เสียงพูดบรรยายชัดเจน ไม่มีเสียงแตก เข้าคู่กับภาพได้ดีเยี่ยม\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพแอนิเมชันบรรยากาศยามค่ำคืนและดวงจันทร์ตรงกับเนื้อหาธรรมะก่อนนอน",
+   "ข้อความภาษาไทยอ่านง่าย ชัดเจน ไม่ล้นเฟรม",
+   "ภาพมีการเคลื่อนไหวลื่นไหล ไม่นิ่งค้าง",
+   "เสียงพูดบรรยายชัดเจน ไม่มีเสียงแตก เข้าคู่กับภาพได้ดีเยี่ยม"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-20T09:25:43+00:00"
+}

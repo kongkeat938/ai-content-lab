@@ -1338,7 +1338,9 @@
       },
       "publish_at": "2026-12-22T12:30:00Z",
       "video_id": "D2ZPVZvOxlc",
-      "url": "https://youtu.be/D2ZPVZvOxlc"
+      "url": "https://youtu.be/D2ZPVZvOxlc",
+      "thumbnail_set": true,
+      "playlist_added": true
     }
   ]
 }
