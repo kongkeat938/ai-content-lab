@@ -13,8 +13,11 @@
 - **2 นาทีแรกผูกผล** (dharma 25%@2 min, เป้า ≥40%); fade-in 4s→1s = +12 dB. Shorts >48 s อ่อน → 30–45 s.
 - **Cadence: step up, don't jump** ("repetitious"). **`content/PAUSED`** / `content/STOP` = switch.
 
+## 📺 Channels
+- **PCSEV** = AF's channel (`kongkeat938/ai-content-lab`, `content/OWNERS.json`); genx/dharma = ak's. Rail `pcsev-af.yml` builds one mural story per run from `content/af_longform/<ep>/spec.json`.
+
 ## 🔑 Principles (K)
-- Verify **live**: live API > real output file > a test that can FAIL > a doc. Best = counter + invariant.
+- Verify **live**: live API > real output file > a test that can FAIL > a doc. Best = counter with an invariant.
 - **An LLM is not a primary source.** **A guard must be able to FAIL**; never hardcode what it sweeps.
 - **Time to K = Thai `HH:MM`** (UTC+7). K is on a phone → only `yt_auth_device.py`, never noVNC.
 - **ak decides and publishes alone** (2026-11-21/29): gates + cap + YouTube rules still bind.
