@@ -1502,6 +1502,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "203": {
+      "video_id": "HaZDeRe68aw",
+      "url": "https://youtu.be/HaZDeRe68aw",
+      "title": "คุณอนุญาตให้ตัวเองนั่งนิ่ง ๆ โดยไม่ต้องทำอะไรเลย #Shorts",
+      "posted_at": "2026-12-20T20:12:04+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/203/thumb_203.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
