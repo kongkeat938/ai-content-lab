@@ -1,0 +1,51 @@
+{
+ "video": "work/trust/video.mp4",
+ "md5": "ae30cd241a1d929c2d99cca1691bb14d",
+ "duration": 239.226,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.5,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 0.51,
+  "median_diff": 0.41,
+  "max_diff": 7.7,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.3324258406374503,
+  "blur": 5.724486836653386,
+  "cambi": 1.5268355466666665,
+  "sharpness": 886.4574682484435,
+  "contrast": 241.0,
+  "lufs": -14.1,
+  "lra": 6.6,
+  "true_peak": -3.2,
+  "silence_ratio": 0.018774004497838864,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": true,\n \"motion_visible\": true,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"mos\": 5,\n \"score\": 10,\n \"reasons\": [\n  \"ภาพตรงกับเรื่องปรัชญาชีวิตและการไว้ใจอย่างมีสติ\",\n  \"ข้อความภาษาไทยอ่านง่าย ชัดเจน และไม่ล้นเฟรม\",\n  \"มีภาพเคลื่อนไหวและองค์ประกอบวิดีโอเหมาะสม ไม่ค้างนิ่ง\",\n  \"เสียงพูดชัดเจน ไม่มีเสียงรบกวน และเข้ากับเนื้อหา\"\n ],\n \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพตรงกับเรื่องปรัชญาชีวิตและการไว้ใจอย่างมีสติ",
+   "ข้อความภาษาไทยอ่านง่าย ชัดเจน และไม่ล้นเฟรม",
+   "มีภาพเคลื่อนไหวและองค์ประกอบวิดีโอเหมาะสม ไม่ค้างนิ่ง",
+   "เสียงพูดชัดเจน ไม่มีเสียงรบกวน และเข้ากับเนื้อหา"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-21T14:19:18+00:00"
+}

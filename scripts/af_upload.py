@@ -5,7 +5,11 @@ The token belongs to a channel, so the channel id is checked before anything is 
 one channel must never be able to publish to another (same rule as `channels.json`).
 
     YT_CLIENT_ID=... YT_CLIENT_SECRET=... YT_CH4_REFRESH_TOKEN=... \
-    python3 scripts/af_upload.py --file out/short.mp4 --title "ทำไม..." --privacy public
+    python3 scripts/af_upload.py --file out/short.mp4 --title "ทำไม..." --privacy public \
+        --expect-channel UC7gCIu4G_7QCEJ8hJ-34zoQ
+
+The refresh-token secret is chosen from the channel id (analytics.CHANNELS), so the same
+command uploads to any channel without a second copy of the mapping.
 
 K (2026-11-23): 4K only. A Short is 2160x3840; anything smaller is refused before the upload call,
 not discovered by the viewer afterwards.
@@ -27,6 +31,21 @@ import upload_gate  # no clip is uploaded until something watched and listened t
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
           "https://www.googleapis.com/auth/youtube"]
 FOUR_K = {"short": (2160, 3840), "long": (3840, 2160)}
+
+
+def token_env_for(channel_id: str) -> str:
+    """The secret that holds this channel's refresh token, from analytics.CHANNELS.
+
+    The token was hardcoded to YT_CH4_REFRESH_TOKEN when this script was written for
+    PCSEV, so every upload for another channel died at the channel check (measured
+    2026-12-21: a ch1 upload refused with "token belongs to UC7g..."). One map, in
+    analytics.py, is the source -- a second copy is how the wrong token gets used.
+    """
+    import analytics
+    for env, cid in analytics.CHANNELS.values():
+        if cid == channel_id:
+            return env
+    raise SystemExit(f"2: no YT_*_REFRESH_TOKEN is mapped to {channel_id}")
 
 
 def probe(path: str) -> tuple[int, int, float]:
@@ -55,6 +74,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--kind", default="short", choices=["short", "long"])
     ap.add_argument("--expect-channel", default="UC7gCIu4G_7QCEJ8hJ-34zoQ")
     ap.add_argument("--record", default="", help="append the result to this JSON file")
+    ap.add_argument("--token-env", default="",
+                    help="the secret holding the refresh token (default: from the channel id)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
 
@@ -83,7 +104,7 @@ def main(argv: list[str]) -> int:
     data = urllib.parse.urlencode({
         "client_id": os.environ["YT_CLIENT_ID"],
         "client_secret": os.environ["YT_CLIENT_SECRET"],
-        "refresh_token": os.environ["YT_CH4_REFRESH_TOKEN"],
+        "refresh_token": os.environ[a.token_env or token_env_for(a.expect_channel)],
         "grant_type": "refresh_token"}).encode()
     try:
         token = json.load(urllib.request.urlopen("https://oauth2.googleapis.com/token",
@@ -126,7 +147,8 @@ def main(argv: list[str]) -> int:
         if status:
             print(f"  {int(status.progress() * 100)}%")
     vid = resp["id"]
-    result = {"video_id": vid, "url": f"https://youtube.com/shorts/{vid}",
+    path = "shorts" if a.kind == "short" else "watch"
+    result = {"video_id": vid, "url": f"https://youtube.com/{path}?v={vid}",
               "privacy": a.privacy, "title": a.title, "file": a.file}
     print(json.dumps(result, ensure_ascii=False))
     if a.record:
@@ -134,7 +156,13 @@ def main(argv: list[str]) -> int:
 
         os.makedirs(os.path.dirname(a.record) or ".", exist_ok=True)
         d = json.load(open(a.record)) if os.path.exists(a.record) else {"uploads": []}
-        d["uploads"].append({**result, "at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
+        row = {**result, "channel_id": got,
+               "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+        # upload_log.json keeps one list per channel id; a plain list is the other shape.
+        if "channels" in d:
+            d["channels"].setdefault(got, []).append(row["at"])
+        else:
+            d.setdefault("uploads", []).append(row)
         json.dump(d, open(a.record, "w"), ensure_ascii=False, indent=1)
     return 0
 
