@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/night_auto_202652_r210.mp4",
+ "md5": "e85044e8582a8de55e49f94c1f5dab38",
+ "duration": 671.32,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.7,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 2.76,
+  "median_diff": 2.6,
+  "max_diff": 9.7,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.063880171314741,
+  "blur": 6.071289900398407,
+  "cambi": null,
+  "sharpness": 597.497420113381,
+  "contrast": 222.0,
+  "lufs": -14.0,
+  "lra": 2.3,
+  "true_peak": -3.3,
+  "silence_ratio": 0.01655668086754454,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพบรรยากาศยามค่ำคืนสงบเหมาะกับธรรมะก่อนนอน\", \"ข้อความภาษาไทยชัดเจนและไม่ล้นเฟรม\", \"มีการเคลื่อนไหวของภาพและข้อความคำบรรยายตรงกับเสียงพูด\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพบรรยากาศยามค่ำคืนสงบเหมาะกับธรรมะก่อนนอน",
+   "ข้อความภาษาไทยชัดเจนและไม่ล้นเฟรม",
+   "มีการเคลื่อนไหวของภาพและข้อความคำบรรยายตรงกับเสียงพูด"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-21T14:35:16+00:00"
+}
