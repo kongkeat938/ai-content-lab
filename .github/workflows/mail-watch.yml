@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install the client
-        run: pip install --quiet google-api-python-client google-auth
+        run: pip install --quiet google-api-python-client google-auth cryptography
       - name: Read channel status and the inbox
         id: watch
         continue-on-error: true
@@ -43,6 +43,43 @@ jobs:
           set +e
           python3 scripts/mail_watch.py --write
           echo "exit=$?" >> "$GITHUB_OUTPUT"
+      # This repo is public, so the alert detail (senders, subjects) and the credential can
+      # only leave the job sealed to AF's public key (tools/af_seal.py in the private brain).
+      - name: Seal the detail for AF
+        if: always()
+        env:
+          IMAP_ACCOUNTS: ${{ secrets.IMAP_ACCOUNTS }}
+          IMAP_USER: ${{ secrets.IMAP_USER }}
+          IMAP_APP_PASSWORD: ${{ secrets.IMAP_APP_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import base64, json, os
+          from cryptography.hazmat.primitives import hashes, serialization
+          from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X25519PublicKey
+          from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+          from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+          INFO = b"af-seal-v1"
+          pub = base64.b64decode(json.load(open("content/mailbox_pub.json"))["pub"])
+          detail = ""
+          p = os.path.expanduser("~/mail_watch_private.json")
+          if os.path.exists(p):
+              detail = open(p, encoding="utf-8").read()
+          payload = json.dumps({"imap_accounts": os.environ.get("IMAP_ACCOUNTS", ""),
+                                "imap_user": os.environ.get("IMAP_USER", ""),
+                                "imap_app_password": os.environ.get("IMAP_APP_PASSWORD", ""),
+                                "alerts": detail}).encode()
+          eph = X25519PrivateKey.generate()
+          epk = eph.public_key().public_bytes(serialization.Encoding.Raw,
+                                              serialization.PublicFormat.Raw)
+          shared = eph.exchange(X25519PublicKey.from_public_bytes(pub))
+          key = HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=INFO).derive(shared)
+          nonce = os.urandom(12)
+          ct = AESGCM(key).encrypt(nonce, payload, INFO)
+          print("SEALED:" + base64.b64encode(json.dumps({
+              "epk": base64.b64encode(epk).decode(),
+              "nonce": base64.b64encode(nonce).decode(),
+              "ct": base64.b64encode(ct).decode()}).encode()).decode())
+          PY
       - name: Keep the report
         if: always()
         run: |
