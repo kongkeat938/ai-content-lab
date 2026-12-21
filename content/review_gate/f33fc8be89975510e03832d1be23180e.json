@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/night_auto_202652_r208.mp4",
+ "md5": "f33fc8be89975510e03832d1be23180e",
+ "duration": 855.467,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -16.9,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 3.14,
+  "median_diff": 2.98,
+  "max_diff": 14.8,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.0473854661354582,
+  "blur": 6.111429780876494,
+  "cambi": null,
+  "sharpness": 490.0587609635764,
+  "contrast": 94.0,
+  "lufs": -14.0,
+  "lra": 1.6,
+  "true_peak": -3.4,
+  "silence_ratio": 0.007115850173063367,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n  \"picture_matches_topic\": true,\n  \"text_readable\": true,\n  \"motion_visible\": true,\n  \"audio_audible\": true,\n  \"audio_kind\": \"speech\",\n  \"mos\": 5,\n  \"score\": 10,\n  \"reasons\": [\n    \"ภาพบรรยากาศยามค่ำคืน พระจันทร์และท้องทะเล สอดคล้องกับธีมธรรมะก่อนนอนและช่วยให้ผ่อนคลาย\",\n    \"ข้อความภาษาไทยคมชัด จัดวางตำแหน่งดี ไม่ล้นเฟรม และอ่านง่าย\",\n    \"ภาพมีการเคลื่อนไหวแบบสมูท ไม่นิ่งค้าง\",\n    \"เสียงบรรยายธรรมะชัดเจน ไม่มีเสียงแตกหรือเสียงรบกวน เข้ากันได้ดีกับภาพ\"\n  ],\n  \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพบรรยากาศยามค่ำคืน พระจันทร์และท้องทะเล สอดคล้องกับธีมธรรมะก่อนนอนและช่วยให้ผ่อนคลาย",
+   "ข้อความภาษาไทยคมชัด จัดวางตำแหน่งดี ไม่ล้นเฟรม และอ่านง่าย",
+   "ภาพมีการเคลื่อนไหวแบบสมูท ไม่นิ่งค้าง",
+   "เสียงบรรยายธรรมะชัดเจน ไม่มีเสียงแตกหรือเสียงรบกวน เข้ากันได้ดีกับภาพ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-21T07:37:35+00:00"
+}
