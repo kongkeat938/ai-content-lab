@@ -71,7 +71,9 @@ def uploads(yt) -> tuple[str, list]:
         ids += [i["contentDetails"]["videoId"] for i in res.get("items", [])]
         token = res.get("nextPageToken")
         if not token:
-            return ch["id"], ids
+            # The uploads playlist can repeat an id across pages (measured 2026-12-21:
+            # 793 rows, 790 ids); a duplicate would spend 50 units twice.
+            return ch["id"], list(dict.fromkeys(ids))
 
 
 def load_ledger(path: str = LEDGER) -> dict:

@@ -53,13 +53,28 @@ jobs:
           else
             python3 scripts/ai_label.py --report
           fi
+      - name: Declare the Thai audio as Thai
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH1_REFRESH_TOKEN: ${{ secrets.YT_CH1_REFRESH_TOKEN }}
+          YT_CH2_REFRESH_TOKEN: ${{ secrets.YT_CH2_REFRESH_TOKEN }}
+          YT_CH3_REFRESH_TOKEN: ${{ secrets.YT_CH3_REFRESH_TOKEN }}
+          YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
+        run: |
+          if [ "${{ inputs.apply }}" = "true" ] || [ "${{ github.event_name }}" = "schedule" ]; then
+            python3 scripts/fix_language.py --apply --limit 20
+          else
+            python3 scripts/fix_language.py
+          fi
       - name: Keep the ledger
         if: always() && (inputs.apply == 'true' || github.event_name == 'schedule')
         run: |
           test -f content/ai_labels.json || exit 0
+          test -f content/language_fixes.json || true
           git config user.name "af-rail"
           git config user.email "af-rail@users.noreply.github.com"
-          git add content/ai_labels.json
+          git add content/ai_labels.json content/language_fixes.json
           N=$(python3 -c 'import json;print(len(json.load(open("content/ai_labels.json"))["labelled"]))')
           git commit -m "ai-label: $N ids disclosed" || exit 0
           bash scripts/git_push_retry.sh

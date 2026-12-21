@@ -135,12 +135,16 @@ def audit_channel(slug: str, yt, labelled: dict, with_playlists: bool) -> tuple:
 
 
 def duplicate_titles(rows: list) -> list:
-    """One live title should be one video (K: ห้ามซ้ำ)."""
+    """One live title should be one video *within a channel* (K: ห้ามซ้ำ).
+
+    Two channels may legitimately share a title; the same channel twice may not.
+    """
     seen = {}
     for r in rows:
-        seen.setdefault(re.sub(r"\s+", " ", r["title"]).strip().lower(), []).append(r["id"])
-    return [f"same title on {len(ids)} posts: {', '.join(ids[:5])}"
-            for ids in seen.values() if len(ids) > 1]
+        key = (r["slug"], re.sub(r"\s+", " ", r["title"]).strip().lower())
+        seen.setdefault(key, []).append(r["id"])
+    return [f"{key[0]} same title on {len(ids)} posts: {', '.join(ids[:5])}"
+            for key, ids in seen.items() if len(ids) > 1]
 
 
 def summary_line(slug: str, rows: list, problems: list) -> str:
