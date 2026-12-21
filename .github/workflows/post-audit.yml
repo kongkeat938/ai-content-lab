@@ -1,9 +1,10 @@
 name: post-audit
 
-# K, 2026-12-20: "ตรวจสอบให้ละเอียดทุกโพสต์". Reads the channel itself and reports every
-# post against the manifest: privacy, duration, views, chapters, the TTS note, playlist
-# membership, language, definition. The altered/synthetic flag cannot be read back
-# (write-only), so it is reported as unknown and never as "ok".
+# K, 2026-12-20: "ตรวจสอบให้ละเอียดทุกโพสต์". Reads each channel itself and reports every
+# post against its manifest: privacy, duration, views, chapters, the TTS note, playlist
+# membership, language, definition, duplicate titles, and whether the id is in
+# content/ai_labels.json. The altered/synthetic flag cannot be read back (write-only), so
+# the ledger is the read path; a post outside it is reported as NOT labelled.
 on:
   workflow_dispatch:
 
@@ -13,31 +14,29 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Does the flag read back?
-        env:
-          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
-          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-          YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
-        run: python3 scripts/set_ai_label.py --channel kongkeat --raw 3
+      - name: Install the client
+        run: pip install --quiet google-api-python-client google-auth-oauthlib
       - name: Audit every post
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH1_REFRESH_TOKEN: ${{ secrets.YT_CH1_REFRESH_TOKEN }}
+          YT_CH2_REFRESH_TOKEN: ${{ secrets.YT_CH2_REFRESH_TOKEN }}
+          YT_CH3_REFRESH_TOKEN: ${{ secrets.YT_CH3_REFRESH_TOKEN }}
           YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
-        run: python3 scripts/audit_posts.py --channel kongkeat --json artifacts/post_audit.json
+        run: python3 scripts/audit_posts.py --json artifacts/post_audit.json --md docs/AUDIT-POSTS.md
       - name: Keep the report
         if: always()
         run: |
           test -f artifacts/post_audit.json || exit 0
           git config user.name "af-rail"
           git config user.email "af-rail@users.noreply.github.com"
-          git add artifacts/post_audit.json
+          git add artifacts/post_audit.json docs/AUDIT-POSTS.md
           git commit -m "post-audit: $(python3 -c "import json;d=json.load(open('artifacts/post_audit.json'));print(len(d['videos']),'videos,',len(d['problems']),'problems')")" || exit 0
-          git pull --rebase -q origin main || true
-          git push
+          bash scripts/git_push_retry.sh
