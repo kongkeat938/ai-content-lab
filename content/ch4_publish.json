@@ -1334,7 +1334,9 @@
         }
       },
       "video_id": "KMehKsHOJpY",
-      "url": "https://youtu.be/KMehKsHOJpY"
+      "url": "https://youtu.be/KMehKsHOJpY",
+      "thumbnail_set": true,
+      "playlist_added": true
     }
   ]
 }
