@@ -56,8 +56,8 @@ def playlists(yt) -> dict:
     """video id -> playlist titles it belongs to."""
     titles, page = {}, None
     while True:
-        res = yt.playlists().list(part="snippet", mine=True, maxResults=50,
-                                  pageToken=page).execute()
+        res = ai_label.call(yt.playlists().list(part="snippet", mine=True, maxResults=50,
+                                                pageToken=page))
         for p in res.get("items", []):
             titles[p["id"]] = p["snippet"]["title"]
         page = res.get("nextPageToken")
@@ -67,8 +67,9 @@ def playlists(yt) -> dict:
     for pid in titles:
         page = None
         while True:
-            res = yt.playlistItems().list(part="contentDetails", playlistId=pid,
-                                          maxResults=50, pageToken=page).execute()
+            res = ai_label.call(yt.playlistItems().list(part="contentDetails",
+                                                        playlistId=pid, maxResults=50,
+                                                        pageToken=page))
             for it in res.get("items", []):
                 members.setdefault(it["contentDetails"]["videoId"], []).append(titles[pid])
             page = res.get("nextPageToken")
@@ -81,8 +82,8 @@ def audit_channel(slug: str, yt, labelled: dict, with_playlists: bool) -> tuple:
     _, ids = ai_label.uploads(yt)
     items = []
     for i in range(0, len(ids), 50):
-        res = yt.videos().list(part="snippet,status,statistics,contentDetails",
-                               id=",".join(ids[i:i + 50])).execute()
+        res = ai_label.call(yt.videos().list(part="snippet,status,statistics,contentDetails",
+                                             id=",".join(ids[i:i + 50])))
         items += res.get("items", [])
     in_playlists = playlists(yt) if with_playlists else {}
     man = manifest_states(slug)

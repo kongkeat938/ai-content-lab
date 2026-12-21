@@ -62,12 +62,12 @@ def status_body(video_id: str, status: dict) -> dict:
 
 def uploads(yt) -> tuple[str, list]:
     """(channel_id, video ids) newest first."""
-    ch = yt.channels().list(part="contentDetails", mine=True).execute()["items"][0]
+    ch = call(yt.channels().list(part="contentDetails", mine=True))["items"][0]
     playlist = ch["contentDetails"]["relatedPlaylists"]["uploads"]
     ids, token = [], None
     while True:
-        res = yt.playlistItems().list(part="contentDetails", playlistId=playlist,
-                                      maxResults=50, pageToken=token).execute()
+        res = call(yt.playlistItems().list(part="contentDetails", playlistId=playlist,
+                                           maxResults=50, pageToken=token))
         ids += [i["contentDetails"]["videoId"] for i in res.get("items", [])]
         token = res.get("nextPageToken")
         if not token:
@@ -105,6 +105,24 @@ def interleave(lists: list) -> list:
             return out
         out += row
         i += 1
+
+
+def call(request, tries: int = 10, delay: float = 3.0):
+    """Run one API request, retrying the 403 that YouTube returns near the ceiling.
+
+    Measured 2026-12-21: with the project at its daily limit the same cheap call succeeded
+    6 times in 10, so a single 403 proves nothing -- the answer is a retry, not a surrender.
+    """
+    from googleapiclient.errors import HttpError
+
+    for attempt in range(tries):
+        try:
+            return request.execute(num_retries=0)
+        except HttpError as err:
+            if not is_quota_error(err) or attempt == tries - 1:
+                raise
+            time.sleep(delay * (attempt + 1))
+    raise RuntimeError("unreachable")
 
 
 def is_quota_error(err: Exception) -> bool:
@@ -161,9 +179,9 @@ def apply(limit: int) -> int:
     for vid in order:
         slug, ch_id, yt = owners[vid]
         try:
-            cur = yt.videos().list(part="status", id=vid).execute()["items"][0]
+            cur = yt.videos().list(part="status", id=vid).execute(num_retries=6)["items"][0]
             res = yt.videos().update(part="status",
-                                     body=status_body(vid, cur["status"])).execute()
+                                     body=status_body(vid, cur["status"])).execute(num_retries=6)
         except Exception as err:  # noqa: BLE001
             if is_quota_error(err):
                 print(f"quota is spent after {spent} updates; stopping cleanly")
