@@ -8,12 +8,12 @@
 - **Pace 2026-12-15:** long-form 76.5 h/28 d = 2.7 h/day; 4,000 h needs **11 h/day = 4.0x**.
   Views/clip ≈ 3.5/day × ~6 min (dharma) ⇒ **~30 live long-forms = target**; supply, not length, is the lever.
 - **Distribution collapsed 12-05→12-14** (dharma 6,137→329→492 views/day). YouTube ทดสอบ
-  ~1,000 impressions แล้วหยุด; near-duplicate volume = 0 views → **อย่าเพิ่มปริมาณซ้ำ**, เพิ่มความหลากหลาย.
+  ~1,000 impr. แล้วหยุด; near-dup = 0 views → อย่าเพิ่มปริมาณซ้ำ, เพิ่มความหลากหลาย.
 - **2 นาทีแรกผูกผล** (dharma 25%@2 min, เป้า ≥40%); fade-in 4s→1s = +12 dB. Shorts >48 s อ่อน → 30–45 s.
 - **Cadence: step up, don't jump** ("repetitious"). **`content/PAUSED`** / `content/STOP` = switch.
 
 ## 📺 Channels
-- **PCSEV** = AF's channel (`kongkeat938/ai-content-lab`, `content/OWNERS.json`); genx/dharma = ak's. Rail `pcsev-af.yml` builds one mural story per run from `content/af_longform/<ep>/spec.json`.
+- **PCSEV** = AF's channel (`kongkeat938/ai-content-lab`, `content/OWNERS.json`); genx/dharma = ak's. `pcsev-af.yml` = 1 mural story/run จาก `content/af_longform/<ep>/spec.json`.
 
 ## 🔑 Principles (K)
 - Verify **live**: live API > real output file > a test that can FAIL > a doc. Best = counter with an invariant.
@@ -33,11 +33,12 @@
 - **Unreadable = BLIND, not zero:** feed 503 → Data API fallback → exit 2 (`af_hourly_watch.py`).
 - **"Rogue" = OURS** (`ax-workspace` auto-shorts); unrecorded live = orphan private → ลบ. **`videos.update` REPLACES snippet/status.**
 - **Repo is PUBLIC** (private halts rails): never commit a credential/address.
-- **Quota:** `videos.insert`, reset 08:00 UTC; **one live title = one video**; ชื่อซ้ำ = refuse.
+- **`af_upload.py` เลือก token ตาม channel id** (`analytics.CHANNELS`): เคย hardcode CH4 → ch1 ตายที่ด่านเอง.
+- **Quota:** `videos.insert`, reset 08:00 UTC; **1 live title = 1 video**; ชื่อซ้ำ = refuse.
   **403 quotaExceeded ใกล้เพดาน = ไม่แน่นอน** (วัด 6/10 สำเร็จ) → retry ด้วย backoff
   (`ai_label.call`); 403 ครั้งเดียวไม่ใช่หลักฐานว่าโควต้าหมด.
 - **AI disclosure = `containsSyntheticMedia`** (write-only — `videos.list` ไม่คืน) → `ai_label.py`
-  + ledger `content/ai_labels.json`; 50 units/คลิป; uploader ทุกตัวส่ง flag แล้ว (791 เดิม = 0 ติดป้าย).
+  + ledger `content/ai_labels.json`; 50 units/คลิป; uploader ส่ง flag แล้ว.
 - **Gate floor ต้องไม่ขัด platform cap** (1.8 GB/90 min ⇒ ≤2837 kbps): 2900 refused every long build.
   **Upscale ปฏิเสธที่ต้นทาง** (`make_poster(require_native=True)`, `gen_cover_image --min-width`).
 - **Long-form rails** (`topics/05`): `skip` ≠ `skip_pub`; xfade ≤6/pass; one encode pass then `-c copy`;
@@ -46,7 +47,7 @@
   retries after its grace, so a *gate that cannot pass* is what starves a rail (2026-12-05).
 - **Alerts must close themselves:** `alert_issue.py --close` on success, `brain_wake.close_issues()`
   on a clean check, or 30 issues sit open and the alarm goes unreadable.
-- **TTS:** `PremwadeeNeural` refuses some texts → `speak()` uses VOICE; edge-tts คำขอถี่ = NoAudioReceived.
+- **TTS:** `PremwadeeNeural` ปฏิเสธบางข้อความ → `speak()` ใช้ VOICE; **`gtts` = หุ่นยนต์** (คลิปยาวดูได้ 25-39 วิ) → auto = openvoice→fish→edge→gemini→gtts, `REFUSE_GTTS=1` = แดง.
 - **ไทยบนจอ:** `drawtext` ไม่จัดสระ → `.ass` + `subtitles`; `alimiter level=0`; it limits SAMPLE peak.
 - **Look:** long 3840x2160, Shorts 2160x3840, tv/bt709, −14 LUFS (`video_grade.py`, `av_quality.py`).
 - **4K เท่านั้นถึงอัพ · ห้ามซ้ำ** → `upload_gate.py` (md5, bed id, n-gram ≥45%); no ffprobe = exit 2 BLIND.
