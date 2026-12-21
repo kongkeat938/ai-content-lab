@@ -136,6 +136,26 @@ def check_selftest_room() -> list[str]:
     return []
 
 
+def check_no_retired_theme(name: str, text: str) -> list[str]:
+    """The 12-question science sets are retired (K 2026-12-14); no workflow may pick one.
+
+    pcsev-af.yml used to write a science set on every schedule and then set CONTENT to it,
+    so a mural build was registered under a science description and the reviewer refused
+    it for a mismatch the workflow had created (run 50764052574).
+    """
+    if not name.endswith("pcsev-af.yml"):
+        return []
+    bad = []
+    for line in text.splitlines():
+        if line.lstrip().startswith("#"):
+            continue
+        if "CONTENT=content/ch4_daily_" in line or "CONTENT=content/ch4_solve_" in line:
+            bad.append(f"{name}: sets CONTENT to a retired science set: {line.strip()[:70]}")
+    if "Require a content set" not in text:
+        bad.append(f"{name}: the content-set guard is missing")
+    return bad
+
+
 def main() -> int:
     files = sorted(glob.glob(os.path.join(WORKFLOWS, "*.yml")))
     if not files:
@@ -150,6 +170,7 @@ def main() -> int:
         problems += check_schedule_block(name, text)
         problems += check_duplicate_keys(name, text)
         problems += check_expression_braces(name, text)
+        problems += check_no_retired_theme(name, text)
 
     problems += check_selftest_room()
 

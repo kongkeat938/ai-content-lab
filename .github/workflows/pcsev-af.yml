@@ -178,37 +178,22 @@ jobs:
           fi
           echo "ok: ${MINUTES} min of content (~${NEED} min of runner)"
 
-      # A daily rail that reuses yesterday's set is refused by the repeat guard, so the
-      # schedule writes its own set first: fresh questions from the model, in a category
-      # that rotates with the day, with every question kept in a ledger so it cannot
-      # come back. A manual run keeps using the set named in `content`.
-      - name: Write today's set (schedule only)
-        if: ${{ github.event_name == 'schedule' }}
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      # The 12-question science sets are retired (K 2026-12-14), so nothing may write one.
+      # This step used to do it on every schedule and end with `CONTENT=content/ch4_daily_$DAY`,
+      # overwriting the story's own CONTENT from spec_env.py: run 50764052574 built the
+      # Maiyarap mural but registered it under a science set, so the description promised
+      # "หลักการทางวิทยาศาสตร์ ... ทดลองที่บ้าน" over mural pictures and the reviewer refused
+      # it 2/5 for a mismatch the build itself had created.
+      - name: Require a content set
         run: |
           set -euo pipefail
-          DAY=$(date -u +%Y%m%d)
-          DOY=$(date -u +%j)
-          DIR="content/ch4_daily_$DAY"
-          CATS=("วิทยาศาสตร์ในร่างกาย" "วิทยาศาสตร์ในครัว" "วิทยาศาสตร์ในบ้าน" \
-                "ท้องฟ้าและอวกาศ" "ดินฟ้าอากาศ" "น้ำและของเหลว" "เสียงและการได้ยิน" \
-                "แสงและสี" "ไฟฟ้าและแม่เหล็ก" "พืชและต้นไม้" "สัตว์รอบตัวเรา" \
-                "วัสดุและของใช้")
-          IDX=$(( 10#$DOY % ${#CATS[@]} ))
-          CAT="${CATS[$IDX]}"
-          if [ ! -d "$DIR" ]; then
-            echo "writing a fresh set: $CAT -> $DIR"
-            python3 scripts/gen_knowledge_scripts.py \
-              --theme "$CAT" --category "$CAT" --auto-arc --count 12 --out "$DIR"
-            git add "$DIR" content/ch4_used_topics.json
-            git -c user.name=openhands -c user.email=openhands@all-hands.dev \
-              commit -m "pcsev: today's set $DIR ($CAT)" || true
-            bash scripts/git_push_retry.sh
-          else
-            echo "$DIR already exists; reusing it"
-          fi
-          printf 'CONTENT=%s\n' "$DIR" >> "$GITHUB_ENV"
+          [ -n "${CONTENT:-}" ] || { echo "::error::no content set: the picker sets it from the spec"; exit 1; }
+          case "$CONTENT" in
+            content/ch4_daily_*|content/ch4_solve_*)
+              echo "::error::$CONTENT is a retired science set; the channel builds mural stories (2026-12-14)"
+              exit 1 ;;
+          esac
+          echo "content set: $CONTENT"
 
       - name: Refuse to repeat a content set
         if: ${{ inputs.key == '' }}
