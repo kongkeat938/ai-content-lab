@@ -34,6 +34,8 @@
 - **"Rogue" = OURS** (`ax-workspace` auto-shorts); unrecorded live = orphan private → ลบ. **`videos.update` REPLACES snippet/status.**
 - **Repo is PUBLIC** (private halts rails): never commit a credential/address.
 - **Quota:** `videos.insert`, reset 08:00 UTC; **one live title = one video**; ชื่อซ้ำ = refuse.
+  **403 quotaExceeded ใกล้เพดาน = ไม่แน่นอน** (วัด 6/10 สำเร็จ) → retry ด้วย backoff
+  (`ai_label.call`); 403 ครั้งเดียวไม่ใช่หลักฐานว่าโควต้าหมด.
 - **AI disclosure = `containsSyntheticMedia`** (write-only — `videos.list` ไม่คืน) → `ai_label.py`
   + ledger `content/ai_labels.json`; 50 units/คลิป; uploader ทุกตัวส่ง flag แล้ว (791 เดิม = 0 ติดป้าย).
 - **Gate floor ต้องไม่ขัด platform cap** (1.8 GB/90 min ⇒ ≤2837 kbps): 2900 refused every long build.
