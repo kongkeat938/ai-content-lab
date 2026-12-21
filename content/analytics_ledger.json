@@ -1,0 +1,126 @@
+{
+ "snapshots": [
+  {
+   "at": "2026-12-21 08:28",
+   "channels": [
+    {
+     "channel": "ch1",
+     "hours": 253.1,
+     "views": 62040,
+     "hours_window": 66.9,
+     "hours_per_day": 2.39,
+     "days_to_goal": 1569,
+     "subs_gained": 245,
+     "subs_window": 36,
+     "subs_per_day": 1.29,
+     "avg_view_s": 36,
+     "avg_view_pct": 10.3,
+     "days_to_subs": 778
+    },
+    {
+     "channel": "ch2",
+     "hours": 338.0,
+     "views": 74571,
+     "hours_window": 116.8,
+     "hours_per_day": 4.17,
+     "days_to_goal": 878,
+     "subs_gained": 241,
+     "subs_window": 60,
+     "subs_per_day": 2.14,
+     "avg_view_s": 35,
+     "avg_view_pct": 11.6,
+     "days_to_subs": 467
+    },
+    {
+     "channel": "ch3",
+     "hours": 195.4,
+     "views": 14383,
+     "hours_window": 162.7,
+     "hours_per_day": 5.81,
+     "days_to_goal": 655,
+     "subs_gained": 31,
+     "subs_window": 15,
+     "subs_per_day": 0.54,
+     "avg_view_s": 131,
+     "avg_view_pct": 4,
+     "days_to_subs": 1867
+    },
+    {
+     "channel": "ch4",
+     "hours": 25.8,
+     "views": 7003,
+     "hours_window": 5.0,
+     "hours_per_day": 0.18,
+     "days_to_goal": 22035,
+     "subs_gained": 15,
+     "subs_window": 3,
+     "subs_per_day": 0.11,
+     "avg_view_s": 68,
+     "avg_view_pct": 16.3,
+     "days_to_subs": 9333
+    }
+   ]
+  },
+  {
+   "at": "2026-12-21 08:28",
+   "channels": [
+    {
+     "channel": "ch1",
+     "hours": 253.1,
+     "views": 62040,
+     "hours_window": 66.9,
+     "hours_per_day": 2.39,
+     "days_to_goal": 1569,
+     "subs_gained": 245,
+     "subs_window": 36,
+     "subs_per_day": 1.29,
+     "avg_view_s": 36,
+     "avg_view_pct": 10.3,
+     "days_to_subs": 778
+    },
+    {
+     "channel": "ch2",
+     "hours": 338.0,
+     "views": 74571,
+     "hours_window": 116.8,
+     "hours_per_day": 4.17,
+     "days_to_goal": 878,
+     "subs_gained": 241,
+     "subs_window": 60,
+     "subs_per_day": 2.14,
+     "avg_view_s": 35,
+     "avg_view_pct": 11.6,
+     "days_to_subs": 467
+    },
+    {
+     "channel": "ch3",
+     "hours": 195.4,
+     "views": 14383,
+     "hours_window": 162.7,
+     "hours_per_day": 5.81,
+     "days_to_goal": 655,
+     "subs_gained": 31,
+     "subs_window": 15,
+     "subs_per_day": 0.54,
+     "avg_view_s": 131,
+     "avg_view_pct": 4,
+     "days_to_subs": 1867
+    },
+    {
+     "channel": "ch4",
+     "hours": 25.8,
+     "views": 7003,
+     "hours_window": 5.0,
+     "hours_per_day": 0.18,
+     "days_to_goal": 22035,
+     "subs_gained": 15,
+     "subs_window": 3,
+     "subs_per_day": 0.11,
+     "avg_view_s": 68,
+     "avg_view_pct": 16.3,
+     "days_to_subs": 9333
+    }
+   ]
+  }
+ ]
+}

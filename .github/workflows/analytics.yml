@@ -1,0 +1,45 @@
+name: analytics
+# The YPP counter, read from the YouTube Analytics API every day at 15:30 Thai.
+# Separate from the upload rails: it only reads (no Data API quota), and it refuses to
+# write a snapshot whose lifetime hours or subs fell (a counter that can go down is a bug).
+on:
+  schedule:
+    - cron: "30 8 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: analytics
+  cancel-in-progress: false
+
+jobs:
+  counter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: pip install -q -r requirements.txt
+      - name: Measure
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH1_REFRESH_TOKEN: ${{ secrets.YT_CH1_REFRESH_TOKEN }}
+          YT_CH2_REFRESH_TOKEN: ${{ secrets.YT_CH2_REFRESH_TOKEN }}
+          YT_CH3_REFRESH_TOKEN: ${{ secrets.YT_CH3_REFRESH_TOKEN }}
+          YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
+        run: python3 scripts/watch_hours.py --write
+      - name: Commit the counter
+        run: |
+          git config user.name "af-rail"
+          git config user.email "af-rail@users.noreply.github.com"
+          git add content/analytics_ledger.json docs/ANALYTICS.md
+          git commit -m "analytics: $(date -u +%Y-%m-%d) counter" || exit 0
+          bash scripts/git_push_retry.sh
