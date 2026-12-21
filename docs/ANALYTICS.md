@@ -1,6 +1,6 @@
 # ANALYTICS — the YPP counter
 
-Measured from the YouTube Analytics API at 2026-12-21 08:29 (UTC). Goal per channel: 1,000 subs + 4,000 long-form watch-hours in 12 months. Run rate = last 28 days.
+Measured from the YouTube Analytics API at 2026-12-21 18:11 (UTC). Goal per channel: 1,000 subs + 4,000 long-form watch-hours in 12 months. Run rate = last 28 days.
 
 | channel | watch hours | h/day | days to 4,000 h | subs gained | subs/day | days to 1,000 | views | avg view |
 |---|---|---|---|---|---|---|---|---|
