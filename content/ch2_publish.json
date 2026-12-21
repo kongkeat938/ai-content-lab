@@ -1379,7 +1379,9 @@
       },
       "publish_at": "2026-12-23T12:30:00Z",
       "video_id": "KYjXTbFJqJs",
-      "url": "https://youtu.be/KYjXTbFJqJs"
+      "url": "https://youtu.be/KYjXTbFJqJs",
+      "playlist_added": true,
+      "thumbnail_set": true
     }
   ]
 }
