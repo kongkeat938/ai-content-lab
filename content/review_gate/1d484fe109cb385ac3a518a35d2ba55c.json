@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/ch1_auto_202652_g164.mp4",
+ "md5": "1d484fe109cb385ac3a518a35d2ba55c",
+ "duration": 608.588,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.0,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 3.03,
+  "median_diff": 2.85,
+  "max_diff": 13.9,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.0412236573705178,
+  "blur": 6.028545585657371,
+  "cambi": null,
+  "sharpness": 428.81390171097286,
+  "contrast": 138.0,
+  "lufs": -14.0,
+  "lra": 1.5,
+  "true_peak": -3.5,
+  "silence_ratio": 0.0039659753396386384,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยงาม สอดคล้องกับเนื้อหาธรรมะก่อนนอน\", \"ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม\", \"มีการเคลื่อนไหวของภาพอย่างนุ่มนวล\", \"เสียงพูดนุ่มนวลชัดเจน ไม่มีเสียงรบกวน เข้ากับบรรยากาศ\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงาม สอดคล้องกับเนื้อหาธรรมะก่อนนอน",
+   "ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม",
+   "มีการเคลื่อนไหวของภาพอย่างนุ่มนวล",
+   "เสียงพูดนุ่มนวลชัดเจน ไม่มีเสียงรบกวน เข้ากับบรรยากาศ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-21T08:31:56+00:00"
+}
