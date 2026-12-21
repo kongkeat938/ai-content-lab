@@ -541,6 +541,27 @@ def _live_privacy(spec: dict, ids: list[str]) -> dict[str, str]:
         return {}
 
 
+_PRIVACY_MEMO: dict[tuple, tuple[float, dict]] = {}
+
+
+def _live_privacy_cached(spec: dict, ids: list[str]) -> dict:
+    """`_live_privacy`, answered once per minute per manifest.
+
+    `tail_text` is called twice for one upload (once for the check, once to build
+    the description). Two live reads can disagree -- the newest long-form flips to
+    public mid-run -- and the Short then carried two different links (measured
+    2026-12-21: tail pointed at 0IPB7lJ3VEI, the description at DBNwBPBV2rc).
+    """
+    import time
+    key = (spec.get("longform_manifest"), tuple(ids))
+    hit = _PRIVACY_MEMO.get(key)
+    if hit and time.monotonic() - hit[0] < 60:
+        return hit[1]
+    state = _live_privacy(spec, ids)
+    _PRIVACY_MEMO[key] = (time.monotonic(), state)
+    return state
+
+
 def longform_target(spec: dict, privacy: dict | None = None) -> tuple[str, int] | None:
     """The newest long-form that is live right now, and its length in minutes.
 
@@ -560,7 +581,7 @@ def longform_target(spec: dict, privacy: dict | None = None) -> tuple[str, int] 
         return None
     recent = list(reversed(vids[-5:]))
     if privacy is None:
-        privacy = _live_privacy(spec, [v["video_id"] for v in recent])
+        privacy = _live_privacy_cached(spec, [v["video_id"] for v in recent])
     for v in recent:
         state = privacy.get(v["video_id"])
         if privacy and state is None:
