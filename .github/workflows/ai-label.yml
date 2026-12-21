@@ -1,0 +1,43 @@
+name: ai-label
+
+# K, 2026-12-20: "ติดป้ายทั้งช่องเลย" -- every video on the channel is disclosed as
+# altered/synthetic content. YouTube's flag is write-only (`videos.list` never returns
+# `containsSyntheticMedia`), so this rail is the only way to set it in bulk: the sandbox
+# holds no OAuth token, the runner holds YT_CH4_REFRESH_TOKEN.
+#
+# Default is a DRY RUN: it prints what it would change and writes nothing. Pass
+# apply=true to write. The script sends the complete status object back so privacy,
+# licence and embeddability survive the update.
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "write the flag (false = dry run)"
+        default: "false"
+      channel:
+        description: "kongkeat"
+        default: "kongkeat"
+
+permissions:
+  contents: read
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set the altered/synthetic disclosure
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
+        run: |
+          if [ "${{ inputs.apply }}" = "true" ]; then
+            python3 scripts/set_ai_label.py --channel "${{ inputs.channel }}" --apply
+          else
+            python3 scripts/set_ai_label.py --channel "${{ inputs.channel }}"
+          fi

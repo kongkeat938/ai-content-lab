@@ -572,6 +572,7 @@ def main() -> int:
                 "selfDeclaredMadeForKids": False,
                 "license": "youtube",
                 "embeddable": True,
+                # K, 2026-12-20: the whole channel is disclosed as altered/synthetic.
                 "containsSyntheticMedia": True,
             },
         }
