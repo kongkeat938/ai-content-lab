@@ -1513,6 +1513,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "303": {
+      "video_id": "J1STWNAgG70",
+      "url": "https://youtu.be/J1STWNAgG70",
+      "title": "คุณไม่ต้องอธิบายความจริงให้ทุกคนเข้าใจ #Shorts",
+      "posted_at": "2026-12-21T08:16:09+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/303/thumb_303.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }

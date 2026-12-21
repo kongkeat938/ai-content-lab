@@ -6,19 +6,6 @@
       "last_shape": null,
       "last_video_id": "HaZDeRe68aw",
       "reason": "the last post is not measurable yet (fresh window / spent quota) -- keeping the current shape",
-      "hours_since_last": 9.96,
-      "stall": {
-        "stalled": false,
-        "flat": 0
-      },
-      "at": "2026-12-21T06:09:33+00:00"
-    },
-    {
-      "allowed": true,
-      "verdict": "unknown",
-      "last_shape": null,
-      "last_video_id": "HaZDeRe68aw",
-      "reason": "the last post is not measurable yet (fresh window / spent quota) -- keeping the current shape",
       "hours_since_last": 10.0,
       "stall": {
         "stalled": false,
@@ -659,19 +646,46 @@
         "flat": 0
       },
       "at": "2026-12-21T07:59:55+00:00"
+    },
+    {
+      "allowed": true,
+      "verdict": "bad",
+      "last_shape": null,
+      "last_video_id": "HaZDeRe68aw",
+      "reason": "last post 0 views in 11.8h (0.0/h vs channel top-quarter 1.0/h) -> bad",
+      "hours_since_last": 11.83,
+      "stall": {
+        "stalled": false,
+        "flat": 4
+      },
+      "views": 0,
+      "likes": 0,
+      "comments": 0,
+      "engagement_per_1k": null,
+      "per_hour": 0.0,
+      "baseline_per_hour": 1.0,
+      "baseline_clips": 49,
+      "at": "2026-12-21T08:02:04+00:00"
     }
   ],
   "latest": {
     "allowed": true,
-    "verdict": "unknown",
+    "verdict": "bad",
     "last_shape": null,
     "last_video_id": "HaZDeRe68aw",
-    "reason": "the last post is not measurable yet (fresh window / spent quota) -- keeping the current shape",
-    "hours_since_last": 11.8,
+    "reason": "last post 0 views in 11.8h (0.0/h vs channel top-quarter 1.0/h) -> bad",
+    "hours_since_last": 11.83,
     "stall": {
       "stalled": false,
-      "flat": 0
+      "flat": 4
     },
-    "at": "2026-12-21T07:59:55+00:00"
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "engagement_per_1k": null,
+    "per_hour": 0.0,
+    "baseline_per_hour": 1.0,
+    "baseline_clips": 49,
+    "at": "2026-12-21T08:02:04+00:00"
   }
 }

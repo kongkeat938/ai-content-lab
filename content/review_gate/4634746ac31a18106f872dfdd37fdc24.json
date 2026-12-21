@@ -1,0 +1,52 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/303/short_303.mp4",
+ "md5": "4634746ac31a18106f872dfdd37fdc24",
+ "duration": 36.792,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.8,
+ "motion": {
+  "frames": 37,
+  "mean_diff": 33.11,
+  "median_diff": 23.6,
+  "max_diff": 103.3,
+  "cuts": 17,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.9731493089700998,
+  "blur": 5.023997398671097,
+  "cambi": null,
+  "sharpness": 1832.2624986617143,
+  "contrast": 253.0,
+  "lufs": -14.2,
+  "lra": 2.0,
+  "true_peak": -2.9,
+  "silence_ratio": 0.2574925527288541,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": true,\n \"motion_visible\": true,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"mos\": 5,\n \"score\": 10,\n \"reasons\": [\n  \"ภาพสอดคล้องกับเนื้อหาที่พูดถึงเรื่องการใช้ชีวิตและอิสรภาพ\",\n  \"ข้อความภาษาไทยอ่านง่าย ชัดเจน ไม่ล้นเฟรม\",\n  \"ภาพมีความเคลื่อนไหวและเปลี่ยนมุมกล้องตลอดเวลา\",\n  \"เสียงพูดชัดเจน ไม่มีเสียงรบกวน\",\n  \"องค์ประกอบโดยรวมสมบูรณ์แบบ เหมาะสำหรับการอัปโหลด\"\n ],\n \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสอดคล้องกับเนื้อหาที่พูดถึงเรื่องการใช้ชีวิตและอิสรภาพ",
+   "ข้อความภาษาไทยอ่านง่าย ชัดเจน ไม่ล้นเฟรม",
+   "ภาพมีความเคลื่อนไหวและเปลี่ยนมุมกล้องตลอดเวลา",
+   "เสียงพูดชัดเจน ไม่มีเสียงรบกวน",
+   "องค์ประกอบโดยรวมสมบูรณ์แบบ เหมาะสำหรับการอัปโหลด"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-21T08:16:02+00:00"
+}
