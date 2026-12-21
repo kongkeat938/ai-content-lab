@@ -40,17 +40,21 @@ def available() -> bool:
 
 
 def chunks(text: str, limit: int = CHUNK) -> list:
-    """Split on lines, then pack -- one request per chunk keeps each reply small."""
+    """Pack whitespace-separated runs into <=limit pieces; hard-cut a longer run.
+
+    Thai prose carries few spaces, so a "line" can be longer than one request
+    should hold -- measured by the guard: 3,000 characters arrived as one piece.
+    """
     out, buf = [], ""
-    for line in text.splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        if len(buf) + len(line) + 1 > limit and buf:
+    for word in (text or "").split():
+        while len(word) > limit:
+            out.append(word[:limit])
+            word = word[limit:]
+        if len(buf) + len(word) + 1 > limit and buf:
             out.append(buf)
-            buf = line
+            buf = word
         else:
-            buf = f"{buf} {line}".strip()
+            buf = f"{buf} {word}".strip()
     if buf:
         out.append(buf)
     return out

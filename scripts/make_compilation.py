@@ -110,6 +110,9 @@ def build_part(script: str, work: str, voice: str = VOICE,
                                 narrator=narrator)
     info["name"] = base
     info["narrator"] = narrator or os.environ.get("NARRATOR", "auto")
+    # The provider that actually spoke, not the one that was asked for: a build log
+    # that only says "auto" cannot tell a cloned voice from a robotic fallback.
+    info["provider"] = getattr(make_audio, "LAST_PROVIDER", "")
     json.dump(info, open(meta, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     print(f"  {base}: {info['duration_sec']:.0f}s  {info['lufs']} LUFS  "
           f"[{info['narrator']}]")
@@ -329,6 +332,11 @@ def main() -> None:
     if hook:
         infos = [hook] + infos
         print(f"  hook: {hook['duration_sec']:.0f}s")
+
+    robotic = [i["name"] for i in infos if i.get("provider") == "gtts"]
+    if robotic and os.environ.get("REFUSE_GTTS", "") not in ("", "0"):
+        sys.exit(f"refusing to ship a gtts narration for {len(robotic)} piece(s) "
+                 f"({', '.join(robotic[:3])}): no neural provider answered")
 
     part_files = [os.path.join(a.work, f"part_{i['name']}.mp3") for i in infos]
 

@@ -246,6 +246,7 @@ jobs:
           # Optional: K's cloned voice (scripts/tts_fish.py). Unset = edge-tts.
           FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
           FISH_REFERENCE_ID: ${{ secrets.FISH_REFERENCE_ID }}
+          REFUSE_GTTS: "1"
         run: |
           # A long 4K render can fill or exhaust the runner and then die with the job
           # aborted -- measured 2026-11-28: a 90-minute build failed 77 min in, the

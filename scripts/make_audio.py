@@ -219,6 +219,9 @@ def duration(path: str) -> float:
     return float(r.stdout.strip())
 
 
+LAST_PROVIDER = ""
+
+
 def synth_auto(text: str, voice: str, rate: str, pitch: str, out: str,
                narrator: str | None = None) -> str:
     """Synthesise with the narrator the caller or the environment selects.
@@ -242,6 +245,7 @@ def synth_auto(text: str, voice: str, rate: str, pitch: str, out: str,
     still uses edge-tts, because its exact per-line timings come from edge-tts
     word boundaries, which the other two do not return here.
     """
+    global LAST_PROVIDER
     want = (narrator if narrator is not None else os.environ.get("NARRATOR", "")).strip().lower()
 
     def _ktone():
@@ -264,6 +268,16 @@ def synth_auto(text: str, voice: str, rate: str, pitch: str, out: str,
         if tts_fish.available():
             return tts_fish.synth(text, out)
         return None
+
+    def _edge():
+        # Measured 2026-12-21 from a runner: edge-tts answers (4.22 s for the probe
+        # sentence). The 2026-12-01 note that runner IPs are refused is stale, so the
+        # free house voice is tried before the metered one.
+        try:
+            asyncio.run(synth(text, voice, rate, pitch, out))
+        except Exception:  # noqa: BLE001 -- a narrator that fails is a fallback, not a crash
+            return None
+        return out
 
     def _gemini():
         try:
@@ -300,22 +314,24 @@ def synth_auto(text: str, voice: str, rate: str, pitch: str, out: str,
     elif want == "gtts":
         picked, used = _gtts(), "gtts"
     else:
-        # edge-tts last: it is refused from GitHub runner IPs (measured 2026-12-01,
-        # three runs), so a keyless provider that answers is better than a good one
-        # that does not.
+        # Free neural first: measured 2026-12-21 from a runner, edge-tts answers again
+        # (the 2026-12-01 refusal is stale). Gemini is the metered backup, gtts the
+        # robotic last resort -- it narrated every long build until today.
         picked, used = _ktone(), "openvoice"
         if not picked:
             picked, used = _fish(), "fish"
         if not picked:
+            picked, used = _edge(), "edge"
+        if not picked:
             picked, used = _gemini(), "gemini"
         if not picked:
             picked, used = _gtts(), "gtts"
-        if not picked:
-            used = "edge"
     if picked:
+        LAST_PROVIDER = used
         print(f"  voice: {used}", file=sys.stderr)
         return picked
 
+    LAST_PROVIDER = "edge"
     print(f"  voice: edge (NARRATOR={want or 'auto'} had no provider ready)", file=sys.stderr)
     asyncio.run(synth(text, voice, rate, pitch, out))
     return out

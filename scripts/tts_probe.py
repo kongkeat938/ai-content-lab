@@ -31,6 +31,13 @@ VOICE = "th-TH-NiwatNeural"
 SENTENCE = "คืนนี้ ถ้าคุณนอนไม่หลับ ไม่ต้องฝืนหลับ ลองวางมือไว้บนท้อง"
 
 
+def used_from(stderr_text: str) -> str:
+    """The provider that really spoke, read off synth_auto's own stderr line."""
+    used = [ln.split("voice:", 1)[1].split()[0]
+            for ln in stderr_text.splitlines() if "voice:" in ln]
+    return used[-1] if used else ""
+
+
 def seconds(path: str) -> float:
     p = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                         "-of", "default=nw=1:nk=1", path],
@@ -58,9 +65,7 @@ def main(argv: list[str]) -> int:
                 with contextlib.redirect_stderr(err):
                     got = make_audio.synth_auto(SENTENCE, VOICE, "+0%", "+0Hz",
                                                 out, narrator=want)
-                used = [ln.split("voice:", 1)[1].split()[0]
-                        for ln in err.getvalue().splitlines() if "voice:" in ln]
-                row["used"] = used[-1] if used else ""
+                row["used"] = used_from(err.getvalue())
                 # A named-but-unready narrator silently falls back to edge, so the
                 # verdict is "the provider I asked for answered", not "some audio came out".
                 row["ok"] = bool(got) and row["used"] == want

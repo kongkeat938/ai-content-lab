@@ -173,6 +173,7 @@ jobs:
         env:
           FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
           FISH_REFERENCE_ID: ${{ secrets.FISH_REFERENCE_ID }}
+          REFUSE_GTTS: "1"
         run: |
           df -h / | tail -1
           free -m | head -2
