@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/ch1_auto_202652_g165.mp4",
+ "md5": "602a0767e537c1f28f61386cabffa601",
+ "duration": 579.84,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.0,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 3.97,
+  "median_diff": 3.52,
+  "max_diff": 18.3,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.0759087649402392,
+  "blur": 5.816881175298804,
+  "cambi": null,
+  "sharpness": 539.4550015565984,
+  "contrast": 209.0,
+  "lufs": -14.0,
+  "lra": 1.5,
+  "true_peak": -3.5,
+  "silence_ratio": 0.006995821261037527,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 4, \"score\": 8, \"reasons\": [\"ภาพแอนิเมชันเข้ากับบรรยากาศก่อนนอนและเนื้อหาเรื่องนอนไม่หลับ\", \"ข้อความภาษาไทยชัดเจน ้อความอ่านง่ายและอยู่ในเฟรม\", \"เสียงพูดนุ่มนวลชัดเจนเหมาะกับการฟังก่อนนอน\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 4,
+  "score": 8,
+  "reasons": [
+   "ภาพแอนิเมชันเข้ากับบรรยากาศก่อนนอนและเนื้อหาเรื่องนอนไม่หลับ",
+   "ข้อความภาษาไทยชัดเจน ้อความอ่านง่ายและอยู่ในเฟรม",
+   "เสียงพูดนุ่มนวลชัดเจนเหมาะกับการฟังก่อนนอน"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-21T11:45:12+00:00"
+}
