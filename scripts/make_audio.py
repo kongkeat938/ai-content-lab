@@ -228,11 +228,15 @@ def synth_auto(text: str, voice: str, rate: str, pitch: str, out: str,
 
         openvoice  K's tone, via source-filter repaint (scripts/tts_ktone.py)
         fish       K's clone via Fish Audio (needs FISH_API_KEY + reference id)
-        edge       the house edge-tts voice
+        gemini     neural Thai from Gemini TTS (needs GEMINI_API_KEY)
+        gtts       Google Translate -- robotic; last resort, never preferred
+        edge       the house edge-tts voice (refused from runner IPs)
 
-    Unset means "openvoice when it is set up, else fish when it is, else edge",
+    Unset means "openvoice when it is set up, else fish, else gemini, else gtts",
     so the pipeline works on a machine that has none of them. A narrator that is
-    named but not ready falls back rather than failing the build.
+    named but not ready falls back rather than failing the build. `gemini` sits
+    ahead of `gtts` because measured 2026-12-21 every long build had shipped on
+    the robotic fallback while the neural one was one key away.
 
     Used by build() -- the path the long night videos take. build_with_timing()
     still uses edge-tts, because its exact per-line timings come from edge-tts
@@ -261,6 +265,15 @@ def synth_auto(text: str, voice: str, rate: str, pitch: str, out: str,
             return tts_fish.synth(text, out)
         return None
 
+    def _gemini():
+        try:
+            import tts_gemini
+        except ImportError:
+            return None
+        if tts_gemini.available():
+            return tts_gemini.synth(text, out)
+        return None
+
     def _gtts():
         try:
             import tts_gtts
@@ -282,6 +295,8 @@ def synth_auto(text: str, voice: str, rate: str, pitch: str, out: str,
             raise RuntimeError(
                 "NARRATOR=fish was asked for but FISH_API_KEY / FISH_REFERENCE_ID are "
                 "missing or the service refused; refusing to ship a fallback voice")
+    elif want == "gemini":
+        picked, used = _gemini(), "gemini"
     elif want == "gtts":
         picked, used = _gtts(), "gtts"
     else:
@@ -291,6 +306,8 @@ def synth_auto(text: str, voice: str, rate: str, pitch: str, out: str,
         picked, used = _ktone(), "openvoice"
         if not picked:
             picked, used = _fish(), "fish"
+        if not picked:
+            picked, used = _gemini(), "gemini"
         if not picked:
             picked, used = _gtts(), "gtts"
         if not picked:

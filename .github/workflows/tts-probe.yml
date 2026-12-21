@@ -1,0 +1,43 @@
+name: tts-probe
+# Which narrator actually answers from a runner? Measured 2026-12-21: every long
+# build shipped on `voice: gtts` (robotic) because edge-tts is refused from runner
+# IPs and the neural providers were not tried. This probe is dispatch-only and
+# prints one line per provider, with the provider that really answered.
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q -r requirements.txt
+      - name: Probe
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+          FISH_REFERENCE_ID: ${{ secrets.FISH_REFERENCE_ID }}
+        run: python3 scripts/tts_probe.py --json /tmp/tts_probe.json || true
+      - name: Verdict
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+          FISH_REFERENCE_ID: ${{ secrets.FISH_REFERENCE_ID }}
+        run: |
+          python3 - <<'PY'
+          import json
+          d = json.load(open("/tmp/tts_probe.json"))
+          print("neural:", d["neural"] or "NONE")
+          if not d["neural"]:
+              raise SystemExit("no neural narrator answers from a runner")
+          PY
