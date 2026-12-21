@@ -101,6 +101,16 @@ def main() -> int:
             "[2]highpass=f=200[car];[0]volume=0.06[a];[1]volume=0.03[b];"
             "[a][b]amix=inputs=2[hh];[hh][car]amix=inputs=2:duration=first:normalize=0",
             "-ac", "2", "-c:a", "pcm_s16le", p("bassnote.wav")])
+        # 49.6 Hz + 99.2 Hz: a musical pair 0.4 Hz under the mains, with the same
+        # fundamental-plus-second-harmonic shape as hum. The 5 s window resolves 0.2 Hz, so
+        # this is measurably not the 50.00 Hz line; a +/-0.5 Hz band called it hum and
+        # refused a finished 4K master (2026-12-21).
+        ff(["-f", "lavfi", "-i", "sine=f=49.6:d=6:r=48000", "-f", "lavfi",
+            "-i", "sine=f=99.2:d=6:r=48000", "-i", p("clean.wav"),
+            "-filter_complex",
+            "[2]highpass=f=200[car];[0]volume=0.06[a];[1]volume=0.03[b];"
+            "[a][b]amix=inputs=2[hh];[hh][car]amix=inputs=2:duration=first:normalize=0",
+            "-ac", "2", "-c:a", "pcm_s16le", p("offmains.wav")])
         ff(["-i", p("clean.wav"), "-af", "volume=60", "-c:a", "pcm_s16le", p("clip.wav")])
         ff(["-i", p("clean.wav"), "-af", "volume=0.03", "-c:a", "pcm_s16le", p("quiet.wav")])
         ff(["-i", p("clean.wav"), "-af", "volume=12,alimiter=limit=1.0:level=disabled",
@@ -115,6 +125,7 @@ def main() -> int:
             ("telephone.wav", False, "telephone", False),
             ("hum.wav", False, "hum", False),
             ("bassnote.wav", False, None, True),
+            ("offmains.wav", False, None, True),
             ("clip.wav", False, "clipped", False),
             ("quiet.wav", False, "LUFS", False),
             ("hot.wav", False, "dBTP", False),

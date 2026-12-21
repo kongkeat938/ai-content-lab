@@ -54,7 +54,11 @@ HUM_OVER_LOCAL_DB = 10.0  # measured: clean speech sits at 5-6 dB over its neigh
 MIN_BANDWIDTH_KHZ = 7.5   # ITU-T wideband speech ends at 7 kHz; under that it is a telephone line
 WARN_BANDWIDTH_KHZ = 15.0  # a 24 kHz TTS source stops at 12 kHz: report it, do not pretend
 MIN_STEREO_CORR = 0.0    # negative correlation = phase-inverted channels
-HUM_TOL_HZ = 0.5   # a mains line is line-locked: 50.00 or 60.00 Hz, not a semitone above it
+HUM_TOL_HZ = 0.2   # one FFT bin at the 5 s / 48 kHz window (48000/240000): a mains line is
+                   # locked to 50.00/60.00 Hz, so it lands in that bin and a tone 0.4 Hz away
+                   # does not. At +/-0.5 Hz a 49.6 Hz pad tone was called hum (2026-12-21).
+LINE_HALF_HZ = 3.0  # "a line, not a slope": inside +/-3 Hz the strongest bin must hold most
+                    # of the energy -- pink noise has the same level at 50 Hz and spreads out
 CLIP_RUN = 3             # consecutive full-scale samples = a clipped waveform, not a peak
 PATCH = 512              # sharpness/blockiness are measured on native 512-px patches
 MIN_SHARPNESS = 6.0      # sharpest patch of a 3x3 grid: 6 means the whole frame is flat
@@ -188,7 +192,7 @@ def audio_metrics(path: str) -> dict:
             level test alone called a pink-noise bed "hum" (measured 2026-12-12:
             10.2 dB at 50 Hz on a noise fixture).
             """
-            band = (freqs >= f0 - HUM_TOL_HZ) & (freqs <= f0 + HUM_TOL_HZ)
+            band = (freqs >= f0 - LINE_HALF_HZ) & (freqs <= f0 + LINE_HALF_HZ)
             total_band = float(ps[band].sum())
             return float(ps[band].max()) / total_band if total_band > 0 else 0.0
 
@@ -297,12 +301,17 @@ def video_metrics(path: str, duration: float) -> dict:
                 continue
             img = np.frombuffer(raw[: width * height], dtype=np.uint8).reshape(height, width)
             img = img.astype(np.float32)
+            # A 320x180 fixture is narrower than the 512-px patch; slicing it produced an
+            # empty array and np.convolve raised "a cannot be empty" (measured 2026-12-21).
+            patch_size = min(PATCH, width, height) & ~1
+            if patch_size < 16:
+                continue
             k = np.array([[0, 1, 0], [1, -4, 1], [0, 1, 0]], dtype=np.float32)
             for ry in range(3):
                 for rx in range(3):
-                    y0 = (height - PATCH) * ry // 2
-                    x0 = (width - PATCH) * rx // 2
-                    patch = img[y0:y0 + PATCH, x0:x0 + PATCH]
+                    y0 = (height - patch_size) * ry // 2
+                    x0 = (width - patch_size) * rx // 2
+                    patch = img[y0:y0 + patch_size, x0:x0 + patch_size]
                     g = np.abs(np.convolve(patch.ravel(), k.ravel()[::-1], mode="same"))
                     lap.append(float(g.reshape(patch.shape)[1:-1, 1:-1].var()))
                     dx = np.abs(np.diff(patch, axis=1))
@@ -391,10 +400,21 @@ def video_problems(m: dict) -> list[str]:
 def audit(path: str, with_video: bool = True) -> dict:
     if not os.path.exists(path):
         return {"verdict": "BLIND", "problems": [f"no file at {path}"], "metrics": {}}
-    dur = float(probe(path).get("format", {}).get("duration") or 0)
-    a = audio_metrics(path)
-    a["duration"] = round(dur, 1)
-    v = video_metrics(path, dur) if with_video else {}
+    info = probe(path)
+    dur = float(info.get("format", {}).get("duration") or 0)
+    # A probe that returns nothing (missing ffprobe, an unreadable container) used to leave
+    # every metric empty and the verdict PASS -- a file nobody measured reported as clean
+    # (measured 2026-12-21 with a broken ffprobe).
+    if dur <= 0 or not info.get("streams"):
+        return {"verdict": "BLIND", "metrics": {},
+                "problems": [f"ffprobe could not read {path}"], "warnings": []}
+    try:
+        a = audio_metrics(path)
+        a["duration"] = round(dur, 1)
+        v = video_metrics(path, dur) if with_video else {}
+    except Exception as exc:  # noqa: BLE001 - an unmeasurable file is BLIND, not a crash
+        return {"verdict": "BLIND", "metrics": {},
+                "problems": [f"could not measure: {type(exc).__name__}: {exc}"], "warnings": []}
     problems = audio_problems(a) + (video_problems(v) if with_video else [])
     return {"verdict": "PASS" if not problems else "REFUSE", "problems": problems,
             "warnings": audio_warnings(a) + (video_warnings(v) if with_video else []),
