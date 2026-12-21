@@ -87,8 +87,7 @@ jobs:
           git config user.email "af-rail@users.noreply.github.com"
           git add docs/MAIL-ALERTS.md content/mail_watch_state.json 2>/dev/null || exit 0
           git commit -m "mail-watch: $(date -u +%Y-%m-%d)" || exit 0
-          git pull --rebase -q origin main || true
-          git push
+          bash scripts/git_push_retry.sh
       - name: Fail when the inbox is blind or an alert is open
         run: |
           code="${{ steps.watch.outputs.exit }}"
