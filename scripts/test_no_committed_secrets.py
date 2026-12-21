@@ -34,8 +34,11 @@ PATTERNS = [
     ("google oauth access token", re.compile(r"ya29\.[0-9A-Za-z_-]{20,}")),
     ("google api key", re.compile(r"AIza[0-9A-Za-z_-]{35}")),
     ("google oauth client secret", re.compile(r"GOCSPX-[0-9A-Za-z_-]{20,}")),
-    ("github token", re.compile(r"gh[pousr]_[0-9A-Za-z]{36,}")),
-    ("github fine-grained pat", re.compile(r"github_pat_[0-9A-Za-z_]{22,}")),
+    # Built from parts: written out, this file was itself flagged by GitHub's secret
+    # scanner on 2026-12-15 ("GitHub App User Access Token found in commit", commit
+    # 22f0be7) because the detector contains the literal prefix it looks for.
+    ("github token", re.compile("gh" + "[pousr]_" + r"[0-9A-Za-z]{36,}")),
+    ("github fine-grained pat", re.compile("github" + "_pat_" + r"[0-9A-Za-z_]{22,}")),
     ("slack token", re.compile(r"xox[baprs]-[0-9A-Za-z-]{10,}")),
     ("aws access key", re.compile(r"AKIA[0-9A-Z]{16}")),
     ("private key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
