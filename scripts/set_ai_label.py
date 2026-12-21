@@ -125,6 +125,8 @@ def main() -> int:
     ap.add_argument("--channel", default="kongkeat", choices=sorted(CHANNELS))
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--limit", type=int, default=0, help="write at most N (0 = all)")
+    ap.add_argument("--raw", type=int, default=0,
+                    help="print the raw status JSON of the first N videos (does the flag read back?)")
     a = ap.parse_args()
 
     env, channel_id = CHANNELS[a.channel]
@@ -135,6 +137,11 @@ def main() -> int:
     if os.path.exists(DONE):
         done = {l.strip() for l in open(DONE, encoding="utf-8") if l.strip()}
     print(f"{a.channel}: {len(items)} videos, {len(done)} already flagged")
+    if a.raw:
+        for v in items[: a.raw]:
+            print(json.dumps({"id": v["id"], "status": v["status"]}, ensure_ascii=False))
+        return 0
+
     bad = 0
     written = 0
     for v in items:
