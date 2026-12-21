@@ -6,19 +6,6 @@
       "last_shape": null,
       "last_video_id": "HaZDeRe68aw",
       "reason": "the last post is not measurable yet (fresh window / spent quota) -- keeping the current shape",
-      "hours_since_last": 9.1,
-      "stall": {
-        "stalled": false,
-        "flat": 0
-      },
-      "at": "2026-12-21T05:18:01+00:00"
-    },
-    {
-      "allowed": true,
-      "verdict": "unknown",
-      "last_shape": null,
-      "last_video_id": "HaZDeRe68aw",
-      "reason": "the last post is not measurable yet (fresh window / spent quota) -- keeping the current shape",
       "hours_since_last": 9.13,
       "stall": {
         "stalled": false,
@@ -645,6 +632,19 @@
         "flat": 0
       },
       "at": "2026-12-21T07:08:02+00:00"
+    },
+    {
+      "allowed": true,
+      "verdict": "unknown",
+      "last_shape": null,
+      "last_video_id": "HaZDeRe68aw",
+      "reason": "the last post is not measurable yet (fresh window / spent quota) -- keeping the current shape",
+      "hours_since_last": 10.98,
+      "stall": {
+        "stalled": false,
+        "flat": 0
+      },
+      "at": "2026-12-21T07:10:39+00:00"
     }
   ],
   "latest": {
@@ -653,11 +653,11 @@
     "last_shape": null,
     "last_video_id": "HaZDeRe68aw",
     "reason": "the last post is not measurable yet (fresh window / spent quota) -- keeping the current shape",
-    "hours_since_last": 10.93,
+    "hours_since_last": 10.98,
     "stall": {
       "stalled": false,
       "flat": 0
     },
-    "at": "2026-12-21T07:08:02+00:00"
+    "at": "2026-12-21T07:10:39+00:00"
   }
 }
