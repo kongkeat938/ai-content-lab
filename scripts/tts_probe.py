@@ -41,7 +41,7 @@ def used_from(stderr_text: str) -> str:
 def seconds(path: str) -> float:
     p = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                         "-of", "default=nw=1:nk=1", path],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, stdin=subprocess.DEVNULL)
     try:
         return float(p.stdout.strip())
     except ValueError:

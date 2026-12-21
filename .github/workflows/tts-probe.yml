@@ -20,7 +20,7 @@ jobs:
           python-version: "3.11"
       - name: Install
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          bash scripts/apt_ready.sh ffmpeg
           pip install -q -r requirements.txt
       - name: Probe
         env:

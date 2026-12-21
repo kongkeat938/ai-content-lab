@@ -98,7 +98,8 @@ def synth(text: str, out: str, voice: str = "") -> str | None:
         raw = f.name
     try:
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le",
-                        "-ar", str(RATE), "-ac", "1", "-i", raw, out], check=True)
+                        "-ar", str(RATE), "-ac", "1", "-i", raw, out], check=True,
+                       stdin=subprocess.DEVNULL)
     finally:
         os.unlink(raw)
     return out
