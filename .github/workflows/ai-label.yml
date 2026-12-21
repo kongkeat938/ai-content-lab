@@ -1,28 +1,29 @@
 name: ai-label
 
-# K, 2026-12-20: "ติดป้ายทั้งช่องเลย" -- every video on the channel is disclosed as
-# altered/synthetic content. YouTube's flag is write-only (`videos.list` never returns
-# `containsSyntheticMedia`), so this rail is the only way to set it in bulk: the sandbox
-# holds no OAuth token, the runner holds YT_CH4_REFRESH_TOKEN.
+# K, 2026-12-20: "ติดป้ายทั้งช่องเลย" -- every uploaded video is disclosed as altered or
+# synthetic content. YouTube's flag is write-only (`videos.list` never returns
+# `containsSyntheticMedia`), so a bulk write is the only way to set it, and the sandbox
+# holds no OAuth token while the runner holds the channel tokens.
 #
-# Default is a DRY RUN: it prints what it would change and writes nothing. Pass
-# apply=true to write. The script sends the complete status object back so privacy,
-# licence and embeddability survive the update.
+# One tool: `scripts/ai_label.py` (the earlier `set_ai_label.py` was a second copy of the
+# same job and was merged into it 2026-12-21). It interleaves channels, sends the complete
+# writable status back so privacy/licence/embeddability/publishAt survive, and records
+# Google's write echo in `content/ai_labels.json` -- so a re-run never pays twice.
+#
+# Cost: 50 quota units per clip. `--limit 40` spends 2,000, leaving 8,000 for the day's
+# uploads (1,600 each); raise it by hand only on a day with no publishing.
 on:
-  # The daily API quota (10,000 units) cannot label all 146 videos in one run: 47 were
-  # done on 2026-12-20, the rest needs ~4,950. This fires after the midnight-Pacific
-  # reset (09:30 UTC) and resumes from artifacts/ai_label_done.txt; once the list covers
-  # the channel it writes nothing and costs ~2 units, so it is safe to leave running.
+  # Fires after the quota reset (08:00 UTC = 15:00 Thai) so the write has room.
   schedule:
     - cron: "30 9 * * *"
   workflow_dispatch:
     inputs:
       apply:
-        description: "write the flag (false = dry run)"
+        description: "write the flag (false = report only)"
         default: "false"
-      channel:
-        description: "kongkeat"
-        default: "kongkeat"
+      limit:
+        description: "clips to label this run (50 units each)"
+        default: "40"
 
 permissions:
   contents: write
@@ -30,30 +31,35 @@ permissions:
 jobs:
   label:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install the client
+        run: pip install --quiet google-api-python-client google-auth-oauthlib
       - name: Set the altered/synthetic disclosure
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH1_REFRESH_TOKEN: ${{ secrets.YT_CH1_REFRESH_TOKEN }}
+          YT_CH2_REFRESH_TOKEN: ${{ secrets.YT_CH2_REFRESH_TOKEN }}
+          YT_CH3_REFRESH_TOKEN: ${{ secrets.YT_CH3_REFRESH_TOKEN }}
           YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
         run: |
           if [ "${{ inputs.apply }}" = "true" ] || [ "${{ github.event_name }}" = "schedule" ]; then
-            python3 scripts/set_ai_label.py --channel "${{ inputs.channel }}" --apply
+            python3 scripts/ai_label.py --apply --limit "${{ inputs.limit || 40 }}"
           else
-            python3 scripts/set_ai_label.py --channel "${{ inputs.channel }}"
+            python3 scripts/ai_label.py --report
           fi
-      - name: Keep the resume list
+      - name: Keep the ledger
         if: always() && (inputs.apply == 'true' || github.event_name == 'schedule')
         run: |
-          test -f artifacts/ai_label_done.txt || exit 0
+          test -f content/ai_labels.json || exit 0
           git config user.name "af-rail"
           git config user.email "af-rail@users.noreply.github.com"
-          git add artifacts/ai_label_done.txt
-          git commit -m "ai-label: $(wc -l < artifacts/ai_label_done.txt) videos disclosed" || exit 0
-          git pull --rebase -q origin main || true
-          git push
+          git add content/ai_labels.json
+          N=$(python3 -c 'import json;print(len(json.load(open("content/ai_labels.json"))["labelled"]))')
+          git commit -m "ai-label: $N ids disclosed" || exit 0
+          bash scripts/git_push_retry.sh

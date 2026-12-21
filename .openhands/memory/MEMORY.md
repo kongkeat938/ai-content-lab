@@ -31,7 +31,7 @@
 - **A refusal must advise from the projection it refused on**, never a second probe
   (`fits_minutes()`, 2026-12-14: "95 min refused, 96 min advised").
 - **Unreadable = BLIND, not zero:** feed 503 → Data API fallback → exit 2 (`af_hourly_watch.py`).
-- **"Rogue" = OURS**; unrecorded live = orphan private → ลบ. **`videos.update` REPLACES snippet/status.**
+- **"Rogue" = OURS** (`ax-workspace` auto-shorts); unrecorded live = orphan private → ลบ. **`videos.update` REPLACES snippet/status.**
 - **Repo is PUBLIC** (private halts rails): never commit a credential/address.
 - **Quota:** `videos.insert`, reset 08:00 UTC; **one live title = one video**; ชื่อซ้ำ = refuse.
 - **AI disclosure = `containsSyntheticMedia`** (write-only — `videos.list` ไม่คืน) → `ai_label.py`

@@ -63,7 +63,8 @@ EXIT_STOPPED, EXIT_REFUSED, EXIT_SHOT, EXIT_JOIN = 3, 4, 5, 6
 
 
 def run(cmd: list, **kw) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, check=True, capture_output=True, text=True, **kw)
+    return subprocess.run(cmd, check=True, capture_output=True, text=True,
+                   stdin=subprocess.DEVNULL, **kw)
 
 
 def probe(path: str) -> dict:

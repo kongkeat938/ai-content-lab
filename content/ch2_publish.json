@@ -1257,7 +1257,7 @@
     },
     {
       "key": "night_auto_202651_r206",
-      "state": "published",
+      "state": "abandoned",
       "content": "content/night_auto_202651_r206",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-8d1e802312b3-a74f6e/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-8d1e802312b3-a74f6e/compilation.mp3",
@@ -1293,10 +1293,7 @@
           "true_peak_dbfs": -3.4
         }
       },
-      "video_id": "zp65yvHlz2U",
-      "url": "https://youtu.be/zp65yvHlz2U",
-      "playlist_added": true,
-      "thumbnail_set": true
+      "abandoned_reason": "claimed zp65yvHlz2U, which night_auto_202651_r199 owns and the 12-18 upload log matches; verify live before any rebuild so the same title is never posted twice"
     },
     {
       "key": "night_auto_202651_r207",

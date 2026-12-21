@@ -44,7 +44,7 @@ def check(name: str, ok: bool, detail: str = "") -> None:
 
 def moving_clip(path: str, seconds: float = 1.5, src: str = "testsrc") -> str:
     """A clip whose frames really differ (testsrc scrolls)."""
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi",
+    subprocess.run(stdin=subprocess.DEVNULL, args=["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi",
                     "-i", f"{src}=s=320x240:r=30", "-t", str(seconds),
                     "-c:v", "libx264", "-crf", "23", "-pix_fmt", "yuv420p", path],
                    check=True)
@@ -53,7 +53,7 @@ def moving_clip(path: str, seconds: float = 1.5, src: str = "testsrc") -> str:
 
 def loudness(path: str) -> tuple:
     """(integrated LUFS, true peak dBFS) measured on the real file."""
-    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", path, "-af",
+    r = subprocess.run(stdin=subprocess.DEVNULL, args=["ffmpeg", "-hide_banner", "-i", path, "-af",
                         "ebur128=peak=true", "-f", "null", "-"],
                        capture_output=True, text=True)
     i = re.findall(r"I:\s*(-?\d+\.\d+)\s*LUFS", r.stderr)
@@ -64,7 +64,7 @@ def loudness(path: str) -> tuple:
 def yavg(path: str, at: str = "first") -> float:
     """Mean luma of the first or last frame -- 0 = black."""
     seek = ["-sseof", "-0.15"] if at == "last" else []
-    r = subprocess.run(["ffmpeg", "-hide_banner", *seek, "-i", path, "-vf",
+    r = subprocess.run(stdin=subprocess.DEVNULL, args=["ffmpeg", "-hide_banner", *seek, "-i", path, "-vf",
                         "signalstats,metadata=print:key=lavfi.signalstats.YAVG",
                         "-vframes", "1", "-f", "null", "-"],
                        capture_output=True, text=True)
@@ -74,7 +74,7 @@ def yavg(path: str, at: str = "first") -> float:
 
 def frozen_clip(path: str, seconds: float = 1.5) -> str:
     """One still held for the whole clip -- the shape a stuck model returns."""
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi",
+    subprocess.run(stdin=subprocess.DEVNULL, args=["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi",
                     "-i", "color=c=navy:s=320x240:r=30", "-t", str(seconds),
                     "-c:v", "libx264", "-crf", "23", "-pix_fmt", "yuv420p", path],
                    check=True)
@@ -235,7 +235,7 @@ def main() -> int:
         # 8. the bed is pinned to the house loudness and the MUXED true peak
         #    clears -3.0 dBFS (AAC overshoot is real: a WAV-only ceiling lost it)
         bed_wav = os.path.join(td, "bed.wav")
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi",
+        subprocess.run(stdin=subprocess.DEVNULL, args=["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi",
                         "-i", "sine=frequency=220:sample_rate=48000:duration=8",
                         "-c:a", "pcm_s16le", bed_wav], check=True)
         out5 = os.path.join(td, "aud", "a.mp4")
@@ -253,7 +253,8 @@ def main() -> int:
         has_a = subprocess.run(
             ["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries",
              "stream=codec_name", "-of", "csv=p=0", out5],
-            capture_output=True, text=True).stdout.strip() if os.path.exists(out5) else ""
+            capture_output=True, text=True, stdin=subprocess.DEVNULL
+        ).stdout.strip() if os.path.exists(out5) else ""
         check("audio stream present", has_a == "aac", has_a or "none")
 
     print(f"\n{'FAILED' if fails else 'PASSED'} ({fails} failures)")
