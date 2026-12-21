@@ -6,10 +6,11 @@ name: post-audit
 # content/ai_labels.json. The altered/synthetic flag cannot be read back (write-only), so
 # the ledger is the read path; a post outside it is reported as NOT labelled.
 on:
-  # ~12 units of quota for all four channels, so it can afford a daily run after the
-  # label job; it writes docs/AUDIT-POSTS.md and artifacts/post_audit.json.
+  # ~12 units for all four channels, so it can afford a daily run after the label job
+  # and before the 09:30 short uploads; it writes docs/AUDIT-POSTS.md and
+  # artifacts/post_audit.json. It used to run at 10:00, by which time the quota was gone.
   schedule:
-    - cron: "0 10 * * *"
+    - cron: "20 8 * * *"
   workflow_dispatch:
 
 permissions:

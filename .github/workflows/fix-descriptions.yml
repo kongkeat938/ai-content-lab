@@ -14,9 +14,9 @@ on:
         description: "how many to write this run"
         default: "10"
   schedule:
-    # 10:30 UTC, after the label job (09:30) and the audit (10:00), so the three
-    # never race for the same quota pool.
-    - cron: "30 10 * * *"
+    # 08:35 UTC: after the label job (08:05) and the audit (08:20), and before the 09:30
+    # short uploads. 50 units per write, so the order inside the quota day is the budget.
+    - cron: "35 8 * * *"
 
 permissions:
   contents: write

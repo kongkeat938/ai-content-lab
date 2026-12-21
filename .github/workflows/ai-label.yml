@@ -13,9 +13,11 @@ name: ai-label
 # Cost: 50 quota units per clip. `--limit 40` spends 2,000, leaving 8,000 for the day's
 # uploads (1,600 each); raise it by hand only on a day with no publishing.
 on:
-  # Fires after the quota reset (08:00 UTC = 15:00 Thai) so the write has room.
+  # The Data API resets at 08:00 UTC. 146 clips x 50 units is 7,300 of the 10,000, and
+  # publish-shorts also uploads at 09:30, so the backfill runs first: at 09:30 the two
+  # raced and the label job got 47 writes before the quota ran out (run 50708397488).
   schedule:
-    - cron: "30 9 * * *"
+    - cron: "5 8 * * *"
   workflow_dispatch:
     inputs:
       apply:

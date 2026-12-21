@@ -207,7 +207,12 @@ def main(argv: list | None = None) -> int:
             yt = ai_label.service(refresh)
             rows, problems = audit_channel(slug, yt, labelled, not a.no_playlists)
         except Exception as err:  # noqa: BLE001 - one dead token must not hide the rest
-            errors[slug] = str(err)[:160]
+            # A 403 from the Data API is nearly always quotaExceeded, and the message is
+            # cut at 160 chars before the word "quota" appears, so four dead channels read
+            # like four broken tokens (run 50731732886). Say which one it is.
+            errors[slug] = ("quota exhausted (403 quotaExceeded) -- the Data API resets at "
+                            "08:00 UTC; nothing was read, so this is BLIND, not clean"
+                            if ai_label.is_quota_error(err) else str(err)[:160])
             print(f"{slug}: cannot read -- {errors[slug]}")
             continue
         per_channel[slug] = (rows, problems)
