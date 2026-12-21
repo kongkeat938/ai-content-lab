@@ -14,6 +14,10 @@ channel tokens.
     python3 scripts/analytics.py                 # all three channels, 28 days
     python3 scripts/analytics.py --days 365
     python3 scripts/analytics.py --channel dharma --videos
+
+This is the exploratory view. For the daily YPP counter (hours/day, days-to-goal, a
+monotonic ledger) use `watch_hours.py`; for per-clip retention use
+`analyze_retention.py`. Do not add a fourth reader of the same API.
 """
 from __future__ import annotations
 
