@@ -19,7 +19,7 @@ on:
         default: "kongkeat"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   label:
@@ -41,3 +41,13 @@ jobs:
           else
             python3 scripts/set_ai_label.py --channel "${{ inputs.channel }}"
           fi
+      - name: Keep the resume list
+        if: inputs.apply == 'true'
+        run: |
+          test -f artifacts/ai_label_done.txt || exit 0
+          git config user.name "af-rail"
+          git config user.email "af-rail@users.noreply.github.com"
+          git add artifacts/ai_label_done.txt
+          git commit -m "ai-label: $(wc -l < artifacts/ai_label_done.txt) videos disclosed" || exit 0
+          git pull --rebase -q origin main || true
+          git push
