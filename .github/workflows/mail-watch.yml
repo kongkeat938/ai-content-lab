@@ -1,0 +1,62 @@
+name: mail-watch
+
+# Nothing was watching the inbox or the channel-status mail-equivalent: scripts/mail_watch.py
+# existed but no workflow called it (measured 2026-12-21). Layer 1 reads each channel's
+# video `status` from the Data API -- rejected, blocked, region-restricted -- which is the
+# same class of event Google mails about, and needs no mail credential at all. Layer 2
+# reads the inbox when an app password is present and reports BLIND when it is not, so a
+# missing credential is red rather than silent.
+on:
+  workflow_dispatch:
+  schedule:
+    # 11:00 UTC, after labels (09:30), audit (10:00) and descriptions (10:30).
+    - cron: "0 11 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the client
+        run: pip install --quiet google-api-python-client google-auth
+      - name: Read channel status and the inbox
+        id: watch
+        continue-on-error: true
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH1_REFRESH_TOKEN: ${{ secrets.YT_CH1_REFRESH_TOKEN }}
+          YT_CH2_REFRESH_TOKEN: ${{ secrets.YT_CH2_REFRESH_TOKEN }}
+          YT_CH3_REFRESH_TOKEN: ${{ secrets.YT_CH3_REFRESH_TOKEN }}
+          YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
+          IMAP_ACCOUNTS: ${{ secrets.IMAP_ACCOUNTS }}
+          IMAP_USER: ${{ secrets.IMAP_USER }}
+          IMAP_APP_PASSWORD: ${{ secrets.IMAP_APP_PASSWORD }}
+        run: |
+          set +e
+          python3 scripts/mail_watch.py --write
+          echo "exit=$?" >> "$GITHUB_OUTPUT"
+      - name: Keep the report
+        if: always()
+        run: |
+          git config user.name "af-rail"
+          git config user.email "af-rail@users.noreply.github.com"
+          git add docs/MAIL-ALERTS.md content/mail_watch_state.json 2>/dev/null || exit 0
+          git commit -m "mail-watch: $(date -u +%Y-%m-%d)" || exit 0
+          git pull --rebase -q origin main || true
+          git push
+      - name: Fail when the inbox is blind or an alert is open
+        run: |
+          code="${{ steps.watch.outputs.exit }}"
+          echo "mail_watch exit: ${code:-unknown}"
+          if [ "${code:-2}" = "0" ]; then exit 0; fi
+          if [ "${code}" = "1" ]; then echo "::error::an account alert is open — see docs/MAIL-ALERTS.md"; exit 1; fi
+          echo "::error::BLIND — the inbox could not be read (no app password). See K_ACTION_GMAIL.md"
+          exit 1
