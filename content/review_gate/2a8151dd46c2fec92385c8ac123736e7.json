@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/night_auto_202652_r209.mp4",
+ "md5": "2a8151dd46c2fec92385c8ac123736e7",
+ "duration": 773.939,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.0,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 2.36,
+  "median_diff": 2.32,
+  "max_diff": 8.0,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.0493526733067728,
+  "blur": 5.808026545816734,
+  "cambi": null,
+  "sharpness": 559.9638297627903,
+  "contrast": 231.0,
+  "lufs": -14.0,
+  "lra": 1.6,
+  "true_peak": -3.5,
+  "silence_ratio": 0.01646388281246972,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพบรรยากาศยามค่ำคืนสงบเงียบ ตรงกับเนื้อหาธรรมะก่อนนอน\", \"ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม\", \"ภาพมีการเคลื่อนไหวและเปลี่ยนซีนเหมาะสม\", \"เสียงพูดบรรยายชัดเจน นุ่มนวล เหมาะกับการกล่อมให้นอนหลับ\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพบรรยากาศยามค่ำคืนสงบเงียบ ตรงกับเนื้อหาธรรมะก่อนนอน",
+   "ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม",
+   "ภาพมีการเคลื่อนไหวและเปลี่ยนซีนเหมาะสม",
+   "เสียงพูดบรรยายชัดเจน นุ่มนวล เหมาะกับการกล่อมให้นอนหลับ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-21T10:26:59+00:00"
+}
