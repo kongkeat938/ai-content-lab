@@ -98,6 +98,9 @@ def audit_channel(slug: str, yt, labelled: dict, with_playlists: bool) -> tuple:
             "id": v["id"], "slug": slug, "title": sn["title"],
             "published": sn["publishedAt"][:10], "age_days": age,
             "privacy": st.get("privacyStatus"),
+            "publish_at": st.get("publishAt"),
+            "scheduled": bool(st.get("publishAt") and st.get("publishAt") > now.strftime(
+                "%Y-%m-%dT%H:%M:%SZ") and st.get("privacyStatus") == "private"),
             "duration_min": round(dur / 60, 1),
             "views": int(sta.get("viewCount", 0)),
             "likes": int(sta.get("likeCount", 0)),
@@ -128,7 +131,13 @@ def audit_channel(slug: str, yt, labelled: dict, with_playlists: bool) -> tuple:
         if row["privacy"] == "public" and not row["ai_label"]:
             problems.append(f"{v['id']} public and not AI-labelled")
         ms = row["manifest_state"]
-        if ms and ms != row["privacy"] and not (ms == "published" and row["privacy"] == "public"):
+        # A private post with a future publishAt is SCHEDULED, not wrong: the daily
+        # uploads sit private until 19:30 Thai. Reading publishAt is the difference
+        # between five "mismatches" and none (measured 2026-12-21).
+        consistent = {("published", "public"), ("withdrawn", "private"),
+                      ("private", "private"), ("unlisted", "unlisted")}
+        if (ms and ms != row["privacy"] and not row["scheduled"]
+                and (ms, row["privacy"]) not in consistent):
             problems.append(f"{v['id']} manifest says {ms}, YouTube says {row['privacy']}")
     rows.sort(key=lambda r: r["published"], reverse=True)
     return rows, problems
@@ -150,7 +159,8 @@ def duplicate_titles(rows: list) -> list:
 def summary_line(slug: str, rows: list, problems: list) -> str:
     return (f"{slug}: {len(rows)} posts · public {sum(r['privacy'] == 'public' for r in rows)}"
             f" · unlisted {sum(r['privacy'] == 'unlisted' for r in rows)}"
-            f" · private {sum(r['privacy'] == 'private' for r in rows)}"
+            f" · private {sum(r['privacy'] == 'private' and not r['scheduled'] for r in rows)}"
+            f" · scheduled {sum(r['scheduled'] for r in rows)}"
             f" · labelled {sum(r['ai_label'] for r in rows)}"
             f" · views {sum(r['views'] for r in rows):,}"
             f" · problems {len(problems)}")
