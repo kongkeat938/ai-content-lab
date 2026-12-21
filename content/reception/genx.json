@@ -2,26 +2,6 @@
   "history": [
     {
       "allowed": true,
-      "verdict": "bad",
-      "last_shape": null,
-      "last_video_id": "IqIOseYdnfI",
-      "reason": "last post 4 views in 8.4h (0.5/h vs channel top-quarter 1.0/h), likes 0 comments 0 (0.0/1k) -> bad",
-      "hours_since_last": 8.4,
-      "stall": {
-        "stalled": false,
-        "flat": 4
-      },
-      "views": 4,
-      "likes": 0,
-      "comments": 0,
-      "engagement_per_1k": 0.0,
-      "per_hour": 0.48,
-      "baseline_per_hour": 1.04,
-      "baseline_clips": 46,
-      "at": "2026-12-18T04:46:55+00:00"
-    },
-    {
-      "allowed": true,
       "verdict": "good",
       "last_shape": null,
       "last_video_id": "TsuYDfsgvio",
@@ -708,6 +688,19 @@
         "flat": 0
       },
       "at": "2026-12-21T06:22:47+00:00"
+    },
+    {
+      "allowed": true,
+      "verdict": "unknown",
+      "last_shape": null,
+      "last_video_id": "HaZDeRe68aw",
+      "reason": "the last post is not measurable yet (fresh window / spent quota) -- keeping the current shape",
+      "hours_since_last": 10.22,
+      "stall": {
+        "stalled": false,
+        "flat": 0
+      },
+      "at": "2026-12-21T06:25:16+00:00"
     }
   ],
   "latest": {
@@ -716,11 +709,11 @@
     "last_shape": null,
     "last_video_id": "HaZDeRe68aw",
     "reason": "the last post is not measurable yet (fresh window / spent quota) -- keeping the current shape",
-    "hours_since_last": 10.18,
+    "hours_since_last": 10.22,
     "stall": {
       "stalled": false,
       "flat": 0
     },
-    "at": "2026-12-21T06:22:47+00:00"
+    "at": "2026-12-21T06:25:16+00:00"
   }
 }
