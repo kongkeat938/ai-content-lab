@@ -44,8 +44,7 @@
   upscale ปฏิเสธที่ต้นทาง (`make_poster(require_native=True)`).
 - **Long-form rails** (`topics/05`): `skip` ≠ `skip_pub`; xfade ≤6/pass; one encode pass then `-c copy`;
   4K medium 0.44x. Size: CRF ladder 20–30, one projection for the whole timeline.
-- **cron ขาดได้จริง** → `rail-due`/`longform_due` backfill from each workflow's own cron; a failed fire
-  retries after its grace, so a *gate that cannot pass* is what starves a rail (2026-12-05).
+- **cron ขาดได้จริง** → `rail-due` เติมจาก cron ของแต่ละ workflow; gate ที่ผ่านไม่ได้ = rail ตายเงียบ.
 - **Alerts must close themselves:** `alert_issue.py --close` on success, `brain_wake.close_issues()`
   on a clean check, or 30 issues sit open and the alarm goes unreadable.
 - **TTS:** `PremwadeeNeural` ปฏิเสธบางข้อความ → `speak()` ใช้ VOICE; **`gtts` = หุ่นยนต์** (คลิปยาวดูได้ 25-39 วิ) → auto = openvoice→fish→edge→gemini→gtts, `REFUSE_GTTS=1` = แดง.
