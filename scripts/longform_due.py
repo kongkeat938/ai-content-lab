@@ -55,6 +55,11 @@ RAILS = {
     # business is judged by. Cheap (~1 min), so the grace is generous and a
     # duplicate sample in one day is harmless (the history keeps the last 53).
     "watch-hours": {"grace": 240, "inputs": {}},
+    # The disclosure backfill: 381 clips without the flag at 50 units each, so it needs
+    # ~4 nightly runs. A dropped fire is a lost night of the debt, and the label job is
+    # the only thing that pays it -- measured 2026-12-22, its 08:05 fire is as droppable
+    # as every other cron here.
+    "ai-label": {"grace": 120, "inputs": {"apply": "true", "limit": "120"}},
 }
 TARGET = "night-compilation"
 WORKFLOW = os.path.join(WORKFLOWS, f"{TARGET}.yml")

@@ -39,6 +39,9 @@ RAILS = [
     ("progress.yml", 26, "the page K reads"),
     ("counter-ledger.yml", 26, "the invariant counter"),
     ("sync-upload-log.yml", 26, "manifest truth"),
+    # The AI disclosure debt (381 clips at 2026-12-22): nothing else pays it, and a
+    # silent night is a night the directive is unmet.
+    ("ai-label.yml", 26, "the AI disclosure backfill"),
     # Added 2026-12-03: the hourly view counts were built and then never listed here, so nothing
     # woke them and they sat silent for 3.6 h while every other rail was watched.
     ("pcsev-hourly.yml", 3, "the hourly view counts"),
