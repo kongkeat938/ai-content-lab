@@ -30,6 +30,8 @@ from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import af_playlist  # noqa: E402  (the one owner of the series-playlist id)
 REPO = "kongkeat938/ai-content-lab"
 NIGHT_TAGS = ["ธรรมะก่อนนอน", "ฟังธรรมะก่อนนอน", "เสียงธรรมะนอนหลับ", "ธรรมะผ่อนคลาย",
               "แก้โรคนอนไม่หลับ", "ลดความเครียด", "นั่งสมาธิก่อนนอน", "ปล่อยวาง",
@@ -459,6 +461,12 @@ def story_description(title: str, minutes: int, content: str) -> str:
     if spec_path and os.path.exists(spec_path):
         import attribution
         credits = "\n\n" + attribution.credits_block(spec_path, max_chars=3600)
+    # The series playlist is the watch-hours funnel: autoplay chains one episode
+    # into the next. It is written by af_playlist.py, so a description can only
+    # link a list that the videos are actually in.
+    series = af_playlist.series_id(af_playlist.load_json(af_playlist.LEDGER, {}))
+    funnel = (f"ฟังต่อเป็นชุด เรียงตามลำดับเรื่อง: "
+              f"https://www.youtube.com/playlist?list={series}\n\n" if series else "")
     return (f"{title}\n\n"
             f"เล่าเรื่องจากจิตรกรรมฝาผนังไทย {minutes} นาที — ทุกภาพคือภาพเขียนจริงบนผนัง "
             f"ที่ยังมีให้ดูอยู่ทุกวันนี้ ทุกตอนอ้างถึงตัวบทเรื่องและตำแหน่งของภาพ ไม่แต่งเติมเหตุการณ์ "
@@ -467,6 +475,7 @@ def story_description(title: str, minutes: int, content: str) -> str:
             f"ภาพทุกภาพมีสัญญาอนุญาตเปิดเผย (CC0 / CC BY) และระบุผู้สร้างไว้ในรายการเครดิตด้านล่าง\n"
             f"เสียงบรรยายสร้างด้วยระบบสังเคราะห์เสียง (TTS) — ภาพทุกภาพเป็นภาพเขียนจริงบนผนัง "
             f"ไม่ได้สร้างขึ้นด้วย AI\n"
+            f"{funnel}"
             f"ฝากกดติดตามช่อง PCSEV เพื่อรับเรื่องเล่าจากจิตรกรรมเรื่องใหม่ทุกสัปดาห์\n\n"
             f"— ช่องพี่น้อง —\nFarmmer — ธรรมะก่อนนอน\n"
             f"https://www.youtube.com/channel/UCM3QO5L_pmj34n1JVlbhh-w{credits}")
@@ -796,8 +805,16 @@ def main() -> int:
         "category_id": cfg["category_id"],
         "privacy": args.privacy,
     }
-    if cfg.get("playlist"):
+    if is_story:
+        # A mural episode belongs in the series playlist, not the retired science
+        # list the channel config still carries (measured 2026-12-22: all eight
+        # live episodes were pointed at PLU4aztRNvt28).
+        entry["playlist"] = af_playlist.series_id(
+            af_playlist.load_json(af_playlist.LEDGER, {})) or cfg.get("playlist", "")
+    elif cfg.get("playlist"):
         entry["playlist"] = cfg["playlist"]
+    if not entry.get("playlist"):
+        entry.pop("playlist", None)
     if args.not_before:
         entry["not_before"] = args.not_before
 

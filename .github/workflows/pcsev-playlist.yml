@@ -1,0 +1,69 @@
+name: pcsev-playlist
+
+# The mural series needs one playlist, and the episodes have to be in it.
+# Owner: scripts/af_playlist.py. Measured 2026-12-22: all eight live ramakien
+# episodes pointed at PLU4aztRNvt28 (the retired science playlist) and no
+# description linked a playlist at all, so autoplay never chained one episode
+# into the next -- the watch-hours funnel did not exist.
+#
+# The upload token lives here and nowhere else, so the playlist is created and
+# filled from the runner; the id is committed to content/playlists.json so the
+# publisher and the description builder read the same value.
+on:
+  workflow_dispatch:
+    inputs:
+      prune:
+        description: "playlist id to remove the mural episodes from (old science list); empty = skip"
+        default: "PLU4aztRNvt28"
+      dry_run:
+        description: "true to report what would change without writing"
+        default: "false"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pcsev-playlist
+  cancel-in-progress: false
+
+jobs:
+  ensure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the client
+        run: pip install --quiet google-api-python-client google-auth
+
+      - name: Create the series playlist and fill it
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
+          DRY: ${{ inputs.dry_run }}
+          PRUNE: ${{ inputs.prune }}
+        run: |
+          set -euo pipefail
+          args=(ensure)
+          if [ -n "$PRUNE" ]; then args+=(--prune "$PRUNE"); fi
+          if [ "$DRY" = "true" ]; then args+=(--dry-run); fi
+          python3 scripts/af_playlist.py "${args[@]}"
+
+      - name: The gate must pass on the committed state
+        if: ${{ inputs.dry_run != 'true' }}
+        run: python3 scripts/test_af_playlist.py
+
+      - name: Commit the ledger and the retargeted manifest
+        if: ${{ inputs.dry_run != 'true' }}
+        run: |
+          set -euo pipefail
+          git config user.name "af-rail"
+          git config user.email "af-rail@users.noreply.github.com"
+          git add content/playlists.json content/ch4_publish.json
+          git diff --cached --quiet || git commit -m "pcsev: every live mural episode is in the series playlist"
+          bash scripts/git_push_retry.sh

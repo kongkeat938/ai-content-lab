@@ -256,21 +256,26 @@ def sequence_chain(seed: int) -> str:
     )
 
 
-def _cluster_split(text: str, max_chars: int) -> list[str]:
-    """Split one over-long token without separating a mark or a leading vowel."""
-    marks = set("\u0e30\u0e32\u0e33\u0e31\u0e34\u0e35\u0e36\u0e37\u0e38\u0e39\u0e3a"
-                "\u0e47\u0e48\u0e49\u0e4a\u0e4b\u0e4c\u0e4d\u0e4e")
+def _clusters(text: str) -> list[str]:
+    """Split Thai text into display clusters.
+
+    A cluster is a base character with the marks above/below it, or a leading vowel
+    (เ แ โ ใ ไ) with the consonant it precedes. A line break may only fall between
+    clusters: breaking inside one is what makes a caption unreadable (the reviewer
+    refused a clip for exactly that on 2026-12-21).
+    """
+    marks = set("\u0e30\u0e32\u0e33\u0e31\u0e34\u0e35\u0e36\u0e37\u0e38\u0e39"
+                "\u0e3a\u0e47\u0e48\u0e49\u0e4a\u0e4b\u0e4c\u0e4d\u0e4e")
     leading = set("\u0e40\u0e41\u0e42\u0e43\u0e44")
-    lines, i = [], 0
+    out: list[str] = []
+    i = 0
     while i < len(text):
-        j = min(i + max_chars, len(text))
-        while i < j < len(text) and (text[j] in marks or text[j - 1] in leading):
-            j -= 1
-        if j <= i:
-            j = min(i + max_chars, len(text))
-        lines.append(text[i:j])
+        j = i + 2 if (text[i] in leading and i + 1 < len(text)) else i + 1
+        while j < len(text) and text[j] in marks:
+            j += 1
+        out.append(text[i:j])
         i = j
-    return lines
+    return out
 
 
 def wrap_caption(text: str, max_chars: int) -> list[str]:
@@ -279,7 +284,7 @@ def wrap_caption(text: str, max_chars: int) -> list[str]:
     Thai is written without spaces, so WrapStyle: 2 never finds a break and a long
     line is clipped at both edges (measured on a 4K frame 2026-12-11: ~95 chars,
     the first and last words cut off). English still breaks on spaces; Thai breaks
-    between pythainlp words, never inside one, and never leaves one character alone.
+    between clusters, never inside one, and a line is never longer than max_chars.
     """
     text = " ".join(text.split())
     words = text.split(" ")
@@ -294,41 +299,20 @@ def wrap_caption(text: str, max_chars: int) -> list[str]:
         if cur:
             lines.append(cur)
         return lines
-    try:
-        from thai_text import words as _thai_words
-        tokens = []
-        for i, chunk in enumerate(text.split(" ")):
-            part = _thai_words(chunk)
-            if i and part:
-                part[0] = " " + part[0]
-            elif i:
-                part = [" "]
-            tokens.extend(part)
-    except Exception:  # noqa: BLE001 -- the cluster-safe fallback still works
-        tokens = list(text)
-    marks = set("\u0e30\u0e32\u0e33\u0e31\u0e34\u0e35\u0e36\u0e37\u0e38\u0e39\u0e3a"
-                "\u0e47\u0e48\u0e49\u0e4a\u0e4b\u0e4c\u0e4d\u0e4e")
-    leading = set("\u0e40\u0e41\u0e42\u0e43\u0e44")
+    units: list[str] = []
+    for i, chunk in enumerate(text.split(" ")):
+        if i:
+            units.append(" ")
+        units.extend(_clusters(chunk))
     lines, cur = [], ""
-    for w in tokens:
-        if len(w) > max_chars:
-            if cur:
-                lines.append(cur)
-                cur = ""
-            parts = _cluster_split(w, max_chars)
-            lines.extend(parts[:-1])
-            cur = parts[-1]
+    for u in units:
+        if u == " " and not cur:
             continue
-        if cur and len(cur) + len(w) > max_chars:
-            # A one-character token may be a mark or follow a leading vowel; keep it
-            # with its neighbour rather than starting a line with it.
-            if len(w) == 1 and (w in marks or cur[-1:] in leading):
-                cur += w
-                continue
+        if cur and len(cur) + len(u) > max_chars:
             lines.append(cur)
-            cur = w
-        else:
-            cur += w
+            cur = "" if u == " " else u
+            continue
+        cur += u
     if cur:
         lines.append(cur)
     return lines
