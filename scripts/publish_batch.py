@@ -23,8 +23,10 @@ like scripts/set_thumbnails.py and publish_youtube.py.
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -48,6 +50,22 @@ TOKEN_ENV = {
 }
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
           "https://www.googleapis.com/auth/youtube"]
+
+
+def clean_description(text: str, limit: int = 5000) -> str:
+    """Make a description YouTube will accept.
+
+    Measured 2026-12-22: a Commons `artist` field arrived as `<a rel="nofollow"
+    class="external text" href=...>` and videos.insert answered 400
+    "invalidDescription" after a 45-minute build -- YouTube refuses `<` and `>`
+    anywhere in the description. The limit is 5,000 UTF-16 units, not characters,
+    so an emoji costs two.
+    """
+    t = html.unescape(re.sub(r"<[^>]*>", "", str(text or "")))
+    t = t.replace("<", "").replace(">", "")
+    while len(t.encode("utf-16-le")) // 2 > limit:
+        t = t[:-1]
+    return t
 
 
 def access_token(slug: str) -> str:
@@ -578,7 +596,7 @@ def main() -> int:
         body = {
             "snippet": {
                 "title": v["title"][:100],
-                "description": v.get("description", "")[:5000],
+                "description": clean_description(v.get("description", "")),
                 "tags": v.get("tags", [])[:500],
                 "categoryId": str(v.get("category_id", "22")),
                 "defaultLanguage": "th",
