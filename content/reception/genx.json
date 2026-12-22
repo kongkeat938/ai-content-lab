@@ -649,6 +649,19 @@
         "flat": 0
       },
       "at": "2026-12-22T07:42:13+00:00"
+    },
+    {
+      "allowed": true,
+      "verdict": "unknown",
+      "last_shape": null,
+      "last_video_id": "J1STWNAgG70",
+      "reason": "the last post is not measurable yet (fresh window / spent quota) -- keeping the current shape",
+      "hours_since_last": 23.46,
+      "stall": {
+        "stalled": false,
+        "flat": 0
+      },
+      "at": "2026-12-22T07:43:44+00:00"
     }
   ],
   "latest": {
