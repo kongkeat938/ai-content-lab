@@ -91,6 +91,18 @@ def main() -> int:
         check("the ledger names the playlist it points at",
               back["channels"][ap.SERIES_KEY][ap.SERIES]["title"] == ap.PLAYLIST_TITLE)
 
+    # 5b. The live-description line: inserted once, above the follow prompt.
+    desc = "หัวข้อ\n\nเนื้อเรื่อง\n\nฝากกดติดตามช่อง PCSEV เพื่อรับเรื่องเล่า\n\n— เครดิต —"
+    out = ap.with_funnel(desc, "PLMURAL")
+    check("the funnel line lands above the follow prompt",
+          out.index("playlist?list=PLMURAL") < out.index(ap.FOLLOW_LINE))
+    check("the funnel line is added exactly once", out.count("playlist?list=PLMURAL") == 1)
+    check("linking twice changes nothing", ap.with_funnel(out, "PLMURAL") == out)
+    check("with no follow prompt the line is appended",
+          ap.with_funnel("ก\n\nข", "PLMURAL").rstrip().endswith("playlist?list=PLMURAL"))
+    check("with no playlist id the description is untouched",
+          ap.with_funnel(desc, "") == desc)
+
     # 6. The real repo must satisfy the invariant.
     real_manifest = ap.load_json(ap.MANIFEST, {"videos": []})
     real_ledger = ap.load_json(ap.LEDGER, {"channels": {}})

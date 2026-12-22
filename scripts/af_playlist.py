@@ -94,6 +94,26 @@ def plan(manifest: dict, ledger: dict) -> dict:
     return out
 
 
+FOLLOW_LINE = "ฝากกดติดตามช่อง PCSEV"
+
+
+def with_funnel(description: str, playlist_id: str) -> str:
+    """The description with one line pointing at the series playlist.
+
+    Idempotent: a description that already links the list is returned untouched, so
+    a re-run cannot stack the line. It goes just above the follow prompt, where a
+    viewer is already being asked to do something, rather than after the credits.
+    """
+    if not playlist_id or f"playlist?list={playlist_id}" in description:
+        return description
+    line = f"ฟังต่อเป็นชุด เรียงตามลำดับเรื่อง: https://www.youtube.com/playlist?list={playlist_id}"
+    lines = description.split("\n")
+    at = next((i for i, ln in enumerate(lines) if FOLLOW_LINE in ln), None)
+    if at is None:
+        return description.rstrip("\n") + "\n\n" + line + "\n"
+    return "\n".join(lines[:at] + [line, ""] + lines[at:])
+
+
 def retarget(manifest: dict, playlist_id: str) -> list[str]:
     """Point every live mural entry at the series playlist and ask for the insert again."""
     changed = []
@@ -158,9 +178,48 @@ def playlist_items(yt, playlist_id: str) -> list[tuple[str, str]]:
             return out
 
 
+def live_snippet(yt, video_id: str) -> dict:
+    res = yt.videos().list(part="snippet", id=video_id).execute()
+    items = res.get("items") or []
+    if not items:
+        raise SystemExit(f"BLOCKED: video {video_id} is not readable with this token")
+    return items[0]["snippet"]
+
+
+def link_descriptions(yt, manifest: dict, playlist_id: str, apply: bool) -> list[str]:
+    """Put the funnel line on every live episode that lacks it.
+
+    videos.update(part="snippet") replaces the whole snippet, so the live title, tags
+    and category are read back and sent unchanged -- only the description differs.
+    """
+    changed, failed = [], []
+    for entry in manifest.get("videos", []):
+        if not is_mural(entry):
+            continue
+        try:
+            live = live_snippet(yt, entry["video_id"])
+            new = with_funnel(live.get("description", ""), playlist_id)
+            if new == live.get("description", ""):
+                continue
+            if apply:
+                body = {"id": entry["video_id"], "snippet": {
+                    "title": live.get("title", ""), "description": new,
+                    "tags": live.get("tags", []),
+                    "categoryId": live.get("categoryId", "22")}}
+                yt.videos().update(part="snippet", body=body).execute()
+            changed.append(entry.get("key"))
+            print(f"  {'linked' if apply else 'would link'} {entry.get('key')}")
+        except SystemExit:
+            raise
+        except Exception as exc:
+            failed.append(f"{entry.get('key')}: {exc}")
+            print(f"  FAILED {entry.get('key')}: {exc}", file=sys.stderr)
+    return changed + failed
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("action", choices=("plan", "ensure"))
+    ap.add_argument("action", choices=("plan", "ensure", "link"))
     ap.add_argument("--manifest", default=MANIFEST)
     ap.add_argument("--ledger", default=LEDGER)
     ap.add_argument("--dry-run", action="store_true")
@@ -178,6 +237,15 @@ def main() -> int:
         print(f"  pointing elsewhere: {len(state['retarget'])} {state['retarget'][:4]}")
         print(f"  in it but never inserted: {len(state['missing'])} {state['missing'][:4]}")
         return 0 if state["playlist_id"] and not state["retarget"] and not state["missing"] else 1
+
+    if args.action == "link":
+        if not state["playlist_id"]:
+            raise SystemExit("BLOCKED: no series playlist recorded; run `ensure` first")
+        yt = service()
+        done = link_descriptions(yt, manifest, state["playlist_id"], apply=not args.dry_run)
+        print(f"{len(done)} episode(s) "
+              f"{'linked' if not args.dry_run else 'need linking'}")
+        return 0
 
     if args.dry_run:
         print(f"would create: {not state['playlist_id']} · retarget {len(state['retarget'])} · "

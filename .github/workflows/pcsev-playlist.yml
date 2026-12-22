@@ -18,6 +18,9 @@ on:
       dry_run:
         description: "true to report what would change without writing"
         default: "false"
+      link:
+        description: "true to add the playlist line to every live description (videos.update, 50 units each)"
+        default: "false"
 
 permissions:
   contents: write
@@ -53,6 +56,14 @@ jobs:
           if [ -n "$PRUNE" ]; then args+=(--prune "$PRUNE"); fi
           if [ "$DRY" = "true" ]; then args+=(--dry-run); fi
           python3 scripts/af_playlist.py "${args[@]}"
+
+      - name: Link the funnel in live descriptions
+        if: ${{ inputs.link == 'true' && inputs.dry_run != 'true' }}
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
+        run: python3 scripts/af_playlist.py link
 
       - name: The gate must pass on the committed state
         if: ${{ inputs.dry_run != 'true' }}
