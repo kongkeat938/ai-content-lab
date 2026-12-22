@@ -55,6 +55,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh issue create --title "case factory: a mutation survived" \
-            --body "A mutation of the repo was not caught by any guard. See the run log: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
-            --label "bug" || echo "issue creation failed (non-fatal)"
+          # alert_issue.py opens one issue and comments on it afterwards; the raw
+          # `gh issue create` here opened a fresh duplicate on every red run (three on
+          # 2026-12-22 alone), and an alert channel that is always red stops alerting.
+          python3 scripts/alert_issue.py --title "case factory: a mutation survived" \
+            --body "A mutation of the repo was not caught by any guard. See the run log: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" || echo "issue creation failed (non-fatal)"

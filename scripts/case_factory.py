@@ -126,6 +126,11 @@ def _dup(d):
 
 
 LIVE_GUARD = "verify_live_manifest.py"
+# Token-free witness: oEmbed answers 200 for a public video and 404 for an id that is not
+# on YouTube, so a manifest row that carries a dead id is caught without any credential.
+# The token-gated guard above is blind on a runner without YT_*_REFRESH_TOKEN, which is how
+# "stale video id in a manifest" was recorded as SURVIVED on 2026-12-22.
+ID_WITNESS = "verify_video_ids.py"
 
 
 def run_guards(repo):
@@ -146,6 +151,13 @@ def run_guards(repo):
                            stdin=subprocess.DEVNULL)
         if r.returncode == 1:
             caught.append(LIVE_GUARD + " (live)")
+    if not caught:
+        p = os.path.join(repo, "scripts", ID_WITNESS)
+        if os.path.exists(p):
+            r = subprocess.run([sys.executable, p], cwd=repo, capture_output=True, text=True,
+                               timeout=600, stdin=subprocess.DEVNULL)
+            if r.returncode == 1:
+                caught.append(ID_WITNESS + " (oembed)")
     return caught
 
 
