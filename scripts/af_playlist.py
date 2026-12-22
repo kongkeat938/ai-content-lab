@@ -132,19 +132,27 @@ def create_playlist(yt) -> str:
 
 
 def add_video(yt, playlist_id: str, video_id: str) -> None:
-    yt.playlistItems().insert(part="snippet", body={"snippet": {
-        "playlistId": playlist_id,
-        "resourceId": {"kind": "youtube#video", "videoId": video_id}}}).execute()
+    """Insert one episode. A 409 means it is already there -- the goal, not a fault."""
+    from googleapiclient.errors import HttpError
+
+    try:
+        yt.playlistItems().insert(part="snippet", body={"snippet": {
+            "playlistId": playlist_id,
+            "resourceId": {"kind": "youtube#video", "videoId": video_id}}}).execute()
+    except HttpError as exc:
+        if exc.status_code != 409:
+            raise
 
 
-def playlist_video_ids(yt, playlist_id: str) -> set[str]:
-    out: set[str] = set()
+def playlist_items(yt, playlist_id: str) -> list[tuple[str, str]]:
+    """(playlistItem id, video id) for every item, so an item can be removed by id."""
+    out: list[tuple[str, str]] = []
     page = ""
     while True:
         res = yt.playlistItems().list(part="contentDetails", playlistId=playlist_id,
                                       maxResults=50, pageToken=page).execute()
         for item in res.get("items", []):
-            out.add(item["contentDetails"]["videoId"])
+            out.append((item["id"], item["contentDetails"]["videoId"]))
         page = res.get("nextPageToken", "")
         if not page:
             return out
@@ -204,12 +212,15 @@ def main() -> int:
             print(f"  FAILED {entry.get('key')}: {exc}", file=sys.stderr)
 
     if args.prune:
+        # The murals sat in the retired science playlist; leaving them there puts a
+        # story episode in front of an explainer audience. Removing an item costs 50
+        # units, so this only runs when the flag names the list.
+        keep = {e["video_id"] for e in manifest.get("videos", []) if is_mural(e)}
         try:
-            keep = {e["video_id"] for e in manifest.get("videos", []) if is_mural(e)}
-            for item in playlist_video_ids(yt, args.prune):
-                if item in keep:
-                    failures.append(f"prune left {item} in {args.prune}")
-            print(f"  prune checked {args.prune}: {len(keep)} mural id(s) tracked")
+            for item_id, video_id in playlist_items(yt, args.prune):
+                if video_id in keep:
+                    yt.playlistItems().delete(id=item_id).execute()
+                    print(f"  removed {video_id} from {args.prune}")
         except Exception as exc:
             failures.append(f"prune {args.prune}: {exc}")
 
