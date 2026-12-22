@@ -1819,6 +1819,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "234": {
+      "video_id": "uMVFbFdLg2E",
+      "url": "https://youtu.be/uMVFbFdLg2E",
+      "title": "คืนนี้ลองกอดหมอนข้างแน่นๆแล้วส่งความอบอุ่นให้ความเหงา #Shorts",
+      "posted_at": "2026-12-22T08:19:55+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/234/thumb_234.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }

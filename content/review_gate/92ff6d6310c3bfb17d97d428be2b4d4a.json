@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch2_shorts/234/short_234.mp4",
+ "md5": "92ff6d6310c3bfb17d97d428be2b4d4a",
+ "duration": 39.966667,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.5,
+ "motion": {
+  "frames": 40,
+  "mean_diff": 28.07,
+  "median_diff": 26.05,
+  "max_diff": 100.9,
+  "cuts": 20,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.238932401993355,
+  "blur": 5.984425481727574,
+  "cambi": null,
+  "sharpness": 1052.8247136573925,
+  "contrast": 238.0,
+  "lufs": -14.2,
+  "lra": 2.3,
+  "true_peak": -3.0,
+  "silence_ratio": 0.2438297394176002,
+  "verdict": "PASS"
+ },
+ "model_text": "{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true, \"audio_audible\": true, \"audio_kind\": \"speech\", \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพและเนื้อหาสอดคล้องกันอย่างลงตัว สื่อถึงความเหงาและความอบอุ่น\", \"ข้อความภาษาไทยคมชัด ให้อ่านง่าย จัดวางในตำแหน่งที่เหมาะสมไม่ล้นเฟรม\", \"มีการเคลื่อนไหวของภาพต่อเนื่อง ไม่ใช่นิ่งค้าง\", \"เสียงพูดชัดเจน ไม่มีเสียงรบกวน และเข้าคู่กับภาพได้ดี\"], \"verdict\": \"PASS\"}",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพและเนื้อหาสอดคล้องกันอย่างลงตัว สื่อถึงความเหงาและความอบอุ่น",
+   "ข้อความภาษาไทยคมชัด ให้อ่านง่าย จัดวางในตำแหน่งที่เหมาะสมไม่ล้นเฟรม",
+   "มีการเคลื่อนไหวของภาพต่อเนื่อง ไม่ใช่นิ่งค้าง",
+   "เสียงพูดชัดเจน ไม่มีเสียงรบกวน และเข้าคู่กับภาพได้ดี"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-22T08:19:50+00:00"
+}
