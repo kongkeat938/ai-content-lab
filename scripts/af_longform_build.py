@@ -13,8 +13,10 @@ Every stage is ffmpeg + Pillow + gTTS: nothing here needs a model or an API key.
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -28,6 +30,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT_BOLD = os.path.join(ROOT, "assets", "fonts", "Kanit-Bold.ttf")
 FONT_REG = os.path.join(ROOT, "assets", "fonts", "Kanit-Regular.ttf")
 UA = {"User-Agent": "AF-content-bot/1.0 (educational video; contact: af@example.invalid)"}
+
+
+def plain(value) -> str:
+    """A credit field as plain text. Commons returns artist/licence as HTML
+    (`<a rel="nofollow" ...>Photo Dharma</a>`) and YouTube refuses `<` or `>` in a
+    description, so the tag has to go before the credit is written, not after."""
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]*>", "", str(value or "")))).strip()
 
 
 def exe(name: str) -> str:
@@ -179,8 +188,9 @@ def main(argv: list[str]) -> int:
                                 "-crf", "21", seg],
                                check=True, stdin=subprocess.DEVNULL)
                 segs.append(seg)
-                credits.append({"title": img["title"], "license": img["license"],
-                                "artist": img.get("artist", ""), "page": img.get("page", "")})
+                credits.append({"title": plain(img["title"]), "license": plain(img["license"]),
+                                "artist": plain(img.get("artist", "")),
+                                "page": plain(img.get("page", ""))})
             print(f"  section {si + 1}/{len(sections)}: {dur:.1f}s  {sec.get('caption', '')[:40]}")
 
         sil = os.path.join(tmp, "sil.mp3")
