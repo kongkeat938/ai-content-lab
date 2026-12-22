@@ -7,8 +7,7 @@
 - **YPP = long-form ONLY** (Shorts don't count). dharma = most long-form hours → concentrate there.
 - **Pace 2026-12-15:** long-form 76.5 h/28 d = 2.7 h/day; 4,000 h needs **11 h/day = 4.0x**.
   Views/clip ≈ 3.5/day × ~6 min (dharma) ⇒ **~30 live long-forms = target**; supply, not length, is the lever.
-- **Distribution collapsed 12-05→12-14** (dharma 6,137→329→492 views/day). YouTube ทดสอบ
-  ~1,000 impr. แล้วหยุด; near-dup = 0 views → อย่าเพิ่มปริมาณซ้ำ, เพิ่มความหลากหลาย.
+- **Distribution collapsed 12-05→12-14** (6,137→329→492/day); near-dup = 0 views → หลากหลาย > ปริมาณ.
 - **2 นาทีแรกผูกผล** (dharma 25%@2 min, เป้า ≥40%); fade-in 4s→1s = +12 dB. Shorts >48 s อ่อน → 30–45 s.
 - **Cadence: step up, don't jump** ("repetitious"). **`content/PAUSED`** / `content/STOP` = switch.
 
@@ -34,13 +33,15 @@
 - **"Rogue" = OURS** (`ax-workspace` auto-shorts); unrecorded live = orphan private → ลบ. **`videos.update` REPLACES snippet/status.**
 - **Repo is PUBLIC** (private halts rails): never commit a credential/address.
 - **`af_upload.py` เลือก token ตาม channel id** (`analytics.CHANNELS`): เคย hardcode CH4 → ch1 ตายที่ด่านเอง.
+- **description มี `<`/`>` = 400 invalidDescription** → `clean_description()` (`test_description_clean.py`).
 - **Quota:** `videos.insert`, reset 08:00 UTC; **1 live title = 1 video**; ชื่อซ้ำ = refuse.
   **403 quotaExceeded ใกล้เพดาน = ไม่แน่นอน** (วัด 6/10 สำเร็จ) → retry ด้วย backoff
   (`ai_label.call`); 403 ครั้งเดียวไม่ใช่หลักฐานว่าโควต้าหมด.
 - **AI disclosure = `containsSyntheticMedia`** (write-only — `videos.list` ไม่คืน) → `ai_label.py`
-  + ledger `content/ai_labels.json`; 50 units/คลิป; uploader ส่ง flag แล้ว.
-- **Gate floor ต้องไม่ขัด platform cap** (1.8 GB/90 min ⇒ ≤2837 kbps): 2900 refused every long build.
-  **Upscale ปฏิเสธที่ต้นทาง** (`make_poster(require_native=True)`, `gen_cover_image --min-width`).
+  + ledger `content/ai_labels.json`; 50 units/คลิป. **ทุก status write ต้องส่ง flag**
+  (update ทับทั้งก้อน = label หาย; `test_ai_label_on_upload.py`).
+- **Gate floor ต้องไม่ขัด platform cap** (1.8 GB/90 min ⇒ ≤2837 kbps) — 2900 ปฏิเสธทุก build;
+  upscale ปฏิเสธที่ต้นทาง (`make_poster(require_native=True)`).
 - **Long-form rails** (`topics/05`): `skip` ≠ `skip_pub`; xfade ≤6/pass; one encode pass then `-c copy`;
   4K medium 0.44x. Size: CRF ladder 20–30, one projection for the whole timeline.
 - **cron ขาดได้จริง** → `rail-due`/`longform_due` backfill from each workflow's own cron; a failed fire
