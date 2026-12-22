@@ -145,6 +145,12 @@ def main(argv: list[str]) -> int:
             if pre and os.path.exists(pre):
                 shutil.copy(pre, vp)
                 dur = duration(vp)
+            elif a.voice_dir:
+                # A voice dir that is missing one file must stop the build. Falling back
+                # to gTTS here produces a 7 kHz telephone-band narration that av_audit
+                # refuses, so the cost of the silent fallback is a whole 45-minute render.
+                raise SystemExit(f"voice dir {a.voice_dir} has no {os.path.basename(pre)}; "
+                                 f"run scripts/af_render_voice.py --spec {a.spec}")
             else:
                 dur = say(sec["text"], vp)
             voices.append(vp)
