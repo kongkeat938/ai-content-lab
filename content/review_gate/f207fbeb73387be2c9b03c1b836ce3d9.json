@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/301/short_301.mp4",
+ "md5": "f207fbeb73387be2c9b03c1b836ce3d9",
+ "duration": 39.744,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.7,
+ "motion": {
+  "frames": 40,
+  "mean_diff": 29.68,
+  "median_diff": 21.44,
+  "max_diff": 96.6,
+  "cuts": 18,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.964209760797342,
+  "blur": 5.148418531561462,
+  "cambi": null,
+  "sharpness": 1911.04843432433,
+  "contrast": 253.0,
+  "lufs": -14.3,
+  "lra": 2.3,
+  "true_peak": -2.9,
+  "silence_ratio": 0.26546827194041867,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพตรงกับเนื้อหาและมีความเคลื่อนไหว\", \"ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรม\", \"เสียงพูดชัดเจน ไม่มีเสียงรบกวน\", \"คุณภาพโดยรวมดีมาก เหมาะสำหรับอัปโหลด\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพตรงกับเนื้อหาและมีความเคลื่อนไหว",
+   "ข้อความภาษาไทยอ่านง่าย ไม่ล้นเฟรม",
+   "เสียงพูดชัดเจน ไม่มีเสียงรบกวน",
+   "คุณภาพโดยรวมดีมาก เหมาะสำหรับอัปโหลด"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-22T11:54:51+00:00"
+}
