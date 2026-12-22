@@ -93,6 +93,11 @@ def save_ledger(doc: dict, path: str = LEDGER) -> None:
     os.replace(tmp, path)
 
 
+def parts_for(with_language: bool, want_lang: bool) -> str:
+    """The update's `part` list -- one call pays 50 units whether it carries one or two."""
+    return "status,snippet" if (with_language and want_lang) else "status"
+
+
 def pending(ids: list, ledger: dict) -> list:
     done = ledger.get("labelled", {})
     return [i for i in ids if i not in done]
@@ -160,9 +165,21 @@ def report() -> int:
     return 0
 
 
-def apply(limit: int) -> int:
+def apply(limit: int, with_language: bool = False) -> int:
+    """Write the disclosure, and (with_language) declare the audio Thai in the same call.
+
+    `videos.update` costs 50 units whether it carries one part or two, so a clip that
+    needs both fixes must pay once, not twice: the language debt measured 2026-12-21
+    (~429 posts) sits on the same videos as this one, and paying it in a separate pass
+    would cost another day of the project's 10,000.
+    """
+    lang = None
+    if with_language:
+        import fix_language
+        lang = fix_language
+        lang_doc = lang.load_ledger()
     ledger = load_ledger()
-    spent = 0
+    spent = skipped = 0
     owners, queues = {}, []
     for slug, env, refresh in channels():
         try:
@@ -172,6 +189,11 @@ def apply(limit: int) -> int:
             print(f"{slug}: cannot read channel -- {str(err)[:110]}")
             continue
         todo = pending(ids, ledger)
+        if lang:
+            # A clip the language pass already fixed still needs the label, and one
+            # the label ledger already holds still needs the language: the union.
+            fixed = lang_doc["fixed"]
+            todo = [i for i in ids if i not in ledger["labelled"] or i not in fixed]
         queues.append(todo)
         for vid in todo:
             owners[vid] = (slug, ch_id, yt)
@@ -181,9 +203,25 @@ def apply(limit: int) -> int:
     for vid in order:
         slug, ch_id, yt = owners[vid]
         try:
-            cur = yt.videos().list(part="status", id=vid).execute(num_retries=6)["items"][0]
-            res = yt.videos().update(part="status",
-                                     body=status_body(vid, cur["status"])).execute(num_retries=6)
+            cur = call(yt.videos().list(part="status,snippet" if lang else "status",
+                                        id=vid))["items"][0]
+            want_lang = bool(lang) and lang.needs_fix(cur["snippet"])
+            labelled = cur["status"].get("containsSyntheticMedia") is True
+            if labelled and not want_lang:
+                # The field IS returned to the owner in some API versions; when it is,
+                # a re-run costs one read instead of 50 units.
+                ledger["labelled"][vid] = {"at": datetime.now(timezone.utc)
+                                           .strftime("%Y-%m-%dT%H:%M:%SZ"),
+                                           "channel": ch_id, "slug": slug,
+                                           "via": "read"}
+                save_ledger(ledger)
+                skipped += 1
+                continue
+            body = status_body(vid, cur["status"])
+            parts = parts_for(bool(lang), want_lang)
+            if want_lang:
+                body["snippet"] = lang.body(cur["snippet"])
+            res = call(yt.videos().update(part=parts, body=body))
         except Exception as err:  # noqa: BLE001
             if is_quota_error(err):
                 print(f"quota is spent after {spent} updates; stopping cleanly")
@@ -192,7 +230,14 @@ def apply(limit: int) -> int:
             print(f"  {vid}: refused -- {str(err)[:110]}")
             continue
         ok = bool(res.get("status", {}).get("containsSyntheticMedia"))
-        print(f"  {vid} ({slug}): labelled={ok}")
+        thai = (res.get("snippet") or {}).get("defaultAudioLanguage")
+        print(f"  {vid} ({slug}): labelled={ok}"
+              + (f" audio={thai}" if want_lang else ""))
+        if want_lang and thai == lang.WANT:
+            lang_doc["fixed"][vid] = {"at": datetime.now(timezone.utc).isoformat(),
+                                      "channel": slug,
+                                      "from": cur["snippet"].get("defaultAudioLanguage")}
+            lang.save_ledger(lang_doc)
         if ok:
             ledger["labelled"][vid] = {
                 "at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -201,7 +246,16 @@ def apply(limit: int) -> int:
             save_ledger(ledger)
         time.sleep(0.2)
     save_ledger(ledger)
-    print(f"labelled {spent} clips this run ({spent * UPDATE_COST} quota units)")
+    left = len(order) - spent - skipped
+    print(f"labelled {spent} clips this run ({spent * UPDATE_COST} quota units)"
+          + (f", {skipped} already labelled (read, free)" if skipped else ""))
+    if spent == 0 and skipped == 0 and order:
+        # INC-004: a run that planned work and did none must be red, not quiet.
+        print("FAILED: nothing was labelled -- the quota or the token is the cause",
+              file=sys.stderr)
+        return 1
+    if left > 0:
+        print(f"{left} planned clips were refused (quota); the next run resumes")
     return 0
 
 
@@ -211,9 +265,11 @@ def main(argv: list | None = None) -> int:
     ap.add_argument("--apply", action="store_true", help="write the flag")
     ap.add_argument("--limit", type=int, default=40,
                     help=f"updates this run (default 40 = {40 * UPDATE_COST} units)")
+    ap.add_argument("--with-language", action="store_true",
+                    help="also declare the audio Thai in the same update (pays once)")
     args = ap.parse_args(argv)
     if args.apply:
-        return apply(args.limit)
+        return apply(args.limit, with_language=args.with_language)
     return report()
 
 

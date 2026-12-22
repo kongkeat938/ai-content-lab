@@ -24,8 +24,8 @@ on:
         description: "write the flag (false = report only)"
         default: "false"
       limit:
-        description: "clips to label this run (50 units each)"
-        default: "40"
+        description: "clips to label this run (50 units each; 120 = 6,000)"
+        default: "120"
 
 permissions:
   contents: write
@@ -41,7 +41,7 @@ jobs:
           python-version: "3.12"
       - name: Install the client
         run: pip install --quiet google-api-python-client google-auth-oauthlib
-      - name: Set the altered/synthetic disclosure
+      - name: Set the disclosure and declare the Thai audio
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
@@ -49,25 +49,16 @@ jobs:
           YT_CH2_REFRESH_TOKEN: ${{ secrets.YT_CH2_REFRESH_TOKEN }}
           YT_CH3_REFRESH_TOKEN: ${{ secrets.YT_CH3_REFRESH_TOKEN }}
           YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
+        # One update per clip, not two. `videos.update` costs 50 units whether it
+        # carries one part or two, and the two debts (381 clips without the
+        # disclosure, ~389 posts declaring English audio) sit on the same videos --
+        # paying them apart would cost another day of the 10,000. 120 clips = 6,000
+        # units, leaving 4,000 for the day's uploads (1,600 each).
         run: |
           if [ "${{ inputs.apply }}" = "true" ] || [ "${{ github.event_name }}" = "schedule" ]; then
-            python3 scripts/ai_label.py --apply --limit "${{ inputs.limit || 40 }}"
+            python3 scripts/ai_label.py --apply --limit "${{ inputs.limit || 120 }}" --with-language
           else
             python3 scripts/ai_label.py --report
-          fi
-      - name: Declare the Thai audio as Thai
-        env:
-          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
-          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-          YT_CH1_REFRESH_TOKEN: ${{ secrets.YT_CH1_REFRESH_TOKEN }}
-          YT_CH2_REFRESH_TOKEN: ${{ secrets.YT_CH2_REFRESH_TOKEN }}
-          YT_CH3_REFRESH_TOKEN: ${{ secrets.YT_CH3_REFRESH_TOKEN }}
-          YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
-        run: |
-          if [ "${{ inputs.apply }}" = "true" ] || [ "${{ github.event_name }}" = "schedule" ]; then
-            python3 scripts/fix_language.py --apply --limit 20
-          else
-            python3 scripts/fix_language.py
           fi
       - name: Keep the ledger
         if: always() && (inputs.apply == 'true' || github.event_name == 'schedule')

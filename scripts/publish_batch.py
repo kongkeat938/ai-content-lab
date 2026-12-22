@@ -219,10 +219,65 @@ def _due(v: dict) -> bool:
     return datetime.now(timezone.utc) >= when
 
 
+LOCKED_STATES = ("published",)
+
+
+def merge(current: dict, incoming: dict) -> dict:
+    """Let a stale writer update its own key without undoing a successful upload.
+
+    Measured 2026-12-22: the pcsev rail uploaded ramakien_10 and recorded the id, then a
+    local run holding an older copy wrote `held_unwatched` over the same entry -- the
+    manifest said "ready" for a public video, and the next tick would have uploaded it a
+    second time. `published` is terminal and a `video_id` is never dropped: a writer that
+    did not see the upload cannot erase it.
+    """
+    old = {v.get("key"): v for v in current.get("videos", []) if v.get("key")}
+    for v in incoming.get("videos", []):
+        prev = old.get(v.get("key"))
+        if not prev:
+            continue
+        if prev.get("video_id") and not v.get("video_id"):
+            v["video_id"] = prev["video_id"]
+        if prev.get("state") in LOCKED_STATES and v.get("state") not in LOCKED_STATES:
+            v["state"] = prev["state"]
+            for k in ("posted_at", "video_url_live", "privacy"):
+                if prev.get(k) and not v.get(k):
+                    v[k] = prev[k]
+    return incoming
+
+
+def _newest_copy(path: str) -> dict | None:
+    """The file on disk, or origin/main's copy if that one is further ahead."""
+    best = None
+    if os.path.exists(path):
+        try:
+            best = json.load(open(path, encoding="utf-8"))
+        except ValueError:
+            best = None
+    rel = os.path.relpath(path, ROOT)
+    out = subprocess.run(["git", "show", f"origin/main:{rel}"], cwd=ROOT,
+                         capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    if out.returncode == 0:
+        try:
+            remote = json.loads(out.stdout)
+        except ValueError:
+            remote = None
+        if remote and len(remote.get("videos", [])) >= len((best or {}).get("videos", [])):
+            best = remote
+    return best
+
+
 def save(man: dict, path: str) -> None:
+    current = _newest_copy(path)
+    if current:
+        man = merge(current, man)
+    indent = 2
+    if os.path.exists(path):
+        head = open(path, encoding="utf-8").read(400)
+        indent = 1 if head.startswith("{\n ") and not head.startswith("{\n  ") else 2
     tmp = path + ".part"
     with open(tmp, "w", encoding="utf-8") as fh:
-        json.dump(man, fh, ensure_ascii=False, indent=2)
+        json.dump(man, fh, ensure_ascii=False, indent=indent)
         fh.write("\n")
     os.replace(tmp, path)
 
