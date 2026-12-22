@@ -352,8 +352,18 @@ jobs:
           # A rebuild of an already-recorded key would add a second entry for one file, so
           # the manifest decides: absent = this run built it and must publish the release.
           if ! grep -q "\"$KEY\"" content/ch4_publish.json; then
-            gh release create "pcsev-$KEY" work/pcsev/*.mp4 work/pcsev/*.mp3 work/pcsev/receipt.json \
-              --title "$TITLE" --notes "AF build $KEY"
+            # api.github.com answered 502 while creating this release after a 45-minute
+            # render (run 51047759191), and set -e threw the whole build away. The
+            # create is idempotent by name, so retry it and accept an existing release.
+            for attempt in 1 2 3; do
+              gh release view "pcsev-$KEY" >/dev/null 2>&1 && break
+              gh release create "pcsev-$KEY" work/pcsev/*.mp4 work/pcsev/*.mp3 work/pcsev/receipt.json \
+                --title "$TITLE" --notes "AF build $KEY" && break
+              echo "release create attempt $attempt failed; retrying in $((attempt * 20))s"
+              sleep $((attempt * 20))
+            done
+            gh release view "pcsev-$KEY" >/dev/null 2>&1 \
+              || { echo "::error::release pcsev-$KEY could not be created after 3 attempts"; exit 1; }
             python3 scripts/add_release_to_manifest.py \
               --manifest content/ch4_publish.json \
               --channel kongkeat \
