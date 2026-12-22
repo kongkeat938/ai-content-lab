@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/302/short_302.mp4",
+ "md5": "2075a4a6c6793f1ac3b062be4ae9e3ee",
+ "duration": 38.544,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.7,
+ "motion": {
+  "frames": 39,
+  "mean_diff": 30.63,
+  "median_diff": 20.71,
+  "max_diff": 110.1,
+  "cuts": 17,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.9317566345514952,
+  "blur": 5.211945342192691,
+  "cambi": null,
+  "sharpness": 1862.1901541423158,
+  "contrast": 252.0,
+  "lufs": -14.2,
+  "lra": 2.3,
+  "true_peak": -2.9,
+  "silence_ratio": 0.27221650581154005,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยงาม สอดคล้องกับเนื้อหาเกี่ยวกับการปฏิเสธงานสังสรรค์เพื่อความสงบ\", \"ข้อความภาษาไทยคมชัด ให้อ่านง่าย ไม่ล้นเฟรม\", \"ภาพมีการเคลื่อนไหวต่อเนื่อง ไม่ใช่นิ่งค้าง\", \"เสียงพูดชัดเจน ไม่มีเสียงแตกหรือรบกวน เข้ากับภาพได้ดีเยี่ยม\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงาม สอดคล้องกับเนื้อหาเกี่ยวกับการปฏิเสธงานสังสรรค์เพื่อความสงบ",
+   "ข้อความภาษาไทยคมชัด ให้อ่านง่าย ไม่ล้นเฟรม",
+   "ภาพมีการเคลื่อนไหวต่อเนื่อง ไม่ใช่นิ่งค้าง",
+   "เสียงพูดชัดเจน ไม่มีเสียงแตกหรือรบกวน เข้ากับภาพได้ดีเยี่ยม"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-22T08:18:31+00:00"
+}
