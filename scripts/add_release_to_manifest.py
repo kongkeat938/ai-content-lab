@@ -21,7 +21,6 @@ from __future__ import annotations
 import argparse
 import glob
 import json
-import re
 import os
 import re
 import subprocess
@@ -466,7 +465,7 @@ def story_description(title: str, minutes: int, content: str) -> str:
     series = af_playlist.series_id(af_playlist.load_json(af_playlist.LEDGER, {}))
     funnel = (f"ฟังต่อเป็นชุด เรียงตามลำดับเรื่อง: "
               f"https://www.youtube.com/playlist?list={series}\n\n" if series else "")
-    return (f"{title}\n\n"
+    text = (f"{title}\n\n"
             f"เล่าเรื่องจากจิตรกรรมฝาผนังไทย {minutes} นาที — ทุกภาพคือภาพเขียนจริงบนผนัง "
             f"ที่ยังมีให้ดูอยู่ทุกวันนี้ ทุกตอนอ้างถึงตัวบทเรื่องและตำแหน่งของภาพ ไม่แต่งเติมเหตุการณ์ "
             f"ที่ไม่มีในภาพ\n\n"
@@ -478,6 +477,10 @@ def story_description(title: str, minutes: int, content: str) -> str:
             f"ฝากกดติดตามช่อง PCSEV เพื่อรับเรื่องเล่าจากจิตรกรรมเรื่องใหม่ทุกสัปดาห์\n\n"
             f"— ช่องพี่น้อง —\nFarmmer — ธรรมะก่อนนอน\n"
             f"https://www.youtube.com/channel/UCM3QO5L_pmj34n1JVlbhh-w{credits}")
+    # YouTube answers HTTP 400 invalidDescription for any '<' or '>' in the snippet, and
+    # the credits come from scraped Commons fields, so the upload gets a guarantee here
+    # rather than whatever the scraper left behind (ramakien_10, 2026-12-22).
+    return re.sub(r"[<>]", "", text)
 
 
 STORY_TAGS = ["จิตรกรรมฝาผนัง", "รามเกียรติ์", "วัดพระแก้ว", "ศิลปะไทย", "เรื่องเล่าไทย",

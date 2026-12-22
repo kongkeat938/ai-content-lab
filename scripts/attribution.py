@@ -24,7 +24,15 @@ def artist_name(raw: str) -> str:
     """Commons hands back an <a> element; the name is its text, not its markup."""
     if not raw:
         return "ไม่ทราบผู้สร้าง"
-    text = html.unescape(TAG.sub("", raw)).strip()
+    text = html.unescape(TAG.sub("", raw))
+    # One scraper stored a value cut at 80 characters, mid-tag, so there is no closing
+    # '>' and TAG cannot match: the markup reached the description and YouTube answered
+    # HTTP 400 "invalid video description" for any '<' or '>' in snippet.description
+    # (ramakien_10, 2026-12-22). Everything from an unterminated '<' is markup, not a name.
+    cut = text.find("<")
+    if cut != -1:
+        text = text[:cut]
+    text = text.replace("<", "").replace(">", "").strip()
     return text or "ไม่ทราบผู้สร้าง"
 
 
