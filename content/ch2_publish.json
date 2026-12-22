@@ -1514,6 +1514,45 @@
       "url": "https://youtu.be/XXOKBjkARD0",
       "playlist_added": true,
       "thumbnail_set": true
+    },
+    {
+      "key": "night_auto_202652_r212",
+      "state": "ready",
+      "content": "content/night_auto_202652_r212",
+      "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-ca1254c77248-a74f6e/video.mp4",
+      "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-ca1254c77248-a74f6e/compilation.mp3",
+      "thumbnail": "assets/branding/farmmer/thumbs/night_auto_202652_r212.jpg",
+      "duration_sec": 664.2,
+      "title": "ธรรมะก่อนนอน 11 นาที · ต่อจากลมหายใจเมื่อครู่ · หลับลึกถึงเช้า",
+      "description": "ฟังเสียงบรรยายธรรมะก่อนนอน 11 นาที ช่วยกล่อมจิตใจให้สงบ ปล่อยวางเรื่องกังวลและความเครียดสะสมทั้งวัน เหมาะกับคนที่นอนไม่หลับและคิดมากตอนกลางคืน\n\nเปิดทิ้งไว้ได้ทั้งคืน ไม่ต้องเพ่ง ไม่ต้องตั้งใจ แค่หลับตาฟังเสียงเบา ๆ ไปพร้อมลมหายใจ\n\nฟังต่อเป็นชุด หลับยาวทั้งคืน: https://www.youtube.com/playlist?list=PLBpZCGnd7Q5Y\n\nบทที่ผ่านมา: คืนนี้ · ต่อจากลมหายใจเมื่อครู่ · รู้สึกถึงลมกระทบปลายจมูก · ค่อยๆ แบมือทั้งสองข้างออกช้าๆ · ค่อยๆ วางมือลงบนหน้าอกเบาๆ · ต่อจากความนิ่งสงบเมื่อครู่ · และอีก 2 เรื่องในคลิป\n\nฝากกดติดตามช่อง Farmmer — ธรรมะก่อนนอน เพื่อรับคลิปกล่อมใจทุกคืน ขอให้คืนนี้เป็นคืนที่ใจได้พัก\n\n— ช่องพี่น้อง —\nPCSEV — เกร็ดน่ารู้และวิทยาศาสตร์ในชีวิตประจำวัน\nhttps://www.youtube.com/channel/UC7gCIu4G_7QCEJ8hJ-34zoQ",
+      "tags": [
+        "ธรรมะก่อนนอน",
+        "ฟังธรรมะก่อนนอน",
+        "เสียงธรรมะนอนหลับ",
+        "ธรรมะผ่อนคลาย",
+        "แก้โรคนอนไม่หลับ",
+        "ลดความเครียด",
+        "นั่งสมาธิก่อนนอน",
+        "ปล่อยวาง",
+        "ทำใจให้สงบ",
+        "นอนหลับสบาย"
+      ],
+      "category_id": 22,
+      "privacy": "public",
+      "playlist": "PLBpZCGnd7Q5Y",
+      "qa": {
+        "grade": "A",
+        "blocked": false,
+        "reasons": [],
+        "warnings": [],
+        "metrics": {
+          "duration_min": 11.1,
+          "chapters": 9,
+          "longest_card_min": 1.6,
+          "hook_sec": 20.9,
+          "true_peak_dbfs": -3.2
+        }
+      }
     }
   ]
 }
