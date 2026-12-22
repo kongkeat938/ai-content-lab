@@ -25,6 +25,16 @@ SPECS = os.path.join(ROOT, "content", "af_longform", "*", "spec.json")
 MANIFEST = os.path.join(ROOT, "content", "ch4_publish.json")
 MIN_SECTIONS = 12
 MIN_TEXT = 120
+# Measured 2026-12-22: ramakien_10's 5,437 Thai characters became 378 s of audio
+# (6.3 min) through gTTS, the only provider a GitHub runner can reach -- 14.4
+# chars/s. The 14-minute target had been computed against edge-tts, which speaks at
+# about 7 chars/s but is refused from runner IPs, so the same script renders at half
+# the length there. qa_gate blocks anything under 8 min and the band a listener stays
+# in starts at 10, so a queued spec must carry enough narration to clear 10 min at
+# the FASTER measured pace.
+CHARS_PER_SEC = 14.4
+# 8 min is where qa_gate blocks; the margin keeps a render from landing on the line.
+MIN_MINUTES = 8.5
 MAX_TITLE = 95
 LATIN_OK = {"PCSEV"}
 
@@ -54,6 +64,15 @@ def problems(spec: dict, name: str, published: bool) -> list[str]:
     sections = spec.get("sections") or []
     if len(sections) < MIN_SECTIONS:
         out.append(f"{name}: {len(sections)} sections (min {MIN_SECTIONS})")
+    # A published episode cannot be re-rendered, so only the queue is held to the
+    # runtime a render will actually produce.
+    if not published and sections:
+        chars = sum(len((s.get("text") or "").strip()) for s in sections)
+        minutes = chars / CHARS_PER_SEC / 60
+        if minutes < MIN_MINUTES:
+            out.append(f"{name}: narration is {chars} chars = {minutes:.1f} min at the measured "
+                       f"{CHARS_PER_SEC} chars/s (gTTS), needs {int(MIN_MINUTES * 60 * CHARS_PER_SEC)} "
+                       f"chars for the {MIN_MINUTES}-min band floor; the render would be blocked")
     seen: dict[str, str] = {}
     for n, sec in enumerate(sections, 1):
         caption = (sec.get("caption") or "").strip()
@@ -108,12 +127,19 @@ def main() -> int:
               + ("" if not bad else " -- " + "; ".join(bad[:3])))
 
     # The rules must be able to FAIL. Three deliberate breaks, same function.
+    # MIN_SECTIONS sections must together clear MIN_MINUTES at the measured pace.
+    per_section = int(MIN_MINUTES * 60 * CHARS_PER_SEC / MIN_SECTIONS) + 1
     good = {"title": "ทดสอบ", "engine": "explainer",
-            "sections": [{"caption": "ก", "text": "ก" * 200,
+            "sections": [{"caption": "ก", "text": "ก" * per_section,
                           "images": [{"title": f"File:a{n}.jpg", "license": "CC BY 2.0",
                                       "artist": "x", "page": "https://x", "url": "https://x"}]}
                          for n in range(MIN_SECTIONS)]}
     check(not problems(good, "fixture", False), "a clean fixture passes")
+    short_runtime = json.loads(json.dumps(good))
+    for sec in short_runtime["sections"]:
+        sec["text"] = sec["text"][:200]
+    check(any("min at the measured" in p for p in problems(short_runtime, "fixture", False)),
+          "a script too short to reach the length gate is caught before the render")
     broken = json.loads(json.dumps(good))
     broken["sections"][1]["images"][0]["title"] = "File:a0.jpg"
     check(any("repeats" in p for p in problems(broken, "fixture", False)),
