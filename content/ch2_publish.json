@@ -1467,7 +1467,9 @@
       },
       "publish_at": "2026-12-25T12:30:00Z",
       "video_id": "kKaS5Ygh6B4",
-      "url": "https://youtu.be/kKaS5Ygh6B4"
+      "url": "https://youtu.be/kKaS5Ygh6B4",
+      "playlist_added": true,
+      "thumbnail_set": true
     },
     {
       "key": "night_auto_202652_r211",
@@ -1509,7 +1511,9 @@
       },
       "publish_at": "2026-12-26T12:30:00Z",
       "video_id": "XXOKBjkARD0",
-      "url": "https://youtu.be/XXOKBjkARD0"
+      "url": "https://youtu.be/XXOKBjkARD0",
+      "playlist_added": true,
+      "thumbnail_set": true
     }
   ]
 }
