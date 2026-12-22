@@ -58,12 +58,17 @@ jobs:
           python3 scripts/af_playlist.py "${args[@]}"
 
       - name: Link the funnel in live descriptions
-        if: ${{ inputs.link == 'true' && inputs.dry_run != 'true' }}
+        if: ${{ inputs.link == 'true' }}
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
-        run: python3 scripts/af_playlist.py link
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          args=(link)
+          if [ "$DRY" = "true" ]; then args+=(--dry-run); fi
+          python3 scripts/af_playlist.py "${args[@]}"
 
       - name: The gate must pass on the committed state
         if: ${{ inputs.dry_run != 'true' }}
