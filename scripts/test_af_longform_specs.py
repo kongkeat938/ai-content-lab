@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""A mural spec that cannot be rendered, or that would burn a 45-minute 4K build, FAILS.
+
+`pcsev-af.yml` builds whatever `content/af_longform/*/spec.json` the picker returns and
+the queue had run dry on 2026-12-22 (three red runs: "no mural story queued"). A spec is
+also the only input the build trusts -- a typo in a licence field or an empty section
+costs a full render on a runner before anyone notices, so the cheap check runs first.
+
+The sweep never hardcodes the set: every spec on disk is read, and the rules are proved
+by feeding deliberately broken specs through the same function.
+
+    python3 scripts/test_af_longform_specs.py
+"""
+from __future__ import annotations
+
+import glob
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+SPECS = os.path.join(ROOT, "content", "af_longform", "*", "spec.json")
+MANIFEST = os.path.join(ROOT, "content", "ch4_publish.json")
+MIN_SECTIONS = 12
+MIN_TEXT = 120
+MAX_TITLE = 95
+LATIN_OK = {"PCSEV"}
+
+failures: list[str] = []
+
+
+def check(ok: bool, what: str) -> None:
+    print(("ok   " if ok else "FAIL ") + what)
+    if not ok:
+        failures.append(what)
+
+
+def _latin(text: str) -> list[str]:
+    return [w for w in re.findall(r"[A-Za-z]{2,}", text) if w not in LATIN_OK]
+
+
+def problems(spec: dict, name: str, published: bool) -> list[str]:
+    out: list[str] = []
+    title = spec.get("title") or ""
+    if not title:
+        out.append(f"{name}: no title")
+    elif len(title) > MAX_TITLE:
+        out.append(f"{name}: title is {len(title)} chars (max {MAX_TITLE})")
+    # Specs 01-07 shipped before the field existed; only the queue must carry it.
+    if not published and spec.get("engine") != "explainer":
+        out.append(f"{name}: engine is {spec.get('engine')!r}, the rail renders 'explainer'")
+    sections = spec.get("sections") or []
+    if len(sections) < MIN_SECTIONS:
+        out.append(f"{name}: {len(sections)} sections (min {MIN_SECTIONS})")
+    seen: dict[str, str] = {}
+    for n, sec in enumerate(sections, 1):
+        caption = (sec.get("caption") or "").strip()
+        text = (sec.get("text") or "").strip()
+        if not caption:
+            out.append(f"{name}#{n}: no caption")
+        if len(text) < MIN_TEXT:
+            out.append(f"{name}#{n}: text is {len(text)} chars (min {MIN_TEXT})")
+        bad = [] if published else _latin(text)
+        if bad:
+            out.append(f"{name}#{n}: Latin letters in the narration: {bad[:3]}")
+        images = sec.get("images") or []
+        if not images:
+            out.append(f"{name}#{n}: no image")
+        for img in images:
+            for key in ("title", "license", "artist", "page"):
+                if not (img.get(key) or "").strip():
+                    out.append(f"{name}#{n}: image has no {key}")
+            if not str(img.get("url") or "").startswith("http"):
+                out.append(f"{name}#{n}: image url is not http")
+            # A published episode cannot be re-rendered, so only the queue is held to
+            # "one picture per sentence" (ramakien_03 shipped with a repeat).
+            if not published:
+                t = img.get("title") or ""
+                if t in seen:
+                    out.append(f"{name}#{n}: image repeats {t} (already in {seen[t]})")
+                seen[t] = f"section {n}"
+    return out
+
+
+def main() -> int:
+    manifest = json.load(open(MANIFEST, encoding="utf-8"))
+    published_titles = {v.get("title") for v in manifest.get("videos", []) if v.get("title")}
+    published_dirs = {v.get("content") for v in manifest.get("videos", []) if v.get("content")}
+
+    specs = sorted(glob.glob(SPECS))
+    check(bool(specs), f"found {len(specs)} mural spec(s)")
+    titles: dict[str, str] = {}
+    for path in specs:
+        rel = os.path.relpath(path, ROOT)
+        name = os.path.dirname(rel)
+        spec = json.load(open(path, encoding="utf-8"))
+        published = rel.startswith("content/af_longform/") and \
+            os.path.dirname(rel) in published_dirs
+        bad = problems(spec, name, published)
+        if spec.get("title") in titles:
+            bad.append(f"{name}: title duplicates {titles[spec['title']]} -- one live title, one video")
+        titles[spec.get("title", "")] = name
+        if not published and spec.get("title") in published_titles:
+            bad.append(f"{name}: title already published -- a set is never rebuilt")
+        check(not bad, f"{name}: {len(spec.get('sections') or [])} sections render-ready"
+              + ("" if not bad else " -- " + "; ".join(bad[:3])))
+
+    # The rules must be able to FAIL. Three deliberate breaks, same function.
+    good = {"title": "ทดสอบ", "engine": "explainer",
+            "sections": [{"caption": "ก", "text": "ก" * 200,
+                          "images": [{"title": f"File:a{n}.jpg", "license": "CC BY 2.0",
+                                      "artist": "x", "page": "https://x", "url": "https://x"}]}
+                         for n in range(MIN_SECTIONS)]}
+    check(not problems(good, "fixture", False), "a clean fixture passes")
+    broken = json.loads(json.dumps(good))
+    broken["sections"][1]["images"][0]["title"] = "File:a0.jpg"
+    check(any("repeats" in p for p in problems(broken, "fixture", False)),
+          "a repeated picture is caught")
+    broken = json.loads(json.dumps(good))
+    broken["sections"][2]["text"] = "สั้น"
+    check(any("chars" in p for p in problems(broken, "fixture", False)),
+          "a short section is caught")
+    broken = json.loads(json.dumps(good))
+    broken["sections"][3]["images"][0]["license"] = ""
+    check(any("no license" in p for p in problems(broken, "fixture", False)),
+          "a missing licence is caught")
+    broken = json.loads(json.dumps(good))
+    broken["sections"][4]["text"] = "ข้อความที่มี Perspective ปนอยู่"
+    check(any("Latin" in p for p in problems(broken, "fixture", False)),
+          "Latin letters in the narration are caught")
+
+    print()
+    if failures:
+        print(f"FAILED ({len(failures)} failures)")
+        return 1
+    print("PASS: every mural spec is render-ready and the rules can fail")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
