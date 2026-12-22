@@ -838,5 +838,12 @@
   "why": "same picture as l62KXuY31mE (0.964)",
   "luma": 102.3,
   "nearest_kept": 0.733
+ },
+ "lrkyH9dajag": {
+  "channel": "genx",
+  "at": "2026-12-22T15:59Z",
+  "why": "same picture as 6Ut8L0qhcSU (0.962)",
+  "luma": 88.3,
+  "nearest_kept": 0.786
  }
 }
