@@ -517,7 +517,8 @@ def hide_live_rogue(report: dict, confirmed=None, min_age_hours: float = MIN_AGE
             try:
                 yt = client_for(slug, ch_id)
                 yt.videos().update(part="status", body={
-                    "id": vid, "status": {"privacyStatus": "private"}}).execute()
+                    "id": vid, "status": {"privacyStatus": "private",
+                                                        "containsSyntheticMedia": True}}).execute()
             except Exception as exc:
                 print(f"  hide FAILED for {vid}: {exc}")
                 continue

@@ -92,7 +92,8 @@ def restore(apply: bool) -> int:
                 continue
             try:
                 yt.videos().update(part="status", body={
-                    "id": vid, "status": {"privacyStatus": "public"}}).execute()
+                    "id": vid, "status": {"privacyStatus": "public",
+                                                 "containsSyntheticMedia": True}}).execute()
                 restored.append((vid, h.get("title", "")))
                 print(f"  restored {vid} -> public: {h.get('title','')[:50]}")
             except Exception as exc:  # quota 403 is expected before the reset

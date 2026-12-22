@@ -128,6 +128,7 @@ def unlisted_status(status: dict) -> dict:
     {"privacyStatus": "unlisted"} would drop selfDeclaredMadeForKids and the rest."""
     out = dict(status)
     out["privacyStatus"] = "unlisted"
+    out["containsSyntheticMedia"] = True
     return out
 
 

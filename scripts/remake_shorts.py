@@ -67,7 +67,8 @@ def views_of(yt, video_id: str) -> int:
 def set_privacy(yt, video_id: str, privacy: str) -> None:
     """Move a clip to unlisted/private. Reversible: the same call sets it back."""
     yt.videos().update(part="status",
-                       body={"id": video_id, "status": {"privacyStatus": privacy}}).execute()
+                       body={"id": video_id, "status": {"privacyStatus": privacy,
+                                                        "containsSyntheticMedia": True}}).execute()
 
 
 def fix_old(yt, rem: dict, rpath: str, mode: str, threshold: int, channel: str) -> int:

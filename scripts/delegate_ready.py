@@ -157,7 +157,8 @@ def probe_upload(access_token: str) -> tuple[bool, str]:
     boundary = "akprobe"
     meta = json.dumps({"snippet": {"title": "ak delegation probe (auto-deleted)",
                                    "categoryId": "22"},
-                       "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False}})
+                       "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False,
+                                      "containsSyntheticMedia": True}})
     body = io.BytesIO()
     body.write(f"--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n".encode())
     body.write(meta.encode())

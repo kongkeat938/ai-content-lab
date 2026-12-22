@@ -54,7 +54,9 @@ def main() -> int:
     parts = []
 
     if a.privacy:
-        body["status"] = {"privacyStatus": a.privacy}
+        # videos.update replaces the whole status, so the disclosure
+        # must ride along or the video loses it (K's standing directive).
+        body["status"] = {"privacyStatus": a.privacy, "containsSyntheticMedia": True}
         parts.append("status")
 
     if a.title:

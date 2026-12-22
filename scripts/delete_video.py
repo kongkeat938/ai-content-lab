@@ -74,7 +74,8 @@ def set_private(token: str, vid: str) -> tuple[int, str]:
     Private removes the same Reused-Content exposure (the video is no longer
     public) while staying reversible.
     """
-    body = json.dumps({"id": vid, "status": {"privacyStatus": "private"}}).encode()
+    body = json.dumps({"id": vid, "status": {"privacyStatus": "private",
+                                             "containsSyntheticMedia": True}}).encode()
     req = urllib.request.Request(f"{API}/videos?part=status", data=body,
                                  headers={"Authorization": f"Bearer {token}",
                                           "Content-Type": "application/json"},

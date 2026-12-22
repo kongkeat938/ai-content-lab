@@ -61,7 +61,10 @@ def state_of(video_id: str, channel: str, access: str) -> dict:
 def make_public(video_id: str, access: str) -> str:
     body = {"id": video_id, "status": {
         "privacyStatus": "public", "selfDeclaredMadeForKids": False,
-        "license": "youtube", "embeddable": True, "publicStatsViewable": True}}
+        "license": "youtube", "embeddable": True, "publicStatsViewable": True,
+        # videos.update REPLACES the whole status: without the flag here, every
+        # clip this tool re-publishes loses the synthetic-media disclosure.
+        "containsSyntheticMedia": True}}
     req = urllib.request.Request(
         "https://www.googleapis.com/youtube/v3/videos?part=status",
         data=json.dumps(body).encode(),
