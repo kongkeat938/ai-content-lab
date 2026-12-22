@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""How many long-form videos a channel has already published today (Asia/Bangkok).
+
+Measured 2026-12-22: dharma put four long-forms live in one morning (07:41, 08:20,
+09:49, and a fourth the day before at 14:35) and every one of them sat at 0-2 views
+while the same channel's Shorts reached 79-938. Bulk near-identical uploads are the
+pattern YouTube treats as spam, and K's floor is one a day, not four.
+
+The count comes from the channel's own uploads playlist (1-2 quota units), so it is
+true even when a rail published without touching a manifest in this repo.
+
+    python3 scripts/longform_cadence.py --channel UCM3QO5L_pmj34n1JVlbhh-w
+"""
+from __future__ import annotations
+
+import argparse
+import datetime
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+
+BANGKOK = datetime.timezone(datetime.timedelta(hours=7))
+LONGFORM_MIN_SEC = 180
+SHORTS_MAX_SEC = 180
+
+
+def _secs(iso: str) -> int:
+    """ISO-8601 duration (PT13M11S) to seconds."""
+    import re
+    m = re.fullmatch(r"P(?:(\d+)D)?T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", iso or "")
+    if not m:
+        return 0
+    d, h, mi, s = (int(x or 0) for x in m.groups())
+    return d * 86400 + h * 3600 + mi * 60 + s
+
+
+def count_today(items: list[dict], now: datetime.datetime | None = None) -> int:
+    """Long-form entries whose Bangkok date is `now`'s date."""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    today = now.astimezone(BANGKOK).date()
+    n = 0
+    for it in items:
+        try:
+            pub = datetime.datetime.fromisoformat(it["publishedAt"].replace("Z", "+00:00"))
+        except (KeyError, ValueError):
+            continue
+        if pub.astimezone(BANGKOK).date() != today:
+            continue
+        if _secs(it.get("duration") or "") >= LONGFORM_MIN_SEC:
+            n += 1
+    return n
+
+
+def _service(channel_id: str):
+    import yt_auth
+    from google.oauth2.credentials import Credentials
+    from googleapiclient.discovery import build
+    hit = yt_auth.env_token_for_channel(channel_id)
+    if not hit:
+        raise SystemExit(f"no YT_CH<N>_REFRESH_TOKEN pins {channel_id}")
+    creds = Credentials(token=None, refresh_token=hit[0],
+                        token_uri="https://oauth2.googleapis.com/token",
+                        client_id=os.environ["YT_CLIENT_ID"],
+                        client_secret=os.environ["YT_CLIENT_SECRET"])
+    return build("youtube", "v3", credentials=creds, cache_discovery=False)
+
+
+def published_today(channel_id: str) -> int:
+    yt = _service(channel_id)
+    up = yt.channels().list(part="contentDetails", id=channel_id).execute()["items"][0]
+    playlist = up["contentDetails"]["relatedPlaylists"]["uploads"]
+    ids = [i["contentDetails"]["videoId"] for i in
+           yt.playlistItems().list(part="contentDetails", playlistId=playlist,
+                                   maxResults=10).execute()["items"]]
+    if not ids:
+        return 0
+    vids = yt.videos().list(part="contentDetails,snippet", id=",".join(ids)).execute()["items"]
+    items = [{"publishedAt": v["snippet"]["publishedAt"],
+              "duration": v["contentDetails"]["duration"]} for v in vids]
+    return count_today(items)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--channel", required=True)
+    args = ap.parse_args()
+    n = published_today(args.channel)
+    print(n)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

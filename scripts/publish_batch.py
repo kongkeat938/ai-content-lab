@@ -347,6 +347,8 @@ def main() -> int:
     ap.add_argument("--forget", metavar="KEY",
                     help="clear a recorded video_id (for a known duplicate that was deleted)")
     ap.add_argument("--cache", default=os.path.join(ROOT, "work", "publish_cache"))
+    ap.add_argument("--max-per-day", type=int, default=1,
+                    help="long-form uploads allowed per channel per Bangkok day (0 = off)")
     ap.add_argument("--owner", choices=["agent", "af"], default="agent",
                     help="who is publishing: 'af' bypasses content/PAUSED, which is the "
                          "AGENT's refusal switch, but only for a channel content/OWNERS.json "
@@ -447,6 +449,21 @@ def main() -> int:
             print("nothing to do")
             return 0
         print("nothing new to upload; checking playlist repair")
+
+    # Measured 2026-12-22: four dharma long-forms went live in one morning and every
+    # one sat at 0-2 views while the same channel's Shorts reached 79-938. K's floor is
+    # one a day; a second upload in the same Bangkok day waits for tomorrow's tick.
+    if args.max_per_day:
+        try:
+            import longform_cadence
+            already = longform_cadence.published_today(man["channel_id"])
+        except Exception as exc:  # noqa: BLE001 - quota or network, both are BLIND
+            print(f"cadence check is BLIND ({exc}); deferring instead of guessing")
+            return 0
+        if already >= args.max_per_day:
+            print(f"channel {man['channel_id']} already published {already} long-form "
+                  f"today (max {args.max_per_day}); deferring to tomorrow's tick")
+            return 0
 
     capped = _upload_capped(man["channel_id"])
     if capped and todo:
