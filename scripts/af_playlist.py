@@ -34,6 +34,9 @@ MANIFEST = os.path.join(ROOT, "content", "ch4_publish.json")
 
 SERIES_KEY = "kongkeat"
 SERIES = "mural"
+# The channel slug is not the secret's name: ch4's token is the one the upload
+# rail uses, and a KeyError here is what a wrong guess looks like (2026-12-22).
+TOKEN_ENV = {"kongkeat": "YT_CH4_REFRESH_TOKEN"}
 PLAYLIST_TITLE = "จิตรกรรมเล่าความ: รามเกียรติ์จากผนังวัดพระศรีรัตนศาสดาราม"
 PLAYLIST_DESC = (
     "เรื่องเล่ารามเกียรติ์จากจิตรกรรมฝาผนัง ณ พระระเบียงวัดพระศรีรัตนศาสดาราม "
@@ -109,7 +112,9 @@ def service(slug: str = SERIES_KEY):
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
 
-    env = f"YT_{slug.upper()}_REFRESH_TOKEN"
+    env = TOKEN_ENV.get(slug, f"YT_{slug.upper()}_REFRESH_TOKEN")
+    if env not in os.environ:
+        raise SystemExit(f"BLOCKED: {env} is not set; the rail cannot reach the channel")
     creds = Credentials(
         token=None, refresh_token=os.environ[env],
         token_uri="https://oauth2.googleapis.com/token",
