@@ -35,6 +35,13 @@ MIN_TEXT = 120
 CHARS_PER_SEC = 14.4
 # 8 min is where qa_gate blocks; the margin keeps a render from landing on the line.
 MIN_MINUTES = 8.5
+# qa_gate refuses a spoken hook outside 2-30 s, and af_longform_build reports section 1's
+# measured length as that hook. The slowest pace measured on a real render (ramakien_11:
+# 475 chars -> 54.3 s) is 8.7 chars/s, so a first section over ~260 chars is blocked after
+# the whole 45-minute render -- ramakien_11 was, on 2026-12-22.
+HOOK_MAX_SEC = 30.0
+SLOWEST_CHARS_PER_SEC = 8.7
+HOOK_MAX_CHARS = int(HOOK_MAX_SEC * SLOWEST_CHARS_PER_SEC)
 MAX_TITLE = 95
 LATIN_OK = {"PCSEV"}
 
@@ -73,6 +80,12 @@ def problems(spec: dict, name: str, published: bool) -> list[str]:
             out.append(f"{name}: narration is {chars} chars = {minutes:.1f} min at the measured "
                        f"{CHARS_PER_SEC} chars/s (gTTS), needs {int(MIN_MINUTES * 60 * CHARS_PER_SEC)} "
                        f"chars for the {MIN_MINUTES}-min band floor; the render would be blocked")
+        first = len((sections[0].get("text") or "").strip())
+        if first > HOOK_MAX_CHARS:
+            out.append(f"{name}: first section is {first} chars = {first / SLOWEST_CHARS_PER_SEC:.0f}s "
+                       f"spoken at the slowest measured pace ({SLOWEST_CHARS_PER_SEC} chars/s), over "
+                       f"qa_gate's {HOOK_MAX_SEC:.0f}s hook limit; the receipt reports section 1 as the "
+                       f"hook, so the publish would be blocked")
     seen: dict[str, str] = {}
     for n, sec in enumerate(sections, 1):
         caption = (sec.get("caption") or "").strip()
@@ -128,9 +141,11 @@ def main() -> int:
 
     # The rules must be able to FAIL. Three deliberate breaks, same function.
     # MIN_SECTIONS sections must together clear MIN_MINUTES at the measured pace.
-    per_section = int(MIN_MINUTES * 60 * CHARS_PER_SEC / MIN_SECTIONS) + 1
+    # The first section is the spoken hook, so it must be short; the rest carry the runtime.
+    hook_text = "ก" * 200
+    rest = int((MIN_MINUTES * 60 * CHARS_PER_SEC - len(hook_text)) / (MIN_SECTIONS - 1)) + 1
     good = {"title": "ทดสอบ", "engine": "explainer",
-            "sections": [{"caption": "ก", "text": "ก" * per_section,
+            "sections": [{"caption": "ก", "text": hook_text if n == 0 else "ก" * rest,
                           "images": [{"title": f"File:a{n}.jpg", "license": "CC BY 2.0",
                                       "artist": "x", "page": "https://x", "url": "https://x"}]}
                          for n in range(MIN_SECTIONS)]}
@@ -140,6 +155,10 @@ def main() -> int:
         sec["text"] = sec["text"][:200]
     check(any("min at the measured" in p for p in problems(short_runtime, "fixture", False)),
           "a script too short to reach the length gate is caught before the render")
+    long_hook = json.loads(json.dumps(good))
+    long_hook["sections"][0]["text"] = "ก" * (HOOK_MAX_CHARS + 200)
+    check(any("hook limit" in p for p in problems(long_hook, "fixture", False)),
+          "a first section too long to be a hook is caught before the render")
     broken = json.loads(json.dumps(good))
     broken["sections"][1]["images"][0]["title"] = "File:a0.jpg"
     check(any("repeats" in p for p in problems(broken, "fixture", False)),

@@ -389,10 +389,18 @@ jobs:
           # answered 400 invalidDescription and the history still read "record ... as
           # published". The row is pushed either way (the repair flags live on this runner),
           # but the message now says what actually happened.
-          if [ "$rc" -eq 0 ]; then
+          # publish_batch exits 0 for a blocked or held clip too -- it recorded a verdict,
+          # not a publish -- so the message reads the state it actually wrote. On 2026-12-22
+          # ramakien_11 was blocked ("hook is 54.3s, outside 2-30s") and the history still
+          # said "record ... as published".
+          state=$(python3 -c "import json;d=json.load(open('content/ch4_publish.json'));it=d.get('videos') or d.get('entries') or [];print(next((e.get('state') or '?' for e in it if e.get('key')=='$KEY'),'absent'))")
+          if [ "$rc" -ne 0 ]; then
+            msg="pcsev: $KEY did NOT publish (publish_batch rc=$rc); row kept as-is"
+            echo "::warning::$msg"
+          elif [ "$state" = "published" ]; then
             msg="pcsev: record $KEY as published"
           else
-            msg="pcsev: $KEY did NOT publish (publish_batch rc=$rc); row kept as-is"
+            msg="pcsev: $KEY recorded as $state, not published"
             echo "::warning::$msg"
           fi
           # publish_batch already commits the manifest; a second commit finds nothing to do
