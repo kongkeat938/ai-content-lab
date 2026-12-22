@@ -329,6 +329,15 @@ def load(path: str, default):
 
 
 def save(man, path: str) -> None:
+    # Two writers touch this manifest: this rail appends its own row, and
+    # sync_upload_log reconciles rows for uploads it finds live. Measured 2026-12-22:
+    # the publisher recorded Short 234 at 08:19:55 and the reconciler added
+    # live-uMVFbFdLg2E for the same upload at 08:20:27, which turned
+    # test_manifest_ids red. Deduping at the single write path closes the race for
+    # both writers. Imported here because sync_upload_log imports this module.
+    if isinstance(man.get("shorts"), dict):
+        from sync_upload_log import dedupe
+        dedupe(man)
     tmp = path + ".part"
     with open(tmp, "w", encoding="utf-8") as fh:
         json.dump(man, fh, ensure_ascii=False, indent=2)

@@ -435,15 +435,14 @@ def _chapter_offsets(content: str, n: int) -> list[float]:
 
 
 def story_description(title: str, minutes: int, content: str) -> str:
-    spec_path = os.path.join(content, "spec.json")
     """The mural-story shape: the description must describe the story, not a lesson.
 
     The reviewer is handed the title plus this text as what the clip is supposed to be
     (publish_batch line 571). The science template made it refuse a mural story for not
     being "หลักการวิทยาศาสตร์และการทดลองที่บ้าน" (run 49369821458).
     """
+    spec = spec_path = os.path.join(content, "spec.json")
     caps = []
-    spec = os.path.join(content, "spec.json")
     if os.path.exists(spec):
         with open(spec, encoding="utf-8") as fh:
             caps = [s.get("caption", "") for s in json.load(fh).get("sections", [])
