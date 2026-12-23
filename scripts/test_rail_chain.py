@@ -62,10 +62,14 @@ def main() -> int:
     # minutes, each run dying on the same exhausted quota.
     for name in ("publish-shorts.yml", "motion-rail.yml"):
         body = read(name)
-        if "Refuse a re-dispatch storm" not in body:
-            bad.append(f"{name} has no storm breaker -- a looping dispatcher can spin it")
-        elif 'runs?per_page=100' not in body:
-            bad.append(f"{name}'s storm breaker does not count the rail's own runs")
+        if "needs: guard" not in body:
+            bad.append(f"{name} has no storm guard -- a looping dispatcher can spin it")
+        elif "runs?per_page=100" not in body:
+            bad.append(f"{name}'s guard does not count the rail's own runs")
+        elif "allow=false" not in body:
+            bad.append(f"{name}'s guard can never refuse (no allow=false path)")
+        elif re.search(r"^  (shorts|motion):\n    runs-on:", body, re.M):
+            bad.append(f"{name}'s publish job does not wait on the guard")
     if bad:
         for b in bad:
             print("FAIL:", b)

@@ -25,6 +25,7 @@ on:
 
 permissions:
   contents: write
+  actions: read    # the guard counts this rail's own runs
 
 concurrency:
   # Shared with publish-shorts and remake-shorts for the same channel: two rails
@@ -33,27 +34,39 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  motion:
+  # A rail that anyone can dispatch must refuse to spin. Measured 2026-12-22:
+  # publish-shorts ran 19 times in one hour, every run dying on the same exhausted
+  # quota. `exit 0` inside the job could not stop it -- later steps still ran -- so the
+  # count is its own job and the real job waits on it.
+  guard:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 5
+    outputs:
+      allow: ${{ steps.count.outputs.allow }}
     steps:
-      - name: Refuse a re-dispatch storm
+      - id: count
         env:
           GH_TOKEN: ${{ github.token }}
-        # Measured 2026-12-22: this rail was dispatched every ~2 minutes for 25 minutes
-        # (22:34-22:59Z) and every run died on the same exhausted quota. Whoever the
-        # dispatcher is, a rail cannot be allowed to spin: four starts in an hour is
-        # already more than the three cron fires a day this rail is meant to have.
         run: |
           since=$(date -u -d '-60 min' +%Y-%m-%dT%H:%M:%SZ)
           n=$(gh api "/repos/${{ github.repository }}/actions/workflows/motion-rail.yml/runs?per_page=100" \
-                -q "[.workflow_runs[] | select(.created_at > \"$since\")] | length")
+                -q "[.workflow_runs[] | select(.created_at > \"$since\")] | length" 2>/dev/null || echo "?")
           echo "$n run(s) of motion-rail.yml started in the last hour"
-          if [ "$n" -gt 4 ]; then
-            echo "::notice::refusing to start -- a dispatcher is looping ($n runs in 60 min)"
-            exit 0
-          fi
-
+          allow=true
+          case "$n" in
+            ''|*[!0-9]*) echo "::warning::could not count the runs -- letting this one through" ;;
+            *) if [ "$n" -gt 4 ]; then
+                 allow=false
+                 echo "::notice::refusing to start -- a dispatcher is looping ($n runs in 60 min)"
+               fi ;;
+          esac
+          echo "allow=$allow" >> "$GITHUB_OUTPUT"
+  motion:
+    needs: guard
+    if: needs.guard.outputs.allow == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
       - uses: actions/checkout@v4
 
       - name: Refuse to publish a paused channel
