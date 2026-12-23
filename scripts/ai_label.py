@@ -27,6 +27,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 LEDGER = os.path.join(ROOT, "content", "ai_labels.json")
 UPDATE_COST = 50
+# What one upload costs (insert 1600 + the reads around it). The label pass must never
+# eat this: on 2026-12-22 a 6,000-unit label run left dharma with no quota and the next
+# Short went BLIND (403 on the duplicate check), which looks like a broken rail.
+UPLOAD_COST = 1600
+DAY_CAP = 10000
+# Leave this much of the day for the channel's own publishing before labelling starts.
+PUBLISH_RESERVE = 3400
 # Everything the API accepts back in `status`; read-only keys (uploadStatus,
 # madeForKids, failureReason, rejectionReason) are dropped or update fails.
 WRITABLE = ("privacyStatus", "license", "embeddable", "publicStatsViewable",
@@ -166,7 +173,7 @@ def report() -> int:
 
 
 def run_plan(order: list, owners: dict, ledger: dict, lang=None,
-             lang_doc: dict | None = None) -> dict:
+             lang_doc: dict | None = None, skip: set | None = None) -> dict:
     """Label one planned clip at a time; a channel whose quota is spent is dropped.
 
     Each channel is its own Google account with its own 10,000 units, so one
@@ -175,7 +182,7 @@ def run_plan(order: list, owners: dict, ledger: dict, lang=None,
     still had quota -- the debt on dharma (219 clips) never moved.
     """
     spent = skipped = 0
-    dead: set[str] = set()
+    dead: set[str] = set(skip or ())
     for vid in order:
         slug, ch_id, yt = owners[vid]
         if slug in dead:
@@ -232,6 +239,38 @@ def run_plan(order: list, owners: dict, ledger: dict, lang=None,
     return {"spent": spent, "skipped": skipped, "dead": sorted(dead)}
 
 
+def manifest_for(ch_id: str) -> str | None:
+    """The channel's Shorts manifest, found by channel id (the slugs differ)."""
+    import publish_shorts
+    for cfg in publish_shorts.CHANNELS.values():
+        if cfg.get("channel_id") == ch_id:
+            return cfg.get("manifest")
+    return None
+
+
+def spent_today(ch_id: str, manifest: str | None, ledger: dict,
+                lang_doc: dict | None, today: str, slug: str | None = None) -> int:
+    """An estimate of the channel's quota already used today, from our own records.
+
+    The Data API does not report remaining quota, and a blind 403 is expensive: it
+    ends a publish. Labels and language fixes are 50 units, an upload 1,600, and the
+    reads around them are small -- so the ledgers give a usable floor.
+    """
+    used = 0
+    for doc in (ledger.get("labelled", {}), (lang_doc or {}).get("fixed", {})):
+        # The label ledger records the channel id, the language ledger the slug.
+        used += sum(UPDATE_COST for row in doc.values()
+                    if isinstance(row, dict)
+                    and str(row.get("channel")) in (ch_id, slug)
+                    and str(row.get("at", ""))[:10] == today)
+    if manifest and os.path.exists(manifest):
+        with open(manifest, encoding="utf-8") as fh:
+            for row in (json.load(fh).get("shorts") or {}).values():
+                if isinstance(row, dict) and str(row.get("posted_at", ""))[:10] == today:
+                    used += UPLOAD_COST
+    return used
+
+
 def apply(limit: int, with_language: bool = False) -> int:
     """Write the disclosure, and (with_language) declare the audio Thai in the same call.
 
@@ -246,13 +285,21 @@ def apply(limit: int, with_language: bool = False) -> int:
         lang = fix_language
         lang_doc = lang.load_ledger()
     ledger = load_ledger()
-    owners, queues = {}, []
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    owners, queues, broke = {}, [], set()
     for slug, env, refresh in channels():
         try:
             yt = service(refresh)
             ch_id, ids = uploads(yt)
         except Exception as err:  # noqa: BLE001
             print(f"{slug}: cannot read channel -- {str(err)[:110]}")
+            continue
+        used = spent_today(ch_id, manifest_for(ch_id), ledger,
+                           lang_doc if lang else None, today, slug)
+        if used >= DAY_CAP - PUBLISH_RESERVE:
+            print(f"{slug}: {used} units already booked today; "
+                  f"keeping the rest for publishing")
+            broke.add(slug)
             continue
         todo = pending(ids, ledger)
         if lang:
@@ -266,7 +313,8 @@ def apply(limit: int, with_language: bool = False) -> int:
         print(f"{slug}: {len(todo)} pending")
     order = interleave(queues)[:limit]
     print(f"labelling {len(order)} clips, one per channel in turn")
-    stats = run_plan(order, owners, ledger, lang, lang_doc if lang else None)
+    stats = run_plan(order, owners, ledger, lang, lang_doc if lang else None,
+                     skip=broke)
     spent, skipped = stats["spent"], stats["skipped"]
     save_ledger(ledger)
     left = len(order) - spent - skipped

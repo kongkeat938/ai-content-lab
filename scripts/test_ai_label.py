@@ -119,6 +119,44 @@ def main() -> int:
     finally:
         ai_label.call, ai_label.save_ledger = real_call, real_save
 
+    # The label pass must leave the channel's own publishing quota alone: on
+    # 2026-12-22 a 6,000-unit label run left dharma with nothing, the next Short went
+    # BLIND on a 403, and it read like a broken rail. The estimate comes from our own
+    # ledgers, so it needs no API call.
+    with tempfile.TemporaryDirectory() as td:
+        man = os.path.join(td, "ch2_shorts.json")
+        with open(man, "w", encoding="utf-8") as fh:
+            json.dump({"shorts": {
+                "1": {"video_id": "a", "posted_at": "2026-12-23T08:00:00Z"},
+                "2": {"video_id": "b", "posted_at": "2026-12-23T09:00:00Z"},
+                "3": {"video_id": "c", "posted_at": "2026-12-22T09:00:00Z"}}}, fh)
+        led = {"labelled": {f"v{i}": {"at": "2026-12-23T10:00:00Z", "channel": "CH"}
+                            for i in range(10)}}
+        led["labelled"]["old"] = {"at": "2026-12-22T10:00:00Z", "channel": "CH"}
+        used = ai_label.spent_today("CH", man, led, None, "2026-12-23")
+        check("today's spend counts today's uploads and labels only",
+              used == 2 * ai_label.UPLOAD_COST + 10 * ai_label.UPDATE_COST, str(used))
+        check("another channel's labels are not charged here",
+              ai_label.spent_today("OTHER", None, led, None, "2026-12-23") == 0)
+        room = ai_label.DAY_CAP - ai_label.PUBLISH_RESERVE
+        check("publishing keeps 2 uploads of the day",
+              ai_label.PUBLISH_RESERVE >= 2 * ai_label.UPLOAD_COST, str(room))
+
+    # A channel pre-excluded for quota is never touched, even if it has work queued.
+    owners3 = {"ok1": ("ch1", "ID1", Yt()), "skipme": ("ch2", "ID2", Yt())}
+    led3 = {"labelled": {}}
+    ai_label.call = lambda req, tries=6, delay=2.0: (
+        {"items": [{"status": {}, "snippet": {}}]} if req.kind == "list"
+        else {"status": {"containsSyntheticMedia": True}})
+    ai_label.save_ledger = lambda doc, path=None: None
+    try:
+        st3 = ai_label.run_plan(list(owners3), owners3, led3, skip={"ch2"})
+        check("a channel held back for publishing is skipped",
+              list(led3["labelled"]) == ["ok1"], str(list(led3["labelled"])))
+        check("the skip is reported", "ch2" in st3["dead"], str(st3))
+    finally:
+        ai_label.call, ai_label.save_ledger = real_call, real_save
+
     print("FAILED" if fails else "PASSED", f"({fails} failures)")
     return 1 if fails else 0
 

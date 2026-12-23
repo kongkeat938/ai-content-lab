@@ -1161,8 +1161,11 @@ def main() -> int:
     try:
         live = live_titles(yt, spec["channel_id"])
     except Exception as exc:                            # noqa: BLE001
-        print(f"  BLIND: cannot read the channel's titles ({type(exc).__name__}) -- "
-              "refusing to publish without the duplicate check", file=sys.stderr)
+        spent = "quota" in str(exc).lower() or "quotaExceeded" in str(exc)
+        print(f"  BLIND: cannot read the channel's titles ({type(exc).__name__})"
+              + (" -- the channel's daily quota is spent; it can publish again after "
+                 "the 08:00 UTC reset" if spent else "")
+              + " -- refusing to publish without the duplicate check", file=sys.stderr)
         return 2
     print(f"  {len(live)} live titles loaded for the duplicate check")
     # A repeat must not cost the channel its slot: fill the run from the next
