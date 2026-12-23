@@ -46,6 +46,12 @@ jobs:
           while [ $((SECONDS - start)) -lt $limit ]; do
             n=$((n + 1))
             echo "--- beat $n at $(date -u +%H:%M:%S)"
+            # A resident job pins the code it checked out: measured 2026-12-23, the
+            # heartbeat storm fix landed on main and the loop kept running the old file
+            # for the rest of its 5.5 h window, re-dispatching a failing rail every two
+            # minutes. Refresh before every beat so a fix takes effect on the next one.
+            git fetch --depth=1 -q origin main && git reset --hard -q FETCH_HEAD \
+              || echo "refresh failed; beating with the checkout already here"
             python3 scripts/heartbeat.py --dispatch || echo "a rail stayed asleep; will retry"
             sleep 120
           done
