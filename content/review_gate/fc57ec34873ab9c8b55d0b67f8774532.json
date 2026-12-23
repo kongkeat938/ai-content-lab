@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/238/short_238.mp4",
+ "md5": "fc57ec34873ab9c8b55d0b67f8774532",
+ "duration": 39.9,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.6,
+ "motion": {
+  "frames": 40,
+  "mean_diff": 29.52,
+  "median_diff": 20.76,
+  "max_diff": 96.3,
+  "cuts": 17,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.9741057176079735,
+  "blur": 5.163802674418605,
+  "cambi": null,
+  "sharpness": 1820.9475352495713,
+  "contrast": 253.0,
+  "lufs": -14.2,
+  "lra": 2.7,
+  "true_peak": -3.0,
+  "silence_ratio": 0.2587479448621554,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยงาม สอดคล้องกับเนื้อหาเกี่ยวกับการหยุดพักและใช้ชีวิตช้าลง\", \"ข้อความภาษาไทยชัดเจน ให้อ่านง่าย ไม่ล้นเฟรม\", \"มีการเคลื่อนไหวของภาพต่อเนื่อง ไม่ใช่นิ่งค้าง\", \"เสียงพูดชัดเจนและเข้าคู่กับบรรยากาศของคลิปได้อย่างลงตัว\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงาม สอดคล้องกับเนื้อหาเกี่ยวกับการหยุดพักและใช้ชีวิตช้าลง",
+   "ข้อความภาษาไทยชัดเจน ให้อ่านง่าย ไม่ล้นเฟรม",
+   "มีการเคลื่อนไหวของภาพต่อเนื่อง ไม่ใช่นิ่งค้าง",
+   "เสียงพูดชัดเจนและเข้าคู่กับบรรยากาศของคลิปได้อย่างลงตัว"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-23T17:02:16+00:00"
+}
