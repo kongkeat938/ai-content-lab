@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch2_shorts/358/short_358.mp4",
+ "md5": "aa0c3a4c9cb5efb19664925ef3bc27bb",
+ "duration": 38.3,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.8,
+ "motion": {
+  "frames": 38,
+  "mean_diff": 28.96,
+  "median_diff": 24.24,
+  "max_diff": 102.9,
+  "cuts": 18,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.2114588803986712,
+  "blur": 5.909751249169435,
+  "cambi": null,
+  "sharpness": 1045.2312302018697,
+  "contrast": 250.0,
+  "lufs": -14.2,
+  "lra": 2.5,
+  "true_peak": -2.9,
+  "silence_ratio": 0.27322838120104437,
+  "verdict": "PASS"
+ },
+ "model_text": "{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true, \"audio_audible\": true, \"audio_kind\": \"speech\", \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพเคลื่อนไหวสวยงามและตรงกับเนื้อหาเกี่ยวกับความสดชื่นและการพักผ่อน\", \"ข้อความภาษาไทยอ่านง่าย ชัดเจน ไม่ล้นเฟรม\", \"เสียงพูดชัดเจน เข้ากันได้ดีกับภาพและดนตรีประกอบ\"], \"verdict\": \"PASS\"}",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพเคลื่อนไหวสวยงามและตรงกับเนื้อหาเกี่ยวกับความสดชื่นและการพักผ่อน",
+   "ข้อความภาษาไทยอ่านง่าย ชัดเจน ไม่ล้นเฟรม",
+   "เสียงพูดชัดเจน เข้ากันได้ดีกับภาพและดนตรีประกอบ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-23T08:46:41+00:00"
+}
