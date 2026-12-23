@@ -29,9 +29,14 @@ on:
 
 # Racing commits each started their own 30-40 minute suite (measured 2026-12-23:
 # four at once, 00:22-00:37Z). Only the newest tree needs a verdict.
+# Cancel-in-progress starved the suite instead of de-duplicating it: two agents push
+# code within minutes (measured 2026-12-23: b8aca00, c7bf40c, c3229c2, b350755, 21c5cda
+# all `cancelled`, and the last green run was 00:47), so "the tests pass" was again a
+# claim nothing had re-checked. GitHub keeps only the newest PENDING run per group, so
+# without the cancel the running suite finishes and the rest collapse to the latest.
 concurrency:
   group: tests-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
