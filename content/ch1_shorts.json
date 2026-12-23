@@ -1546,6 +1546,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "298": {
+      "video_id": "1uhh0PwtBEM",
+      "url": "https://youtu.be/1uhh0PwtBEM",
+      "title": "คุณไม่ต้องเกรงใจคนที่เอาเปรียบเวลาเราอีกต่อไป #Shorts",
+      "posted_at": "2026-12-23T08:45:30+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/298/thumb_298.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
