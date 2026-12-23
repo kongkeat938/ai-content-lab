@@ -5,11 +5,11 @@
 
 ## 🎯 Business (`docs/DECISION-2026-11-09.md`, `PLAN-YPP-2026-11-29.md`)
 - **YPP = long-form ONLY** (Shorts don't count). dharma = most long-form hours → concentrate there.
-- **Pace 2026-12-15:** long-form 76.5 h/28 d = 2.7 h/day; 4,000 h needs **11 h/day = 4.0x**.
-  Views/clip ≈ 3.5/day × ~6 min (dharma) ⇒ **~30 live long-forms = target**; supply, not length, is the lever.
-- **Distribution collapsed 12-05→12-14** (6,137→329→492/day); near-dup = 0 views → หลากหลาย > ปริมาณ.
-- **2 นาทีแรกผูกผล** (dharma 25%@2 min, เป้า ≥40%); fade-in 4s→1s = +12 dB. Shorts >48 s อ่อน → 30–45 s.
-- **Cadence: step up, don't jump** ("repetitious"). **`content/PAUSED`** / `content/STOP` = switch.
+- **Pace 2026-12-15:** 2.7 h/day; 4,000 h needs **11 h/day (4.0x)** ⇒ **~30 live long-forms = target**
+  (3.5 views/day × ~6 min); supply, not length, is the lever.
+- **Distribution collapsed 12-05→12-14** (6,137→329→492/day).
+- **2 นาทีแรกผูกผล** (dharma 25%@2 min, เป้า ≥40%); fade-in 4s→1s = +12 dB. Shorts 30–45 s.
+- **Cadence: step up, don't jump**; **`content/PAUSED`**/`content/STOP` = switch.
 
 ## 📺 Channels
 - **PCSEV** = AF's channel (`kongkeat938/ai-content-lab`, `content/OWNERS.json`); genx/dharma = ak's. `pcsev-af.yml` = 1 mural story/run จาก `content/af_longform/<ep>/spec.json`.
@@ -35,6 +35,7 @@
 - **`af_upload.py` เลือก token ตาม channel id** (`analytics.CHANNELS`): เคย hardcode CH4 → ch1 ตายที่ด่านเอง.
 - **description มี `<`/`>` = 400 invalidDescription** → `clean_description()` (`test_description_clean.py`).
 - **Quota:** `videos.insert`, reset 08:00 UTC; **1 live title = 1 video**; ชื่อซ้ำ = refuse.
+  quota = **ต่อบัญชี**: 403 ช่องเดียวห้ามหยุดทั้ง run; reserve 3,400 ให้ publish; ledger = floor.
   **403 quotaExceeded ใกล้เพดาน = ไม่แน่นอน** (วัด 6/10 สำเร็จ) → retry ด้วย backoff
   (`ai_label.call`); 403 ครั้งเดียวไม่ใช่หลักฐานว่าโควต้าหมด.
 - **AI disclosure = `containsSyntheticMedia`** (write-only — `videos.list` ไม่คืน) → `ai_label.py`
