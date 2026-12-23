@@ -1326,7 +1326,9 @@
       },
       "publish_at": "2026-12-29T12:30:00Z",
       "video_id": "BTGkp6rN-LQ",
-      "url": "https://youtu.be/BTGkp6rN-LQ"
+      "url": "https://youtu.be/BTGkp6rN-LQ",
+      "thumbnail_set": true,
+      "playlist_added": true
     }
   ]
 }

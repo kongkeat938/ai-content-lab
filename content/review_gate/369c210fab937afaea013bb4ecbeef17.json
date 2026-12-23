@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/ch1_auto_202652_g168.mp4",
+ "md5": "369c210fab937afaea013bb4ecbeef17",
+ "duration": 574.374,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.6,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 3.31,
+  "median_diff": 3.06,
+  "max_diff": 19.5,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.0765940677290837,
+  "blur": 5.920925948207171,
+  "cambi": null,
+  "sharpness": 404.1363788430257,
+  "contrast": 206.0,
+  "lufs": -14.0,
+  "lra": 2.2,
+  "true_peak": -3.3,
+  "silence_ratio": 0.022595103538809207,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพแอนิเมชันบรรยากาศยามค่ำคืนสอดคล้องกับเนื้อหาธรรมะก่อนนอน\", \"ข้อความภาษาไทยคมชัด ไม่ล้นเฟรม และมีการเคลื่อนไหวที่เหมาะสม\", \"เสียงพูดชัดเจน นุ่มนวล เหมาะกับการฟังก่อนนอน ไม่มีเสียงรบกวน\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพแอนิเมชันบรรยากาศยามค่ำคืนสอดคล้องกับเนื้อหาธรรมะก่อนนอน",
+   "ข้อความภาษาไทยคมชัด ไม่ล้นเฟรม และมีการเคลื่อนไหวที่เหมาะสม",
+   "เสียงพูดชัดเจน นุ่มนวล เหมาะกับการฟังก่อนนอน ไม่มีเสียงรบกวน"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-23T08:27:45+00:00"
+}
