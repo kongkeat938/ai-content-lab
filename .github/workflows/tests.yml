@@ -27,6 +27,12 @@ on:
     - cron: "20 18 * * *"   # 01:20 Thai -- the full suite once a day, whatever changed
   workflow_dispatch:
 
+# Racing commits each started their own 30-40 minute suite (measured 2026-12-23:
+# four at once, 00:22-00:37Z). Only the newest tree needs a verdict.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

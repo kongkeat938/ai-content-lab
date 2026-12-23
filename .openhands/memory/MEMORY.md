@@ -57,15 +57,16 @@
 - **CTA ซ้ำ:** dedupe `spoken_sequence` (`test_short_no_repeat_line.py`).
 - **ตรวจคลิปที่อัพแล้ว:** yt-dlp = 403 จาก pod → `i.ytimg.com/vi/<id>/maxresdefault.jpg`.
 - **Comment writes need `force-ssl`** → the pinned Short CTA 403s on every upload (needs K's re-consent).
-- **Wake 2 ชั้น:** rails = มือ, OpenHands automation `AK brain-wake (hourly)` = สมอง (`brain_wake.py`).
-  **เทสต์ที่ไม่เรียก main() = พิสูจน์ไม่ได้ว่าโปรแกรมรันได้.**
+- **Wake 2 ชั้น:** rails = มือ, `AK brain-wake (hourly)` = สมอง **เทสต์ที่ไม่เรียก main() = ไม่พิสูจน์.**
+- **apt ช้า → 124 = rail ตาย** → install retry + `Acquire::http::Timeout`; **`exit 0` จบ step ไม่จบ job**
+  → กัน loop ด้วย **guard job + `needs`**, cap 3/ชม. ที่ rail-due.
 
 ## 🗺️ Map
-- `topics/*.md` · `docs/DECISION-*` · `docs/HEALTH.md` · `docs/watch_hours.json` (the YPP counter).
+- `topics/*.md` · `docs/DECISION-*` · `docs/HEALTH.md` · `docs/watch_hours.json`.
 - **Rails = 10**; ledgers `content/<ch>_{publish,shorts}.json`, `DAILY_CAP=3` per key (id+slug union).
 - **Accounts:** 1 ช่อง = 1 Google account; genx+dharma delegate to `ch3@example.invalid`.
 
-## 🎥 Generative video (new 2026-12-19 → `docs/PROJECT-MAP.md`, `topics/06`)
+## 🎥 Generative video → `topics/06`
 - **`gen_video_ai.py` = text-to-video จริง** (HF Space `Lightricks/ltx-video-distilled`, ฟรี ไม่มี account):
   720x1280 (max side 1280, ≤8.5 s/ช็อต) → join + bed −14 LUFS; **frozen shot = REFUSE** (`MOTION_FLOOR`).
 - **ZeroGPU quota ต่อ IP ~3 calls** (3 s = 120 s GPU, 8 s = 150 s) → `--from-shots` ต่อจากที่เซฟไว้;
