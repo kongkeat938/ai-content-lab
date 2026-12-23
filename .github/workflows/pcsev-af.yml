@@ -59,6 +59,11 @@ on:
     # the model first (with a used-question ledger), then builds it. One file at a time
     # on purpose: the 2026-11-10 stall came from volume, not from too few uploads.
     - cron: "17 2 * * *"
+    # A drain slot after the YouTube quota resets (midnight Pacific = 08:00Z). The 02:17Z
+    # build renders, then publish_batch can still be deferred by a quota another channel
+    # spent -- measured 2026-12-22: a finished 822.9 s build sat in state=ready. This slot
+    # publishes what is already rendered; the build and covers jobs are gated off for it.
+    - cron: "23 8 * * *"
 
 permissions:
   contents: write
@@ -78,6 +83,7 @@ jobs:
     # start a build (with no spec it fell into the retired compilation path).
     needs: covers
     if: always() && (github.event_name != 'workflow_dispatch' || inputs.covers != 'true')
+        && github.event.schedule != '23 8 * * *'
     runs-on: ubuntu-latest
     # A real build needs ~45 min (loop cached); 330 left a dead job blocking the
     # concurrency group for five hours.
@@ -454,7 +460,7 @@ jobs:
     # Scheduled too: on 2026-12-15 the daily quota ran out with 17 covers unpushed, and a
     # job that only ran on manual dispatch would leave them that way. It re-pushes only the
     # covers whose bytes changed, so a daily run costs a handful of API calls.
-    if: (github.event_name == 'workflow_dispatch' && inputs.covers == 'true') || github.event_name == 'schedule'
+    if: (github.event_name == 'workflow_dispatch' && inputs.covers == 'true') || (github.event_name == 'schedule' && github.event.schedule != '23 8 * * *')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -479,3 +485,48 @@ jobs:
           git -c user.name=openhands -c user.email=openhands@all-hands.dev \
             commit -m "pcsev: story covers rebuilt from their own murals" || true
           bash scripts/git_push_retry.sh
+
+  # Publishes ch4 entries that a finished build left in state=ready, without rendering
+  # anything: the quota that deferred them resets at midnight Pacific, and the next build
+  # slot is a day away. Same concern as the build job's own drain step, so it lives in
+  # this workflow rather than in a second publisher.
+  drain:
+    if: github.event_name == 'schedule' && github.event.schedule == '23 8 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet google-api-python-client google-auth google-auth-oauthlib
+      - name: Publish what an earlier run left ready
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -uo pipefail
+          git config user.name openhands
+          git config user.email openhands@all-hands.dev
+          KEYS=$(python3 -c "
+          import json
+          d = json.load(open('content/ch4_publish.json'))
+          it = d.get('videos') or d.get('entries') or []
+          print(' '.join(e['key'] for e in it
+                         if isinstance(e, dict) and e.get('key')
+                         and e.get('state') == 'ready' and not e.get('video_id')))")
+          if [ -z "$KEYS" ]; then
+            echo "pcsev drain: nothing is waiting in state=ready"
+            exit 0
+          fi
+          for k in $KEYS; do
+            echo "pcsev drain: publishing $k"
+            python3 scripts/publish_batch.py --manifest content/ch4_publish.json --owner af \
+              --only "$k" --privacy public || echo "::warning::pcsev drain: $k still not published"
+            git add content/ch4_publish.json
+            git commit -m "pcsev: drain $k (ready after an earlier run)" || true
+            bash scripts/git_push_retry.sh
+          done
