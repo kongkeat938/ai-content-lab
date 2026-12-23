@@ -110,6 +110,7 @@ jobs:
       - name: Record what went up
         if: always()
         run: |
+          python3 scripts/sync_upload_log.py --dedupe-only || true
           git config user.name "openhands"
           git config user.email "openhands@all-hands.dev"
           # One bad pathspec used to kill the whole `git add` (a `|| true` hid it),

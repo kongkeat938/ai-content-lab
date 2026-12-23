@@ -165,43 +165,21 @@ def report() -> int:
     return 0
 
 
-def apply(limit: int, with_language: bool = False) -> int:
-    """Write the disclosure, and (with_language) declare the audio Thai in the same call.
+def run_plan(order: list, owners: dict, ledger: dict, lang=None,
+             lang_doc: dict | None = None) -> dict:
+    """Label one planned clip at a time; a channel whose quota is spent is dropped.
 
-    `videos.update` costs 50 units whether it carries one part or two, so a clip that
-    needs both fixes must pay once, not twice: the language debt measured 2026-12-21
-    (~429 posts) sits on the same videos as this one, and paying it in a separate pass
-    would cost another day of the project's 10,000.
+    Each channel is its own Google account with its own 10,000 units, so one
+    exhausted channel must not stop the others. Measured 2026-12-23: a 403 on ch4
+    (the busiest account) ended the whole run after 8 labels, while ch1/ch2/ch3
+    still had quota -- the debt on dharma (219 clips) never moved.
     """
-    lang = None
-    if with_language:
-        import fix_language
-        lang = fix_language
-        lang_doc = lang.load_ledger()
-    ledger = load_ledger()
     spent = skipped = 0
-    owners, queues = {}, []
-    for slug, env, refresh in channels():
-        try:
-            yt = service(refresh)
-            ch_id, ids = uploads(yt)
-        except Exception as err:  # noqa: BLE001
-            print(f"{slug}: cannot read channel -- {str(err)[:110]}")
-            continue
-        todo = pending(ids, ledger)
-        if lang:
-            # A clip the language pass already fixed still needs the label, and one
-            # the label ledger already holds still needs the language: the union.
-            fixed = lang_doc["fixed"]
-            todo = [i for i in ids if i not in ledger["labelled"] or i not in fixed]
-        queues.append(todo)
-        for vid in todo:
-            owners[vid] = (slug, ch_id, yt)
-        print(f"{slug}: {len(todo)} pending")
-    order = interleave(queues)[:limit]
-    print(f"labelling {len(order)} clips, one per channel in turn")
+    dead: set[str] = set()
     for vid in order:
         slug, ch_id, yt = owners[vid]
+        if slug in dead:
+            continue
         try:
             cur = call(yt.videos().list(part="status,snippet" if lang else "status",
                                         id=vid))["items"][0]
@@ -224,9 +202,14 @@ def apply(limit: int, with_language: bool = False) -> int:
             res = call(yt.videos().update(part=parts, body=body))
         except Exception as err:  # noqa: BLE001
             if is_quota_error(err):
-                print(f"quota is spent after {spent} updates; stopping cleanly")
+                dead.add(slug)
+                print(f"{slug}: quota is spent after {spent} updates; "
+                      f"dropping this channel for the rest of the run")
                 save_ledger(ledger)
-                return 0
+                if all(owners[v][0] in dead for v in order):
+                    print("every channel is out of quota; stopping cleanly")
+                    break
+                continue
             print(f"  {vid}: refused -- {str(err)[:110]}")
             continue
         ok = bool(res.get("status", {}).get("containsSyntheticMedia"))
@@ -245,6 +228,46 @@ def apply(limit: int, with_language: bool = False) -> int:
             spent += 1
             save_ledger(ledger)
         time.sleep(0.2)
+    save_ledger(ledger)
+    return {"spent": spent, "skipped": skipped, "dead": sorted(dead)}
+
+
+def apply(limit: int, with_language: bool = False) -> int:
+    """Write the disclosure, and (with_language) declare the audio Thai in the same call.
+
+    `videos.update` costs 50 units whether it carries one part or two, so a clip that
+    needs both fixes must pay once, not twice: the language debt measured 2026-12-21
+    (~429 posts) sits on the same videos as this one, and paying it in a separate pass
+    would cost another day of the project's 10,000.
+    """
+    lang = None
+    if with_language:
+        import fix_language
+        lang = fix_language
+        lang_doc = lang.load_ledger()
+    ledger = load_ledger()
+    owners, queues = {}, []
+    for slug, env, refresh in channels():
+        try:
+            yt = service(refresh)
+            ch_id, ids = uploads(yt)
+        except Exception as err:  # noqa: BLE001
+            print(f"{slug}: cannot read channel -- {str(err)[:110]}")
+            continue
+        todo = pending(ids, ledger)
+        if lang:
+            # A clip the language pass already fixed still needs the label, and one
+            # the label ledger already holds still needs the language: the union.
+            fixed = lang_doc["fixed"]
+            todo = [i for i in ids if i not in ledger["labelled"] or i not in fixed]
+        queues.append(todo)
+        for vid in todo:
+            owners[vid] = (slug, ch_id, yt)
+        print(f"{slug}: {len(todo)} pending")
+    order = interleave(queues)[:limit]
+    print(f"labelling {len(order)} clips, one per channel in turn")
+    stats = run_plan(order, owners, ledger, lang, lang_doc if lang else None)
+    spent, skipped = stats["spent"], stats["skipped"]
     save_ledger(ledger)
     left = len(order) - spent - skipped
     print(f"labelled {spent} clips this run ({spent * UPDATE_COST} quota units)"

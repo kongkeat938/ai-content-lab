@@ -126,6 +126,9 @@ jobs:
       - name: Record the new video ids
         if: always()
         run: |
+          # A union merge can leave two entries for one upload, and nothing re-ran the
+          # dedupe afterwards (measured 2026-12-23: `358` and `live-<id>` sat in main).
+          python3 scripts/sync_upload_log.py --dedupe-only || true
           git config user.name "openhands"
           git config user.email "openhands@all-hands.dev"
           # Union-merge the append-only JSON ledgers (scripts/git_union_merge.py)

@@ -1,0 +1,45 @@
+name: ledger-lint
+
+# The rails push a ledger to main every few minutes, and the full suite only runs
+# when `scripts/**` changes -- so a ledger defect sits in main until someone reads
+# it. Measured 2026-12-23: ch2_shorts.json held both `358` and `live-<id>` for one
+# upload from 08:47 and nothing noticed; `test_manifest_ids` would have caught it in
+# seconds. These are the guards that read no video and need no ffmpeg, so the check
+# costs about a minute.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "content/*.json"
+      - "content/reception/*.json"
+      - "scripts/*.py"
+      - ".github/workflows/ledger-lint.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ledger-lint
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python deps
+        run: pip install -q -r requirements.txt
+      - name: The ledgers agree with themselves
+        run: |
+          python3 scripts/test_manifest_ids.py
+          python3 scripts/test_angle_pool.py
+          python3 scripts/test_ai_label.py
+          python3 scripts/test_ai_label_on_upload.py
+          python3 scripts/test_publish_shorts_cap.py
+          python3 scripts/test_rail_channels.py
+          python3 scripts/test_workflow_yaml.py
