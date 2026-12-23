@@ -457,7 +457,11 @@ jobs:
     # Measured 2026-12-23: the 08:23Z slot never fired as its own run -- GitHub delivered the
     # 02:17Z cron five hours late (08:46Z) and the build, not the drain, ran. A schedule cannot
     # be the only trigger for rescuing a finished render, so the drain hangs off every run.
-    needs: build
+    # `covers` is the cheap daily 08:23Z cron, and it is the only run that lands *after* the
+    # Data API quota resets (00:00 Pacific = 08:00Z). Waiting on `build` alone meant the drain
+    # only ever ran at 02:17Z, before the reset, and again 24h later -- which is how a finished
+    # render waited a day. Needs both: whichever job runs, the drain runs after it.
+    needs: [build, covers]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 40
