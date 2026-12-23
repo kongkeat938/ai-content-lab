@@ -21,6 +21,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
+import urllib.error
 import urllib.request
 
 W, H = 3840, 2160
@@ -79,10 +81,51 @@ def say(text: str, path: str) -> float:
     return duration(path)
 
 
-def fetch(url: str, path: str) -> None:
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90) as r, \
-            open(path, "wb") as fh:
-        shutil.copyfileobj(r, fh)
+def thumb_url(url: str, width: int = 2560) -> str:
+    """Commons: a listed thumbnail size, not the 5-8 MB original.
+
+    Measured 2026-12-23: a spec of 16 originals is ~100 MB of Wikimedia traffic per build,
+    and upload.wikimedia.org answers shared runner/sandbox IPs with 429 ("instead use
+    thumbnail images in sizes listed"). The thumb URL is the same file rendered server-side.
+    Non-Commons URLs and URLs already pointing at a thumb are returned untouched.
+    """
+    m = re.match(r"https://upload\.wikimedia\.org/wikipedia/([^/]+)/([0-9a-f])/([0-9a-f]{2})/([^/]+)$",
+                 url)
+    if not m:
+        return url
+    project, a, ab, name = m.groups()
+    return (f"https://upload.wikimedia.org/wikipedia/{project}/thumb/{a}/{ab}/{name}"
+            f"/{width}px-{name}")
+
+
+def fetch(url: str, path: str, tries: int = 5) -> None:
+    """Download with backoff: a 429 from Wikimedia must not cost a whole render.
+
+    The narration is spoken before the first picture is fetched, so a rate limit used to
+    kill a run after the cheap work and before the expensive one with no second attempt.
+    """
+    delay = 5.0
+    last = ""
+    for attempt in range(1, tries + 1):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90) as r, \
+                    open(path, "wb") as fh:
+                shutil.copyfileobj(r, fh)
+            return
+        except urllib.error.HTTPError as e:
+            last = f"HTTP {e.code}"
+            if e.code not in (429, 500, 502, 503, 504):
+                break
+            wait = float(e.headers.get("Retry-After") or delay)
+        except (urllib.error.URLError, TimeoutError) as e:
+            last = str(e)
+            wait = delay
+        if attempt == tries:
+            break
+        print(f"fetch: {last} on {url} — retrying in {wait:.0f}s", flush=True)
+        time.sleep(wait)
+        delay = min(delay * 2, 60)
+    raise SystemExit(f"3: cannot fetch {url} ({last}) after {tries} attempts")
 
 
 def base_image(src: str, dst: str) -> None:
@@ -170,7 +213,16 @@ def main(argv: list[str]) -> int:
             for ii, img in enumerate(sec["images"]):
                 base = os.path.join(tmp, f"b{si:02d}{ii}.jpg")
                 src = os.path.join(tmp, f"s{si:02d}{ii}.img")
-                fetch(img["url"], src)
+                url = img["url"]
+                try:
+                    fetch(thumb_url(url), src)
+                except SystemExit:
+                    # A file smaller than the thumb width has no thumb; the original is then
+                    # the only copy, and its own retries decide.
+                    if thumb_url(url) == url:
+                        raise
+                    print(f"image: no {thumb_url(url)} — falling back to the original", flush=True)
+                    fetch(url, src)
                 base_image(src, base)
                 seg = os.path.join(tmp, f"g{si:02d}{ii}.mp4")
                 # Alternate the pan direction, and zoom in 8% across the section: a 560 px
