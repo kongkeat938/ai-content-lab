@@ -71,6 +71,54 @@ def main() -> int:
         check("the ledger round-trips", again["labelled"] == {"x": {"at": "now"}},
               json.dumps(again)[:60])
 
+    # A dead channel must not stop the others: each channel is its own 10,000 units.
+    # Measured 2026-12-23: ch4's 403 ended the whole run after 8 labels while ch1/ch2/
+    # ch3 still had quota, so the 219-clip debt on dharma never moved.
+    class Req:
+        def __init__(self, kind, vid=None, body=None):
+            self.kind, self.vid, self.body = kind, vid, body
+
+    class Videos:
+        def list(self, part=None, id=None):
+            return Req("list", id)
+
+        def update(self, part=None, body=None):
+            return Req("update", body["id"], body)
+
+    class Yt:
+        def videos(self):
+            return Videos()
+
+    def fake_call(req, tries=6, delay=2.0):
+        if req.kind == "list":
+            if req.vid.startswith("dead"):
+                raise Exception("HttpError 403 quotaExceeded")
+            return {"items": [{"status": {"privacyStatus": "public"}, "snippet": {}}]}
+        return {"status": {"containsSyntheticMedia": True}}
+
+    real_call, real_save = ai_label.call, ai_label.save_ledger
+    ai_label.call = fake_call
+    ai_label.save_ledger = lambda doc, path=None: None
+    try:
+        owners = {"ok1": ("ch1", "ID1", Yt()), "dead1": ("ch2", "ID2", Yt()),
+                  "ok2": ("ch3", "ID3", Yt()), "dead2": ("ch2", "ID2", Yt()),
+                  "ok3": ("ch1", "ID1", Yt())}
+        ledger = {"labelled": {}}
+        stats = ai_label.run_plan(list(owners), owners, ledger)
+        check("a dead channel is dropped, not fatal", stats["dead"] == ["ch2"], str(stats))
+        check("the live channels still get labelled",
+              sorted(ledger["labelled"]) == ["ok1", "ok2", "ok3"], str(list(ledger["labelled"])))
+        check("nothing is spent twice on the dead channel", stats["spent"] == 3, str(stats))
+
+        # every channel out of quota: stop cleanly, do not loop forever
+        owners2 = {"dead1": ("ch2", "ID2", Yt()), "dead2": ("ch2", "ID2", Yt())}
+        led2 = {"labelled": {}}
+        stats2 = ai_label.run_plan(list(owners2), owners2, led2)
+        check("all channels dead = a clean stop", stats2 == {"spent": 0, "skipped": 0,
+                                                             "dead": ["ch2"]}, str(stats2))
+    finally:
+        ai_label.call, ai_label.save_ledger = real_call, real_save
+
     print("FAILED" if fails else "PASSED", f"({fails} failures)")
     return 1 if fails else 0
 

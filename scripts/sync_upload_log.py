@@ -240,7 +240,31 @@ def main() -> int:
     ap.add_argument("--window-hours", type=int, default=WINDOW_H)
     ap.add_argument("--no-manifest", action="store_true",
                     help="only touch the upload log, not the channel manifest")
+    ap.add_argument("--dedupe-only", action="store_true",
+                    help="drop a second entry for the same upload in each manifest, "
+                         "no API call (run it after a union merge)")
     args = ap.parse_args()
+
+    if args.dedupe_only:
+        # A union merge can leave `293` and `live-<id>` for one upload. Nothing
+        # re-ran the dedupe afterwards, so the pair sat in main for hours and the
+        # nightly guard was the only reader (measured 2026-12-23 on ch2_shorts).
+        fixed = 0
+        for slug, cfg in PS.CHANNELS.items():
+            path = cfg["manifest"]
+            if not os.path.exists(path):
+                continue
+            with open(path, encoding="utf-8") as fh:
+                manifest = json.load(fh)
+            dropped = dedupe(manifest)
+            if dropped:
+                with open(path, "w", encoding="utf-8") as fh:
+                    json.dump(manifest, fh, ensure_ascii=False, indent=1)
+                    fh.write("\n")
+                print(f"{slug}: dropped {len(dropped)} duplicate entr(y/ies): {dropped}")
+                fixed += len(dropped)
+        print(f"dedupe done ({fixed} dropped)")
+        return 0
 
     import yt_auth
     from googleapiclient.discovery import build
