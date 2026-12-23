@@ -73,7 +73,21 @@ def main() -> int:
         bad.append(f"a documented pause was reported as a fault (rc={rc}, "
                    f"failing={rep['failing']})")
 
-    # 3. A pending run (waiting on concurrency) is awake; dispatching would cancel it.
+    # 3. A rail that runs often and fails every time is failing, not overdue. On
+    #    2026-12-21 publish-shorts failed on a quota for two hours and the wake loop
+    #    dispatched it every ~2 minutes, because overdue is measured from the last
+    #    SUCCESS and a failure never advances it.
+    failing_recently = {"status": "completed", "conclusion": "failure",
+                        "created_at": (datetime.now(timezone.utc)
+                                       - timedelta(minutes=2)).isoformat(),
+                        "head_sha": "head"}
+    rc, rep = _run({}, {"publish-shorts.yml": failing_recently})
+    rows = {r["workflow"]: r for r in rep["rails"]}
+    if rows.get("publish-shorts.yml", {}).get("state") != "failing":
+        bad.append("a rail failing 2 minutes ago was not read as failing "
+                   f"(state={rows.get('publish-shorts.yml', {}).get('state')})")
+
+    # 4. A pending run (waiting on concurrency) is awake; dispatching would cancel it.
     pending = {"status": "pending", "conclusion": None,
                "created_at": old, "head_sha": "head"}
     rc, rep = _run({}, {"publish-shorts.yml": pending})

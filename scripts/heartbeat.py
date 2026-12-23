@@ -188,10 +188,16 @@ def main() -> int:
         # a concurrency group as "pending", and dispatching over it cancels it.
         if r.get("status") != "completed":
             state, overdue = "running", False
-        # Running on time but failing is its own state: a retry will not fix a gate,
-        # so it is reported loudly without being re-dispatched in a loop.
-        elif r.get("conclusion") == "failure" and not overdue:
-            state = "failing"
+        # A rail whose newest run FAILED is failing whether or not its last success is
+        # old, and "overdue" is measured from the last success -- so a rail that fails on
+        # every dispatch read as overdue on every dispatch. Measured 2026-12-21: the Data
+        # API quota ran out, publish-shorts exited 2 (the correct BLIND verdict), and the
+        # wake loop re-dispatched it every ~2 minutes for two hours: 60 red runs, one
+        # cause, no retry that could ever have helped. Running on time and failing is its
+        # own state, reported and left alone; only a run that failed on an OLDER commit is
+        # re-dispatched, because a landed fix can change that outcome.
+        elif r.get("conclusion") == "failure":
+            state, overdue = "failing", False
         rows.append({"workflow": wf, "hours_silent": round(h, 1),
                      "hours_since_success": None if h_ok is None else round(h_ok, 1),
                      "limit": limit, "state": state, "why": why})
