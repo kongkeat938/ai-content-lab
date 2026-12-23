@@ -35,6 +35,8 @@
 - **`af_upload.py` เลือก token ตาม channel id** (`analytics.CHANNELS`): เคย hardcode CH4 → ch1 ตายที่ด่านเอง.
 - **description มี `<`/`>` = 400 invalidDescription** → `clean_description()` (`test_description_clean.py`).
 - **Quota:** `videos.insert`, reset 08:00 UTC; **1 live title = 1 video**; ชื่อซ้ำ = refuse.
+  quota = **ต่อบัญชี**: 403 ช่องเดียว **ห้ามหยุดทั้ง run** (`ai_label.run_plan` ทิ้งช่องนั้น);
+  `--with-language` ไม่ทำให้ ledger โต; reserve 3,400 ให้ publish — ledger = floor ไม่ใช่ยอดจริง.
   **403 quotaExceeded ใกล้เพดาน = ไม่แน่นอน** (วัด 6/10 สำเร็จ) → retry ด้วย backoff
   (`ai_label.call`); 403 ครั้งเดียวไม่ใช่หลักฐานว่าโควต้าหมด.
 - **AI disclosure = `containsSyntheticMedia`** (write-only — `videos.list` ไม่คืน) → `ai_label.py`
