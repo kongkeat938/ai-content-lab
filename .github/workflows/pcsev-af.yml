@@ -409,6 +409,43 @@ jobs:
           bash scripts/git_push_retry.sh
           exit $rc
 
+      - name: Publish entries an earlier run left ready
+        # Measured 2026-12-22: run 51199849336 built ramakien_11 (822.9 s, QA grade A) and
+        # publish_batch deferred at the cadence check because the Data API quota was out
+        # (403 quotaExceeded). The row was written state=ready with no video id, and the
+        # next run only publishes its OWN key -- so a finished 90-minute 4K build would
+        # have waited for a hand dispatch. The owner drains its own backlog instead: any
+        # ch4 row still in state=ready (never held, never blocked) is published here.
+        if: ${{ (inputs.publish == 'true' || github.event_name == 'schedule') && !cancelled() }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -uo pipefail
+          KEYS=$(python3 -c "
+          import json
+          d = json.load(open('content/ch4_publish.json'))
+          it = d.get('videos') or d.get('entries') or []
+          print(' '.join(e['key'] for e in it
+                         if isinstance(e, dict) and e.get('key')
+                         and e.get('state') == 'ready' and not e.get('video_id')))")
+          if [ -z "$KEYS" ]; then
+            echo "pcsev: no entry is left in state=ready"
+            exit 0
+          fi
+          for k in $KEYS; do
+            echo "pcsev: publishing $k, left ready by an earlier run"
+            python3 scripts/publish_batch.py --manifest content/ch4_publish.json --owner af \
+              --only "$k" --privacy public || echo "::warning::pcsev: $k still not published"
+          done
+          git add content/ch4_publish.json
+          git -c user.name=openhands -c user.email=openhands@all-hands.dev \
+            commit -m "pcsev: drain entries left ready ($KEYS)" || true
+          bash scripts/git_push_retry.sh
+
   # K 2026-12-15: "ทำไมใช้แต่ปกซ้ำๆกัน". Measured on the live grid: nine videos carried the
   # same stock photo because no rail passed --image. Story episodes now build their cover
   # from their own mural (story_cover in add_release_to_manifest); this job repairs the
