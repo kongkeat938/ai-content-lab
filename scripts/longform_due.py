@@ -225,6 +225,24 @@ def _cadence_runs(runs: list[dict]) -> list[dict]:
 
 
 BACKOFF_MIN = 45.0
+# A rail that keeps being re-dispatched burns runners and the day's quota. Measured
+# 2026-12-22: publish-shorts and motion-rail ran every ~2 minutes for 25 minutes
+# (22:34-22:59Z), each run dying on the same exhausted quota. Nothing counted how
+# often a rail had been woken, so the loop could not end itself.
+MAX_DISPATCHES_PER_HOUR = 3
+
+
+def dispatches_in_window(runs: list[dict], now: datetime, minutes: float = 60.0) -> int:
+    """How many runs of a rail were created in the last `minutes`."""
+    n = 0
+    for r in runs:
+        try:
+            when = datetime.fromisoformat(str(r.get("created_at")).replace("Z", "+00:00"))
+        except (TypeError, ValueError):
+            continue
+        if 0 <= (now - when).total_seconds() <= minutes * 60:
+            n += 1
+    return n
 
 
 def recent_failure_age(runs: list[dict], now: datetime,
@@ -296,6 +314,13 @@ def check(target: str, dispatch: bool) -> int:
                                grace_min=conf["grace"])
     print(f"{target}: {'DUE' if due else 'ok'} -- {why}")
     if not (due and dispatch):
+        return 0
+    runs = _cadence_runs(
+        _gh(f"/repos/{REPO}/actions/workflows/{wid}/runs?per_page=50").get("workflow_runs", []))
+    woke = dispatches_in_window(runs, datetime.now(timezone.utc))
+    if woke >= MAX_DISPATCHES_PER_HOUR:
+        print(f"{target}: DUE but already woken {woke} times in the last hour -- "
+              f"refusing to spin (cap {MAX_DISPATCHES_PER_HOUR})")
         return 0
     age = _recent_failure(wid)
     if age is not None:

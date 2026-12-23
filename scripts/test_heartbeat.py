@@ -99,6 +99,14 @@ def main() -> int:
         bad.append(f"a pending run was treated as overdue (rc={rc}, "
                    f"asleep={rep['asleep']})")
 
+    # 4. A failing rail is retried at most once an hour, even when HEAD keeps moving:
+    # measured 2026-12-22, the rails committed every couple of minutes, so "the commit
+    # moved" was always true and a failing rail was woken on every beat.
+    hb = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "heartbeat.py"),
+              encoding="utf-8").read()
+    if "and h >= 1.0" not in hb:
+        bad.append("a failing rail is re-dispatched on every beat with no hourly bound")
+
     for b in bad:
         print(f"FAIL: {b}")
     if bad:

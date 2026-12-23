@@ -204,7 +204,11 @@ def main() -> int:
         print(f"{state:8} {wf:26} last run {h:5.1f}h  last success "
               f"{'never' if h_ok is None else f'{h_ok:5.1f}h'} (limit {limit}h)  -- {why}")
         if state == "failing":
-            retry = bool(head_sha and r.get("head_sha") and r["head_sha"] != head_sha)
+            # One retry per new commit, and never more than one an hour: measured
+            # 2026-12-22, the rails committed every couple of minutes, so "HEAD moved"
+            # was always true and a failing rail was woken on every beat.
+            retry = bool(head_sha and r.get("head_sha") and r["head_sha"] != head_sha
+                         and h >= 1.0)
             if retry and a.dispatch and dispatch(wf):
                 rows[-1]["state"] = "woke"
                 print(f"         {wf} failed on an older commit; HEAD moved -> re-dispatched")

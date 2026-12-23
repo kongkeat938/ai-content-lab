@@ -229,16 +229,44 @@ def backoff_problems() -> list[str]:
     return out
 
 
+def dispatch_cap_problems() -> list[str]:
+    """A rail already woken three times in an hour must not be woken again.
+
+    Measured 2026-12-22: publish-shorts and motion-rail were dispatched every ~2
+    minutes for 25 minutes, every run dying on the same exhausted quota.
+    """
+    out = []
+    now = datetime(2026, 12, 22, 23, 0, tzinfo=timezone.utc)
+
+    def run(minutes_ago):
+        when = now - timedelta(minutes=minutes_ago)
+        return {"created_at": when.strftime("%Y-%m-%dT%H:%M:%SZ"), "status": "completed"}
+
+    if D.dispatches_in_window([run(5), run(15), run(25)], now) != 3:
+        out.append("three runs in the last half hour were not counted")
+    if D.dispatches_in_window([run(5), run(90)], now) != 1:
+        out.append("a run outside the window was counted")
+    if D.dispatches_in_window([{"created_at": "not a date"}], now) != 0:
+        out.append("an unparseable timestamp was counted")
+    if D.MAX_DISPATCHES_PER_HOUR < 2:
+        out.append("the dispatch cap is set so low that a lost fire can never be retried")
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            "longform_due.py"), encoding="utf-8").read()
+    if "woke >= MAX_DISPATCHES_PER_HOUR" not in src:
+        out.append("check() does not enforce the dispatch cap")
+    return out
+
+
 def main() -> int:
     bad = (cases() + real_cadence_problems() + workflow_problems() + state_problems()
-           + aux_run_problems() + backoff_problems())
+           + aux_run_problems() + backoff_problems() + dispatch_cap_problems())
     bad.extend(check_cron_fields())
     for b in bad:
         print(f"FAIL: {b}")
     if bad:
         return 1
-    print("OK: rail-due fires on a lost build, stays quiet on time, and never "
-          "stacks a second build")
+    print("OK: rail-due fires on a lost build, stays quiet on time, never stacks a "
+          "second build, and stops waking a rail that keeps failing")
     return 0
 
 

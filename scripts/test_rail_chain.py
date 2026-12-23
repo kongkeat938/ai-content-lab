@@ -57,11 +57,21 @@ def main() -> int:
             bad.append(f"{name} never pokes rail-due -- a dropped fire stays dropped")
         if not re.search(r"^permissions:\n(?:.*\n)*?\s+actions:\s*write", body, re.M):
             bad.append(f"{name} has no `actions: write`")
+    # A rail that can be dispatched by anyone must refuse to spin. Measured
+    # 2026-12-22: publish-shorts and motion-rail started every ~2 minutes for 25
+    # minutes, each run dying on the same exhausted quota.
+    for name in ("publish-shorts.yml", "motion-rail.yml"):
+        body = read(name)
+        if "Refuse a re-dispatch storm" not in body:
+            bad.append(f"{name} has no storm breaker -- a looping dispatcher can spin it")
+        elif 'runs?per_page=100' not in body:
+            bad.append(f"{name}'s storm breaker does not count the rail's own runs")
     if bad:
         for b in bad:
             print("FAIL:", b)
         return 1
-    print("OK: builder -> publish-batch -> rail-due, and every rail holds actions: write")
+    print("OK: builder -> publish-batch -> rail-due, every rail holds actions: write, "
+          "and the fast rails refuse to spin")
     return 0
 
 

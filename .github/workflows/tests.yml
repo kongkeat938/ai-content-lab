@@ -49,4 +49,7 @@ jobs:
       - name: Run the suite
         env:
           CI: "1"
+          # Unbuffered: measured 2026-12-22, the suite was killed mid-run and the log
+          # held no test name at all, so the failing test could not be identified.
+          PYTHONUNBUFFERED: "1"
         run: python3 scripts/run_tests.py
