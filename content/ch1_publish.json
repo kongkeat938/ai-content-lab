@@ -1332,7 +1332,7 @@
     },
     {
       "key": "ch1_auto_202652_g169",
-      "state": "held_unwatched",
+      "state": "blocked",
       "content": "content/ch1_auto_202652_g169",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-6fafe6db7a15-a74f6e/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-6fafe6db7a15-a74f6e/compilation.mp3",
@@ -1375,7 +1375,8 @@
       },
       "publish_at": "2027-01-01T12:30:00Z",
       "held_attempts": 2,
-      "held_reason": "the reviewer did not pass this clip: REFUSE (the reviewer refused: มีข้อความ Debug หลุดมาซ้อนทับบนหน้าจอ เช่นคำว่า '02 body', '04 letgo', '06 gratitude' ซึ่งรบกวนการมองเห็นและทำให้ข้อความไทยบางส่วนอ่านไม่ออก/ล้นเฟรม; the reviewer scored it 2/5 o)"
+      "held_reason": "the reviewer did not pass this clip: REFUSE (the reviewer refused: มีข้อความ Debug หลุดมาซ้อนทับบนหน้าจอ เช่นคำว่า '02 body', '04 letgo', '06 gratitude' ซึ่งรบกวนการมองเห็นและทำให้ข้อความไทยบางส่วนอ่านไม่ออก/ล้นเฟรม; the reviewer scored it 2/5 o)",
+      "blocked_reason": "held 2x: the reviewer did not pass this clip: REFUSE (the reviewer refused: มีข้อความ Debug หลุดมาซ้อนทับบนหน้าจอ เช่นคำว่า '02 body', '04 letgo', '06 gratitude' ซึ่งรบกวนการมองเห็นและทำให้ข้อความไทยบางส่วนอ่านไม่ออก/ล้นเฟรม; the reviewer scored it 2/5 o) -- needs a fresh render, not another upload"
     },
     {
       "key": "ch1_auto_202652_g170",
