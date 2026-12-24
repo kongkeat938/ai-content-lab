@@ -48,10 +48,12 @@ def main() -> int:
         json.dump(MANIFEST, open(path, "w", encoding="utf-8"))
         listed = subprocess.run([sys.executable, os.path.join(HERE, "pcsev_drain_keys.py"),
                                  "--manifest", path, "--list"],
-                                capture_output=True, text=True, check=True).stdout.strip()
+                                capture_output=True, text=True, check=True,
+                                stdin=subprocess.DEVNULL).stdout.strip()
         counted = subprocess.run([sys.executable, os.path.join(HERE, "pcsev_drain_keys.py"),
                                   "--manifest", path, "--count"],
-                                 capture_output=True, text=True, check=True).stdout.strip()
+                                 capture_output=True, text=True, check=True,
+                                stdin=subprocess.DEVNULL).stdout.strip()
         check(listed == "ready_waiting ready_no_key_field", f"--list prints {listed!r}")
         check(counted == "2", f"--count prints {counted!r}")
         check(dk.waiting({"videos": [{"key": "a", "state": "published", "video_id": "v"}]}) == [],

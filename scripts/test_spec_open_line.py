@@ -44,11 +44,13 @@ def main() -> int:
         json.dump(spec, open(path, "w", encoding="utf-8"), ensure_ascii=False)
         out = subprocess.run([sys.executable, os.path.join(HERE, "spec_open_line.py"),
                               "--spec", path, "--field", "hook"],
-                             capture_output=True, text=True, check=True).stdout.strip()
+                             capture_output=True, text=True, check=True,
+                             stdin=subprocess.DEVNULL).stdout.strip()
         check(out == "สีแดงบนผนังอายุสองร้อยปี ยังสดเพราะอะไร", f"CLI prints {out!r}")
         missing = subprocess.run([sys.executable, os.path.join(HERE, "spec_open_line.py"),
                                   "--spec", os.path.join(tmp, "nope.json"), "--field", "hook"],
-                                 capture_output=True, text=True)
+                                 capture_output=True, text=True,
+                                 stdin=subprocess.DEVNULL)
         check(missing.returncode == 0 and missing.stdout.strip() == "",
               "a missing spec prints nothing and exits 0 (the caller omits the flag)")
 
