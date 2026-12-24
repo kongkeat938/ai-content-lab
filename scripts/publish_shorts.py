@@ -482,6 +482,31 @@ def _write_upload_log(log: dict) -> None:
         fh.write("\n")
 
 
+# One post is one stamp, but two clocks write it: the rail records the moment its
+# upload call returned and the reconciler records YouTube's `publishedAt`, ~1 min
+# later. Measured 2026-12-23: dharma's one Short left three stamps (08:28:15 from a
+# motion post, 08:46:55 and 08:47:37 for 358) and the cap read 3/2 -- so dharma
+# stayed silent for 20 h with a quota it had just been given back. The rail's own
+# spacing is 2 h, so a 10-minute cluster cannot hide a real second post.
+DEDUPE_MINUTES = 10
+
+
+def collapse_stamps(stamps) -> list[str]:
+    """Keep one stamp per upload: the first of any cluster within DEDUPE_MINUTES."""
+    out: list[str] = []
+    last = None
+    for ts in sorted(stamps, key=lambda x: str(x)):
+        try:
+            when = datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if last is not None and (when - last) < timedelta(minutes=DEDUPE_MINUTES):
+            continue
+        out.append(ts)
+        last = when
+    return out
+
+
 def uploads_in_last_24h(channel_id: str, manifest_path: str) -> int:
     """Uploads in the last 24 hours, from the committed ledger.
 
@@ -503,7 +528,7 @@ def uploads_in_last_24h(channel_id: str, manifest_path: str) -> int:
     stamps = set()
     for key in _ledger_keys(channel_id):
         stamps.update(_prune(log.get(key, [])))
-    return len(stamps)
+    return len(collapse_stamps(stamps))
 
 
 def hours_since_last_upload(channel_id: str, manifest_path: str) -> float | None:

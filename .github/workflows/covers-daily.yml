@@ -11,12 +11,15 @@ on:
     inputs:
       budget:
         description: "max thumbnails.set this run (50 quota units each)"
-        default: "100"
+        default: "10"
       channel:
         description: "genx or dharma (blank = both)"
         default: ""
   schedule:
-    - cron: "20 8 * * *"   # 08:20 UTC = 15:20 Thai, after the 08:00 UTC quota reset
+    # 21:20 UTC = 04:20 Thai: last in the day, after both publish slots and the label
+    # pass. Measured 2026-12-23: a 100-cover run (5,000 units) at 08:20 took half the
+    # channel's quota before it had posted anything, and the evening publish went BLIND.
+    - cron: "20 21 * * *"
 
 permissions:
   contents: write
@@ -62,7 +65,7 @@ jobs:
           YT_CH1_REFRESH_TOKEN: ${{ secrets.YT_CH1_REFRESH_TOKEN }}
           YT_CH2_REFRESH_TOKEN: ${{ secrets.YT_CH2_REFRESH_TOKEN }}
         run: |
-          ARGS="--apply --budget ${{ github.event.inputs.budget || '100' }}"
+          ARGS="--apply --budget ${{ github.event.inputs.budget || '10' }}"
           if [ -n "${{ github.event.inputs.channel }}" ]; then
             ARGS="$ARGS --channel ${{ github.event.inputs.channel }}"
           fi

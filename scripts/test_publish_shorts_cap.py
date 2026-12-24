@@ -19,7 +19,7 @@ import os
 import re
 import sys
 import tempfile
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -31,6 +31,38 @@ MAX_DEFAULT = 5  # a drip; anything larger is a flood in waiting
 def fail(msg: str) -> None:
     print(f"FAIL: {msg}")
     sys.exit(1)
+
+
+def check_one_upload_is_one_stamp() -> None:
+    """Two clocks stamp one upload, and the cap must not read that as two posts.
+
+    Measured 2026-12-23: dharma's Short 358 left 08:46:55 (the rail's clock) and
+    08:47:37 (YouTube's publishedAt, added by the reconciler). With one older stamp
+    from a motion post the cap read 3/2 against a cap of 2 and dharma stayed silent
+    for 20 h -- the day's quota was spent, then the cap refused to use the next one.
+    """
+    sys.path.insert(0, HERE)
+    import publish_shorts as ps
+
+    cfg = ps.CHANNELS["dharma"]
+    with tempfile.TemporaryDirectory() as td:
+        path = os.path.join(td, "upload_log.json")
+        now = datetime.now(timezone.utc).replace(microsecond=0)
+        two_h_ago = (now - timedelta(hours=2)).isoformat()
+        pair_a = now.isoformat()
+        pair_b = (now + timedelta(seconds=42)).isoformat()
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump({"channels": {cfg["channel_id"]: [two_h_ago, pair_a, pair_b]}}, fh)
+        o_log, o_seed = ps.UPLOAD_LOG, ps._seed_ledger
+        ps.UPLOAD_LOG = path
+        ps._seed_ledger = lambda *a, **k: None
+        try:
+            n = ps.uploads_in_last_24h(cfg["channel_id"], cfg["manifest"])
+        finally:
+            ps.UPLOAD_LOG, ps._seed_ledger = o_log, o_seed
+        if n != 2:
+            fail(f"three stamps inside 24 h, two of them one upload, counted {n}")
+    print("ok   one upload stamped by two clocks counts once")
 
 
 def check_cap_counts_every_ledger_key() -> None:
@@ -170,6 +202,7 @@ def main() -> int:
     print(f"OK: per-run default {default}, min gap {gap}h, no self-triggering manifest, "
           f"foreman posts {m.group(1)}/dispatch, hook_shape defined locally")
     check_cap_counts_every_ledger_key()
+    check_one_upload_is_one_stamp()
     check_cap_reads_the_slug_a_rail_passes()
     check_each_channel_reads_its_own_cap()
     check_dry_run_writes_no_state()
