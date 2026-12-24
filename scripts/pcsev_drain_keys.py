@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""Which ch4 rows are waiting to be published?
+
+A row is waiting when it is `state=ready` and has no `video_id`: a build wrote the
+render and the release asset, and no upload has happened yet.
+
+This lives in a file, not inline in the workflow, because 2026-12-24 showed why:
+pcsev-drain.yml carried the same two snippets inline, one of them closed a
+generator with a `)` too many, YAML was clean, and nothing local ever parsed the
+code -- the run failed at 04:30Z with `SyntaxError` after publishing nothing.
+A file is testable (`scripts/test_pcsev_drain_keys.py`); a YAML heredoc is not.
+
+    python3 scripts/pcsev_drain_keys.py --manifest content/ch4_publish.json --list
+    python3 scripts/pcsev_drain_keys.py --manifest content/ch4_publish.json --count
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+
+
+def rows(manifest: dict) -> list[dict]:
+    return [e for e in (manifest.get("videos") or manifest.get("entries") or [])
+            if isinstance(e, dict)]
+
+
+def waiting(manifest: dict) -> list[dict]:
+    return [e for e in rows(manifest) if e.get("key") and e.get("state") == "ready"
+            and not e.get("video_id")]
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--manifest", default="content/ch4_publish.json")
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--list", action="store_true", help="space-separated keys")
+    g.add_argument("--count", action="store_true", help="how many rows are waiting")
+    args = ap.parse_args(argv)
+
+    manifest = json.load(open(args.manifest, encoding="utf-8"))
+    todo = waiting(manifest)
+    if args.count:
+        print(len(todo))
+    else:
+        print(" ".join(e["key"] for e in todo))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

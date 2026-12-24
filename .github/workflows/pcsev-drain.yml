@@ -47,13 +47,7 @@ jobs:
           set -uo pipefail
           git config user.name openhands
           git config user.email openhands@all-hands.dev
-          KEYS=$(python3 -c "
-          import json
-          d = json.load(open('content/ch4_publish.json'))
-          it = d.get('videos') or d.get('entries') or []
-          print(' '.join(e['key'] for e in it
-                         if isinstance(e, dict) and e.get('key')
-                         and e.get('state') == 'ready' and not e.get('video_id')))")
+          KEYS=$(python3 scripts/pcsev_drain_keys.py --list)
           if [ -z "$KEYS" ]; then
             echo "pcsev drain: nothing is waiting in state=ready"
             exit 0
@@ -66,15 +60,12 @@ jobs:
             git commit -m "pcsev: drain $k (ready after an earlier run)" || true
             bash scripts/git_push_retry.sh
           done
-          # A row that is still ready after every attempt means the quota is spent, not that
-          # the rail is broken -- say which, so a quiet run is never mistaken for a pass.
-          LEFT=$(python3 -c "
-          import json
-          d = json.load(open('content/ch4_publish.json'))
-          it = d.get('videos') or d.get('entries') or []
-          print(len([e for e in it if isinstance(e, dict) and e.get('state') == 'ready'
-                     and not e.get('video_id'))]))")
+          # A row that is still ready after the attempt is BLOCKED, not done: the quota is spent
+          # or cadence is holding it. A green run would be silence, so this one goes red and
+          # names the reason. The next attempt is 3 h away; the first one after 08:00Z wins.
+          LEFT=$(python3 scripts/pcsev_drain_keys.py --count || echo unknown)
           echo "pcsev drain: $LEFT row(s) still waiting"
           if [ "$LEFT" != "0" ]; then
-            echo "::warning::pcsev drain: $LEFT row(s) still ready -- quota spent or cadence holding"
+            echo "::error::pcsev drain: $LEFT row(s) still ready -- quota spent or cadence holding"
+            exit 1
           fi
