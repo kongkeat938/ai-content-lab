@@ -6,7 +6,7 @@
  "width": 3840,
  "height": 2160,
  "refusals": [
-  "the reviewer refused: ข้อความไทยตัดขาดล้นเฟรมและมีคำซ้อนทับกันอ่านไม่ออก ('หลับถึงเช้า' ทับกับ 'รรมะก่อนนอน เปิดทิ้งไว้ทั้งคืน'); มี bug ข้อความเดับบักหลงเหลืออยู่บนจอ เช่น '03', '02 body', '04 letgo', '06 gratitude'",
+  "the reviewer refused: มีข้อความ Debug หลุดมาซ้อนทับบนหน้าจอ เช่นคำว่า '02 body', '04 letgo', '06 gratitude' ซึ่งรบกวนการมองเห็นและทำให้ข้อความไทยบางส่วนอ่านไม่ออก/ล้นเฟรม",
   "the reviewer scored it 2/5 on the ACR scale (floor is 4 = Good)"
  ],
  "model": "gemini-3.5-flash-lite",
@@ -32,7 +32,7 @@
   "silence_ratio": 0.017185185830632138,
   "verdict": "PASS"
  },
- "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": false,\n \"motion_visible\": true,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"mos\": 2,\n \"score\": 3,\n \"reasons\": [\n  \"ข้อความไทยตัดขาดล้นเฟรมและมีคำซ้อนทับกันอ่านไม่ออก ('หลับถึงเช้า' ทับกับ 'รรมะก่อนนอน เปิดทิ้งไว้ทั้งคืน')\",\n  \"มี bug ข้อความเดับบักหลงเหลืออยู่บนจอ เช่น '03', '02 body', '04 letgo', '06 gratitude'\"\n ],\n \"verdict\": \"REFUSE\"\n}\n```",
+ "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": false,\n \"motion_visible\": true,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"mos\": 2,\n \"score\": 4,\n \"reasons\": [\n  \"มีข้อความ Debug หลุดมาซ้อนทับบนหน้าจอ เช่นคำว่า '02 body', '04 letgo', '06 gratitude' ซึ่งรบกวนการมองเห็นและทำให้ข้อความไทยบางส่วนอ่านไม่ออก/ล้นเฟรม\"\n ],\n \"verdict\": \"REFUSE\"\n}\n```",
  "seen": {
   "picture_matches_topic": true,
   "text_readable": false,
@@ -40,13 +40,12 @@
   "audio_audible": true,
   "audio_kind": "speech",
   "mos": 2,
-  "score": 3,
+  "score": 4,
   "reasons": [
-   "ข้อความไทยตัดขาดล้นเฟรมและมีคำซ้อนทับกันอ่านไม่ออก ('หลับถึงเช้า' ทับกับ 'รรมะก่อนนอน เปิดทิ้งไว้ทั้งคืน')",
-   "มี bug ข้อความเดับบักหลงเหลืออยู่บนจอ เช่น '03', '02 body', '04 letgo', '06 gratitude'"
+   "มีข้อความ Debug หลุดมาซ้อนทับบนหน้าจอ เช่นคำว่า '02 body', '04 letgo', '06 gratitude' ซึ่งรบกวนการมองเห็นและทำให้ข้อความไทยบางส่วนอ่านไม่ออก/ล้นเฟรม"
   ],
   "verdict": "REFUSE"
  },
  "verdict": "REFUSE",
- "recorded_at": "2026-12-24T08:32:13+00:00"
+ "recorded_at": "2026-12-24T17:44:08+00:00"
 }
