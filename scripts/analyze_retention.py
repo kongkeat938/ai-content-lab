@@ -11,6 +11,7 @@ badly. This prints one row per video and writes docs/RETENTION.md.
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import os
 import sys
@@ -19,7 +20,8 @@ import urllib.request
 
 import yt_duration
 
-CHANNELS = (("dharma", "YT_CH2_REFRESH_TOKEN"), ("genx", "YT_CH1_REFRESH_TOKEN"))
+CHANNELS = (("dharma", "YT_CH2_REFRESH_TOKEN"), ("genx", "YT_CH1_REFRESH_TOKEN"),
+            ("kongkeat", "YT_CH4_REFRESH_TOKEN"))
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 ANALYTICS = "https://youtubeanalytics.googleapis.com/v2/reports"
 DATA = "https://www.googleapis.com/youtube/v3/videos"
@@ -96,8 +98,12 @@ def verdict(row: dict) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--start", default="2026-10-01")
-    ap.add_argument("--end", default="2026-12-09")
+    # The window was pinned to 2026-10-01..2026-12-09 and would have measured October for ever
+    # (2026-12-24: the ch4 clips published today were invisible to it). The last 28 days is the
+    # window the other analytics tools use.
+    today = datetime.date.today()
+    ap.add_argument("--start", default=(today - datetime.timedelta(days=28)).isoformat())
+    ap.add_argument("--end", default=today.isoformat())
     ap.add_argument("--json", default="")
     ap.add_argument("--markdown", default="docs/RETENTION.md")
     a = ap.parse_args()

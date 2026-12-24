@@ -75,6 +75,22 @@ jobs:
           python3 scripts/analytics.py --days 28 --stats --stats-file docs/video_stats.json
           git add docs/video_stats.json
 
+      - name: Per-clip retention, every channel including ch4
+        # Which clip opened badly is a per-clip question (K, 2026-12-09). This tool listed only
+        # dharma and genx until 2026-12-24, so the PCSEV lane's own clips were never analysed.
+        continue-on-error: true
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH1_REFRESH_TOKEN: ${{ secrets.YT_CH1_REFRESH_TOKEN }}
+          YT_CH2_REFRESH_TOKEN: ${{ secrets.YT_CH2_REFRESH_TOKEN }}
+          YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
+        run: |
+          set +e
+          python3 scripts/test_analyze_retention.py
+          python3 scripts/analyze_retention.py --json docs/retention_latest.json
+          git add docs/retention_latest.json docs/RETENTION.md
+
       - name: Drain the unlist queue
         # Measured 2026-12-16: a high-frequency cron in this repo fires about once a day, not on
         # every schedule -- keepalive is set to 96 fires a day and produced 1. So the queue drain
@@ -118,7 +134,7 @@ jobs:
           PY
           git config user.name "openhands"
           git config user.email "openhands@all-hands.dev"
-          git add docs/watch_hours.json docs/change_measurement.txt docs/video_stats.json content/unlist_queue.json content/privacy_ledger.json content/ch4_publish.json
+          git add docs/watch_hours.json docs/change_measurement.txt docs/video_stats.json content/unlist_queue.json content/privacy_ledger.json content/ch4_publish.json docs/retention_latest.json docs/RETENTION.md
           if git diff --cached --quiet; then
             echo "no change"
             exit 0
