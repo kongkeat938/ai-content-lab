@@ -44,6 +44,12 @@ RAILS = {
     # here leaves a "ready" entry sitting forever, so it gets the same calendar
     # check as the builders. `slot` keeps the cadence when it backfills.
     "publish-batch": {"grace": 240, "inputs": {"publish_at": "slot"}},
+    # AF's own Shorts rail. PCSEV is AF's channel (content/OWNERS.json), so the agent's
+    # publish-shorts matrix may not carry it -- this is the only rail that puts a Short there.
+    # It was dispatch-only until 2026-12-24 and a finished clip waited nine days for a human to
+    # name it; `file: next` lets the rail find the oldest unpublished clip itself, and exit 3
+    # ("nothing waiting") is a wait, not a miss.
+    "pcsev-short-af": {"grace": 240, "inputs": {"file": "next"}},
     # The daily 4K build on PCSEV, the channel AF is actively publishing to. Its
     # cron dropped every fire on 2026-12-13 (all runs that day were manual
     # dispatches), and a missed fire leaves the channel silent, so it gets the

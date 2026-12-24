@@ -9,8 +9,8 @@ on:
   workflow_dispatch:
     inputs:
       file:
-        description: "path of the finished clip in the repo"
-        default: "content/af_shorts/af_sunset_short.mp4"
+        description: "path of a finished clip in the repo, or 'next' for the oldest unpublished one"
+        default: "next"
       title:
         description: "video title"
         default: "ทำไมท้องฟ้าสีส้มตอนพระอาทิตย์ตก"
@@ -54,8 +54,37 @@ jobs:
           # upload_gate measures the file with av_audit, which needs numpy and Pillow
           pip install --quiet google-api-python-client google-auth numpy Pillow
 
+      - name: Resolve the clip when the caller says 'next'
+        # Dispatch-only meant somebody had to name a file; nobody did, and the third rm04
+        # clip waited nine days (2026-12-24). 'next' publishes the oldest unpublished clip
+        # in content/af_shorts/ that has a .title.txt, so the rail can run on its own.
+        if: ${{ inputs.file == 'next' }}
+        run: |
+          set +e
+          python3 scripts/test_af_shorts_next.py
+          python3 scripts/af_shorts_next.py > /tmp/next.json
+          code=$?
+          if [ "$code" = "3" ]; then
+            echo "nothing waiting: no unpublished clip in content/af_shorts/" >> "$GITHUB_STEP_SUMMARY"
+            echo "NOTHING_WAITING=1" >> "$GITHUB_ENV"; exit 0
+          fi
+          if [ "$code" != "0" ]; then echo "selector failed ($code)"; exit 1; fi
+          python3 - <<'PYJSON' >> "$GITHUB_ENV"
+          import json
+          d = json.load(open("/tmp/next.json"))
+          for k, v in (("RESOLVED_FILE", d["file"]), ("RESOLVED_TITLE", d["title"]),
+                       ("RESOLVED_DESC", d["description"])):
+              print(f"{k}={v.replace(chr(10), ' ')}")
+          PYJSON
+          echo "clip: $RESOLVED_FILE" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Check the file is 4K before anything leaves the runner
-        run: python3 scripts/af_upload.py --file "$FILE" --title "$TITLE" --kind "$KIND" --dry-run
+        run: |
+          if [ "$FILE" = "next" ]; then
+            [ -n "${RESOLVED_FILE:-}" ] || { echo "nothing waiting"; exit 0; }
+            FILE="$RESOLVED_FILE"; TITLE="$RESOLVED_TITLE"; DESC="$RESOLVED_DESC"
+          fi
+          python3 scripts/af_upload.py --file "$FILE" --title "$TITLE" --kind "$KIND" --dry-run
 
       - name: Upload to PCSEV
         env:
@@ -66,6 +95,10 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           set -euo pipefail
+          if [ "$FILE" = "next" ]; then
+            [ -n "${RESOLVED_FILE:-}" ] || { echo "nothing waiting"; exit 0; }
+            FILE="$RESOLVED_FILE"; TITLE="$RESOLVED_TITLE"; DESC="$RESOLVED_DESC"
+          fi
           python3 scripts/af_upload.py --file "$FILE" --title "$TITLE" --kind "$KIND" \
             --description "$DESC" --privacy "$PRIVACY" \
             --record content/af_shorts/uploaded.json | tee /tmp/upload.json
