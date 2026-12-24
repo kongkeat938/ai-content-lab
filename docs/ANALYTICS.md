@@ -1,12 +1,12 @@
 # ANALYTICS — the YPP counter
 
-Measured from the YouTube Analytics API at 2026-12-23 15:57 (UTC). Goal per channel: 1,000 subs + 4,000 long-form watch-hours in 12 months. Run rate = last 28 days.
+Measured from the YouTube Analytics API at 2026-12-24 15:52 (UTC). Goal per channel: 1,000 subs + 4,000 long-form watch-hours in 12 months. Run rate = last 28 days.
 
 | channel | watch hours | h/day | days to 4,000 h | subs gained | subs/day | days to 1,000 | views | avg view |
 |---|---|---|---|---|---|---|---|---|
-| ch1 | 253.9 | 2.27 | 1,651 | 245 | 1.21 | 824 | 62,305 | 36 s (10%) |
-| ch2 | 338.1 | 3.54 | 1,035 | 241 | 1.79 | 560 | 74,603 | 35 s (11%) |
-| ch3 | 221.3 | 6.73 | 562 | 31 | 0.54 | 1,867 | 14,924 | 138 s (4%) |
-| ch4 | 26.1 | 0.19 | 20,733 | 16 | 0.14 | 7,000 | 7,030 | 68 s (15%) |
+| ch1 | 254.1 | 2.20 | 1,705 | 245 | 1.18 | 848 | 62,387 | 36 s (10%) |
+| ch2 | 338.2 | 3.40 | 1,077 | 241 | 1.75 | 571 | 74,615 | 35 s (11%) |
+| ch3 | 232.7 | 7.14 | 528 | 33 | 0.61 | 1,647 | 15,135 | 140 s (4%) |
+| ch4 | 27.2 | 0.23 | 17,070 | 16 | 0.14 | 7,000 | 7,045 | 80 s (17%) |
 
-All four channels together: 839.4 watch hours.
+All four channels together: 852.2 watch hours.
