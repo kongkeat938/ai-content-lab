@@ -37,6 +37,7 @@ NOW = datetime.datetime(2026, 12, 22, 11, 0, tzinfo=datetime.timezone.utc)  # 18
 
 
 def main() -> int:
+    src = src_main = open(os.path.join(HERE, "publish_batch.py"), encoding="utf-8").read()
     check(lc._secs("PT13M11S") == 791, "a 13-minute duration parses")
     check(lc._secs("PT40S") == 40, "a 40-second duration parses")
     check(lc._secs("P1DT2H3M4S") == 93784, "a day-long duration parses")
@@ -57,8 +58,23 @@ def main() -> int:
           "23:30 Bangkok yesterday does not count")
     check(lc.count_today([], NOW) == 0, "an empty channel is 0")
 
+    # The lag-free half: our own manifest. Measured 2026-12-24, the drain published two
+    # long-forms in one run because the uploads playlist still showed zero when the second
+    # row was checked.
+    rows = [{"video_id": "a", "published_at": "2026-12-22T08:14:00Z"},   # 15:14 Bangkok, today
+            {"video_id": "b", "published_at": "2026-12-21T20:00:00Z"},   # 03:00 Bangkok, today
+            {"video_id": None, "published_at": "2026-12-22T08:00:00Z"},  # not live yet
+            {"video_id": "c"}]                                           # no timestamp
+    check(lc.count_today_local(rows, NOW) == 2,
+          "the local counter sees today's uploads by Bangkok date and skips rows without an id")
+    check(lc.count_today_local([], NOW) == 0, "an empty manifest is 0")
+    check(lc.now_stamp().endswith("Z") and len(lc.now_stamp()) == 20,
+          "now_stamp writes the 20-char Z form the manifest reads back")
+    check("count_today_local" in src_main,
+          "publish_batch takes the max of the playlist and its own manifest")
+
     # The gate must be wired: a publisher that stops asking must go red.
-    src = open(os.path.join(HERE, "publish_batch.py"), encoding="utf-8").read()
+
     check("longform_cadence" in src and "max_per_day" in src,
           "publish_batch asks the cadence gate before it uploads")
     m = re.search(r'--max-per-day",\s*type=int,\s*default=(\d+)', src)

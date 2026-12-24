@@ -54,6 +54,35 @@ def count_today(items: list[dict], now: datetime.datetime | None = None) -> int:
     return n
 
 
+def now_stamp() -> str:
+    """UTC ISO-8601 with a Z -- the shape the manifest and the ledger both read."""
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def count_today_local(entries: list[dict], now: datetime.datetime | None = None) -> int:
+    """Uploads this repo recorded today -- the lag-free half of the same rule.
+
+    The uploads playlist is the authority, but it lags: measured 2026-12-24, the drain
+    uploaded one row, the next row's cadence check queried the channel and still saw
+    zero, so two long-forms went live in one run under a max of one a day. A row that
+    this repo published today is counted from its own `published_at`, so the second
+    upload in the same run sees the first.
+    """
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    today = now.astimezone(BANGKOK).date()
+    n = 0
+    for v in entries or []:
+        if not isinstance(v, dict) or not v.get("video_id"):
+            continue
+        try:
+            pub = datetime.datetime.fromisoformat(str(v["published_at"]).replace("Z", "+00:00"))
+        except (KeyError, ValueError):
+            continue
+        if pub.astimezone(BANGKOK).date() == today:
+            n += 1
+    return n
+
+
 def _service(channel_id: str):
     import yt_auth
     from google.oauth2.credentials import Credentials

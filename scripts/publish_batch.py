@@ -530,6 +530,9 @@ def main() -> int:
         try:
             import longform_cadence
             already = longform_cadence.published_today(man["channel_id"])
+            # The playlist lags a fresh upload; our own manifest does not (2026-12-24:
+            # two went live in one run because the second check still saw zero).
+            already = max(already, longform_cadence.count_today_local(man.get("videos")))
         except Exception as exc:  # noqa: BLE001 - quota or network, both are BLIND
             print(f"cadence check is BLIND ({exc}); deferring instead of guessing")
             return 0
@@ -722,6 +725,10 @@ def main() -> int:
         vid = response["id"]
         url = f"https://youtu.be/{vid}"
         v["video_id"] = vid
+        # A live video with no timestamp cannot prove when it went out, and the cadence
+        # check has nothing local to count: record it with the id.
+        import longform_cadence
+        v["published_at"] = longform_cadence.now_stamp()
         v["url"] = url
         v["state"] = "published"
         save(man, args.manifest)   # record BEFORE anything else can fail
