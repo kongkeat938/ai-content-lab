@@ -74,7 +74,12 @@ def main(argv: list[str]) -> int:
         if not os.path.exists(path):
             print(f"2: no {path}", file=sys.stderr)
             return 2
-    chapters = json.load(open(a.receipt, encoding="utf-8"))["video_info"]["chapter_seconds"]
+    receipt = json.load(open(a.receipt, encoding="utf-8"))
+    if receipt.get("verdict") not in (None, "pass"):
+        # A Short must not promote an episode its own gate refused.
+        print(f"not cutting: the render's verdict is {receipt.get('verdict')!r}")
+        return 0
+    chapters = receipt["video_info"]["chapter_seconds"]
     sections = []
     if a.spec and os.path.exists(a.spec):
         sections = json.load(open(a.spec, encoding="utf-8")).get("sections") or []

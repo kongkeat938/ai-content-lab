@@ -77,6 +77,14 @@ with tempfile.TemporaryDirectory() as tmp:
                    "--pack-dir", pack, "--spec", spec])
     check(rc == 3, "past the last chapter it says nothing is waiting (exit 3)")
 
+    refused = os.path.join(tmp, "refused.json")
+    json.dump({"verdict": "held", "video_info": {"chapter_seconds": [6.0]}},
+              open(refused, "w", encoding="utf-8"))
+    rc = cse.main(["--video", ep, "--receipt", refused, "--key", "refused_ep",
+                   "--pack-dir", pack, "--spec", spec])
+    check(rc == 0 and not os.path.exists(os.path.join(pack, "refused_ep")),
+          "an episode whose gate said held yields no Short")
+
     # The source here is testsrc + a tone, so its own loudness and blockiness are not the
     # episode's; what the cut must get right is the frame, the channels and the length.
     import af_short_cut
