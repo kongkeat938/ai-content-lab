@@ -29,6 +29,9 @@ on:
       generate:
         description: "true to generate a fresh content set with Gemini"
         default: "false"
+      pieces:
+        description: "narration pieces in a fresh set (default 8). More than one pass of the arc: measured 2026-12-24, 8 pieces (~250 words) built an 11.7-minute file that was mostly bed, and the bed cannot exceed 2x the narration -- so a 60-90 minute file needs ~24-30 pieces"
+        default: "8"
       bed_file:
         description: "Real music bed to loop under the voice (e.g. assets/music/bed-middleway.mp3); blank = synthesised fallback"
         default: ""
@@ -159,11 +162,12 @@ jobs:
               # week -- with 3 builds/week a week-based index would ship the same
               # fallback theme on every build in a week.
               n=$(ls -d content/night_auto_* 2>/dev/null | wc -l)
+              PIECES="${{ inputs.pieces || '8' }}"
               python3 scripts/gen_night_scripts.py \
-                --out "$CONTENT" --count 8 --channel dharma --from-insights \
+                --out "$CONTENT" --count "$PIECES" --channel dharma --from-insights \
                 || python3 scripts/gen_night_scripts.py \
                      --theme "${THEMES[$(( n % ${#THEMES[@]} ))]}" \
-                     --out "$CONTENT" --count 8 --channel dharma
+                     --out "$CONTENT" --count "$PIECES" --channel dharma
             fi
           fi
           echo "content=$CONTENT" >> "$GITHUB_OUTPUT"
