@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/300/short_300.mp4",
+ "md5": "8594966df8f56be836781441b71a0a6a",
+ "duration": 38.733333,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.8,
+ "motion": {
+  "frames": 39,
+  "mean_diff": 30.03,
+  "median_diff": 21.3,
+  "max_diff": 106.4,
+  "cuts": 17,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.941285215946844,
+  "blur": 5.067102445182725,
+  "cambi": null,
+  "sharpness": 1964.7417099906168,
+  "contrast": 253.0,
+  "lufs": -14.2,
+  "lra": 2.0,
+  "true_peak": -3.0,
+  "silence_ratio": 0.2678969300163247,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": true,\n \"motion_visible\": true,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"mos\": 5,\n \"score\": 10,\n \"reasons\": [\n  \"ภาพมีความเคลื่อนไหวและสอดคล้องกับเรื่องเกี่ยวกับการอนุญาตให้ตัวเองหยุดพักเมื่อเหนื่อยล้า\",\n  \"ข้อความภาษาไทยอ่านง่าย ชัดเจน และไม่ออกจากเฟรม\",\n  \"เสียงพูดชัดเจน เข้าคู่กับภาพได้ดี ไม่มีเสียงรบกวน\",\n  \"คุณภาพโดยรวมดีมาก เหมาะสำหรับการอัปโหลด\"\n ],\n \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพมีความเคลื่อนไหวและสอดคล้องกับเรื่องเกี่ยวกับการอนุญาตให้ตัวเองหยุดพักเมื่อเหนื่อยล้า",
+   "ข้อความภาษาไทยอ่านง่าย ชัดเจน และไม่ออกจากเฟรม",
+   "เสียงพูดชัดเจน เข้าคู่กับภาพได้ดี ไม่มีเสียงรบกวน",
+   "คุณภาพโดยรวมดีมาก เหมาะสำหรับการอัปโหลด"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-24T16:03:49+00:00"
+}
