@@ -324,14 +324,14 @@ jobs:
       - name: Cut one Short from the finished long-form
         if: ${{ always() && (inputs.key == '' || inputs.spec != '') }}
         continue-on-error: true
-        env:
-          SPEC_PATH: ${{ inputs.spec }}
         run: |
           set +e
           [ -s work/pcsev/video.mp4 ] && [ -s work/pcsev/receipt.json ] || { echo "no render to cut"; exit 0; }
           n=$(python3 -c "import glob;print(len(glob.glob('content/af_shorts/$KEY/*.mp4')))")
+          # $SPEC is written by spec_env.py in "Pick the content set", which is how a scheduled
+          # run knows its spec; inputs.spec is empty there.
           python3 scripts/cut_short_from_episode.py --video work/pcsev/video.mp4 \
-            --receipt work/pcsev/receipt.json --key "$KEY" --spec "${SPEC_PATH:-}"
+            --receipt work/pcsev/receipt.json --key "$KEY" --spec "${SPEC:-}"
           rc=$?
           if [ "$rc" = "3" ]; then echo "no new chapter to cut"; exit 0; fi
           if [ "$rc" != "0" ]; then echo "::warning::the Short cut failed (rc=$rc); the long-form is unaffected"; exit 0; fi
