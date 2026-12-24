@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/ch1_auto_202652_g170.mp4",
+ "md5": "9f682e8a00760f93bea4a9e6efb49400",
+ "duration": 495.56,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.6,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 3.42,
+  "median_diff": 3.36,
+  "max_diff": 13.0,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.046104362549801,
+  "blur": 5.476744294820717,
+  "cambi": null,
+  "sharpness": 501.23566642166605,
+  "contrast": 169.0,
+  "lufs": -14.0,
+  "lra": 2.2,
+  "true_peak": -3.2,
+  "silence_ratio": 0.009369787714908385,
+  "verdict": "PASS"
+ },
+ "model_text": "{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true, \"audio_audible\": true, \"audio_kind\": \"speech\", \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพแอนิเมชันแนวผ่อนคลายตรงกับเรื่องนอนไม่หลับและข้อคิดก่อนนอน\", \"ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม\", \"มีการเคลื่อนไหวของภาพอย่างต่อเนื่องเหมาะสมกับบรรยากาศ\", \"เสียงพูดนุ่มนวล ชัดเจน ไม่มีเสียงรบกวน เข้ากับภาพได้เป็นอย่างดี\"], \"verdict\": \"PASS\"}",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพแอนิเมชันแนวผ่อนคลายตรงกับเรื่องนอนไม่หลับและข้อคิดก่อนนอน",
+   "ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม",
+   "มีการเคลื่อนไหวของภาพอย่างต่อเนื่องเหมาะสมกับบรรยากาศ",
+   "เสียงพูดนุ่มนวล ชัดเจน ไม่มีเสียงรบกวน เข้ากับภาพได้เป็นอย่างดี"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-24T08:36:41+00:00"
+}

@@ -1375,7 +1375,56 @@
       },
       "publish_at": "2026-12-30T12:30:00Z",
       "held_attempts": 1,
-      "held_reason": "the reviewer did not pass this clip: REFUSE (the reviewer refused: มีข้อความซ้อนทับหรือหลุดเฟรม/ทับซ้อนกันจนอ่านไม่รู้เรื่อง (เช่น คำว่า 'เมื00:00', 'หลับถึงเช้า' ทับกับข้อความอื่น); ข้อความต้นฉบับและข้อความที่ถูกตัดต่อเหลื่อmกัน; the reviewer s)"
+      "held_reason": "the reviewer did not pass this clip: REFUSE (the reviewer refused: ข้อความไทยตัดขาดล้นเฟรมและมีคำซ้อนทับกันอ่านไม่ออก ('หลับถึงเช้า' ทับกับ 'รรมะก่อนนอน เปิดทิ้งไว้ทั้งคืน'); มี bug ข้อความเดับบักหลงเหลืออยู่บนจอ เช่น '03', '02 body', '04 letgo')"
+    },
+    {
+      "key": "ch1_auto_202652_g170",
+      "state": "published",
+      "content": "content/ch1_auto_202652_g170",
+      "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-9a1748b167cb-a74f6e/video.mp4",
+      "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-9a1748b167cb-a74f6e/compilation.mp3",
+      "thumbnail": "assets/branding/genx/thumbs/ch1_auto_202652_g170.jpg",
+      "duration_sec": 495.6,
+      "title": "ข้อคิดชีวิต 8 นาที · คืนนี้คนที่ยังนอนไม่หลับ · ใจเบาลง",
+      "description": "รวมข้อคิดและปรัชญาชีวิตสำหรับคนวัยทำงาน 8 นาที ฟังเพลิน ๆ ช่วยให้ใจสงบ ได้มุมมองใหม่กับเรื่องที่แบกมาทั้งวัน\n\nเปิดฟังได้ทุกเวลา ทั้งตอนพัก ตอนขับรถ หรือก่อนนอน ไม่ต้องเพ่ง ไม่ต้องตั้งใจ แค่ฟังเสียงนุ่ม ๆ ไปเรื่อย ๆ\n\nฟังต่อเป็นชุด ข้อคิดดี ๆ ทั้งวัน: https://www.youtube.com/playlist?list=PLXEV3B3DcgsU\n\nตอนในคลิปนี้: คืนนี้คนที่ยังนอนไม่หลับ · ต่อจากลมหายใจที่แผ่วเบาเมื่อครู่ · ต่อจากลมหายใจเมื่อครู่ · ค่อย ๆ คลายมือที่กำแน่นออก · ต่อจากความเงียบงันเมื่อครู่ · ค่อย ๆ นึกถึงเรื่องเล็กน้อย\n\nฝากกดติดตามช่อง ตาต้า GenX — ปรัชญาชีวิต เพื่อรับข้อคิดใหม่ ๆ ที่ช่วยให้ใจเบาลง\n\n— ช่องพี่น้อง —\nFarmmer — ธรรมะก่อนนอน\nhttps://www.youtube.com/channel/UCM3QO5L_pmj34n1JVlbhh-w",
+      "tags": [
+        "ปรัชญาชีวิต",
+        "ข้อคิดชีวิต",
+        "แง่คิด",
+        "กำลังใจ",
+        "คนวัยทำงาน",
+        "ปล่อยวาง",
+        "ความสุข",
+        "รักตัวเอง",
+        "คิดมาก",
+        "จิตสงบ",
+        "ฟังเพลิน",
+        "GenX",
+        "ให้กำลังใจตัวเอง"
+      ],
+      "category_id": 22,
+      "privacy": "public",
+      "playlist": "PLXEV3B3DcgsU",
+      "qa": {
+        "grade": "B",
+        "blocked": false,
+        "reasons": [],
+        "warnings": [
+          "length 8.3 min is outside the 10-40 min or 85-100 min or 110-130 min bands where a listener stays"
+        ],
+        "metrics": {
+          "duration_min": 8.3,
+          "chapters": 7,
+          "longest_card_min": 1.5,
+          "hook_sec": 20.5,
+          "true_peak_dbfs": -3.2
+        }
+      },
+      "publish_at": "2026-12-31T12:30:00Z",
+      "video_id": "kyJlBIjX7bg",
+      "url": "https://youtu.be/kyJlBIjX7bg",
+      "thumbnail_set": true,
+      "playlist_added": true
     }
   ]
 }
