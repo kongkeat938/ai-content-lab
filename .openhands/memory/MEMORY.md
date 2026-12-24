@@ -36,6 +36,9 @@
 - **description มี `<`/`>` = 400 invalidDescription** → `clean_description()` (`test_description_clean.py`).
 - **Quota:** `videos.insert`, reset 08:00 UTC; **1 live title = 1 video**; ชื่อซ้ำ = refuse.
   quota = **ต่อบัญชี**: 403 ช่องเดียวห้ามหยุดทั้ง run; reserve 3,400 ให้ publish; ledger = floor.
+  **Publish ก่อน upkeep เสมอ** (12-24: upkeep กิน quota 08:05/08:20 → ช่องเงียบ 24 ชม.;
+  slots 09:30/13:30/17:30, upkeep 20:05/21:20; guard `test_quota_order.py`).
+  **exit 2 = deferral ไม่ใช่แดง** (403 ที่หายเอง 08:00) → ไม่งั้น rail-due ยิงซ้ำทุก 45 นาที.
   **403 quotaExceeded ใกล้เพดาน = ไม่แน่นอน** (วัด 6/10 สำเร็จ) → retry ด้วย backoff
   (`ai_label.call`); 403 ครั้งเดียวไม่ใช่หลักฐานว่าโควต้าหมด.
 - **AI disclosure = `containsSyntheticMedia`** (write-only — `videos.list` ไม่คืน) → `ai_label.py`
@@ -64,6 +67,9 @@
 
 ## 🗺️ Map
 - `topics/*.md` · `docs/DECISION-*` · `docs/HEALTH.md` · `docs/watch_hours.json`.
+- **Long-form = ความยาว narration** (12-24: 8 pieces ≈250 คำ → ไฟล์ 703 วิ = 21 คำ/นาที,
+  ที่เหลือเป็น bed; audio gate ห้าม bed > 2× narration → `pieces=20` วน arc คือทางไป 40+ นาที;
+  guard `test_gen_night_stages.py`).
 - **Rails = 10**; ledgers `content/<ch>_{publish,shorts}.json`, `DAILY_CAP=3` per key (id+slug union).
 - **Accounts:** 1 ช่อง = 1 Google account; genx+dharma delegate to `ch3@example.invalid`.
 
