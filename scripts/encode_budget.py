@@ -49,3 +49,35 @@ def kbps_of(rate_bps: float) -> float:
 
 def projected_gb(rate_bps: float, total_secs: float) -> float:
     return rate_bps * total_secs / 1e9
+
+
+# The CRF ladder the builders walk, flattest last. Every card is slow-moving art, so
+# a longer file needs a flatter encode -- but CRF alone stops helping around 30.
+CRF_LADDER = (20, 22, 24, 26, 28, 30)
+CAPPED_CRF = 26
+
+
+def cap_kbps(total_secs: float) -> float:
+    """The video bitrate that fills SIZE_LIMIT_GB over `total_secs`."""
+    return SIZE_LIMIT_GB * 1e9 * 8 / total_secs / 1000.0
+
+
+def plan(probe, total_secs: float):
+    """Pick the encode: `probe(crf, cap_kbps_or_None) -> projected GB`.
+
+    Returns `(crf, cap_kbps_or_None, projected_gb)`. Steps the CRF ladder until the
+    file fits the Release; when even the flattest CRF overshoots (measured 2026-12-24:
+    26.3 min at CRF 20 = 1.75 GB, so a 90-min card projects ~6 GB), hold the bitrate at
+    what the budget allows instead of rendering a file the upload refuses hours later.
+    """
+    for crf in CRF_LADDER:
+        projected = probe(crf, None)
+        if projected <= SIZE_LIMIT_GB:
+            return crf, None, projected
+    cap = cap_kbps(total_secs)
+    projected = probe(CAPPED_CRF, cap)
+    if projected > SIZE_LIMIT_GB:
+        raise SystemExit(
+            f"even capped at {cap:.0f} kbps the file projects {projected:.2f} GB, over "
+            f"the {SIZE_LIMIT_GB:.2f} GB a Release accepts -- shorten the target")
+    return CAPPED_CRF, cap, projected
