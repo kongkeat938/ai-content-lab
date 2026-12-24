@@ -1,0 +1,52 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/ch1_auto_202652_g171.mp4",
+ "md5": "24b32984e3158e113fc024bccfa1dcc4",
+ "duration": 513.15,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [
+  "the reviewer refused: ภาพในคลิปพูดถึงเรื่อง 'หลับถึงเช้า ธรรมะก่อนนอน' แต่หัวข้อที่กำหนดคือ 'ดึงโทรศัพท์ออกห่างจากตัวคุณเสียก่อน' เนื้อหาภาพจึงไม่ตรงกับเรื่อง; MOS ต่ำกว่า 4 และคะแนนรวมต่ำกว่า 6 จึงต้องปฏิเสธ",
+  "the reviewer scored it 2/5 on the ACR scale (floor is 4 = Good)"
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.5,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 2.68,
+  "median_diff": 2.52,
+  "max_diff": 10.4,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.062272075697211,
+  "blur": 5.721568167330678,
+  "cambi": null,
+  "sharpness": 518.730737299177,
+  "contrast": 130.0,
+  "lufs": -14.0,
+  "lra": 2.2,
+  "true_peak": -3.2,
+  "silence_ratio": 0.034272300496930724,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": false, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 2, \"score\": 4, \"reasons\": [\"ภาพในคลิปพูดถึงเรื่อง 'หลับถึงเช้า ธรรมะก่อนนอน' แต่หัวข้อที่กำหนดคือ 'ดึงโทรศัพท์ออกห่างจากตัวคุณเสียก่อน' เนื้อหาภาพจึงไม่ตรงกับเรื่อง\", \"MOS ต่ำกว่า 4 และคะแนนรวมต่ำกว่า 6 จึงต้องปฏิเสธ\"], \"verdict\": \"REFUSE\"}\n```",
+ "seen": {
+  "picture_matches_topic": false,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 2,
+  "score": 4,
+  "reasons": [
+   "ภาพในคลิปพูดถึงเรื่อง 'หลับถึงเช้า ธรรมะก่อนนอน' แต่หัวข้อที่กำหนดคือ 'ดึงโทรศัพท์ออกห่างจากตัวคุณเสียก่อน' เนื้อหาภาพจึงไม่ตรงกับเรื่อง",
+   "MOS ต่ำกว่า 4 และคะแนนรวมต่ำกว่า 6 จึงต้องปฏิเสธ"
+  ],
+  "verdict": "REFUSE"
+ },
+ "verdict": "REFUSE",
+ "recorded_at": "2026-12-24T17:47:40+00:00"
+}
