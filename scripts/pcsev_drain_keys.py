@@ -30,15 +30,43 @@ def waiting(manifest: dict) -> list[dict]:
             and not e.get("video_id")]
 
 
+# A row in one of these states has had its decision made; retrying it every run is the
+# defect that kept a dharma job red for nine runs (2026-12-14).
+TERMINAL = ("blocked", "abandoned", "retired", "missing_source", "superseded")
+
+
+def unfinished(manifest: dict) -> list[dict]:
+    """Rows that are neither live nor retired -- the honest denominator for "did it work".
+
+    Measured 2026-12-24: three ready rows were held by the review gate ("BLIND: ffprobe
+    is not installed"), which moved them out of `state=ready`, so a drain that counted
+    only ready rows reported nothing left to do and exited green. A held row is not a
+    published row.
+    """
+    return [e for e in rows(manifest) if e.get("key") and not e.get("video_id")
+            and e.get("state") not in TERMINAL]
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--manifest", default="content/ch4_publish.json")
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--list", action="store_true", help="space-separated keys")
     g.add_argument("--count", action="store_true", help="how many rows are waiting")
+    g.add_argument("--unfinished", action="store_true",
+                   help="one line per row neither published nor retired")
+    g.add_argument("--unfinished-count", action="store_true", help="how many of those")
     args = ap.parse_args(argv)
 
     manifest = json.load(open(args.manifest, encoding="utf-8"))
+    if args.unfinished_count:
+        print(len(unfinished(manifest)))
+        return 0
+    if args.unfinished:
+        for e in unfinished(manifest):
+            print(f"{e['key']}\t{e.get('state')}\t"
+                  f"held={e.get('held_attempts') or 0}\t{(e.get('held_reason') or '')[:160]}")
+        return 0
     todo = waiting(manifest)
     if args.count:
         print(len(todo))
