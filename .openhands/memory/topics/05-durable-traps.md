@@ -500,7 +500,15 @@ it would render ~4 h into a file the upload refuses. `encode_budget.plan()` now 
 ladder and, when even the flattest CRF overshoots, **holds the bitrate** at
 `SIZE_LIMIT_GB*8/duration` (90 min -> 2,667 kbps, still over the 1,800 floor); it refuses
 before the render if even that cannot fit. Guard `test_encode_budget_plan.py`.
-Narration runs ~22 words/min (578 words = 26.3 min), so `pieces=65` (2,007 words) targets
-~90 min. **Why it matters:** dharma's 90-min files sit at 70-194 views, the 13-min ones at
-2-16 -- length is the strongest watch-hours lever measured, and 2,385 lifetime views over
-41 uploads is the whole counter.
+**Length is NOT free: the runner cost is per PIECE, not per minute.** Measured 2026-12-24:
+8 pieces (250 words, 11.7 min) = 64 min of job; 20 pieces (578 words, 26.3 min) = 162-167 min;
+i.e. **~8.6 min per piece** (card + TTS + CRF probe each). A 65-piece / 2,007-word / 91-min
+set was dispatched and **CANCELLED at the 330-min wall** unfinished. The old guard
+multiplied content-minutes by 3.0 and only ran when `minutes` was passed -- the nightly path
+passes 0, so nothing checked the set. `scripts/night_budget.py` (+ `test_night_budget.py`)
+now reads the set that will be built and refuses >90 min or >33 pieces (290-min budget);
+the rail defaults to 33 pieces (~1,020 words, ~46 min). To reach 90 min the pieces must be
+~3x LONGER (~90 words each), not more numerous.
+**Why it matters:** dharma's 90-min files sit at 70-194 views, the 13-min ones at 2-16 --
+length is the strongest watch-hours lever measured, and 2,385 lifetime views over 41
+uploads is the whole counter.

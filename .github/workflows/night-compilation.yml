@@ -30,8 +30,8 @@ on:
         description: "true to generate a fresh content set with Gemini"
         default: "false"
       pieces:
-        description: "narration pieces in a fresh set (default 65). Measured 2026-12-24: 8 pieces (~250 words) = an 11.7-min file that was mostly bed; 20 pieces (578 words) = 26.3 min at 22 words/min; the 90-min videos are the ones that earn (70-194 views vs 2-16 for 13-min files), so the default targets ~85 min of narration"
-        default: "65"
+        description: "narration pieces in a fresh set (default 33 = the most the 330-min runner finishes). Measured 2026-12-24: the cost is per PIECE, not per minute (8 pieces = 64 min of job, 20 = 167 min, i.e. ~8.6 min each), so 33 pieces (~1,020 words, ~46 min) is the ceiling; 65 pieces (~91 min) was cancelled at the wall unfinished"
+        default: "33"
       bed_file:
         description: "Real music bed to loop under the voice (e.g. assets/music/bed-middleway.mp3); blank = synthesised fallback"
         default: ""
@@ -162,7 +162,7 @@ jobs:
               # week -- with 3 builds/week a week-based index would ship the same
               # fallback theme on every build in a week.
               n=$(ls -d content/night_auto_* 2>/dev/null | wc -l)
-              PIECES="${{ inputs.pieces || '65' }}"
+              PIECES="${{ inputs.pieces || '33' }}"
               python3 scripts/gen_night_scripts.py \
                 --out "$CONTENT" --count "$PIECES" --channel dharma --from-insights \
                 || python3 scripts/gen_night_scripts.py \
@@ -172,6 +172,13 @@ jobs:
           fi
           echo "content=$CONTENT" >> "$GITHUB_OUTPUT"
           echo "building from $CONTENT"
+
+      - name: Refuse a set the runner cannot finish
+        # The `minutes` guard above only sees an explicit target; the nightly path
+        # passes 0 and lets the narration set its own length, so on 2026-12-24 a
+        # 65-piece (91-min) set reached the 330-min wall and was cancelled. This reads
+        # the set that will actually be built and refuses it in seconds.
+        run: python3 scripts/night_budget.py "${{ steps.pick.outputs.content }}"
 
       - name: Skip if this exact build already exists
         id: fp
