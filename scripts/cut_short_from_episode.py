@@ -24,6 +24,22 @@ CHANNEL_URL = "https://www.youtube.com/channel/UC7gCIu4G_7QCEJ8hJ-34zoQ"
 TITLE_MAX = 90
 
 
+def normalize(path: str) -> None:
+    """Bring the cut to -14 LUFS / -1.5 dBTP with the picture copied.
+
+    A cut inherits whatever level the episode was mastered at, and the gate holds anything more
+    than 8 LU from -14 (YouTube only turns a loud file down; a quiet one just plays quiet).
+    """
+    import af_short_build
+
+    tmp = path + ".norm.mp4"
+    subprocess.run([af_short_build.ffmpeg(), "-y", "-v", "error", "-i", path,
+                    "-af", "loudnorm=I=-14:TP=-1.5:LRA=11",
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", tmp],
+                   check=True, stdin=subprocess.DEVNULL)
+    os.replace(tmp, path)
+
+
 def next_index(pack_dir: str, key: str, chapters: int) -> int:
     return len(glob.glob(os.path.join(pack_dir, key, "*.mp4")))
 
@@ -75,6 +91,8 @@ def main(argv: list[str]) -> int:
                     "--video", a.video, "--receipt", a.receipt,
                     "--section", str(index), "--out", out], check=True,
                    stdin=subprocess.DEVNULL)
+
+    normalize(out)
 
     section = sections[index] if index < len(sections) else {}
     base = os.path.splitext(out)[0]

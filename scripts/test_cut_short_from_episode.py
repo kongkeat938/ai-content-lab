@@ -19,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import af_short_build as ffmpeg_owner  # ffmpeg()/ffprobe() with the sys.path guard
+import upload_gate
 import cut_short_from_episode as cse
 
 fails = []
@@ -89,6 +90,13 @@ with tempfile.TemporaryDirectory() as tmp:
           f"{aus['channels']}ch {aus['sample_rate']}Hz")
     dur = float(info["format"]["duration"])
     check(5.0 <= dur <= 9.0, "the cut is one chapter (6 s here), not the whole episode", f"{dur:.1f}s")
+
+    # A cut inherits its episode's level and band; both are the gate's business, so the producer
+    # must hand it something it can pass. The picture here is testsrc noise, so blockiness is
+    # excluded -- that is the fixture's fault, not the cut's.
+    probs, _ = upload_gate.measured_problems(s0, with_video=True)
+    fatal = [p for p in probs if "blockiness" not in p]
+    check(fatal == [], "the cut clears the gate's audio rules (level, band, silence)", str(fatal))
 
 print()
 if fails:
