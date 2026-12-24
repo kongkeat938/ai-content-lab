@@ -491,3 +491,16 @@ clip**: 791 clips = 39,550 units ≈ 4 days at 6,000/day, and every upload still
 so backfill in batches (default 40) and interleave channels so none waits behind another.
 `scripts/ai_label.py` (+ `content/ai_labels.json` ledger, `test_ai_label.py` 16 checks);
 `test_every_publisher_gates.py` fails any uploader whose insert body lacks the flag.
+
+## Length vs the Release cap (measured 2026-12-24)
+A night build's video IS one card looped (`-c:v copy`), so the loop's bitrate is the
+file's bitrate. 26.3 min (20 pieces, 578 words) at CRF 20 = **1.75 GB = 8.9 Mbps**, so the
+1.95 GB asset cap binds at ~29 min and the CRF ladder alone had no answer past CRF 30 --
+it would render ~4 h into a file the upload refuses. `encode_budget.plan()` now steps the
+ladder and, when even the flattest CRF overshoots, **holds the bitrate** at
+`SIZE_LIMIT_GB*8/duration` (90 min -> 2,667 kbps, still over the 1,800 floor); it refuses
+before the render if even that cannot fit. Guard `test_encode_budget_plan.py`.
+Narration runs ~22 words/min (578 words = 26.3 min), so `pieces=65` (2,007 words) targets
+~90 min. **Why it matters:** dharma's 90-min files sit at 70-194 views, the 13-min ones at
+2-16 -- length is the strongest watch-hours lever measured, and 2,385 lifetime views over
+41 uploads is the whole counter.
