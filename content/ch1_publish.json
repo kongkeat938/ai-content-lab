@@ -1373,9 +1373,9 @@
           "true_peak_dbfs": -3.1
         }
       },
-      "publish_at": "2026-12-30T12:30:00Z",
-      "held_attempts": 1,
-      "held_reason": "the reviewer did not pass this clip: REFUSE (the reviewer refused: ข้อความไทยตัดขาดล้นเฟรมและมีคำซ้อนทับกันอ่านไม่ออก ('หลับถึงเช้า' ทับกับ 'รรมะก่อนนอน เปิดทิ้งไว้ทั้งคืน'); มี bug ข้อความเดับบักหลงเหลืออยู่บนจอ เช่น '03', '02 body', '04 letgo')"
+      "publish_at": "2027-01-01T12:30:00Z",
+      "held_attempts": 2,
+      "held_reason": "the reviewer did not pass this clip: REFUSE (the reviewer refused: มีข้อความ Debug หลุดมาซ้อนทับบนหน้าจอ เช่นคำว่า '02 body', '04 letgo', '06 gratitude' ซึ่งรบกวนการมองเห็นและทำให้ข้อความไทยบางส่วนอ่านไม่ออก/ล้นเฟรม; the reviewer scored it 2/5 o)"
     },
     {
       "key": "ch1_auto_202652_g170",
@@ -1428,7 +1428,7 @@
     },
     {
       "key": "ch1_auto_202652_g171",
-      "state": "ready",
+      "state": "held_unwatched",
       "content": "content/ch1_auto_202652_g171",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-9544bb61fa81-a74f6e/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-9544bb61fa81-a74f6e/compilation.mp3",
@@ -1468,7 +1468,10 @@
           "hook_sec": 20.5,
           "true_peak_dbfs": -3.2
         }
-      }
+      },
+      "publish_at": "2026-12-30T12:30:00Z",
+      "held_attempts": 1,
+      "held_reason": "the reviewer did not pass this clip: REFUSE (the reviewer refused: ภาพในคลิปพูดถึงเรื่อง 'หลับถึงเช้า ธรรมะก่อนนอน' แต่หัวข้อที่กำหนดคือ 'ดึงโทรศัพท์ออกห่างจากตัวคุณเสียก่อน' เนื้อหาภาพจึงไม่ตรงกับเรื่อง; MOS ต่ำกว่า 4 และคะแนนรวมต่ำกว่า 6 จึงต้)"
     }
   ]
 }
