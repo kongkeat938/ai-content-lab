@@ -1482,7 +1482,7 @@
     },
     {
       "key": "pcsev_51490984722",
-      "state": "ready",
+      "state": "held_unwatched",
       "content": "content/af_longform/ramakien_13",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_51490984722/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_51490984722/compilation.mp3",
@@ -1519,8 +1519,8 @@
           "true_peak_dbfs": -1.7
         }
       },
-      "held_attempts": 0,
-      "held_reason": "",
+      "held_attempts": 1,
+      "held_reason": "the reviewer did not pass this clip: REFUSE (the reviewer refused: ภาพในวิดีโอไม่ตรงกับเนื้อหาเรื่องทศกัณฐ์และจิตรกรรมฝาผนังตามที่ระบุไว้; ลำดับภาพไม่สอดคล้องกับเนื้อหาที่เล่า; the reviewer scored it 2/5 on the ACR scale (floor is 4 = Good))",
       "hold_cleared": "2026-12-24T08:35Z: the hold was a BLIND -- the drain job had no ffmpeg, so the gate could not measure the file and neither watched nor refused it. Not a judgement about the file; the drain installs ffmpeg now.",
       "thumbnail_set": false
     },
