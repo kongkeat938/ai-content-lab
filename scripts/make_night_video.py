@@ -78,12 +78,14 @@ def build(audio: str, image: str, out: str, title: str, loop_seconds: float,
         loop = os.path.join(tmp, "loop.mp4")
         adur = duration(audio)
 
-        def encode_loop(crf: int) -> float:
+        def encode_loop(crf: int, cap: float | None = None) -> float:
             """Encode the loop at `crf`; return the projected size of the whole file."""
+            hold = (["-maxrate", f"{cap:.0f}k", "-bufsize", f"{cap * 2:.0f}k"]
+                    if cap else [])
             run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", card,
                  "-vf", f"fps={FPS},{zoom},format=yuv420p",
                  "-t", f"{loop_seconds:.3f}", "-r", str(FPS),
-                 "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
+                 "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), *hold,
                  "-x264-params", "aq-mode=3",
                  "-color_range", "tv", "-colorspace", "bt709",
                  "-color_primaries", "bt709", "-color_trc", "bt709",
@@ -91,12 +93,8 @@ def build(audio: str, image: str, out: str, title: str, loop_seconds: float,
             return os.path.getsize(loop) / loop_seconds * adur / 1e9
 
         # The Release that carries the file caps it at 2 GB, so the CRF is the
-        # lowest one whose projected size fits.
-        crf, projected = 22, float("inf")
-        for candidate in (20, 22, 24, 26, 28, 30):
-            crf, projected = candidate, encode_loop(candidate)
-            if projected <= encode_budget.SIZE_LIMIT_GB:
-                break
+        # lowest one whose projected size fits; past that the bitrate is held.
+        crf, cap, projected = encode_budget.plan(encode_loop, adur)
         # One card is the whole picture here, so the loop's own rate IS the file's
         # rate -- refuse now if the art cannot carry 4K detail.
         loop_kbps = os.path.getsize(loop) / loop_seconds * 8 / 1000
@@ -105,7 +103,9 @@ def build(audio: str, image: str, out: str, title: str, loop_seconds: float,
                 f"the cover card encodes to {loop_kbps:.0f} kbps, under the "
                 f"{encode_budget.BUILD_FLOOR_KBPS:.0f} kbps the verifier requires -- the art "
                 f"is too flat to read as 4K detail. Refused before the render.")
-        print(f"  loop crf {crf}, {loop_kbps:.0f} kbps, projected {projected:.2f} GB",
+        print(f"  loop crf {crf}"
+              + (f" capped {cap:.0f} kbps" if cap else "")
+              + f", {loop_kbps:.0f} kbps, projected {projected:.2f} GB",
               file=sys.stderr)
 
         # `-stream_loop -1` makes the video input endless, and `-shortest` only
@@ -151,7 +151,8 @@ def build(audio: str, image: str, out: str, title: str, loop_seconds: float,
                 "loop_seconds": loop_seconds,
                 "audio_duration_sec": round(adur, 2),
                 "true_peak_dbfs": peak, "audio_gain_db": round(gain, 2),
-                "crf": crf, "video_kbps": round(loop_kbps),
+                "crf": crf, "cap_kbps": round(cap) if cap else None,
+                "video_kbps": round(loop_kbps),
                 "projected_gb": round(projected, 2)}
         json.dump(info, open(out + ".info.json", "w", encoding="utf-8"),
                   ensure_ascii=False, indent=2)
