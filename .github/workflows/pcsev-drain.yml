@@ -36,6 +36,14 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install --quiet google-api-python-client google-auth google-auth-oauthlib
+      # The publish gate measures the file before it uploads: watch_listen.py watches and
+      # listens to the clip and refuses what it cannot see. With no ffprobe it refuses
+      # everything as BLIND -- measured 2026-12-24, all three ready rows were held with
+      # "BLIND: ffprobe is not installed", and the run then looked green because no row
+      # was still `state=ready`. The build job installs ffmpeg through the helper; this
+      # job publishes, so it needs the same tool the gate uses.
+      - name: Install ffmpeg
+        run: bash scripts/apt_ready.sh ffmpeg
       - name: Publish what an earlier run left ready
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -63,9 +71,10 @@ jobs:
           # A row that is still ready after the attempt is BLOCKED, not done: the quota is spent
           # or cadence is holding it. A green run would be silence, so this one goes red and
           # names the reason. The next attempt is 3 h away; the first one after 08:00Z wins.
-          LEFT=$(python3 scripts/pcsev_drain_keys.py --count || echo unknown)
-          echo "pcsev drain: $LEFT row(s) still waiting"
+          LEFT=$(python3 scripts/pcsev_drain_keys.py --unfinished-count || echo unknown)
+          echo "pcsev drain: $LEFT row(s) neither published nor retired"
           if [ "$LEFT" != "0" ]; then
-            echo "::error::pcsev drain: $LEFT row(s) still ready -- quota spent or cadence holding"
+            python3 scripts/pcsev_drain_keys.py --unfinished
+            echo "::error::pcsev drain: $LEFT row(s) neither published nor retired -- quota, cadence or a review hold (see held_reason)"
             exit 1
           fi
