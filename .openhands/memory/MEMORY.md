@@ -36,6 +36,9 @@
 - **description มี `<`/`>` = 400 invalidDescription** → `clean_description()` (`test_description_clean.py`).
 - **Quota:** `videos.insert`, reset 08:00 UTC; **1 live title = 1 video**; ชื่อซ้ำ = refuse.
   quota = **ต่อบัญชี**: 403 ช่องเดียวห้ามหยุดทั้ง run; reserve 3,400 ให้ publish; ledger = floor.
+  **Publish ก่อน upkeep เสมอ** (12-24: upkeep กิน quota 08:05/08:20 → ช่องเงียบ 24 ชม.;
+  slots 09:30/13:30/17:30, upkeep 20:05/21:20; guard `test_quota_order.py`).
+  **exit 2 = deferral ไม่ใช่แดง** (403 ที่หายเอง 08:00) → ไม่งั้น rail-due ยิงซ้ำทุก 45 นาที.
   **403 quotaExceeded ใกล้เพดาน = ไม่แน่นอน** (วัด 6/10 สำเร็จ) → retry ด้วย backoff
   (`ai_label.call`); 403 ครั้งเดียวไม่ใช่หลักฐานว่าโควต้าหมด.
 - **AI disclosure = `containsSyntheticMedia`** (write-only — `videos.list` ไม่คืน) → `ai_label.py`
@@ -48,7 +51,7 @@
 - **cron ขาดได้จริง** → `rail-due` เติมจาก cron ของแต่ละ workflow; gate ที่ผ่านไม่ได้ = rail ตายเงียบ.
 - **Alerts must close themselves:** `alert_issue.py --close` on success, `brain_wake.close_issues()`
   on a clean check, or 30 issues sit open and the alarm goes unreadable.
-- **TTS:** `PremwadeeNeural` ปฏิเสธบางข้อความ → `speak()` ใช้ VOICE; **`gtts` = หุ่นยนต์** (คลิปยาวดูได้ 25-39 วิ) → auto = openvoice→fish→edge→gemini→gtts, `REFUSE_GTTS=1` = แดง.
+- **TTS:** `PremwadeeNeural` ปฏิเสธบางข้อความ → `speak()` ใช้ VOICE; **`gtts` = หุ่นยนต์** → `REFUSE_GTTS=1` = แดง.
 - **ไทยบนจอ:** `drawtext` ไม่จัดสระ → `.ass` + `subtitles`; `alimiter level=0`; it limits SAMPLE peak.
 - **Look:** long 3840x2160, Shorts 2160x3840, tv/bt709, −14 LUFS (`video_grade.py`, `av_quality.py`).
 - **4K เท่านั้นถึงอัพ · ห้ามซ้ำ** → `upload_gate.py` (md5, bed id, n-gram ≥45%); no ffprobe = exit 2 BLIND.
@@ -64,6 +67,9 @@
 
 ## 🗺️ Map
 - `topics/*.md` · `docs/DECISION-*` · `docs/HEALTH.md` · `docs/watch_hours.json`.
+- **Long-form = ความยาว narration** (12-24: 8 pieces ≈250 คำ → ไฟล์ 703 วิ = 21 คำ/นาที,
+  ที่เหลือเป็น bed; audio gate ห้าม bed > 2× narration → `pieces=20` วน arc คือทางไป 40+ นาที;
+  guard `test_gen_night_stages.py`).
 - **Rails = 10**; ledgers `content/<ch>_{publish,shorts}.json`, `DAILY_CAP=3` per key (id+slug union).
 - **Accounts:** 1 ช่อง = 1 Google account; genx+dharma delegate to `ch3@example.invalid`.
 
