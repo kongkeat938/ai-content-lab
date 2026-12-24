@@ -72,6 +72,22 @@ def main() -> int:
           "unfinished = neither published nor terminal (a held row is not live)")
     check(dk.waiting(held) == [held["videos"][3]], "waiting stays ready-only")
 
+    # classify(): red only when something actually failed. Measured 2026-12-24, the drain went
+    # red every 3 h because the one-a-day floor held two rows -- a permanent red is how a real
+    # quota block hides.
+    check(dk.classify([0], 0)[0] == 0, "published with nothing left is green")
+    check(dk.classify([0, 0], 0) == (0, "nothing is waiting"), "nothing left is green and says so")
+    rc, why = dk.classify([3, 3], 2)
+    check(rc == 0 and "waiting for the next window" in why,
+          "two floor deferrals with two rows left is green and names the floor")
+    rc, why = dk.classify([0], 2)
+    check(rc == 1 and "nothing was tried" in why,
+          "rows left after a non-deferral attempt that changed nothing is red")
+    check(dk.classify([1], 2)[0] == 1, "a failed attempt is red")
+    check(dk.classify([3, 1], 2)[0] == 1, "one failure outvotes any number of deferrals")
+    check(dk.classify([4], 0)[0] == 1, "an unknown exit code counts as a failure, not a pass")
+    check(dk.classify([], 3)[0] == 1, "rows waiting with no attempt at all is red")
+
     if fails:
         print(f"FAILED ({len(fails)} failures)")
         return 1

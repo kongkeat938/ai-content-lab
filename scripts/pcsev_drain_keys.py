@@ -47,6 +47,30 @@ def unfinished(manifest: dict) -> list[dict]:
             and e.get("state") not in TERMINAL]
 
 
+def classify(codes: list[int], ready_left: int) -> tuple[int, str]:
+    """Should the drain run be green? Returns (exit_code, why).
+
+    `codes` are publish_batch's exits for this run: 0 published or nothing to do, 3 waiting
+    for a known window (the one-a-day floor, the upload cap), anything else failed.
+
+    Measured 2026-12-24: the drain went red at 11:30, 12:49 and 14:04Z because two rows were
+    held by the one-a-day floor -- the floor working, reported as a fault every three hours.
+    A permanent red is how a real quota block hides; this separates the two.
+    """
+    failed = [c for c in codes if c not in (0, 3)]
+    waiting_for_window = [c for c in codes if c == 3]
+    if failed:
+        return 1, (f"{len(failed)} attempt(s) failed (exit {sorted(set(failed))}) -- "
+                  f"read their output; a quota 403 or a broken upload looks like this")
+    if ready_left and not waiting_for_window:
+        return 1, (f"{ready_left} row(s) still ready and no attempt said why -- nothing was tried "
+                   f"(check that the row is in --list)")
+    if ready_left:
+        return 0, (f"{ready_left} row(s) waiting for the next window -- the one-a-day floor or the "
+                   f"upload cap; the Bangkok day turns at 17:00Z")
+    return 0, "nothing is waiting"
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--manifest", default="content/ch4_publish.json")
@@ -56,7 +80,17 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--unfinished", action="store_true",
                    help="one line per row neither published nor retired")
     g.add_argument("--unfinished-count", action="store_true", help="how many of those")
+    g.add_argument("--classify", action="store_true",
+                   help="decide whether this run is green (needs --codes and --ready-left)")
+    ap.add_argument("--codes", default="", help="space-separated publish_batch exit codes")
+    ap.add_argument("--ready-left", type=int, default=0, dest="ready_left")
     args = ap.parse_args(argv)
+
+    if args.classify:
+        codes = [int(c) for c in args.codes.split()] if args.codes.strip() else []
+        rc, why = classify(codes, args.ready_left)
+        print(why)
+        return rc
 
     manifest = json.load(open(args.manifest, encoding="utf-8"))
     if args.unfinished_count:

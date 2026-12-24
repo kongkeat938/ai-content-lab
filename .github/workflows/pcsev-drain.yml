@@ -64,21 +64,26 @@ jobs:
             echo "pcsev drain: nothing is waiting in state=ready"
             exit 0
           fi
+          CODES=""
           for k in $KEYS; do
             echo "pcsev drain: publishing $k"
             python3 scripts/publish_batch.py --manifest content/ch4_publish.json --owner af \
-              --only "$k" --privacy public || echo "::warning::pcsev drain: $k still not published"
+              --only "$k" --privacy public
+            # 0 = published or nothing to do, 3 = waiting for a known window (the one-a-day
+            # floor, the upload cap), anything else = a real failure. The code carries the
+            # verdict; the message alone cannot tell a floor from a quota block.
+            CODES="$CODES $?"
             git add content/ch4_publish.json
-            git commit -m "pcsev: drain $k (ready after an earlier run)" || true
+            git commit -m "pcsev: drain $k" || true
             bash scripts/git_push_retry.sh
           done
-          # A row that is still ready after the attempt is BLOCKED, not done: the quota is spent
-          # or cadence is holding it. A green run would be silence, so this one goes red and
-          # names the reason. The next attempt is 3 h away; the first one after 08:00Z wins.
-          LEFT=$(python3 scripts/pcsev_drain_keys.py --unfinished-count || echo unknown)
-          echo "pcsev drain: $LEFT row(s) neither published nor retired"
-          if [ "$LEFT" != "0" ]; then
-            python3 scripts/pcsev_drain_keys.py --unfinished
-            echo "::error::pcsev drain: $LEFT row(s) neither published nor retired -- quota, cadence or a review hold (see held_reason)"
-            exit 1
+          echo "pcsev drain: attempt codes:$CODES"
+          python3 scripts/pcsev_drain_keys.py --unfinished | sed 's/^/  unfinished: /'
+          LEFT=$(python3 scripts/pcsev_drain_keys.py --count || echo 0)
+          echo "pcsev drain: $LEFT row(s) still ready"
+          python3 scripts/pcsev_drain_keys.py --classify --codes "$CODES" --ready-left "$LEFT"
+          rc=$?
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::pcsev drain: an attempt failed -- see the attempt output above"
           fi
+          exit $rc

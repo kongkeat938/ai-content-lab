@@ -34,6 +34,14 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+# A deferral is a decision, not a failure: the one-a-day floor and YouTube's upload cap both
+# come back at a known time. The drain needs to tell those apart from a quota 403 or a broken
+# upload, because a floor that holds a row until tomorrow must not paint the rail red every
+# three hours -- and a real block must not hide behind a green run.
+EXIT_OK = 0
+EXIT_FAILED = 1
+EXIT_WAITING = 3
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
@@ -535,17 +543,17 @@ def main() -> int:
             already = max(already, longform_cadence.count_today_local(man.get("videos")))
         except Exception as exc:  # noqa: BLE001 - quota or network, both are BLIND
             print(f"cadence check is BLIND ({exc}); deferring instead of guessing")
-            return 0
+            return EXIT_WAITING
         if already >= args.max_per_day:
             print(f"channel {man['channel_id']} already published {already} long-form "
                   f"today (max {args.max_per_day}); deferring to tomorrow's tick")
-            return 0
+            return EXIT_WAITING
 
     capped = _upload_capped(man["channel_id"])
     if capped and todo:
         print(f"channel {man['channel_id']} is upload-capped until {capped}; "
               f"deferring (the scheduled tick will retry after the reset)")
-        return 0
+        return EXIT_WAITING
 
     from googleapiclient.discovery import build
     from googleapiclient.http import MediaFileUpload
