@@ -44,6 +44,21 @@ SLOWEST_CHARS_PER_SEC = 8.7
 HOOK_MAX_CHARS = int(HOOK_MAX_SEC * SLOWEST_CHARS_PER_SEC)
 MAX_TITLE = 95
 LATIN_OK = {"PCSEV"}
+# The gallery the channel is about: the Ramakien murals of the Temple of the Emerald Buddha.
+# Measured 2026-12-24: ramakien_13 carried Bangkok Wat Pho photographs under a title about
+# Thotsakan, and the review gate refused it at publish time -- after a 45-minute render and a
+# 1.5 GB download. A picture that names a different temple is a defect at spec time.
+GALLERY = re.compile(r"ramakien|wat ?phra ?kaew|watphrakeaw", re.I)
+# A title that names a character promises a picture of that character; the reviewer asks the
+# video to show what its title says. The pool is labelled in Latin, so the match is explicit.
+CHARACTERS = {
+    "ทศกัณฐ์": ("thotsakan", "thotsaphon", "dasakantha", "ravana"),
+    "หนุมาน": ("hanuman",),
+    "พระราม": ("rama",),
+    "สีดา": ("sida", "sita"),
+    "พิเภก": ("phipek", "vibhishana"),
+    "สุครีพ": ("sukhrip", "sugriva"),
+}
 
 failures: list[str] = []
 
@@ -113,6 +128,20 @@ def problems(spec: dict, name: str, published: bool) -> list[str]:
                 if t in seen:
                     out.append(f"{name}#{n}: image repeats {t} (already in {seen[t]})")
                 seen[t] = f"section {n}"
+                if t and not GALLERY.search(t):
+                    out.append(f"{name}#{n}: image {t!r} is not from the Ramakien gallery "
+                               f"(Wat Phra Kaew) -- the review gate refuses a mismatched subject")
+    if not published:
+        # A title that names a character promises a picture of that character in the footage.
+        for thai, latin in CHARACTERS.items():
+            if thai not in (spec.get("title") or ""):
+                continue
+            titles = [(im.get("title") or "").lower() for sec in sections
+                      for im in (sec.get("images") or [])]
+            if not any(alias in t for t in titles for alias in latin):
+                out.append(f"{name}: the title names {thai}, but no image title names "
+                           f"{'/'.join(latin[:2])}; the reviewer refuses footage that does not "
+                           f"show the subject")
     return out
 
 
@@ -152,7 +181,8 @@ def main() -> int:
     rest = int((MIN_MINUTES * 60 * CHARS_PER_SEC - len(hook_text)) / (MIN_SECTIONS - 1)) + 1
     good = {"title": "ทดสอบ", "engine": "explainer",
             "sections": [{"caption": "ก", "text": hook_text if n == 0 else "ก" * rest,
-                          "images": [{"title": f"File:a{n}.jpg", "license": "CC BY 2.0",
+                          "images": [{"title": f"File:0{n:02d} Ramakien Murals (9149{n}).jpg",
+                                      "license": "CC BY 2.0",
                                       "artist": "x", "page": "https://x", "url": "https://x"}]}
                          for n in range(MIN_SECTIONS)]}
     check(not problems(good, "fixture", False), "a clean fixture passes")
@@ -166,7 +196,7 @@ def main() -> int:
     check(any("hook limit" in p for p in problems(long_hook, "fixture", False)),
           "a first section too long to be a hook is caught before the render")
     broken = json.loads(json.dumps(good))
-    broken["sections"][1]["images"][0]["title"] = "File:a0.jpg"
+    broken["sections"][1]["images"][0]["title"] = "File:000 Ramakien Murals (91490).jpg"
     check(any("repeats" in p for p in problems(broken, "fixture", False)),
           "a repeated picture is caught")
     broken = json.loads(json.dumps(good))
@@ -177,6 +207,18 @@ def main() -> int:
     broken["sections"][3]["images"][0]["license"] = ""
     check(any("no license" in p for p in problems(broken, "fixture", False)),
           "a missing licence is caught")
+    broken = json.loads(json.dumps(good))
+    broken["sections"][2]["images"][0]["title"] = "File:Bangkok Wat Pho ovedc A 13.jpg"
+    check(any("not from the Ramakien gallery" in p for p in problems(broken, "fixture", False)),
+          "a picture of a different temple is caught before the render")
+    broken = json.loads(json.dumps(good))
+    broken["title"] = "ทศกัณฐ์แปลว่าสิบเศียร ทำไมภาพเห็นหน้าเดียว"
+    check(any("no image title names" in p for p in problems(broken, "fixture", False)),
+          "a title that names a character needs a picture of that character")
+    subject = json.loads(json.dumps(broken))
+    subject["sections"][0]["images"][0]["title"] = "File:Thotsakan Ramakien Murals (9149138869).jpg"
+    check(not [p for p in problems(subject, "fixture", False) if "no image title" in p],
+          "one labelled picture of the subject satisfies the rule")
     broken = json.loads(json.dumps(good))
     broken["sections"][4]["text"] = "ข้อความที่มี Perspective ปนอยู่"
     check(any("Latin" in p for p in problems(broken, "fixture", False)),
