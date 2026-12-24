@@ -1,4 +1,4 @@
-name: PCSEV drain (publish what a build left ready)
+name: pcsev-drain  # publishes what a build left ready; see the header below
 
 # Rendering and publishing are two concerns with two different clocks. A build costs ~35
 # minutes and runs once a day; a publish costs one API call and can only happen inside the

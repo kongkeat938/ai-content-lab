@@ -60,6 +60,13 @@ RAILS = {
     # the only thing that pays it -- measured 2026-12-22, its 08:05 fire is as droppable
     # as every other cron here.
     "ai-label": {"grace": 120, "inputs": {"apply": "true", "limit": "120"}},
+    # The only rail that can turn a finished ch4 render into a watch-hour. Measured
+    # 2026-12-24: the 05:45Z fire produced no run, and the quota window is narrow -- the
+    # shared Data API quota is fresh from 08:00Z (00:00 Pacific) and the ch1/ch2 publish
+    # crons start spending it at 09:30Z. A dropped fire there costs a whole day, so
+    # rail-due re-dispatches it like every other builder. The drain is idempotent: it
+    # publishes at most one row (cadence) and says so when nothing is waiting.
+    "pcsev-drain": {"grace": 120, "inputs": {}},
 }
 TARGET = "night-compilation"
 WORKFLOW = os.path.join(WORKFLOWS, f"{TARGET}.yml")
