@@ -49,6 +49,9 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--pack-dir", default="content/af_shorts")
     ap.add_argument("--spec", default="", help="the spec the episode was built from")
     ap.add_argument("--section", type=int, help="force a chapter instead of the next uncut one")
+    ap.add_argument("--video-id", default="",
+                    help="the live long-form's id, when it is already published, so the "
+                         "description links the episode instead of the channel")
     a = ap.parse_args(argv)
 
     for path in (a.video, a.receipt):
@@ -76,7 +79,8 @@ def main(argv: list[str]) -> int:
     section = sections[index] if index < len(sections) else {}
     base = os.path.splitext(out)[0]
     open(base + ".title.txt", "w", encoding="utf-8").write(title_for(section, a.key, index) + "\n")
-    open(base + ".desc.txt", "w", encoding="utf-8").write(description_for(section))
+    link = (f"https://youtu.be/{a.video_id}" if a.video_id else CHANNEL_URL)
+    open(base + ".desc.txt", "w", encoding="utf-8").write(description_for(section, link))
     print(f"cut {out} from chapter {index}")
     return 0
 
