@@ -1643,11 +1643,13 @@
       },
       "publish_at": "2026-12-29T12:30:00Z",
       "video_id": "46gRmnKawxg",
-      "url": "https://youtu.be/46gRmnKawxg"
+      "url": "https://youtu.be/46gRmnKawxg",
+      "thumbnail_set": true,
+      "playlist_added": true
     },
     {
       "key": "night_auto_202652_r215",
-      "state": "ready",
+      "state": "published",
       "content": "content/night_auto_202652_r215",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-3d1e650e2475-a74f6e/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-3d1e650e2475-a74f6e/compilation.mp3",
@@ -1682,7 +1684,12 @@
           "hook_sec": 20.9,
           "true_peak_dbfs": -3.2
         }
-      }
+      },
+      "publish_at": "2026-12-30T12:30:00Z",
+      "video_id": "Ihbf8h71o8U",
+      "url": "https://youtu.be/Ihbf8h71o8U",
+      "thumbnail_set": true,
+      "playlist_added": true
     }
   ]
 }
