@@ -705,8 +705,11 @@ def main() -> int:
                 # every 20 minutes (measured 2026-12-14: g123 retried 4x, g125 3x).
                 commit(args.manifest, f"publish({slug}): hold {key}")
                 print(f"  HELD {key}: " + "; ".join(left), file=sys.stderr)
-                if first:
-                    rc = 1
+                if first and not rc:
+                    # A review refusal is a verdict on the file, not a broken upload. Exit 4 so
+                    # the rail can report it without going red: a permanent red is how a real
+                    # quota block hides (the lesson that produced classify()).
+                    rc = 4
                 continue
         print(f"\nuploading {key} ({os.path.getsize(local)/1e6:.0f} MB) as {privacy} ...")
         try:

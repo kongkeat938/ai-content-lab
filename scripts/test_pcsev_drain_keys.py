@@ -85,7 +85,13 @@ def main() -> int:
           "rows left after a non-deferral attempt that changed nothing is red")
     check(dk.classify([1], 2)[0] == 1, "a failed attempt is red")
     check(dk.classify([3, 1], 2)[0] == 1, "one failure outvotes any number of deferrals")
-    check(dk.classify([4], 0)[0] == 1, "an unknown exit code counts as a failure, not a pass")
+    check(dk.classify([5], 0)[0] == 1, "an unknown exit code counts as a failure, not a pass")
+    # publish_batch exits 4 for a review refusal. The row is recorded held with the reasons; the
+    # way forward is a fresh render. Red would hide a real upload failure behind a verdict.
+    rc, why = dk.classify([4, 0], 0)
+    check(rc == 0 and "review gate" in why,
+          f"a refusal is reported green and names the gate -- {why}")
+    check(dk.classify([4, 1], 0)[0] == 1, "a real failure still outvotes a refusal")
     check(dk.classify([], 3)[0] == 1, "rows waiting with no attempt at all is red")
 
     if fails:

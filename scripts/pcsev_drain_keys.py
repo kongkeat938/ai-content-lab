@@ -57,8 +57,15 @@ def classify(codes: list[int], ready_left: int) -> tuple[int, str]:
     held by the one-a-day floor -- the floor working, reported as a fault every three hours.
     A permanent red is how a real quota block hides; this separates the two.
     """
-    failed = [c for c in codes if c not in (0, 3)]
+    failed = [c for c in codes if c not in (0, 3, 4)]
     waiting_for_window = [c for c in codes if c == 3]
+    refused = [c for c in codes if c == 4]
+    if refused and not failed:
+        # publish_batch exits 4 when the review gate refused a file: the row is recorded held
+        # with its reasons, and the way forward is a fresh render, not another upload. That is
+        # the gate doing its job, so it must not paint the rail red -- but it is never silent.
+        return 0, (f"{len(refused)} row(s) refused by the review gate -- recorded held with the "
+                   f"reviewer's reasons; the producer needs a fresh render, not a retry")
     if failed:
         return 1, (f"{len(failed)} attempt(s) failed (exit {sorted(set(failed))}) -- "
                   f"read their output; a quota 403 or a broken upload looks like this")
