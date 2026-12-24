@@ -27,3 +27,5 @@ pyyaml>=6              # YAML parsing for the workflow tag guard
 # Optional: only needed by scripts/gen_video_ai.py (free HF Space text-to-video).
 gradio-client>=1.3
 pyflakes>=3.2            # test_lint_undefined: a name that does not exist is a crash
+static-ffmpeg>=2.5        # af_short_build / af_short_cut: ffmpeg without root
+Pillow>=10

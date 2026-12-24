@@ -42,25 +42,46 @@ PALETTE = [
 ]
 
 
-def ffmpeg() -> str:
-    if shutil.which("ffmpeg"):
-        return shutil.which("ffmpeg")
+def _static_ffmpeg() -> None:
+    """Put static_ffmpeg's binaries on PATH, from a sys.path that cannot shadow it.
+
+    scripts/progress.py sits next to this file and is imported as `progress`, so
+    static_ffmpeg's own `from progress.bar import Bar` died with "ModuleNotFoundError:
+    'progress' is not a package" whenever this ran from the scripts directory (2026-12-24).
+    af_short_cut.py already imported it cleanly for exactly this reason; the guard now lives
+    here too instead of one-repo-two-behaviours.
+    """
+    saved = list(sys.path)
+    here = os.path.dirname(os.path.abspath(__file__))
+    sys.path[:] = [x for x in sys.path if x not in ("", here)]
     try:
         import static_ffmpeg
 
         static_ffmpeg.add_paths()
-    except Exception:  # noqa: BLE001
-        raise SystemExit("2: no ffmpeg (install ffmpeg or static-ffmpeg)")
-    return shutil.which("ffmpeg")
+    except Exception as exc:  # noqa: BLE001
+        raise SystemExit(f"2: no ffmpeg (install ffmpeg or static-ffmpeg): {exc}")
+    finally:
+        sys.path[:] = saved
+
+
+def ffmpeg() -> str:
+    if shutil.which("ffmpeg"):
+        return shutil.which("ffmpeg")
+    _static_ffmpeg()
+    exe = shutil.which("ffmpeg")
+    if not exe:
+        raise SystemExit("2: static_ffmpeg ran but put no ffmpeg on PATH")
+    return exe
 
 
 def ffprobe() -> str:
     if shutil.which("ffprobe"):
         return shutil.which("ffprobe")
-    import static_ffmpeg
-
-    static_ffmpeg.add_paths()
-    return shutil.which("ffprobe")
+    _static_ffmpeg()
+    exe = shutil.which("ffprobe")
+    if not exe:
+        raise SystemExit("2: static_ffmpeg ran but put no ffprobe on PATH")
+    return exe
 
 
 def duration(path: str) -> float:
