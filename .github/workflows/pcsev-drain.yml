@@ -67,12 +67,16 @@ jobs:
           CODES=""
           for k in $KEYS; do
             echo "pcsev drain: publishing $k"
+            # GitHub runs a step with `bash -e`, so a bare exit 3 (a deferral) would abort the
+            # step -- captured through `|| code=$?` it does not (measured 2026-12-24: the run
+            # stopped at the first deferral and never reached the verdict).
+            code=0
             python3 scripts/publish_batch.py --manifest content/ch4_publish.json --owner af \
-              --only "$k" --privacy public
+              --only "$k" --privacy public || code=$?
             # 0 = published or nothing to do, 3 = waiting for a known window (the one-a-day
             # floor, the upload cap), anything else = a real failure. The code carries the
             # verdict; the message alone cannot tell a floor from a quota block.
-            CODES="$CODES $?"
+            CODES="$CODES $code"
             git add content/ch4_publish.json
             git commit -m "pcsev: drain $k" || true
             bash scripts/git_push_retry.sh
