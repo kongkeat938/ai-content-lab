@@ -59,6 +59,19 @@ def main() -> int:
         check(dk.waiting({"videos": [{"key": "a", "state": "published", "video_id": "v"}]}) == [],
               "an all-published manifest has nothing waiting")
 
+    # A held row is not published. Measured 2026-12-24: three rows moved from `ready` to
+    # `held_unwatched` and a drain that counted only ready rows exited green with nothing
+    # on the channel.
+    held = {"videos": [
+        {"key": "live", "state": "published", "video_id": "v1"},
+        {"key": "held_by_gate", "state": "held_unwatched", "held_attempts": 1},
+        {"key": "retired_row", "state": "blocked", "blocked_reason": "held 2x"},
+        {"key": "waiting_row", "state": "ready"},
+    ]}
+    check([e["key"] for e in dk.unfinished(held)] == ["held_by_gate", "waiting_row"],
+          "unfinished = neither published nor terminal (a held row is not live)")
+    check(dk.waiting(held) == [held["videos"][3]], "waiting stays ready-only")
+
     if fails:
         print(f"FAILED ({len(fails)} failures)")
         return 1
