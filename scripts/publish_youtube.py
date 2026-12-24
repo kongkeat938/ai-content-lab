@@ -267,7 +267,7 @@ def main() -> int:
     # so the pure gate stays cheap to call from tests.
     title = body["snippet"]["title"]
     if video_path and upload_gate.precheck(video_path, title=title):
-        r = subprocess.run([sys.executable, os.path.join(HERE, "watch_listen.py"),
+        r = subprocess.run([sys.executable, os.path.join(_HERE, "watch_listen.py"),
                             "--video", video_path, "--expect", (narration or "")[:400], "--record"],
                            capture_output=True, text=True, stdin=subprocess.DEVNULL)
         # Print what the reviewer measured: a silent reviewer turns "held because the clip is

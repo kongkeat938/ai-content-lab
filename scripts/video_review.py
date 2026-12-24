@@ -352,7 +352,11 @@ def main() -> int:
                    "ret_median": round(ret_med, 1), "eng_median": eng_med,
                    "videos": [{k: r[k] for k in ("video", "title", "views", "averageViewPercentage",
                              "eng", "grade", "notes")} for r in items],
-                   "rules": rules, "panel": answers}, fh, ensure_ascii=False, indent=1)
+                   # AF has no external advisor any more (K, 2026-11-27), so there is no panel
+                   # to record. The key stays -- diagnose_videos.py calls .items() on it -- and
+                   # an empty mapping is the honest value; a stale name `answers` here was a
+                   # NameError waiting for the next review.
+                   "rules": rules, "panel": {}}, fh, ensure_ascii=False, indent=1)
     print(f"\nwrote {rev_path}")
 
     if rules:

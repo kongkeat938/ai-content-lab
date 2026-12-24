@@ -149,6 +149,10 @@ def main(argv: list[str]) -> int:
     verdict = channel_verdict(mine, a.expect_channel)
     if verdict:
         raise SystemExit("2: " + verdict)
+    # BLIND means no listing to read the id from; the configured channel is the one this upload
+    # is for, and the record is keyed by it. (A NameError here cost run 51610518129 its upload
+    # after the clip had already passed the gate.)
+    got = a.expect_channel
 
     body = {
         "snippet": {"title": a.title[:100], "description": a.description[:4900],
@@ -169,7 +173,8 @@ def main(argv: list[str]) -> int:
             raise SystemExit("3: held unwatched — " + "; ".join(left))
     req = yt.videos().insert(part="snippet,status", body=body, media_body=media,
                              notifySubscribers=True)
-    print(f"uploading to {got} ({items[0]['snippet']['title']}) ...")
+    name = (((mine or {}).get("items") or [{}])[0].get("snippet") or {}).get("title", got)
+    print(f"uploading to {got} ({name}) ...")
     resp = None
     while resp is None:
         status, resp = req.next_chunk()
