@@ -51,7 +51,9 @@
 - **cron ขาดได้จริง** → `rail-due` เติมจาก cron ของแต่ละ workflow; gate ที่ผ่านไม่ได้ = rail ตายเงียบ.
 - **Alerts must close themselves:** `alert_issue.py --close` on success, `brain_wake.close_issues()`
   on a clean check, or 30 issues sit open and the alarm goes unreadable.
-- **TTS:** `PremwadeeNeural` ปฏิเสธบางข้อความ → `speak()` ใช้ VOICE; **`gtts` = หุ่นยนต์** → `REFUSE_GTTS=1` = แดง.
+- **TTS: เสียงชายเท่านั้น** (K 2026-12-19) — `th-TH-NiwatNeural` (F0 142 Hz vs หญิง 193 Hz);
+  Gemini male-list; **`gtts` ตัดออก** (หญิง) → `NARRATOR=gtts` = raise; probe เปลี่ยน *จังหวะ*;
+  guard `test_male_voice_only.py`.
 - **ไทยบนจอ:** `drawtext` ไม่จัดสระ → `.ass` + `subtitles`; `alimiter level=0`; it limits SAMPLE peak.
 - **Look:** long 3840x2160, Shorts 2160x3840, tv/bt709, −14 LUFS (`video_grade.py`, `av_quality.py`).
 - **4K เท่านั้นถึงอัพ · ห้ามซ้ำ** → `upload_gate.py` (md5, bed id, n-gram ≥45%); no ffprobe = exit 2 BLIND.
