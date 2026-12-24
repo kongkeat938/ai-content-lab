@@ -1579,6 +1579,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "300": {
+      "video_id": "zrxtS8r3JaM",
+      "url": "https://youtu.be/zrxtS8r3JaM",
+      "title": "คุณอนุญาตให้ตัวเองหยุดพักเมื่อเหนื่อยล้าได้แล้ว #Shorts",
+      "posted_at": "2026-12-24T16:03:59+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/300/thumb_300.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
