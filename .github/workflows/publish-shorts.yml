@@ -127,7 +127,19 @@ jobs:
           ARGS="--channel ${{ matrix.channel }}"
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
           if [ -n "${{ github.event.inputs.per_run }}" ]; then ARGS="$ARGS --per-run ${{ github.event.inputs.per_run }}"; fi
+          # Exit 2 is the rail's own "deferred": the channel's quota is spent (or the
+          # title read failed) and there is nothing to do until the next slot. It used
+          # to fail the job, so rail-due re-dispatched every 45 min for hours on a 403
+          # that fixes itself at the 08:00 UTC reset -- measured 2026-12-23..24, eleven
+          # red runs on one channel. A real error (exit 1) still fails.
+          set +e
           python3 scripts/publish_shorts.py $ARGS
+          code=$?
+          if [ "$code" -eq 2 ]; then
+            echo "::warning::publish deferred (quota/BLIND) -- retried at the next slot"
+            exit 0
+          fi
+          exit "$code"
 
       - name: Record the new video ids
         if: always()
