@@ -1590,6 +1590,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "316": {
+      "video_id": "2Gat5yupvBg",
+      "url": "https://youtu.be/2Gat5yupvBg",
+      "title": "คุณมีสิทธิ์เดินหนีจากวงสนทนาที่บั่นทอนจิตใจ #Shorts",
+      "posted_at": "2026-12-24T21:53:57+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/316/thumb_316.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
