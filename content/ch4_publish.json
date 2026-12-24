@@ -1384,7 +1384,7 @@
     },
     {
       "key": "pcsev_51199849336",
-      "state": "ready",
+      "state": "held_unwatched",
       "content": "content/af_longform/ramakien_11",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_51199849336/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_51199849336/compilation.mp3",
@@ -1421,7 +1421,9 @@
           "true_peak_dbfs": -1.7
         }
       },
-      "thumbnail_set": false
+      "thumbnail_set": false,
+      "held_attempts": 1,
+      "held_reason": "BLIND: ffprobe is not installed -- install ffmpeg; the file cannot be measured; nobody watched this clip: no review for pcsev_51199849336.mp4 (d722f0b1); run scripts/watch_listen.py --video <file> --record"
     },
     {
       "key": "pcsev_51338268273",
