@@ -61,6 +61,26 @@ _FOREIGN = re.compile(
     r"[^\u0e00-\u0e7fA-Za-z0-9\s.,!?%\-–—:;()\u2018\u2019\u201c\u201d\u2026/&']")
 
 
+def stages_for(count: int) -> list[tuple[str, str]]:
+    """The arc a set of `count` pieces walks, ending on the closing angle.
+
+    A set is not capped at one pass of the arc: measured 2026-12-24, eight pieces
+    (~250 words) built an 11.7-minute file that was mostly music bed, and the audio
+    gate refuses a bed longer than twice the narration -- so the rail could not build
+    a 60- or 90-minute file at all. Longer sets cycle the body of the arc (open ..
+    release) and always end on `sleep`, which is the piece that puts the mind down.
+    """
+    if count <= 0:
+        raise ValueError("a set needs at least one piece")
+    if count <= len(ARC):
+        return ARC[:count]
+    out: list[tuple[str, str]] = [ARC[0]]
+    body = ARC[1:-1]                  # body .. release: the settling middle
+    while len(out) < count - 1:
+        out.extend(body)
+    return out[:count - 1] + [ARC[-1]]
+
+
 def learned(channel: str) -> dict:
     """Read content/insights/<channel>.json -- the themes and rules the analytics
     loop learned. Empty on any error, so generation never depends on it existing."""
@@ -178,7 +198,8 @@ def main() -> int:
     ap.add_argument("--theme", default="", help="the set's theme, in Thai (or use --from-insights)")
     ap.add_argument("--out", required=True, help="output directory (content/night_XX)")
     ap.add_argument("--count", type=int, default=len(ARC),
-                    help=f"how many pieces (default {len(ARC)}, one per arc stage)")
+                    help=f"how many pieces (default {len(ARC)}, one per arc stage); more "
+                         "than one pass cycles the body and still ends on the closing angle")
     ap.add_argument("--channel", default="dharma",
                     help="which insights file to learn from (dharma/ch2/...)")
     ap.add_argument("--from-insights", action="store_true",
@@ -203,7 +224,7 @@ def main() -> int:
     if rules:
         print(f"applying {len(rules)} rules learned from the channel's long-form review")
 
-    stages = ARC[:a.count]
+    stages = stages_for(a.count)
     pieces, skipped = [], []
     for i, (name, want) in enumerate(stages, 1):
         text, reason = "", "no attempt"
@@ -234,11 +255,11 @@ def main() -> int:
     # A set missing its opening (or any stage) would build a shorter talk than the
     # arc intends and, under a --minutes floor, get looped twice. Fail loudly
     # instead of writing a partial set -- the caller can regenerate.
-    missing = [name for name, _ in stages if name not in {n.split("_", 1)[1] for n, _ in pieces}]
-    if missing:
+    if len(pieces) != len(stages):
+        missing = len(stages) - len(pieces)
         raise SystemExit(
-            f"could not generate {missing} after retries; refusing to write a "
-            f"partial set to {a.out} (skipped: {skipped})")
+            f"could not generate {missing} of {len(stages)} pieces after retries; "
+            f"refusing to write a partial set to {a.out} (skipped: {skipped})")
 
     os.makedirs(a.out, exist_ok=True)
     for name, text in pieces:
