@@ -1373,9 +1373,9 @@
           "true_peak_dbfs": -3.1
         }
       },
-      "publish_at": "2026-12-30T12:30:00Z",
-      "held_attempts": 1,
-      "held_reason": "the reviewer did not pass this clip: REFUSE (the reviewer refused: ข้อความไทยตัดขาดล้นเฟรมและมีคำซ้อนทับกันอ่านไม่ออก ('หลับถึงเช้า' ทับกับ 'รรมะก่อนนอน เปิดทิ้งไว้ทั้งคืน'); มี bug ข้อความเดับบักหลงเหลืออยู่บนจอ เช่น '03', '02 body', '04 letgo')"
+      "publish_at": "2027-01-01T12:30:00Z",
+      "held_attempts": 2,
+      "held_reason": "the reviewer did not pass this clip: REFUSE (the reviewer refused: มีข้อความ Debug หลุดมาซ้อนทับบนหน้าจอ เช่นคำว่า '02 body', '04 letgo', '06 gratitude' ซึ่งรบกวนการมองเห็นและทำให้ข้อความไทยบางส่วนอ่านไม่ออก/ล้นเฟรม; the reviewer scored it 2/5 o)"
     },
     {
       "key": "ch1_auto_202652_g170",
