@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch2_shorts/364/short_364.mp4",
+ "md5": "63b924261f9cb5fe728e34d74428591b",
+ "duration": 35.2,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.7,
+ "motion": {
+  "frames": 35,
+  "mean_diff": 29.03,
+  "median_diff": 25.69,
+  "max_diff": 101.5,
+  "cuts": 17,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.203996534883721,
+  "blur": 5.913486392026578,
+  "cambi": null,
+  "sharpness": 1044.2820629243677,
+  "contrast": 233.0,
+  "lufs": -14.2,
+  "lra": 1.9,
+  "true_peak": -3.0,
+  "silence_ratio": 0.2910848295454545,
+  "verdict": "PASS"
+ },
+ "model_text": "{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true, \"audio_audible\": true, \"audio_kind\": \"speech\", \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพและเสียงสอดคล้องกับเนื้อหาเรื่องการลดความกลัวและธรรมะก่อนนอน\", \"ข้อความภาษาไทยอ่านง่าย ชัดเจน ไม่ล้นเฟรม\", \"คุณภาพเสียงพูดชัดเจน ภาพมีการเคลื่อนไหวเหมาะสม\"], \"verdict\": \"PASS\"}",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพและเสียงสอดคล้องกับเนื้อหาเรื่องการลดความกลัวและธรรมะก่อนนอน",
+   "ข้อความภาษาไทยอ่านง่าย ชัดเจน ไม่ล้นเฟรม",
+   "คุณภาพเสียงพูดชัดเจน ภาพมีการเคลื่อนไหวเหมาะสม"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-24T09:56:58+00:00"
+}
