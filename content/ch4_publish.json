@@ -1472,7 +1472,9 @@
    "held_reason": "",
    "hold_cleared": "2026-12-24T08:35Z: the hold was a BLIND -- the drain job had no ffmpeg, so the gate could not measure the file and neither watched nor refused it. Not a judgement about the file; the drain installs ffmpeg now.",
    "video_id": "ZuNKq_8vvg8",
-   "url": "https://youtu.be/ZuNKq_8vvg8"
+   "url": "https://youtu.be/ZuNKq_8vvg8",
+   "thumbnail_set": true,
+   "playlist_added": true
   },
   {
    "key": "pcsev_51490984722",
