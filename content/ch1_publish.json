@@ -1429,7 +1429,7 @@
     },
     {
       "key": "ch1_auto_202652_g171",
-      "state": "held_unwatched",
+      "state": "blocked",
       "content": "content/ch1_auto_202652_g171",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-9544bb61fa81-a74f6e/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-9544bb61fa81-a74f6e/compilation.mp3",
@@ -1472,7 +1472,8 @@
       },
       "publish_at": "2027-01-02T12:30:00Z",
       "held_attempts": 2,
-      "held_reason": "the reviewer did not pass this clip: REFUSE (the reviewer refused: ภาพและข้อความในวิดีโอ (ธรรมะก่อนนอน หลับถึงเช้า) ไม่ตรงกับหัวข้อเรื่องที่กำหนด (ข้อคิดชีวิต, ดึงโทรศัพท์ออกห่างจากตัวคุณ); เนื้อหาเสียงพูดและการแสดงผลของภาพเป็นเรื่องธรรมะก่อนนอน)"
+      "held_reason": "the reviewer did not pass this clip: REFUSE (the reviewer refused: ภาพและข้อความในวิดีโอ (ธรรมะก่อนนอน หลับถึงเช้า) ไม่ตรงกับหัวข้อเรื่องที่กำหนด (ข้อคิดชีวิต, ดึงโทรศัพท์ออกห่างจากตัวคุณ); เนื้อหาเสียงพูดและการแสดงผลของภาพเป็นเรื่องธรรมะก่อนนอน)",
+      "blocked_reason": "held 2x: the reviewer did not pass this clip: REFUSE (the reviewer refused: ภาพและข้อความในวิดีโอ (ธรรมะก่อนนอน หลับถึงเช้า) ไม่ตรงกับหัวข้อเรื่องที่กำหนด (ข้อคิดชีวิต, ดึงโทรศัพท์ออกห่างจากตัวคุณ); เนื้อหาเสียงพูดและการแสดงผลของภาพเป็นเรื่องธรรมะก่อนนอน) -- needs a fresh render, not another upload"
     }
   ]
 }
