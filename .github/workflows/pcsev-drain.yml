@@ -1,0 +1,80 @@
+name: PCSEV drain (publish what a build left ready)
+
+# Rendering and publishing are two concerns with two different clocks. A build costs ~35
+# minutes and runs once a day; a publish costs one API call and can only happen inside the
+# window where the shared Data API quota is fresh (00:00 Pacific = 08:00Z) and before the
+# ch1/ch2 publish-batch crons spend it.
+#
+# Measured 2026-12-23/24: the drain lived inside pcsev-af.yml, so it inherited that
+# workflow's clock -- one attempt a day, at a slot GitHub delivered 6.5 h late. Runs
+# 51373816371 (15:51Z) and 51490984722 (02:47Z) both fired the drain and both deferred on
+# 403 quotaExceeded, because neither landed after the reset. One attempt a day at the wrong
+# hour is not a rail, so this workflow gives the same single owner eight attempts a day;
+# the first one inside the fresh window publishes, the rest find nothing waiting.
+
+on:
+  schedule:
+    - cron: "45 2,5,8,11,14,17,20,23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pcsev-drain
+  cancel-in-progress: false
+
+jobs:
+  drain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet google-api-python-client google-auth google-auth-oauthlib
+      - name: Publish what an earlier run left ready
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -uo pipefail
+          git config user.name openhands
+          git config user.email openhands@all-hands.dev
+          KEYS=$(python3 -c "
+          import json
+          d = json.load(open('content/ch4_publish.json'))
+          it = d.get('videos') or d.get('entries') or []
+          print(' '.join(e['key'] for e in it
+                         if isinstance(e, dict) and e.get('key')
+                         and e.get('state') == 'ready' and not e.get('video_id')))")
+          if [ -z "$KEYS" ]; then
+            echo "pcsev drain: nothing is waiting in state=ready"
+            exit 0
+          fi
+          for k in $KEYS; do
+            echo "pcsev drain: publishing $k"
+            python3 scripts/publish_batch.py --manifest content/ch4_publish.json --owner af \
+              --only "$k" --privacy public || echo "::warning::pcsev drain: $k still not published"
+            git add content/ch4_publish.json
+            git commit -m "pcsev: drain $k (ready after an earlier run)" || true
+            bash scripts/git_push_retry.sh
+          done
+          # A row that is still ready after every attempt means the quota is spent, not that
+          # the rail is broken -- say which, so a quiet run is never mistaken for a pass.
+          LEFT=$(python3 -c "
+          import json
+          d = json.load(open('content/ch4_publish.json'))
+          it = d.get('videos') or d.get('entries') or []
+          print(len([e for e in it if isinstance(e, dict) and e.get('state') == 'ready'
+                     and not e.get('video_id'))]))")
+          echo "pcsev drain: $LEFT row(s) still waiting"
+          if [ "$LEFT" != "0" ]; then
+            echo "::warning::pcsev drain: $LEFT row(s) still ready -- quota spent or cadence holding"
+          fi

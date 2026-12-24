@@ -139,6 +139,12 @@ def main() -> int:
         check(not bad, f"{name}: {len(spec.get('sections') or [])} sections render-ready"
               + ("" if not bad else " -- " + "; ".join(bad[:3])))
 
+    # The build picks the next spec that has no manifest row yet; an empty queue is a red build
+    # after a zero-second failure. Measured 2026-12-22 (three red runs) and 2026-12-23 (five),
+    # because nothing produced specs. The alarm belongs here, a day before the build finds out.
+    unbuilt = [p for p in specs if os.path.dirname(os.path.relpath(p, ROOT)) not in published_dirs]
+    check(bool(unbuilt), f"the queue holds a spec for the next build ({len(unbuilt)} unbuilt)")
+
     # The rules must be able to FAIL. Three deliberate breaks, same function.
     # MIN_SECTIONS sections must together clear MIN_MINUTES at the measured pace.
     # The first section is the spoken hook, so it must be short; the rest carry the runtime.

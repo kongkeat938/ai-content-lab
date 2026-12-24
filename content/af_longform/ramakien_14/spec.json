@@ -1,0 +1,230 @@
+{
+ "title": "สีแดงในจิตรกรรมอายุสองร้อยปีทำไมยังสด และทองทำไมยังส่อง",
+ "engine": "explainer",
+ "sections": [
+  {
+   "caption": "สีแดงที่อายุสองร้อยปี",
+   "text": "ผนังจิตรกรรมไทยหลายแห่งมีอายุร่วมสองร้อยปี แต่สีแดงยังสดจนคนดูคิดว่าเพิ่งทาใหม่ คำถามนี้พาไปถึงวัตถุดิบของช่างเขียนไทย ซึ่งเป็นเรื่องที่คนดูภาพมักข้ามไปทั้งที่มันอธิบายทุกอย่างที่เห็นบนผนัง",
+   "images": [
+    {
+     "q": "Thai mural painting",
+     "title": "File:Bangkok Wat Pho ovedc A 13.jpg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Bangkok_Wat_Pho_ovedc_A_13.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC BY-SA 4.0",
+     "artist": "Ovedc",
+     "page": "https://commons.wikimedia.org/wiki/File:Bangkok_Wat_Pho_ovedc_A_13.jpg"
+    }
+   ]
+  },
+  {
+   "caption": "ช่างใช้สีจากอะไร",
+   "text": "สีในจิตรกรรมไทยโบราณไม่ได้มาจากหลอดสี แต่มาจากแร่ ดิน และวัสดุที่หาได้ในท้องถิ่น บดเป็นผงละเอียดแล้วผสมกาวจากสัตว์เพื่อให้ติดกับผนัง วิธีนี้ทำให้สีบางชนิดคงทนมาก ขณะที่บางชนิดจางเร็วจนหายไปหมด ซึ่งเป็นเหตุผลว่าทำไมผนังเดียวกันจึงมีบางส่วนสดและบางส่วนซีด การรู้ที่มาของสีจึงไม่ใช่ความรู้ของช่างเท่านั้น แต่เป็นความรู้ของคนดูด้วย เพราะมันบอกได้ว่าส่วนไหนของภาพที่เราเห็นคือเจตนาของช่าง และส่วนไหนคือผลของเวลา ถ้าคำตอบสั้นที่สุดคือ วัสดุที่ช่างเลือก และการดูแลที่ต่อเนื่อง สองอย่างนี้รวมกันทำให้ผนังยังเล่าเรื่องได้ถึงวันนี้",
+   "images": [
+    {
+     "q": "Thai mural painting",
+     "title": "File:Bangkok Wat Pho ovedc A 15.jpg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/5/52/Bangkok_Wat_Pho_ovedc_A_15.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC BY-SA 4.0",
+     "artist": "Ovedc",
+     "page": "https://commons.wikimedia.org/wiki/File:Bangkok_Wat_Pho_ovedc_A_15.jpg"
+    }
+   ]
+  },
+  {
+   "caption": "แดงที่ชื่อว่าชาด",
+   "text": "สีแดงหลักของจิตรกรรมไทยเรียกว่าชาด เป็นสีที่ให้พลังและทึบ ใช้เป็นพื้นของฉากสำคัญและใช้รองใต้ทอง เพราะสีแดงทำให้ทองดูอุ่นขึ้นเมื่ออยู่ข้างกัน การที่ชาดยังสดอยู่ได้ส่วนหนึ่งเป็นเพราะเม็ดสีนี้ไม่ไวต่อแสงมากนัก ต่างจากสีน้ำเงินที่จางได้เร็วกว่ามาก เมื่อเข้าใจว่าชาดคือพื้นและทองคือของที่วางบนพื้น จะเห็นว่าช่างคิดเป็นชั้น ไม่ได้คิดเป็นภาพสำเร็จรูปทีเดียว ซึ่งเป็นวิธีทำงานที่ต่างจากจิตรกรสมัยใหม่มาก ผนังที่ดียังต้องให้ช่างรู้จักวัสดุของตัวเองก่อนจะเริ่มงาน",
+   "images": [
+    {
+     "q": "Thai mural painting",
+     "title": "File:Bangkok Wat Pho ovedc A 25.jpg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Bangkok_Wat_Pho_ovedc_A_25.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC BY-SA 4.0",
+     "artist": "Ovedc",
+     "page": "https://commons.wikimedia.org/wiki/File:Bangkok_Wat_Pho_ovedc_A_25.jpg"
+    }
+   ]
+  },
+  {
+   "caption": "ผนังที่สีต้องเกาะ",
+   "text": "ผนังก่อนวาดต้องฉาบและขัดให้เรียบ แล้วจึงลงสีทีละชั้น ช่างจะไม่วาดบนปูนที่ยังเปียก เพราะสีที่ผสมกาวต้องแห้งบนผิวที่นิ่งแล้วเท่านั้น ถ้าผนังมีความชื้นสูง สีจะหลุดเป็นแผ่นในเวลาไม่กี่ปี ซึ่งเป็นปัญหาที่เจอได้บ่อยในวัดใกล้แม่น้ำ ผนังที่ดียังต้องมีช่องระบายความชื้นด้วย ถ้าอุดจนทึบ น้ำจะดันออกมาที่ชั้นสีแทน ซึ่งทำให้สีหลุดทั้งแผงในคราวเดียว ปัญหานี้จึงแก้ที่โครงสร้าง ไม่ใช่ที่สี การคิดเป็นชั้นนี้ยังใช้ได้กับการอ่านภาพ ไม่ใช่แค่การวาด เมื่อเข้าใจข้อนี้ การเดินดูผนังจะกลายเป็นการอ่านชั้นของงาน ไม่ใช่การดูภาพแบน ๆ",
+   "images": [
+    {
+     "q": "Thai mural painting",
+     "title": "File:Bangkok Wat Pho ovedc A 27.jpg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Bangkok_Wat_Pho_ovedc_A_27.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC BY-SA 4.0",
+     "artist": "Ovedc",
+     "page": "https://commons.wikimedia.org/wiki/File:Bangkok_Wat_Pho_ovedc_A_27.jpg"
+    }
+   ]
+  },
+  {
+   "caption": "ทองที่ไม่ใช่สี",
+   "text": "ทองบนผนังไม่ใช่สีทอง แต่เป็นทองคำเปลวที่ตีจนบางมากแล้วติดลงบนพื้นชาดที่ทากาวไว้ การติดต้องทำให้เรียบไม่ให้มีรอยต่อ เพราะถ้าซ้อนกันจะเห็นเป็นชั้น และเมื่อแสงตกกระทบจะสะท้อนไม่สม่ำเสมอ นี่คือเหตุผลว่าทำไมบางจุดบนผนังสว่างวาบ แต่บางจุดกลับด้าน การติดทองยังต้องทำในที่ที่ลมไม่แรง เพราะทองคำเปลวเบาจนลมหายใจก็ปลิวได้ ช่างจึงปิดประตูหน้าต่างขณะติด ซึ่งหมายความว่าการปิดทองหนึ่งแผงต้องใช้ทั้งเวลาและความนิ่ง เมื่อเห็นรอยร้าวแนวตั้งในภาพ มักไม่ใช่ความผิดของสี แต่เป็นเรื่องของน้ำ",
+   "images": [
+    {
+     "q": "Thai mural painting",
+     "title": "File:Bangkok Wat Pho ovedc A 30.jpg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Bangkok_Wat_Pho_ovedc_A_30.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC BY-SA 4.0",
+     "artist": "Ovedc",
+     "page": "https://commons.wikimedia.org/wiki/File:Bangkok_Wat_Pho_ovedc_A_30.jpg"
+    }
+   ]
+  },
+  {
+   "caption": "ทำไมต้องแดงใต้ทอง",
+   "text": "การรองทองด้วยชาดไม่ใช่เรื่องความสวยเพียงอย่างเดียว แต่เป็นเรื่องเทคนิค เพราะทองคำเปลวบางมากจนแสงลอดผ่านได้ ถ้ารองด้วยสีอ่อน ทองจะดูจืดและกลืนกับผนัง แต่ถ้ารองด้วยแดง ทองจะดูอบอุ่นและตัดกับผนังชัดขึ้น ช่างจึงใช้สูตรนี้ซ้ำตลอดทั้งชุด สูตรรองทองด้วยชาดยังบอกอะไรอีกอย่าง คือช่างเห็นภาพในหัวแล้วก่อนลงมือ เพราะต้องรู้ว่าจุดไหนจะปิดทองตั้งแต่ยังไม่เริ่มวาดส่วนอื่น การวางแผนแบบนี้ทำให้ภาพทั้งห้องดูเป็นงานชิ้นเดียว ทองจึงเป็นงานที่ต้องทำตอนอากาศนิ่ง และมักทำเป็นขั้นสุดท้ายของห้อง",
+   "images": [
+    {
+     "q": "Thai mural painting",
+     "title": "File:Bangkok Wat Pho ovedc A 32.jpg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/9/94/Bangkok_Wat_Pho_ovedc_A_32.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC BY-SA 4.0",
+     "artist": "Ovedc",
+     "page": "https://commons.wikimedia.org/wiki/File:Bangkok_Wat_Pho_ovedc_A_32.jpg"
+    }
+   ]
+  },
+  {
+   "caption": "สีน้ำเงินที่หายไป",
+   "text": "สีน้ำเงินในภาพโบราณมักจางหรือเปลี่ยนสีมากกว่าสีอื่น เพราะไวต่อแสงและความชื้น เมื่อเดินดูผนังจะเห็นว่าบางจุดที่ควรเป็นสีเข้มกลับกลายเป็นสีอ่อนหรือแทบไม่มีสี ซึ่งไม่ใช่เพราะช่างไม่ได้วาด แต่เพราะเม็ดสีนั้นอ่อนแอกว่าเพื่อนบ้านของมัน การที่สีน้ำเงินจางไม่เท่ากันในแต่ละจุดยังบอกทิศทางของแสงด้วย เพราะด้านที่รับแสงมากจะจางมากกว่า คนที่สังเกตเรื่องนี้จึงเดาได้ว่าผนังด้านไหนหันไปทางทิศใด แม้จะยืนอยู่ในที่ร่ม การรู้จุดนี้ทำให้คนดูเดาได้ว่าช่างวางแผนภาพทั้งห้องไว้ก่อนลงมือ",
+   "images": [
+    {
+     "q": "Thai mural painting",
+     "title": "File:Bangkok Wat Pho ovedc A 35.jpg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/0/07/Bangkok_Wat_Pho_ovedc_A_35.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC BY-SA 4.0",
+     "artist": "Ovedc",
+     "page": "https://commons.wikimedia.org/wiki/File:Bangkok_Wat_Pho_ovedc_A_35.jpg"
+    }
+   ]
+  },
+  {
+   "caption": "เขียวที่มาจากการผสม",
+   "text": "สีเขียวในจิตรกรรมไทยจำนวนมากเกิดจากการผสมมากกว่าจะขุดมาใช้โดยตรง ทำให้สีเขียวแต่ละจุดไม่เหมือนกันเป๊ะ และเมื่อเวลาผ่านไป ส่วนผสมที่อ่อนกว่าจะเปลี่ยนสีคนละทางกับอีกส่วน ผนังจึงมีเขียวหลายเฉดที่ไม่ได้ตั้งใจให้ต่างกันตั้งแต่แรก ด้วยเหตุนี้การเทียบสีจึงใช้ตัดสินอายุไม่ได้ตรง ๆ สีเขียวที่ดูแปลกอาจไม่ใช่ความผิดพลาดของช่าง แต่เป็นผลของการเปลี่ยนสีตามกาลเวลา ซึ่งเกิดขึ้นกับวัสดุทุกชนิดที่ผสมกัน สังเกตว่าจุดที่จางมักอยู่ใกล้ช่องแสงหรือใกล้ทางเปิดมากกว่าจุดอื่น ถ้าเทียบผนังด้านที่รับแสงกับด้านที่ร่ม จะเห็นความต่างของสีน้ำเงินชัดที่สุด",
+   "images": [
+    {
+     "q": "Thai mural painting",
+     "title": "File:Bangkok Wat Pho ovedc A 36.jpg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/4/45/Bangkok_Wat_Pho_ovedc_A_36.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC BY-SA 4.0",
+     "artist": "Ovedc",
+     "page": "https://commons.wikimedia.org/wiki/File:Bangkok_Wat_Pho_ovedc_A_36.jpg"
+    }
+   ]
+  },
+  {
+   "caption": "ขาวที่ลอกง่าย",
+   "text": "สีขาวมักทำจากปูนหรือวัสดุสีอ่อน ซึ่งยึดเกาะได้ไม่แน่นเท่าสีที่ผสมกาวเข้มข้น สีขาวจึงลอกเป็นแผ่นได้ง่ายและมักเป็นส่วนแรกที่เสียหาย เมื่อเห็นจุดขาวบนผนังเป็นหย่อม ๆ ควรระวังว่าอาจไม่ใช่สีขาวของช่าง แต่เป็นปูนที่โผล่ขึ้นมาแทนสีที่หลุดไป จุดขาวที่โผล่ขึ้นมาจึงเป็นทั้งข้อมูลและคำเตือน ข้อมูลคือมันบอกว่าเดิมมีสีอะไรอยู่ตรงนั้น คำเตือนคือถ้าปล่อยไว้ น้ำจะซึมเข้าตามรอยนั้นและทำลายสีรอบข้างต่อไป ด้วยเหตุนี้การเทียบสีระหว่างผนังคนละด้านจึงไม่ยุติธรรมกับช่าง",
+   "images": [
+    {
+     "q": "Thai mural painting",
+     "title": "File:Murales Wat Pho 03.jpg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Murales_Wat_Pho_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC BY-SA 4.0",
+     "artist": "Jtorquy",
+     "page": "https://commons.wikimedia.org/wiki/File:Murales_Wat_Pho_03.jpg"
+    }
+   ]
+  },
+  {
+   "caption": "ดำที่ถือเส้น",
+   "text": "สีดำใช้เขียนเส้นรอบรูปและรายละเอียด ซึ่งเป็นส่วนที่ทำให้ภาพอ่านออก ถ้าเส้นยังอยู่ ภาพยังอ่านได้แม้สีจะจางไปมากแล้ว แต่ถ้าเส้นหลุด ภาพจะกลายเป็นก้อนสีที่แยกไม่ออกว่าใครเป็นใคร การดูแลจิตรกรรมจึงให้ความสำคัญกับเส้นมากกว่าพื้นสี เส้นจึงเป็นสิ่งที่ช่างรุ่นต่อรุ่นให้ความสำคัญที่สุดในการซ่อม เพราะการเขียนเส้นใหม่ทับเส้นเดิมต้องอาศัยความเข้าใจท่าทางของตัวละคร ไม่ใช่แค่การลอกให้ตรงตำแหน่ง รอยขาวจึงควรถูกอ่านเป็นสัญญาณ ไม่ใช่เป็นเพียงความสวยงามที่หายไป",
+   "images": [
+    {
+     "q": "Thai mural painting",
+     "title": "File:Murales Wat Pho 04.jpg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Murales_Wat_Pho_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC BY-SA 4.0",
+     "artist": "Jtorquy",
+     "page": "https://commons.wikimedia.org/wiki/File:Murales_Wat_Pho_04.jpg"
+    }
+   ]
+  },
+  {
+   "caption": "สิ่งที่ทำร้ายผนังมากที่สุด",
+   "text": "ตัวการที่ทำร้ายจิตรกรรมมากที่สุดไม่ใช่ฝุ่นหรือแดด แต่คือน้ำที่ซึมจากหลังคาและความชื้นที่ค้างอยู่ในเนื้อผนัง เมื่อน้ำซึมลงมาถึงชั้นสี สีจะหลุดเป็นแผ่นตามแนวที่น้ำไหล ซึ่งมักเห็นเป็นแถบดิ่งจากด้านบนลงมา และเป็นรอยที่ซ่อมได้ยากที่สุด รอยน้ำยังทิ้งคราบสีน้ำตาลไว้ตามขอบ ซึ่งกลายเป็นแผนที่ของปัญหาหลังคาในอดีต คนที่อ่านรอยนี้เป็นจึงรู้ว่าหลังคาถูกซ่อมตรงไหนและเมื่อไร โดยไม่ต้องเปิดเอกสารประวัติ การซ่อมเส้นจึงต้องเข้าใจเรื่องเล่าก่อนลงมือ ไม่ใช่แค่คัดลอกเส้น",
+   "images": [
+    {
+     "q": "Thai mural painting",
+     "title": "File:Wat Pho - 2017-04-22 (027).jpg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Wat_Pho_-_2017-04-22_%28027%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC0",
+     "artist": "Iudexvivorum",
+     "page": "https://commons.wikimedia.org/wiki/File:Wat_Pho_-_2017-04-22_(027).jpg"
+    }
+   ]
+  },
+  {
+   "caption": "การซ่อมครั้งใหญ่",
+   "text": "ภาพชุดที่คนไทยรู้จักดีผ่านการซ่อมครั้งใหญ่เมื่อกรุงเทพฯ ครบสองร้อยปี ช่างในยุคนั้นเขียนทับส่วนที่เสียหายด้วยสีใหม่ ซึ่งทำให้บางห้องมีสองยุคอยู่ในผนังเดียวกัน รอยต่อของสีและความต่างของฝีแปรงคือหลักฐานที่ทำให้บอกได้ว่าส่วนไหนเก่าและส่วนไหนใหม่ การซ่อมแบบเขียนทับยังมีข้อดี คือภาพยังเล่าเรื่องได้ครบ คนดูทั่วไปจึงไม่สะดุด แต่สำหรับผู้ที่ศึกษาศิลปะไทย รอยต่อนี้คือหลักฐานที่สำคัญที่สุดของผนังผืนนั้น คราบที่เห็นตามขอบภาพคือบันทึกหลังคาของวัดในอดีต ร่องรอยเหล่านี้อาจดูเหมือนความชำรุด แต่สำหรับช่างคือข้อมูลว่าควรระวังตรงไหน",
+   "images": [
+    {
+     "q": "Thai mural painting",
+     "title": "File:Wat Pho - 2017-04-22 (029).jpg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/1/10/Wat_Pho_-_2017-04-22_%28029%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC0",
+     "artist": "Iudexvivorum",
+     "page": "https://commons.wikimedia.org/wiki/File:Wat_Pho_-_2017-04-22_(029).jpg"
+    }
+   ]
+  },
+  {
+   "caption": "สิ่งที่ซ่อมไม่ได้",
+   "text": "การซ่อมคืนสีได้ แต่คืนฝีแปรงเดิมไม่ได้ เส้นที่วาดด้วยมือช่างคนเดิมมีความมั่นใจเฉพาะตัวที่การเขียนทับทำตามได้ยาก เมื่อดูภาพที่ซ่อมแล้วจึงควรแยกสองคำถามออกจากกัน คือภาพยังเล่าเรื่องได้ครบหรือไม่ กับ ภาพยังเป็นงานของช่างคนเดิมหรือไม่ คำถามสองข้อนี้จึงควรถามแยกกันเสมอ และคำตอบมักไม่เหมือนกัน ภาพอาจเล่าเรื่องครบแต่ฝีแปรงเดิมหายไปแล้ว หรือกลับกัน คือฝีแปรงยังอยู่แต่สีจางจนอ่านยาก รอยต่อของสีจึงเป็นทั้งความเสียหายและหลักฐานในเวลาเดียวกัน",
+   "images": [
+    {
+     "q": "Thai mural painting",
+     "title": "File:Wat Pho - 2017-04-22 (033).jpg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/9/91/Wat_Pho_-_2017-04-22_%28033%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC0",
+     "artist": "Iudexvivorum",
+     "page": "https://commons.wikimedia.org/wiki/File:Wat_Pho_-_2017-04-22_(033).jpg"
+    }
+   ]
+  },
+  {
+   "caption": "ดูให้ออกว่าอันไหนเก่า",
+   "text": "วิธีดูง่าย ๆ คือดูที่สีพื้น ถ้าสีพื้นแตกระแหงเป็นตาตัวอย่างละเอียดและมีฝุ่นฝังอยู่ในรอยแตก แปลว่าอยู่มานาน ถ้าสีเรียบเนียนและสว่างสม่ำเสมอทั้งแผง แปลว่าถูกเขียนใหม่ทั้งบริเวณ การดูแบบนี้ต้องยืนใกล้และมองเฉียงกับแสง ไม่ใช่มองตรง ๆ การดูแบบนี้ต้องใช้เวลาไม่นาน แต่ต้องรู้ว่าจะดูอะไร ซึ่งเป็นทักษะที่ฝึกได้ และทำให้การไปวัดหนึ่งครั้งได้ข้อมูลมากกว่าการเดินผ่านทั้งแถวแล้วถ่ายรูปเก็บไว้ การแยกคำถามสองข้อนี้ทำให้การดูภาพตรงกับสิ่งที่ภาพเป็นจริง",
+   "images": [
+    {
+     "q": "Thai mural painting",
+     "title": "File:Wat Pho - 2017-04-22 (036).jpg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Wat_Pho_-_2017-04-22_%28036%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC0",
+     "artist": "Iudexvivorum",
+     "page": "https://commons.wikimedia.org/wiki/File:Wat_Pho_-_2017-04-22_(036).jpg"
+    }
+   ]
+  },
+  {
+   "caption": "ทองที่ถ่ายรูปไม่ติด",
+   "text": "อีกเรื่องที่ทำให้คนเข้าใจผิดคือภาพถ่าย กล้องจะปรับแสงทั้งภาพพร้อมกัน ทำให้ทองที่สว่างมากถูกดึงลงและทองที่ด้านถูกดึงขึ้น จนดูเหมือนเนื้อทองเดียวกันหมด ของจริงจะเห็นความต่างชัดกว่ามาก นี่เป็นเหตุผลว่าทำไมควรไปดูด้วยตาแทนการดูจากหน้าจอ ความต่างนี้ยังอธิบายว่าทำไมภาพถ่ายบนหน้าจอจึงทำให้คนเข้าใจผิดว่าจิตรกรรมไทยสีแบน ทั้งที่ของจริงมีน้ำหนักและความลึกของชั้นสีที่กล้องเก็บได้ไม่ครบ ทักษะนี้ฝึกได้ด้วยการยืนดูภาพเดิมซ้ำในหลายช่วงเวลา",
+   "images": [
+    {
+     "q": "Thai mural painting",
+     "title": "File:Watphomedpavillon0408b.jpg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Watphomedpavillon0408b.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC BY-SA 3.0",
+     "artist": "Fotograf / Photographer: Heinrich Damm (User:Hdamm, Hdamm at de.wikipedia.org)",
+     "page": "https://commons.wikimedia.org/wiki/File:Watphomedpavillon0408b.jpg"
+    }
+   ]
+  },
+  {
+   "caption": "ถ้าจะไปดูของจริง",
+   "text": "เมื่อไปยืนหน้าระเบียงคด ให้ลองมองเฉียงกับผนังเล็กน้อย แล้วเพ่งที่ขอบล่างของภาพ ซึ่งมักเก็บรายละเอียดเล็ก ๆ ไว้มากกว่าส่วนกลาง จะเห็นทั้งรอยแตก รอยซ่อม และเส้นเดิมที่ยังอยู่ สองนาทีตรงจุดนี้บอกประวัติของผนังได้มากกว่าการมองภาพรวมทั้งห้อง เมื่อเข้าใจวัสดุแล้ว การดูจิตรกรรมจะเปลี่ยนจากการดูภาพสวย เป็นการอ่านร่องรอยของเวลา ซึ่งเป็นสิ่งที่ทำให้ผนังผืนหนึ่งเล่าได้มากกว่าเรื่องในวรรณคดี ภาพถ่ายจึงควรใช้เป็นบันทึก ไม่ใช่ใช้เป็นคำตัดสินเรื่องสี และนั่นคือเหตุผลว่าทำไมผนังหนึ่งผืนจึงควรค่าแก่การดูแลมากกว่าการซ่อมเมื่อเสียหายไปแล้ว การดูแลจึงถูกกว่าการซ่อมเสมอ และเป็นการดูแลที่คนดูก็มีส่วนร่วมได้ด้วยการไม่แตะต้องผนัง",
+   "images": [
+    {
+     "q": "Thai mural painting",
+     "title": "File:Wat Pho Chai mural, Bangkok, Thailand - 20101028.jpg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/Wat_Pho_Chai_mural%2C_Bangkok%2C_Thailand_-_20101028.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+     "license": "CC0",
+     "artist": "Alfons55555.",
+     "page": "https://commons.wikimedia.org/wiki/File:Wat_Pho_Chai_mural,_Bangkok,_Thailand_-_20101028.jpg"
+    }
+   ]
+  }
+ ]
+}
