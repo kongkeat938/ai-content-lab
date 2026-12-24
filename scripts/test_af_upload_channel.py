@@ -36,7 +36,19 @@ try:
 except SystemExit:
     check("an unmapped channel is refused", True)
 
+# A spent read quota must not stop an upload. Measured 2026-12-15 (run 49590757280): the ch4
+# shorts rail died on HttpError 403 from channels.list and stayed dead for nine days.
+cid = analytics.CHANNELS["kongkeat"][1]
+check("BLIND (quota spent) publishes", af_upload.channel_verdict(None, cid) is None)
+check("matching channel publishes",
+      af_upload.channel_verdict({"items": [{"id": cid}]}, cid) is None)
+check("a different channel is refused",
+      "not" in (af_upload.channel_verdict({"items": [{"id": "UCother"}]}, cid) or ""))
+check("an empty listing is refused",
+      af_upload.channel_verdict({"items": []}, cid) is not None)
+
 src = open(os.path.join(HERE, "af_upload.py"), encoding="utf-8").read()
+check("a quota 403 is caught, not raised", "403" in src and "except HttpError" in src)
 check("no hardcoded token secret", 'os.environ["YT_CH4_REFRESH_TOKEN"]' not in src)
 check("the token comes from the map", "token_env_for(a.expect_channel)" in src)
 check("the record keeps one list per channel", '"channels" in d' in src)

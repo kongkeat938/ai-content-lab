@@ -63,6 +63,24 @@ def probe(path: str) -> tuple[int, int, float]:
     return int(s["width"]), int(s["height"]), float(d["format"]["duration"])
 
 
+def channel_verdict(mine: dict | None, expect_channel: str) -> str | None:
+    """Refuse to publish to the wrong channel; None means go ahead.
+
+    `mine` is channels.list(mine=True)'s response, or None when that call could not be made
+    (the shared read quota is spent). BLIND is not a mismatch: the token is the one configured
+    for this channel, and the upload itself fails on a wrong one.
+    """
+    if mine is None:
+        return None
+    items = mine.get("items") or []
+    if not items:
+        return "the token owns no channel"
+    got = items[0]["id"]
+    if got != expect_channel:
+        return f"token belongs to {got}, not {expect_channel} — refusing to publish"
+    return None
+
+
 def main(argv: list[str]) -> int:
     kill_switch.require_running("af_upload")
     ap = argparse.ArgumentParser()
@@ -113,13 +131,24 @@ def main(argv: list[str]) -> int:
         raise SystemExit(f"2: token refresh failed: {exc.code} {exc.read().decode()[:300]}")
     yt = build("youtube", "v3", credentials=Credentials(token), cache_discovery=False)
 
-    mine = yt.channels().list(part="id,snippet", mine=True).execute()
-    items = mine.get("items") or []
-    if not items:
-        raise SystemExit("2: the token owns no channel")
-    got = items[0]["id"]
-    if got != a.expect_channel:
-        raise SystemExit(f"2: token belongs to {got}, not {a.expect_channel} — refusing to publish")
+    # channels.list is a read call on the shared 10,000-unit daily quota, and the upload
+    # endpoint has its own. When the read quota is spent this raised 403 and the clip was never
+    # published (measured 2026-12-15, run 49590757280: HttpError 403 on channels?part= — the
+    # shorts rail then sat dead for nine days). The check protects against publishing to the
+    # wrong channel, so a quota 403 is *unknown*, not *mismatch*: warn and publish, exactly as
+    # publish_batch.py already does.
+    from googleapiclient.errors import HttpError
+    try:
+        mine = yt.channels().list(part="id,snippet", mine=True).execute()
+    except HttpError as exc:
+        if exc.resp.status not in (403, 429):
+            raise
+        print("  channel check is BLIND (read quota spent); publishing anyway -- "
+              "the token is the configured one and the upload would fail on a wrong channel")
+        mine = None
+    verdict = channel_verdict(mine, a.expect_channel)
+    if verdict:
+        raise SystemExit("2: " + verdict)
 
     body = {
         "snippet": {"title": a.title[:100], "description": a.description[:4900],
