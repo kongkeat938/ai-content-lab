@@ -35,6 +35,9 @@ if not shutil.which("ffmpeg") and importlib.util.find_spec("static_ffmpeg") is N
     print("SKIP: neither ffmpeg nor static_ffmpeg is installed here")
     sys.exit(0)
 
+# The relative form is the one that broke in practice: sys.path.insert(0, "scripts") puts a
+# path on sys.path that is not the absolute scripts directory, so a plain `x != here` missed it.
+sys.path.insert(0, os.path.relpath(HERE, os.getcwd()))
 try:
     ff = b.ffmpeg()
     fp = b.ffprobe()
@@ -47,4 +50,4 @@ print()
 if fails:
     print(f"FAILED ({len(fails)})")
     sys.exit(1)
-print("PASS: the builder finds ffmpeg from the scripts directory")
+print("PASS: the builder finds ffmpeg from the scripts directory (absolute and relative)")

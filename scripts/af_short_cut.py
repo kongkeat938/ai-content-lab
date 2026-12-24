@@ -24,7 +24,8 @@ W, H = 2160, 3840   # af_upload refuses a Short that is not 4K vertical
 def exe(name: str) -> str:
     saved = list(sys.path)
     here = os.path.dirname(os.path.abspath(__file__))
-    sys.path[:] = [x for x in sys.path if x not in ("", here)]
+    sys.path[:] = [x for x in sys.path
+                   if x not in ("", here) and os.path.abspath(x) != here]
     try:
         import static_ffmpeg
         static_ffmpeg.add_paths()

@@ -53,7 +53,10 @@ def _static_ffmpeg() -> None:
     """
     saved = list(sys.path)
     here = os.path.dirname(os.path.abspath(__file__))
-    sys.path[:] = [x for x in sys.path if x not in ("", here)]
+    # A relative entry ("scripts") shadows it just as well as the absolute one, so compare
+    # resolved paths -- the build worked while a test that inserted "scripts" still died.
+    sys.path[:] = [x for x in sys.path
+                   if x not in ("", here) and os.path.abspath(x) != here]
     try:
         import static_ffmpeg
 
@@ -158,8 +161,11 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--lines", required=True, help="one Thai line per slide")
     ap.add_argument("--out", required=True)
     ap.add_argument("--title", default="")
-    ap.add_argument("--gap", type=float, default=0.45, help="silence after each line, seconds")
-    ap.add_argument("--bed", type=float, default=0.04, help="bed volume, 0 disables")
+    ap.add_argument("--gap", type=float, default=0.30,
+                    help="silence after each line, seconds (the gate reads >30%% of 1 s windows "
+                         "under -50 dBFS as 'mostly silence')")
+    ap.add_argument("--bed", type=float, default=0.07,
+                    help="bed volume, 0 disables; below ~0.05 the gaps measure as silence")
     a = ap.parse_args(argv)
 
     lines = [l.strip() for l in open(a.lines, encoding="utf-8") if l.strip()]
@@ -195,18 +201,32 @@ def main(argv: list[str]) -> int:
             slide(p, line, i, len(lines))
             slides.append(p)
 
-        # each slide lasts its own line plus the gap
+        # Each slide is held for its own line plus the gap, and it *moves*: a still frame is not
+        # a video -- upload_gate refused this builder's first clip with "21s of frozen picture
+        # in 5 event(s) -- a still frame is not a video" (2026-12-24). A slow zoom keeps the
+        # card readable while the picture changes every frame.
+        segs = []
+        for i, (p, t) in enumerate(zip(slides, times)):
+            hold = t + (a.gap if i < len(times) - 1 else 0.0)
+            seg = os.path.join(tmp, f"v{i:02d}.mp4")
+            frames = max(int(round(hold * FPS)), 2)
+            zoom = f"zoompan=z='1+0.06*on/{frames}':d=1:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'" \
+                   f":s={W}x{H}:fps={FPS}"
+            subprocess.run([ffmpeg(), "-y", "-v", "error", "-loop", "1", "-i", p,
+                            "-vf", f"{zoom},format=yuv420p", "-frames:v", str(frames),
+                            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                            "-r", str(FPS), seg],
+                           check=True, stdin=subprocess.DEVNULL)
+            segs.append(seg)
+
+        total = sum(times) + a.gap * max(len(times) - 1, 0)
         concat = os.path.join(tmp, "slides.txt")
         with open(concat, "w") as fh:
-            for p, t in zip(slides, times):
-                fh.write(f"file '{p}'\nduration {t + a.gap:.3f}\n")
-            fh.write(f"file '{slides[-1]}'\n")
-
-        total = sum(times) + a.gap * len(times)
+            for seg in segs:
+                fh.write(f"file '{seg}'\n")
         silent = os.path.join(tmp, "video.mp4")
         subprocess.run([ffmpeg(), "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", concat,
-                        "-vf", f"fps={FPS},format=yuv420p", "-c:v", "libx264", "-preset", "veryfast",
-                        "-crf", "20", "-r", str(FPS), silent],
+                        "-c", "copy", silent],
                        check=True, stdin=subprocess.DEVNULL)
 
         os.makedirs(os.path.dirname(os.path.abspath(a.out)) or ".", exist_ok=True)
@@ -224,13 +244,13 @@ def main(argv: list[str]) -> int:
                             f"[2:a]volume={a.bed}[b];[1:a][b]amix=inputs=2:duration=first:dropout_transition=0,"
                             "loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=level_in=1:level_out=1:limit=0.79:attack=5:release=50:level=disabled[a]",
                             "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac",
-                            "-b:a", "192k", "-shortest", a.out],
+                            "-b:a", "192k", "-ac", "2", "-shortest", a.out],
                            check=True, stdin=subprocess.DEVNULL)
         else:
             subprocess.run([ffmpeg(), "-y", "-v", "error", "-i", silent, "-i", voice,
                             "-filter_complex", "[1:a]loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=level_in=1:level_out=1:limit=0.79:attack=5:release=50:level=disabled[a]",
                             "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac",
-                            "-b:a", "192k", "-shortest", a.out],
+                            "-b:a", "192k", "-ac", "2", "-shortest", a.out],
                            check=True, stdin=subprocess.DEVNULL)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
