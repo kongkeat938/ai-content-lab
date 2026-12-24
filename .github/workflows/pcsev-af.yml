@@ -294,6 +294,15 @@ jobs:
               -b:a 192k work/pcsev/compilation.mp3
             exit 0
           fi
+          # The fallback used to open with a hardcoded science line ("ทุกปัญหามีหลักการที่
+          # พิสูจน์ได้ ... ทดลองง่าย ๆ ที่บ้าน") left over from the retired science theme, so a
+          # mural episode built through this path would promise experiments at home -- the
+          # mismatch the publish reviewer blocks. Both builders now read the spec.
+          SUBTITLE=$(python3 scripts/spec_open_line.py --spec "$SPEC" --field subtitle 2>/dev/null)
+          HOOK=$(python3 scripts/spec_open_line.py --spec "$SPEC" --field hook 2>/dev/null)
+          [ -n "$SUBTITLE" ] || SUBTITLE="$TITLE"
+          HOOK_ARGS=()
+          [ -n "$HOOK" ] && HOOK_ARGS=(--hook "$HOOK")
           python3 scripts/build_night.py \
             --content "$CONTENT" \
             --work work/pcsev \
@@ -303,9 +312,9 @@ jobs:
             --engine "${ENGINE:-3d}" \
             --chapters \
             --title "$TITLE" \
-            --subtitle "แก้ปัญหาด้วยหลักการที่พิสูจน์ได้ ทดลองเองได้ที่บ้าน" \
+            --subtitle "$SUBTITLE" \
             --voice th-TH-PremwadeeNeural \
-            --hook "ทุกปัญหามีหลักการที่พิสูจน์ได้ มาฝึกแก้ปัญหาด้วยการทดลองง่าย ๆ ที่บ้าน"
+            "${HOOK_ARGS[@]}"
 
       # publish_batch reads the thumbnail from the path the manifest records, which is
       # assets/branding/thumbs/<key>.jpg -- not work/. Without this the upload succeeds and
