@@ -25,7 +25,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 def main(argv: list[str]) -> int:
     if "--install" in argv:
-        subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "pyflakes"], check=False)
+        subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "pyflakes"],
+                       check=False, stdin=subprocess.DEVNULL)
     try:
         import pyflakes  # noqa: F401
     except ImportError:
@@ -34,7 +35,7 @@ def main(argv: list[str]) -> int:
         return 0
 
     paths = sorted(glob.glob(os.path.join(HERE, "*.py")))
-    r = subprocess.run([sys.executable, "-m", "pyflakes", *paths],
+    r = subprocess.run([sys.executable, "-m", "pyflakes", *paths], stdin=subprocess.DEVNULL,
                        capture_output=True, text=True)
     bad = []
     for line in (r.stdout + r.stderr).splitlines():

@@ -32,11 +32,17 @@ def read(p: str) -> str:
 
 
 print("narrator guard")
-auto = read("make_audio.py").split("    else:\n", 1)[1]
-order = [auto.find(f"_{n}()") for n in ("edge", "gemini", "gtts")]
-check("the auto chain tries edge first", order[0] != -1 and order[0] < order[2])
-check("the auto chain tries gemini before gtts", order[1] != -1 and order[1] < order[2])
-check("gtts is still reachable as a last resort", order[2] != -1)
+# K 2026-12-19: male voices only, so gtts (a female Thai voice) is no longer a fallback at all.
+# The auto chain is documented in make_audio.py: openvoice -> fish -> edge -> gemini.
+auto = read("make_audio.py").split("    else:\n", 1)[1].split("# gtts is NOT a fallback", 1)[0]
+first_neural = min(i for i in (auto.find("_ktone()"), auto.find("_fish()"),
+                               auto.find("_edge()")) if i != -1)
+check("the auto chain opens with a free neural voice", first_neural != -1)
+check("gemini is the metered backup, never the first choice",
+      auto.find("_gemini()") > first_neural)
+check("gtts is not offered as a fallback", auto.find("_gtts()") == -1)
+check("asking for gtts is refused, not silently served",
+      "NARRATOR=gtts refused" in read("make_audio.py"))
 check("the provider that spoke is recorded",
       "LAST_PROVIDER = used" in read("make_audio.py"))
 check("a piece stores its provider", 'info["provider"]' in read("make_compilation.py"))
