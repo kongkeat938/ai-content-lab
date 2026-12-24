@@ -28,11 +28,20 @@ import urllib.error
 import urllib.request
 
 MODEL = os.environ.get("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts")
-DEFAULT_VOICE = os.environ.get("GEMINI_TTS_VOICE", "Kore")
+# K (2026-12-19): male voices only. Kore/Aoede/Leda/Zephyr are female -- a build
+# that asked for one is refused rather than shipped.
+MALE_VOICES = {"Puck", "Charon", "Fenrir", "Orus", "Enceladus", "Iapetus",
+               "Umbriel", "Algieba", "Sadaltager", "Achird", "Zubenelgenubi"}
+DEFAULT_VOICE = os.environ.get("GEMINI_TTS_VOICE", "Fenrir")
 URL = ("https://generativelanguage.googleapis.com/v1beta/models/"
        "{model}:generateContent?key={key}")
 CHUNK = 1200
 RATE = 24000
+
+
+def male_voice(voice: str = "") -> bool:
+    """True when `voice` (or the default) is on the male list."""
+    return (voice or DEFAULT_VOICE) in MALE_VOICES
 
 
 def available() -> bool:
@@ -84,6 +93,10 @@ def synth(text: str, out: str, voice: str = "") -> str | None:
     if not text or not available():
         return None
     voice = voice or DEFAULT_VOICE
+    if not male_voice(voice):
+        print(f"  gemini tts refused: {voice!r} is not on the male list "
+              f"(K, 2026-12-19: male voices only)", file=sys.stderr)
+        return None
     pcm = b""
     for chunk in chunks(text):
         try:

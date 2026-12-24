@@ -44,11 +44,11 @@ import thai_text  # noqa: E402  -- the one Thai line breaker
 import upload_gate  # noqa: E402  -- the perceptual duplicate check
 FONTS = os.path.join(ROOT, "assets", "fonts")
 VOICE = "th-TH-NiwatNeural"      # calm male narrator, the channel's voice
-# The changed voice a withheld channel comes back with (2026-11-10). A five-advisor
-# panel was unanimous that kongkeat's feed stop came from the same voice + template
-# repeated 17-22 times a day; the recovery has to sound different, so a stalled
-# channel's probe clip uses this instead of VOICE. Female, so the change is audible.
-VOICE_ALT = "th-TH-PremwadeeNeural"
+# The changed delivery a withheld channel comes back with (2026-11-10). The recovery
+# has to sound different, so a stalled channel's probe clip changes pace instead of
+# voice: K (2026-12-19) allows male voices only, and Thai edge-tts has exactly one.
+VOICE_ALT = VOICE
+RATE_ALT = "-30%"
 # A slower read: the niche's winners run about a minute, and a slow read holds a
 # sleepy listener better than a clipped one.
 RATE = "-15%"
@@ -479,7 +479,7 @@ def _sharpest(paths: list[str]) -> str:
 
 
 def build(script: dict, out_dir: str, art: str | None, music: str | None,
-          cta_mid: bool = False, voice: str | None = None,
+          cta_mid: bool = False, voice: str | None = None, rate: str | None = None,
           arts: list[str] | None = None, reel: bool = False,
           reel_theme: str | None = None,
           reel_ledger: str | None = None) -> str:
@@ -509,7 +509,7 @@ def build(script: dict, out_dir: str, art: str | None, music: str | None,
         if tts_fish and tts_fish.available():
             tts_fish.synth(spoken, voice_mp3)
         else:
-            asyncio.run(speak(spoken, voice_mp3, voice or VOICE))
+            asyncio.run(speak(spoken, voice_mp3, voice or VOICE, rate or RATE))
     dur = duration(voice_mp3)
 
     # Captions: one PNG per line, shown for its share of the audio. The order
@@ -942,9 +942,11 @@ def main() -> int:
                          "(ch4 experiment: a tail CTA lands after the viewer swiped)")
     ap.add_argument("--voice", default=None,
                     help=f"edge-tts voice (default {VOICE})")
+    ap.add_argument("--rate", default=None,
+                    help=f"edge-tts pace (default {RATE})")
     ap.add_argument("--probe", action="store_true",
                     help=f"build the changed clip a withheld channel comes back with: "
-                         f"use {VOICE_ALT} instead of {VOICE}, so the recovery is audible")
+                         f"read at {RATE_ALT} instead of {RATE}, so the recovery is audible")
     ap.add_argument("--index", action="append", help="build only these ids")
     ap.add_argument("--reel", action="store_true",
                     help="build the picture from real b-roll (one shot per line) "
@@ -953,8 +955,8 @@ def main() -> int:
     ap.add_argument("--reel-ledger", default=None,
                     help="JSON of shots already used, so no two clips share one")
     args = ap.parse_args()
-    if args.probe and not args.voice:
-        args.voice = VOICE_ALT
+    if args.probe and not args.rate:
+        args.rate = RATE_ALT
 
     with open(args.scripts, encoding="utf-8") as fh:
         scripts = json.load(fh)
@@ -982,7 +984,7 @@ def main() -> int:
             arts = [art] if art else []
         try:
             build(s, args.out_dir, art, args.music, cta_mid=args.cta_mid,
-                  voice=args.voice, arts=arts, reel=args.reel,
+                  voice=args.voice, rate=args.rate, arts=arts, reel=args.reel,
                   reel_theme=args.reel_theme, reel_ledger=args.reel_ledger)
         except RuntimeError as exc:
             failures.append(f"{s['id']}: {exc}")

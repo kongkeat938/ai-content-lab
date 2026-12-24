@@ -239,11 +239,12 @@ def test_probe_voice() -> None:
     flag, and the rail must pass --probe (and rebuild, not reuse) on a stalled run.
     """
     import make_short
-    if make_short.VOICE_ALT == make_short.VOICE:
-        fail("VOICE_ALT is the same as VOICE; the probe would not change anything")
+    # K (2026-12-19) allows male voices only, so the probe changes PACE, not voice.
+    if make_short.RATE_ALT == make_short.RATE:
+        fail("RATE_ALT is the same as RATE; the probe would not change anything")
     ms = open(os.path.join(HERE, "make_short.py"), encoding="utf-8").read()
-    if '"--probe"' not in ms or "args.voice = VOICE_ALT" not in ms:
-        fail("make_short does not turn --probe into the alternate voice")
+    if '"--probe"' not in ms or "args.rate = RATE_ALT" not in ms:
+        fail("make_short does not turn --probe into the alternate pace")
     ps = open(os.path.join(HERE, "publish_shorts.py"), encoding="utf-8").read()
     if 'cmd += ["--probe"]' not in ps:
         fail("publish_shorts does not pass --probe on a stalled run")

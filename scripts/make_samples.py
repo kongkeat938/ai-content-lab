@@ -26,7 +26,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "portfolio", "media")
 FONT = os.path.join(ROOT, "assets", "fonts", "NotoSansThai.ttf")
 W, H, FPS = 1080, 1920, 30
-VOICE = "th-TH-PremwadeeNeural"
+VOICE = "th-TH-NiwatNeural"      # male only (K, 2026-12-19)
 
 
 def ffmpeg() -> str:

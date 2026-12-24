@@ -89,6 +89,9 @@ def prep(text: str) -> str:
 
 # --- synthesis -------------------------------------------------------------
 
+VOICE = "th-TH-NiwatNeural"   # the one male Thai edge-tts voice (K, 2026-12-19)
+
+
 async def synth_with_boundaries(text: str, voice: str, rate: str, pitch: str,
                                 out: str, attempts: int = 5) -> list:
     """Synthesise and capture boundary events for exact timing.
@@ -232,10 +235,10 @@ def synth_auto(text: str, voice: str, rate: str, pitch: str, out: str,
         openvoice  K's tone, via source-filter repaint (scripts/tts_ktone.py)
         fish       K's clone via Fish Audio (needs FISH_API_KEY + reference id)
         gemini     neural Thai from Gemini TTS (needs GEMINI_API_KEY)
-        gtts       Google Translate -- robotic; last resort, never preferred
+        gtts       REFUSED since 2026-12-19: its Thai voice is female
         edge       the house edge-tts voice (refused from runner IPs)
 
-    Unset means "openvoice when it is set up, else fish, else gemini, else gtts",
+    Unset means "openvoice when it is set up, else fish, else edge, else gemini",
     so the pipeline works on a machine that has none of them. A narrator that is
     named but not ready falls back rather than failing the build. `gemini` sits
     ahead of `gtts` because measured 2026-12-21 every long build had shipped on
@@ -288,15 +291,6 @@ def synth_auto(text: str, voice: str, rate: str, pitch: str, out: str,
             return tts_gemini.synth(text, out)
         return None
 
-    def _gtts():
-        try:
-            import tts_gtts
-        except ImportError:
-            return None
-        if tts_gtts.available():
-            return tts_gtts.synth(text, out)
-        return None
-
     # The provider is printed, not inferred: a build log that only says "auto" cannot
     # tell a cloned voice from a robotic fallback, and that difference is the product.
     if want == "edge":
@@ -312,11 +306,13 @@ def synth_auto(text: str, voice: str, rate: str, pitch: str, out: str,
     elif want == "gemini":
         picked, used = _gemini(), "gemini"
     elif want == "gtts":
-        picked, used = _gtts(), "gtts"
+        raise RuntimeError(
+            "NARRATOR=gtts refused: the gtts Thai voice is female and K (2026-12-19) "
+            "allows male voices only")
     else:
         # Free neural first: measured 2026-12-21 from a runner, edge-tts answers again
-        # (the 2026-12-01 refusal is stale). Gemini is the metered backup, gtts the
-        # robotic last resort -- it narrated every long build until today.
+        # (the 2026-12-01 refusal is stale). Gemini (male voice only) is the metered
+        # backup; there is no robotic last resort because that one is female.
         picked, used = _ktone(), "openvoice"
         if not picked:
             picked, used = _fish(), "fish"
@@ -324,8 +320,9 @@ def synth_auto(text: str, voice: str, rate: str, pitch: str, out: str,
             picked, used = _edge(), "edge"
         if not picked:
             picked, used = _gemini(), "gemini"
-        if not picked:
-            picked, used = _gtts(), "gtts"
+        # gtts is NOT a fallback any more: its Thai voice is female and K ruled on
+        # 2026-12-19 that only male voices ship. A build with no male provider left
+        # fails loudly (the caller raises) instead of quietly changing the narrator.
     if picked:
         LAST_PROVIDER = used
         print(f"  voice: {used}", file=sys.stderr)
@@ -470,7 +467,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("script")
     ap.add_argument("out")
-    ap.add_argument("--voice", default="th-TH-NiwatNeural")
+    ap.add_argument("--voice", default=VOICE)
     ap.add_argument("--rate", default="-12%")
     ap.add_argument("--pitch", default="-10Hz")
     ap.add_argument("--tail", type=float, default=2.5,

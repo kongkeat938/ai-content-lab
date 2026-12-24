@@ -57,11 +57,11 @@ W, H, FPS = video_grade.W, video_grade.H, video_grade.FPS
 # a 'sleepy' clip landed at luma 70). Bright, airy footage is the 10/10 target.
 MIN_BROLL_LUMA = 95.0
 SR = 48000
-VOICE = "th-TH-PremwadeeNeural"     # warm female read; the reference voice is female
-VOICE_ALT = "th-TH-NiwatNeural"     # calm male narrator -- the fallback
-# Measured 2026-11-17: a Thai question read on PremwadeeNeural intermittently
-# answers 'NoAudioReceived' while the same text on NiwatNeural is fine, so the
-# build must be able to fall back rather than fail the whole clip.
+VOICE = "th-TH-NiwatNeural"         # calm male narrator (K, 2026-12-19: male voices only)
+VOICE_ALT = "th-TH-NiwatNeural"     # a retry of the same read, not a second voice
+# Measured 2026-11-17: a Thai question intermittently answers 'NoAudioReceived',
+# so the build retries rather than failing the whole clip. Thai edge-tts has one
+# male voice, so the retry repeats it -- there is no female fallback any more.
 # Bangkok Thai; the panel's pick (2026-11-16) for a calm explanatory read.
 RATE = "-6%"
 
