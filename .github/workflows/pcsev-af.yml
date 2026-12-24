@@ -316,6 +316,59 @@ jobs:
             --voice th-TH-PremwadeeNeural \
             "${HOOK_ARGS[@]}"
 
+      # The funnel: every long-form that renders also leaves one Short behind. Cut from the
+      # file that just passed the gate, so the picture is real mural footage with real motion
+      # and the audio is the episode's own voice -- the drawn-card builder was refused three
+      # times on 2026-12-24 ("background is a sunset, does not match the subject", "a still
+      # frame is not a video", 2/5 on the ACR scale).
+      - name: Cut one Short from the finished long-form
+        if: ${{ always() && (inputs.key == '' || inputs.spec != '') }}
+        continue-on-error: true
+        env:
+          SPEC_PATH: ${{ inputs.spec }}
+        run: |
+          set +e
+          [ -s work/pcsev/video.mp4 ] && [ -s work/pcsev/receipt.json ] || { echo "no render to cut"; exit 0; }
+          n=$(ls content/af_shorts/"$KEY"/*.mp4 2>/dev/null | wc -l)
+          export N_SHORTS="$n"
+          python3 - <<'PYCUT'
+          import json, os, subprocess, sys
+          key, n = os.environ["KEY"], int(os.environ.get("N_SHORTS", "0"))
+          receipt = json.load(open("work/pcsev/receipt.json", encoding="utf-8"))
+          chapters = receipt["video_info"]["chapter_seconds"]
+          spec_path = os.environ.get("SPEC_PATH") or ""
+          sections = []
+          if spec_path and os.path.exists(spec_path):
+              sections = json.load(open(spec_path, encoding="utf-8")).get("sections") or []
+          if n >= len(chapters):
+              print(f"{n} Shorts already cut from {len(chapters)} chapters; nothing new to cut")
+              sys.exit(3)
+          out_dir = os.path.join("content", "af_shorts", key)
+          os.makedirs(out_dir, exist_ok=True)
+          out = os.path.join(out_dir, f"{key}_s{n}.mp4")
+          subprocess.run([sys.executable, "scripts/af_short_cut.py", "--video", "work/pcsev/video.mp4",
+                          "--receipt", "work/pcsev/receipt.json", "--section", str(n),
+                          "--out", out], check=True)
+          sect = sections[n] if n < len(sections) else {}
+          caption = (sect.get("caption") or "").strip()
+          text = (sect.get("text") or "").strip()
+          title = caption or f"{key} ตอนที่ {n + 1}"
+          title = title if len(title) <= 90 else title[:90]
+          open(os.path.splitext(out)[0] + ".title.txt", "w", encoding="utf-8").write(title + "\n")
+          first = text.split(". ")[0].strip()
+          desc = (first + "\n\nดูคลิปเต็มได้ในช่อง PCSEV: "
+                  "https://www.youtube.com/channel/UC7gCIu4G_7QCEJ8hJ-34zoQ\n")
+          open(os.path.splitext(out)[0] + ".desc.txt", "w", encoding="utf-8").write(desc)
+          print(f"cut {out} from chapter {n} -- {title}")
+          PYCUT
+          rc=$?
+          if [ "$rc" = "3" ]; then echo "no new chapter to cut"; exit 0; fi
+          if [ "$rc" != "0" ]; then echo "::warning::the Short cut failed (rc=$rc); the long-form is unaffected"; exit 0; fi
+          git add content/af_shorts/"$KEY"/
+          git -c user.name=openhands -c user.email=openhands@all-hands.dev \
+            commit -m "pcsev: cut a Short from $KEY chapter $n" || true
+          bash scripts/git_push_retry.sh || true
+
       # publish_batch reads the thumbnail from the path the manifest records, which is
       # assets/branding/thumbs/<key>.jpg -- not work/. Without this the upload succeeds and
       # the run then dies on a missing file (measured 2026-12-01, first publish run).
