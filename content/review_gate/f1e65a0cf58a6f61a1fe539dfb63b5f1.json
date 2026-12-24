@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/236/short_236.mp4",
+ "md5": "f1e65a0cf58a6f61a1fe539dfb63b5f1",
+ "duration": 39.48,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.8,
+ "motion": {
+  "frames": 39,
+  "mean_diff": 32.8,
+  "median_diff": 23.56,
+  "max_diff": 106.5,
+  "cuts": 19,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.9832119667774089,
+  "blur": 5.118438764119601,
+  "cambi": null,
+  "sharpness": 1895.0464261941977,
+  "contrast": 253.0,
+  "lufs": -14.2,
+  "lra": 2.4,
+  "true_peak": -3.0,
+  "silence_ratio": 0.26375643363728474,
+  "verdict": "PASS"
+ },
+ "model_text": "{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true, \"audio_audible\": true, \"audio_kind\": \"speech\", \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยงาม สอดคล้องกับเนื้อหาเรื่องห้องลับที่สงบสุขในใจ\", \"ข้อความภาษาไทยชัดเจน อยู่ในกรอบ ไม่ล้นเฟรม\", \"มีเสียงพูดและดนตรีประกอบชัดเจน ไม่มีเสียงรบกวน\"], \"verdict\": \"PASS\"}",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงาม สอดคล้องกับเนื้อหาเรื่องห้องลับที่สงบสุขในใจ",
+   "ข้อความภาษาไทยชัดเจน อยู่ในกรอบ ไม่ล้นเฟรม",
+   "มีเสียงพูดและดนตรีประกอบชัดเจน ไม่มีเสียงรบกวน"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-24T10:00:11+00:00"
+}
