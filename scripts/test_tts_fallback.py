@@ -32,14 +32,13 @@ def fail(msg: str) -> None:
 
 
 def main() -> None:
-    if ms.VOICE_ALT == ms.VOICE:
-        fail("VOICE_ALT must differ from VOICE, or the probe is not an audible change")
-
+    # K (2026-12-19) allows male voices only, so there is no alternate voice to fall
+    # back from; what must survive is the retry when edge-tts refuses a text at all.
     calls: list[str] = []
 
     async def fake_synth(text: str, out: str, voice: str, rate: str = ms.RATE) -> None:
         calls.append(voice)
-        if voice == ms.VOICE_ALT:
+        if len(calls) == 1:
             raise RuntimeError("No audio was received. Please verify that your parameters are correct.")
         with open(out, "w", encoding="utf-8") as fh:
             fh.write("ok")
@@ -52,16 +51,16 @@ def main() -> None:
 
     out = tempfile.mktemp(suffix=".mp3")
     try:
-        asyncio.run(ms.speak("ข้อความทดสอบ", out, ms.VOICE_ALT))
+        asyncio.run(ms.speak("ข้อความทดสอบ", out, ms.VOICE))
     except RuntimeError as exc:
-        fail(f"speak raised instead of falling back to the house voice: {exc}")
+        fail(f"speak raised instead of retrying the refused text: {exc}")
 
     if not (os.path.exists(out) and os.path.getsize(out) > 0):
         fail("speak produced no audio after the alt-voice refusal")
     if ms.VOICE not in calls:
         fail("speak never tried the house voice as a fallback (the clip would be lost)")
 
-    print(f"OK: alt voice refused, speak fell back to {ms.VOICE} and produced the clip")
+    print(f"OK: the first read was refused, speak retried {ms.VOICE} and produced the clip")
 
 
 if __name__ == "__main__":
