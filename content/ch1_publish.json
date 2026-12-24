@@ -1332,7 +1332,7 @@
     },
     {
       "key": "ch1_auto_202652_g169",
-      "state": "ready",
+      "state": "held_unwatched",
       "content": "content/ch1_auto_202652_g169",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-6fafe6db7a15-a74f6e/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-6fafe6db7a15-a74f6e/compilation.mp3",
@@ -1372,7 +1372,10 @@
           "hook_sec": 20.5,
           "true_peak_dbfs": -3.1
         }
-      }
+      },
+      "publish_at": "2026-12-30T12:30:00Z",
+      "held_attempts": 1,
+      "held_reason": "the reviewer did not pass this clip: REFUSE (the reviewer refused: มีข้อความซ้อนทับหรือหลุดเฟรม/ทับซ้อนกันจนอ่านไม่รู้เรื่อง (เช่น คำว่า 'เมื00:00', 'หลับถึงเช้า' ทับกับข้อความอื่น); ข้อความต้นฉบับและข้อความที่ถูกตัดต่อเหลื่อmกัน; the reviewer s)"
     }
   ]
 }
