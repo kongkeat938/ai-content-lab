@@ -1384,7 +1384,7 @@
   },
   {
    "key": "pcsev_51199849336",
-   "state": "ready",
+   "state": "published",
    "content": "content/af_longform/ramakien_11",
    "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_51199849336/video.mp4",
    "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_51199849336/compilation.mp3",
@@ -1424,7 +1424,9 @@
    "thumbnail_set": false,
    "held_attempts": 0,
    "held_reason": "",
-   "hold_cleared": "2026-12-24T08:35Z: the hold was a BLIND -- the drain job had no ffmpeg, so the gate could not measure the file and neither watched nor refused it. Not a judgement about the file; the drain installs ffmpeg now."
+   "hold_cleared": "2026-12-24T08:35Z: the hold was a BLIND -- the drain job had no ffmpeg, so the gate could not measure the file and neither watched nor refused it. Not a judgement about the file; the drain installs ffmpeg now.",
+   "video_id": "1nnc9bNvH6A",
+   "url": "https://youtu.be/1nnc9bNvH6A"
   },
   {
    "key": "pcsev_51338268273",
