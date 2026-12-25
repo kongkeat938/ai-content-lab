@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/night_auto_202652_r222.mp4",
+ "md5": "8ebc17cfb99bdd344f6b4c74fb4f328b",
+ "duration": 2847.44,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.6,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 3.97,
+  "median_diff": 4.02,
+  "max_diff": 17.8,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.1135760557768923,
+  "blur": 5.511965426294821,
+  "cambi": null,
+  "sharpness": 437.6370888050654,
+  "contrast": 171.0,
+  "lufs": -14.0,
+  "lra": 2.2,
+  "true_peak": -3.2,
+  "silence_ratio": 0.00043016709746298426,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n  \"picture_matches_topic\": true,\n  \"text_readable\": true,\n  \"motion_visible\": true,\n  \"audio_audible\": true,\n  \"audio_kind\": \"speech\",\n  \"mos\": 5,\n  \"score\": 10,\n  \"reasons\": [\n    \"ภาพบรรยากาศยามค่ำคืนดวงจันทร์เข้ากับเนื้อหาธรรมะก่อนนอน\",\n    \"ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม\",\n    \"เสียงบรรยายธรรมะชัดเจน ไม่มีเสียงรบกวน เหมาะกับการผ่อนคลายก่อนนอน\"\n  ],\n  \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพบรรยากาศยามค่ำคืนดวงจันทร์เข้ากับเนื้อหาธรรมะก่อนนอน",
+   "ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม",
+   "เสียงบรรยายธรรมะชัดเจน ไม่มีเสียงรบกวน เหมาะกับการผ่อนคลายก่อนนอน"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-25T17:56:32+00:00"
+}
