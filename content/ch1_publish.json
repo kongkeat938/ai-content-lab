@@ -1521,7 +1521,9 @@
       "publish_at": "2026-12-30T12:30:00Z",
       "video_id": "RwAfhm3Bw10",
       "published_at": "2026-12-25T10:05:36Z",
-      "url": "https://youtu.be/RwAfhm3Bw10"
+      "url": "https://youtu.be/RwAfhm3Bw10",
+      "thumbnail_set": true,
+      "playlist_added": true
     }
   ]
 }

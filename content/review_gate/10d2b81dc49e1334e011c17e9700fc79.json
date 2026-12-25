@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/ch1_auto_202652_g172.mp4",
+ "md5": "10d2b81dc49e1334e011c17e9700fc79",
+ "duration": 506.64,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.6,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 3.97,
+  "median_diff": 3.73,
+  "max_diff": 16.6,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.0496643864541833,
+  "blur": 5.5073701155378485,
+  "cambi": null,
+  "sharpness": 611.3348930545521,
+  "contrast": 232.0,
+  "lufs": -14.0,
+  "lra": 2.1,
+  "true_peak": -3.3,
+  "silence_ratio": 0.009111826938259909,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพแอนิเมชันบรรยากาศยามค่ำคืนและฝนตกตรงกับธีมผ่อนคลายก่อนนอน\", \"ข้อความภาษาไทยชัดเจน ไม่อั่นไม่ล้น\", \"เสียงพูดนุ่มนวลชัดเจนและเข้ากับบรรยากาศ\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพแอนิเมชันบรรยากาศยามค่ำคืนและฝนตกตรงกับธีมผ่อนคลายก่อนนอน",
+   "ข้อความภาษาไทยชัดเจน ไม่อั่นไม่ล้น",
+   "เสียงพูดนุ่มนวลชัดเจนและเข้ากับบรรยากาศ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-25T10:05:23+00:00"
+}
