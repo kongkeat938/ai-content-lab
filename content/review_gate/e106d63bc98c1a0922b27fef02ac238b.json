@@ -1,0 +1,52 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/323/short_323.mp4",
+ "md5": "e106d63bc98c1a0922b27fef02ac238b",
+ "duration": 37.933333,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.7,
+ "motion": {
+  "frames": 38,
+  "mean_diff": 30.89,
+  "median_diff": 23.71,
+  "max_diff": 105.7,
+  "cuts": 17,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.9796271362126245,
+  "blur": 4.945842166112957,
+  "cambi": null,
+  "sharpness": 1143.9547042437675,
+  "contrast": 255.0,
+  "lufs": -14.2,
+  "lra": 2.2,
+  "true_peak": -2.9,
+  "silence_ratio": 0.26059481775566623,
+  "verdict": "PASS"
+ },
+ "model_text": "{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true, \"audio_audible\": true, \"audio_kind\": \"speech\", \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสอดคล้องกับเนื้อหาให้กำลังใจ\", \"ตัวหนังสือภาษาไทยอ่านง่าย ไม่ล้นเฟรม\", \"มีการเคลื่อนไหวของภาพต่อเนื่องดี\", \"เสียงพูดชัดเจน ไม่มีเสียงรบกวน\", \"คุณภาพโดยรวมดีเยี่ยมเหมาะสำหรับการอัปโหลด\"], \"verdict\": \"PASS\"}",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสอดคล้องกับเนื้อหาให้กำลังใจ",
+   "ตัวหนังสือภาษาไทยอ่านง่าย ไม่ล้นเฟรม",
+   "มีการเคลื่อนไหวของภาพต่อเนื่องดี",
+   "เสียงพูดชัดเจน ไม่มีเสียงรบกวน",
+   "คุณภาพโดยรวมดีเยี่ยมเหมาะสำหรับการอัปโหลด"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-25T12:46:31+00:00"
+}
