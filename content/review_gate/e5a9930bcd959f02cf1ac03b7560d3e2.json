@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/322/short_322.mp4",
+ "md5": "e5a9930bcd959f02cf1ac03b7560d3e2",
+ "duration": 39.766667,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.6,
+ "motion": {
+  "frames": 40,
+  "mean_diff": 31.18,
+  "median_diff": 22.89,
+  "max_diff": 106.8,
+  "cuts": 19,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.9423418106312293,
+  "blur": 5.110507435215946,
+  "cambi": null,
+  "sharpness": 1950.1378524968652,
+  "contrast": 253.0,
+  "lufs": -14.2,
+  "lra": 2.2,
+  "true_peak": -2.9,
+  "silence_ratio": 0.26111220233770155,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยและเคลื่อนไหวสอดคล้องกับหัวข้อเรื่องเกี่ยวกับการเดินออกจากห้องประชุม\", \"ข้อความภาษาไทยชัดเจน ้อ่านง่าย ไม่ล้นเฟรม\", \"เสียงพูดชัดเจนและเข้ากับภาพได้อย่างลงตัว ไม่มีเสียงรบกวน\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยและเคลื่อนไหวสอดคล้องกับหัวข้อเรื่องเกี่ยวกับการเดินออกจากห้องประชุม",
+   "ข้อความภาษาไทยชัดเจน ้อ่านง่าย ไม่ล้นเฟรม",
+   "เสียงพูดชัดเจนและเข้ากับภาพได้อย่างลงตัว ไม่มีเสียงรบกวน"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-25T22:21:08+00:00"
+}

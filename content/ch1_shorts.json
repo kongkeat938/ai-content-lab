@@ -1623,6 +1623,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "322": {
+      "video_id": "zAh1vv7v934",
+      "url": "https://youtu.be/zAh1vv7v934",
+      "title": "คุณมีสิทธิ์เดินออกจากห้องประชุมที่ไม่มีสาระ #Shorts",
+      "posted_at": "2026-12-25T22:21:13+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/322/thumb_322.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }

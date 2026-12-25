@@ -6,19 +6,6 @@
       "last_shape": null,
       "last_video_id": "XswSjUZ4MXM",
       "reason": "the last post is not measurable yet (fresh window / spent quota) -- keeping the current shape",
-      "hours_since_last": 10.67,
-      "stall": {
-        "stalled": false,
-        "flat": 0
-      },
-      "at": "2026-12-22T22:35:13+00:00"
-    },
-    {
-      "allowed": true,
-      "verdict": "unknown",
-      "last_shape": null,
-      "last_video_id": "XswSjUZ4MXM",
-      "reason": "the last post is not measurable yet (fresh window / spent quota) -- keeping the current shape",
       "hours_since_last": 10.75,
       "stall": {
         "stalled": false,
@@ -705,26 +692,46 @@
       "baseline_per_hour": 0.59,
       "baseline_clips": 49,
       "at": "2026-12-25T16:45:37+00:00"
+    },
+    {
+      "allowed": true,
+      "verdict": "bad",
+      "last_shape": null,
+      "last_video_id": "n3aJ1n40Hcg",
+      "reason": "last post 0 views in 5.0h (0.0/h vs channel top-quarter 0.5/h) -> bad",
+      "hours_since_last": 5.01,
+      "stall": {
+        "stalled": false,
+        "flat": 4
+      },
+      "views": 0,
+      "likes": 0,
+      "comments": 0,
+      "engagement_per_1k": null,
+      "per_hour": 0.0,
+      "baseline_per_hour": 0.48,
+      "baseline_clips": 48,
+      "at": "2026-12-25T22:03:00+00:00"
     }
   ],
   "latest": {
     "allowed": true,
     "verdict": "bad",
     "last_shape": null,
-    "last_video_id": "G-Stycs-JIA",
-    "reason": "last post 0 views in 4.0h (0.0/h vs channel top-quarter 0.6/h) -> bad",
-    "hours_since_last": 3.98,
+    "last_video_id": "n3aJ1n40Hcg",
+    "reason": "last post 0 views in 5.0h (0.0/h vs channel top-quarter 0.5/h) -> bad",
+    "hours_since_last": 5.01,
     "stall": {
       "stalled": false,
-      "flat": 3
+      "flat": 4
     },
     "views": 0,
     "likes": 0,
     "comments": 0,
     "engagement_per_1k": null,
     "per_hour": 0.0,
-    "baseline_per_hour": 0.59,
-    "baseline_clips": 49,
-    "at": "2026-12-25T16:45:37+00:00"
+    "baseline_per_hour": 0.48,
+    "baseline_clips": 48,
+    "at": "2026-12-25T22:03:00+00:00"
   }
 }
