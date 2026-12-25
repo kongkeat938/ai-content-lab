@@ -1474,6 +1474,50 @@
       "held_attempts": 2,
       "held_reason": "the reviewer did not pass this clip: REFUSE (the reviewer refused: ภาพและข้อความในวิดีโอ (ธรรมะก่อนนอน หลับถึงเช้า) ไม่ตรงกับหัวข้อเรื่องที่กำหนด (ข้อคิดชีวิต, ดึงโทรศัพท์ออกห่างจากตัวคุณ); เนื้อหาเสียงพูดและการแสดงผลของภาพเป็นเรื่องธรรมะก่อนนอน)",
       "blocked_reason": "held 2x: the reviewer did not pass this clip: REFUSE (the reviewer refused: ภาพและข้อความในวิดีโอ (ธรรมะก่อนนอน หลับถึงเช้า) ไม่ตรงกับหัวข้อเรื่องที่กำหนด (ข้อคิดชีวิต, ดึงโทรศัพท์ออกห่างจากตัวคุณ); เนื้อหาเสียงพูดและการแสดงผลของภาพเป็นเรื่องธรรมะก่อนนอน) -- needs a fresh render, not another upload"
+    },
+    {
+      "key": "ch1_auto_202652_g172",
+      "state": "ready",
+      "content": "content/ch1_auto_202652_g172",
+      "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-4a3236cd34e0-a74f6e/video.mp4",
+      "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-4a3236cd34e0-a74f6e/compilation.mp3",
+      "thumbnail": "assets/branding/genx/thumbs/ch1_auto_202652_g172.jpg",
+      "duration_sec": 506.7,
+      "title": "ข้อคิดชีวิต 8 นาที · ดึงผ้าห่มขึ้นมาคลุมไหล่แล้วหลับตาล · ใจเบาลง",
+      "description": "รวมข้อคิดและปรัชญาชีวิตสำหรับคนวัยทำงาน 8 นาที ฟังเพลิน ๆ ช่วยให้ใจสงบ ได้มุมมองใหม่กับเรื่องที่แบกมาทั้งวัน\n\nเปิดฟังได้ทุกเวลา ทั้งตอนพัก ตอนขับรถ หรือก่อนนอน ไม่ต้องเพ่ง ไม่ต้องตั้งใจ แค่ฟังเสียงนุ่ม ๆ ไปเรื่อย ๆ\n\nฟังต่อเป็นชุด ข้อคิดดี ๆ ทั้งวัน: https://www.youtube.com/playlist?list=PLXEV3B3DcgsU\n\nตอนในคลิปนี้: ดึงผ้าห่มขึ้นมาคลุมไหล่แล้วหลับตาลงเสีย · ต่อจากลมหายใจเมื่อครู่ · รู้สึกถึงความเย็นที่ปลายจมูก · ต่อจากความเงียบงันเมื่อครู่ · ค่อยๆ วางมือลงบนหน้าอกเบาๆ · ต่อจากความอบอุ่นเมื่อครู่\n\nฝากกดติดตามช่อง ตาต้า GenX — ปรัชญาชีวิต เพื่อรับข้อคิดใหม่ ๆ ที่ช่วยให้ใจเบาลง\n\n— ช่องพี่น้อง —\nFarmmer — ธรรมะก่อนนอน\nhttps://www.youtube.com/channel/UCM3QO5L_pmj34n1JVlbhh-w",
+      "tags": [
+        "ปรัชญาชีวิต",
+        "ข้อคิดชีวิต",
+        "แง่คิด",
+        "กำลังใจ",
+        "คนวัยทำงาน",
+        "ปล่อยวาง",
+        "ความสุข",
+        "รักตัวเอง",
+        "คิดมาก",
+        "จิตสงบ",
+        "ฟังเพลิน",
+        "GenX",
+        "ให้กำลังใจตัวเอง"
+      ],
+      "category_id": 22,
+      "privacy": "public",
+      "playlist": "PLXEV3B3DcgsU",
+      "qa": {
+        "grade": "B",
+        "blocked": false,
+        "reasons": [],
+        "warnings": [
+          "length 8.4 min is outside the 10-40 min or 85-100 min or 110-130 min bands where a listener stays"
+        ],
+        "metrics": {
+          "duration_min": 8.4,
+          "chapters": 7,
+          "longest_card_min": 1.6,
+          "hook_sec": 20.5,
+          "true_peak_dbfs": -3.3
+        }
+      }
     }
   ]
 }
