@@ -1612,6 +1612,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "321": {
+      "video_id": "n3aJ1n40Hcg",
+      "url": "https://youtu.be/n3aJ1n40Hcg",
+      "title": "คุณไม่ต้องรู้สึกผิดที่อยากอยู่คนเดียวเงียบๆ #Shorts",
+      "posted_at": "2026-12-25T17:02:16+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/321/thumb_321.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
