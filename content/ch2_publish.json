@@ -1737,6 +1737,47 @@
       "url": "https://youtu.be/A_yCbHgTwYY",
       "thumbnail_set": true,
       "playlist_added": true
+    },
+    {
+      "key": "night_auto_202652_r221",
+      "state": "ready",
+      "content": "content/night_auto_202652_r221",
+      "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-19c8521baedd-a74f6e/video.mp4",
+      "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-19c8521baedd-a74f6e/compilation.mp3",
+      "thumbnail": "assets/branding/farmmer/thumbs/night_auto_202652_r221.jpg",
+      "duration_sec": 2787.2,
+      "title": "ธรรมะก่อนนอน 46 นาที · คืนนี้ยังนอนไม่หลับใช่ไหม · หลับลึกถึงเช้า",
+      "description": "ฟังเสียงบรรยายธรรมะก่อนนอน 46 นาที ช่วยกล่อมจิตใจให้สงบ ปล่อยวางเรื่องกังวลและความเครียดสะสมทั้งวัน เหมาะกับคนที่นอนไม่หลับและคิดมากตอนกลางคืน\n\nเปิดทิ้งไว้ได้ทั้งคืน ไม่ต้องเพ่ง ไม่ต้องตั้งใจ แค่หลับตาฟังเสียงเบา ๆ ไปพร้อมลมหายใจ\n\nฟังต่อเป็นชุด หลับยาวทั้งคืน: https://www.youtube.com/playlist?list=PLBpZCGnd7Q5Y\n\nบทที่ผ่านมา: คืนนี้ยังนอนไม่หลับใช่ไหม · ต่อจากลมหายใจเมื่อครู่ · ปล่อยให้หน้าอกขยับขึ้นเอง · ให้มือทั้งสองข้างแบออกเบาๆ บนที่นอน · ค่อยๆ วางมือลงบนหน้าอกเบาๆ · ต่อจากความเงียบงันเมื่อครู่ · และอีก 27 เรื่องในคลิป\n\nฝากกดติดตามช่อง Farmmer — ธรรมะก่อนนอน เพื่อรับคลิปกล่อมใจทุกคืน ขอให้คืนนี้เป็นคืนที่ใจได้พัก\n\n— ช่องพี่น้อง —\nPCSEV — เกร็ดน่ารู้และวิทยาศาสตร์ในชีวิตประจำวัน\nhttps://www.youtube.com/channel/UC7gCIu4G_7QCEJ8hJ-34zoQ",
+      "tags": [
+        "ธรรมะก่อนนอน",
+        "ฟังธรรมะก่อนนอน",
+        "เสียงธรรมะนอนหลับ",
+        "ธรรมะผ่อนคลาย",
+        "แก้โรคนอนไม่หลับ",
+        "ลดความเครียด",
+        "นั่งสมาธิก่อนนอน",
+        "ปล่อยวาง",
+        "ทำใจให้สงบ",
+        "นอนหลับสบาย"
+      ],
+      "category_id": 22,
+      "privacy": "public",
+      "playlist": "PLBpZCGnd7Q5Y",
+      "qa": {
+        "grade": "B",
+        "blocked": false,
+        "reasons": [],
+        "warnings": [
+          "length 46.5 min is outside the 10-40 min or 85-100 min or 110-130 min bands where a listener stays"
+        ],
+        "metrics": {
+          "duration_min": 46.5,
+          "chapters": 17,
+          "longest_card_min": 3.4,
+          "hook_sec": 20.9,
+          "true_peak_dbfs": -3.4
+        }
+      }
     }
   ]
 }
