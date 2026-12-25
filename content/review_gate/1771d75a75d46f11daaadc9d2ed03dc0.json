@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/ch1_auto_202652_g173.mp4",
+ "md5": "1771d75a75d46f11daaadc9d2ed03dc0",
+ "duration": 547.998,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.6,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 2.63,
+  "median_diff": 2.56,
+  "max_diff": 7.7,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.0617135816733068,
+  "blur": 5.782905442231076,
+  "cambi": null,
+  "sharpness": 494.84002057553795,
+  "contrast": 157.0,
+  "lufs": -14.0,
+  "lra": 2.2,
+  "true_peak": -3.3,
+  "silence_ratio": 0.0014929726020897886,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n  \"picture_matches_topic\": true,\n  \"text_readable\": true,\n  \"motion_visible\": true,\n  \"audio_audible\": true,\n  \"audio_kind\": \"speech\",\n  \"mos\": 5,\n  \"score\": 10,\n  \"reasons\": [\n    \"ภาพเคลื่อนไหวและบรรยากาศสอดคล้องกับเนื้อหาข้อคิดก่อนนอนอย่างลงตัว\",\n    \"ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม\",\n    \"เสียงพูดชัดเจน นุ่มนวล เหมาะสำหรับการผ่อนคลายและฟังก่อนนอน ไม่มีเสียงรบกวน\"\n  ],\n  \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพเคลื่อนไหวและบรรยากาศสอดคล้องกับเนื้อหาข้อคิดก่อนนอนอย่างลงตัว",
+   "ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม",
+   "เสียงพูดชัดเจน นุ่มนวล เหมาะสำหรับการผ่อนคลายและฟังก่อนนอน ไม่มีเสียงรบกวน"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-25T18:12:42+00:00"
+}
