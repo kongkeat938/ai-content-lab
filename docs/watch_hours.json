@@ -2138,6 +2138,52 @@
       },
       "total_watch_hours": 164.57,
       "total_longform_watch_hours": 64.93
+    },
+    {
+      "measured_at": "2026-12-25T13:57:30+00:00",
+      "days": 28,
+      "start": "2026-11-27",
+      "end": "2026-12-25",
+      "channels": {
+        "genx": {
+          "channel_id": "UCI6EfsgM1HNjrYarvigxyrQ",
+          "views": 18110,
+          "watch_hours": 61.8,
+          "longform_watch_hours": 19.23,
+          "shorts_watch_hours": 42.57,
+          "subs_gained": 35,
+          "subs_lost": 1,
+          "retention_2min": 16.7,
+          "retention_2min_video": "N_EMtzKZNc4",
+          "retention_2min_views": 117
+        },
+        "dharma": {
+          "channel_id": "UCM3QO5L_pmj34n1JVlbhh-w",
+          "views": 25509,
+          "watch_hours": 95.28333333333333,
+          "longform_watch_hours": 39.22,
+          "shorts_watch_hours": 56.05,
+          "subs_gained": 53,
+          "subs_lost": 4,
+          "retention_2min": 24.7,
+          "retention_2min_video": "jntlkwip0Us",
+          "retention_2min_views": 193
+        },
+        "kongkeat": {
+          "channel_id": "UC7gCIu4G_7QCEJ8hJ-34zoQ",
+          "views": 883,
+          "watch_hours": 7.483333333333333,
+          "longform_watch_hours": 6.48,
+          "shorts_watch_hours": 1.0,
+          "subs_gained": 4,
+          "subs_lost": 0,
+          "retention_2min": 46.1,
+          "retention_2min_video": "1VMGA2sIGPw",
+          "retention_2min_views": 42
+        }
+      },
+      "total_watch_hours": 164.57,
+      "total_longform_watch_hours": 64.93
     }
   ]
 }
