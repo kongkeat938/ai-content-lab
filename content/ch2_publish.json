@@ -1828,7 +1828,9 @@
       "publish_at": "2027-01-02T12:30:00Z",
       "video_id": "l2UChh-8AM0",
       "published_at": "2026-12-25T17:57:10Z",
-      "url": "https://youtu.be/l2UChh-8AM0"
+      "url": "https://youtu.be/l2UChh-8AM0",
+      "thumbnail_set": true,
+      "playlist_added": true
     }
   ]
 }
