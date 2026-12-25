@@ -1608,10 +1608,11 @@
      "true_peak_dbfs": -1.7
     }
    },
-   "thumbnail_set": false,
+   "thumbnail_set": true,
    "video_id": "qMutvKgAqEc",
    "published_at": "2026-12-25T18:03:15Z",
-   "url": "https://youtu.be/qMutvKgAqEc"
+   "url": "https://youtu.be/qMutvKgAqEc",
+   "playlist_added": true
   }
  ]
 }
