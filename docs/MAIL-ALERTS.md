@@ -1,4 +1,4 @@
-# Account watch — 2026-12-24T17:37+00:00
+# Account watch — 2026-12-25T17:33+00:00
 
 ## Channel health (Data API — always available)
 - **dharma**: clean
