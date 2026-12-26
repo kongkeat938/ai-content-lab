@@ -845,5 +845,12 @@
   "why": "same picture as 6Ut8L0qhcSU (0.962)",
   "luma": 88.3,
   "nearest_kept": 0.786
+ },
+ "T9kjnrzKjgo": {
+  "channel": "dharma",
+  "at": "2026-12-26T01:21Z",
+  "why": "same picture as vzCDRTVvPuE (0.973)",
+  "luma": 104.9,
+  "nearest_kept": 0.851
  }
 }
