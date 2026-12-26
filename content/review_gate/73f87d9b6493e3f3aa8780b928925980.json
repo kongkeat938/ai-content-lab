@@ -1,0 +1,52 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/299/short_299.mp4",
+ "md5": "73f87d9b6493e3f3aa8780b928925980",
+ "duration": 39.768,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.7,
+ "motion": {
+  "frames": 40,
+  "mean_diff": 29.06,
+  "median_diff": 21.0,
+  "max_diff": 99.1,
+  "cuts": 17,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.97469646179402,
+  "blur": 5.303757797342192,
+  "cambi": null,
+  "sharpness": 1891.225289030614,
+  "contrast": 252.0,
+  "lufs": -14.3,
+  "lra": 2.4,
+  "true_peak": -2.9,
+  "silence_ratio": 0.244516621404144,
+  "verdict": "PASS"
+ },
+ "model_text": "{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true, \"audio_audible\": true, \"audio_kind\": \"speech\", \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพและวิดีโอมีความสอดคล้องกับเนื้อหาเรื่องการเดินหนีจากวงสนทนานินทา\", \"ข้อความภาษาไทยมีความคมชัด อ่านง่าย ไม่ล้นเฟรม\", \"ภาพมีการเคลื่อนไหวตลอดเวลา ไม่นิ่งค้าง\", \"เสียงพูดชัดเจน ไม่มีเสียงแตกหรือเสียงรบกวน\", \"คุณภาพโดยรวมดีเยี่ยม ตรงตามเกณฑ์มาตรฐาน\"], \"verdict\": \"PASS\"}",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพและวิดีโอมีความสอดคล้องกับเนื้อหาเรื่องการเดินหนีจากวงสนทนานินทา",
+   "ข้อความภาษาไทยมีความคมชัด อ่านง่าย ไม่ล้นเฟรม",
+   "ภาพมีการเคลื่อนไหวตลอดเวลา ไม่นิ่งค้าง",
+   "เสียงพูดชัดเจน ไม่มีเสียงแตกหรือเสียงรบกวน",
+   "คุณภาพโดยรวมดีเยี่ยม ตรงตามเกณฑ์มาตรฐาน"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-26T16:09:27+00:00"
+}

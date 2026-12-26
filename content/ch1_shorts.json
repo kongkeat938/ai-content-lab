@@ -1634,6 +1634,17 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "299": {
+      "video_id": "jhNdNATL09A",
+      "url": "https://youtu.be/jhNdNATL09A",
+      "title": "คุณมีสิทธิ์เดินหนีจากวงสนทนาที่เต็มไปด้วยนินทา #Shorts",
+      "posted_at": "2026-12-26T16:09:32+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch1_shorts/299/thumb_299.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public"
     }
   }
 }
