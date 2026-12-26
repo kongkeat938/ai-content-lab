@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch2_shorts/363/short_363.mp4",
+ "md5": "41cd5764971124c8cfb1416fc4ee4b99",
+ "duration": 44.866667,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.6,
+ "motion": {
+  "frames": 45,
+  "mean_diff": 25.18,
+  "median_diff": 22.42,
+  "max_diff": 101.3,
+  "cuts": 20,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.233048066445183,
+  "blur": 6.009536774086379,
+  "cambi": null,
+  "sharpness": 1086.6044908433832,
+  "contrast": 230.0,
+  "lufs": -14.1,
+  "lra": 3.3,
+  "true_peak": -2.9,
+  "silence_ratio": 0.28311336342412063,
+  "verdict": "PASS"
+ },
+ "model_text": "{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true, \"audio_audible\": true, \"audio_kind\": \"speech\", \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยงาม สอดคล้องกับเนื้อหาเรื่องการผ่อนคลายและธรรมะ\", \"ข้อความภาษาไทยคมชัด ้อานง่าย ไม่ล้นเฟรม\", \"มีการเคลื่อนไหวของภาพต่อเนื่อง ไม่ใช่นิ่งค้าง\", \"เสียงพูดชัดเจน ไม่มีเสียงแตกหรือเสียงรบกวน\"], \"verdict\": \"PASS\"}",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงาม สอดคล้องกับเนื้อหาเรื่องการผ่อนคลายและธรรมะ",
+   "ข้อความภาษาไทยคมชัด ้อานง่าย ไม่ล้นเฟรม",
+   "มีการเคลื่อนไหวของภาพต่อเนื่อง ไม่ใช่นิ่งค้าง",
+   "เสียงพูดชัดเจน ไม่มีเสียงแตกหรือเสียงรบกวน"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-26T19:52:22+00:00"
+}

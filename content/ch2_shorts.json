@@ -1863,6 +1863,19 @@
       "thumbnail_set": true,
       "shape": "cue",
       "privacy": "public"
+    },
+    "363": {
+      "video_id": "ylVEUQOkpfk",
+      "url": "https://youtu.be/ylVEUQOkpfk",
+      "title": "คืนนี้ลองคว่ำมือลงบนเตียงเพื่อทิ้งงานหนัก #Shorts",
+      "posted_at": "2026-12-26T19:52:28+00:00",
+      "cta_note": "comment skipped: needs the force-ssl scope (owner: python3 scripts/yt_auth.py --scopes force-ssl)",
+      "thumbnail": "work/ch2_shorts/363/thumb_363.jpg",
+      "thumbnail_set": true,
+      "shape": "cue",
+      "privacy": "public",
+      "probe": true,
+      "probe_voice": "alt"
     }
   }
 }
