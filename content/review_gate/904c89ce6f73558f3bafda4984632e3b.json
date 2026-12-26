@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/night_auto_202652_r224.mp4",
+ "md5": "904c89ce6f73558f3bafda4984632e3b",
+ "duration": 2874.756,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.7,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 2.94,
+  "median_diff": 3.19,
+  "max_diff": 4.4,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.0688678565737053,
+  "blur": 6.08609850996016,
+  "cambi": null,
+  "sharpness": 493.53434452395015,
+  "contrast": 84.0,
+  "lufs": -14.0,
+  "lra": 2.4,
+  "true_peak": -3.1,
+  "silence_ratio": 0.04268337417158187,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n  \"picture_matches_topic\": true,\n  \"text_readable\": true,\n  \"motion_visible\": true,\n  \"audio_audible\": true,\n  \"audio_kind\": \"speech\",\n  \"mos\": 5,\n  \"score\": 10,\n  \"reasons\": [\n    \"ภาพบรรยากาศยามค่ำคืนและฝนตกเข้ากับเนื้อหาธรรมะก่อนนอนอย่างลงตัว\",\n    \"ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม\",\n    \"ภาพมีการเคลื่อนไหวต่อเนื่อง ไม่ใช่นิ่งค้าง\",\n    \"เสียงพูดบรรยายชัดเจน ไม่มีเสียงรบกวนและเข้ากับภาพได้ดีเยี่ยม\"\n  ],\n  \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพบรรยากาศยามค่ำคืนและฝนตกเข้ากับเนื้อหาธรรมะก่อนนอนอย่างลงตัว",
+   "ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม",
+   "ภาพมีการเคลื่อนไหวต่อเนื่อง ไม่ใช่นิ่งค้าง",
+   "เสียงพูดบรรยายชัดเจน ไม่มีเสียงรบกวนและเข้ากับภาพได้ดีเยี่ยม"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-26T18:12:11+00:00"
+}

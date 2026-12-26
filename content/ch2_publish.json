@@ -1922,7 +1922,9 @@
       "publish_at": "2027-01-04T12:30:00Z",
       "video_id": "wD2Ixjdl6iA",
       "published_at": "2026-12-26T18:12:55Z",
-      "url": "https://youtu.be/wD2Ixjdl6iA"
+      "url": "https://youtu.be/wD2Ixjdl6iA",
+      "thumbnail_set": true,
+      "playlist_added": true
     }
   ]
 }
