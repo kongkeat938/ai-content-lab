@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/ch1_auto_202652_g174.mp4",
+ "md5": "ade21f5bad906244c4c623d8d2d07089",
+ "duration": 525.48,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.5,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 2.73,
+  "median_diff": 2.53,
+  "max_diff": 12.9,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.0576525019920318,
+  "blur": 5.586963478087649,
+  "cambi": null,
+  "sharpness": 422.55822995617245,
+  "contrast": 122.0,
+  "lufs": -14.0,
+  "lra": 2.4,
+  "true_peak": -3.3,
+  "silence_ratio": 0.009894800943898911,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยงาม สอดคล้องกับเนื้อหาการผ่อนคลายก่อนนอน\", \"ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม\", \"มีการเคลื่อนไหวของภาพอย่างต่อเนื่องเหมาะสม\", \"เสียงพูดนุ่มนวลชัดเจนและเสียงดนตรีประกอบเข้ากันดีกับบรรยากาศ\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงาม สอดคล้องกับเนื้อหาการผ่อนคลายก่อนนอน",
+   "ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม",
+   "มีการเคลื่อนไหวของภาพอย่างต่อเนื่องเหมาะสม",
+   "เสียงพูดนุ่มนวลชัดเจนและเสียงดนตรีประกอบเข้ากันดีกับบรรยากาศ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-26T17:48:47+00:00"
+}
