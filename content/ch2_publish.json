@@ -1834,7 +1834,7 @@
     },
     {
       "key": "night_auto_202652_r223",
-      "state": "ready",
+      "state": "published",
       "content": "content/night_auto_202652_r223",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-64b84c81f510-a74f6e/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-64b84c81f510-a74f6e/compilation.mp3",
@@ -1871,7 +1871,11 @@
           "hook_sec": 20.9,
           "true_peak_dbfs": -3.1
         }
-      }
+      },
+      "publish_at": "2027-01-03T12:30:00Z",
+      "video_id": "7xNGXV_ac-A",
+      "published_at": "2026-12-26T17:58:02Z",
+      "url": "https://youtu.be/7xNGXV_ac-A"
     },
     {
       "key": "night_auto_202652_r224",
