@@ -1621,11 +1621,13 @@
       "publish_at": "2027-01-04T12:30:00Z",
       "video_id": "nAbz7IbU5ag",
       "published_at": "2026-12-26T17:49:00Z",
-      "url": "https://youtu.be/nAbz7IbU5ag"
+      "url": "https://youtu.be/nAbz7IbU5ag",
+      "thumbnail_set": true,
+      "playlist_added": true
     },
     {
       "key": "ch1_auto_202652_g175",
-      "state": "ready",
+      "state": "published",
       "content": "content/ch1_auto_202652_g175",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-2ffb7e60e9b7-a74f6e/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-2ffb7e60e9b7-a74f6e/compilation.mp3",
@@ -1665,7 +1667,11 @@
           "hook_sec": 20.5,
           "true_peak_dbfs": -3.3
         }
-      }
+      },
+      "publish_at": "2027-01-05T12:30:00Z",
+      "video_id": "4XzFIJ7jq6A",
+      "published_at": "2026-12-26T17:54:15Z",
+      "url": "https://youtu.be/4XzFIJ7jq6A"
     }
   ]
 }
