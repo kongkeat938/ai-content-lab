@@ -1,33 +1,6 @@
 {
   "samples": [
     {
-      "measured_at": "2026-11-06T15:51:26+00:00",
-      "days": 28,
-      "start": "2026-10-09",
-      "end": "2026-11-06",
-      "channels": {
-        "genx": {
-          "views": 5743,
-          "watch_hours": 24.233333333333334,
-          "subs_gained": 20,
-          "subs_lost": 1
-        },
-        "dharma": {
-          "views": 7018,
-          "watch_hours": 39.4,
-          "subs_gained": 23,
-          "subs_lost": 1
-        },
-        "kongkeat": {
-          "views": 3695,
-          "watch_hours": 15.483333333333333,
-          "subs_gained": 8,
-          "subs_lost": 0
-        }
-      },
-      "total_watch_hours": 79.12
-    },
-    {
       "measured_at": "2026-11-09T03:12:20+00:00",
       "days": 28,
       "start": "2026-10-12",
@@ -2160,6 +2133,52 @@
     },
     {
       "measured_at": "2026-12-26T11:02:31+00:00",
+      "days": 28,
+      "start": "2026-11-28",
+      "end": "2026-12-26",
+      "channels": {
+        "genx": {
+          "channel_id": "UCI6EfsgM1HNjrYarvigxyrQ",
+          "views": 17302,
+          "watch_hours": 59.93333333333333,
+          "longform_watch_hours": 18.92,
+          "shorts_watch_hours": 41.0,
+          "subs_gained": 33,
+          "subs_lost": 1,
+          "retention_2min": 16.7,
+          "retention_2min_video": "N_EMtzKZNc4",
+          "retention_2min_views": 119
+        },
+        "dharma": {
+          "channel_id": "UCM3QO5L_pmj34n1JVlbhh-w",
+          "views": 23297,
+          "watch_hours": 89.05,
+          "longform_watch_hours": 39.92,
+          "shorts_watch_hours": 49.12,
+          "subs_gained": 52,
+          "subs_lost": 3,
+          "retention_2min": 24.6,
+          "retention_2min_video": "jntlkwip0Us",
+          "retention_2min_views": 194
+        },
+        "kongkeat": {
+          "channel_id": "UC7gCIu4G_7QCEJ8hJ-34zoQ",
+          "views": 965,
+          "watch_hours": 9.05,
+          "longform_watch_hours": 8.03,
+          "shorts_watch_hours": 1.0,
+          "subs_gained": 4,
+          "subs_lost": 0,
+          "retention_2min": 7.7,
+          "retention_2min_video": "KMehKsHOJpY",
+          "retention_2min_views": 43
+        }
+      },
+      "total_watch_hours": 158.03,
+      "total_longform_watch_hours": 66.87
+    },
+    {
+      "measured_at": "2026-12-26T13:16:46+00:00",
       "days": 28,
       "start": "2026-11-28",
       "end": "2026-12-26",
