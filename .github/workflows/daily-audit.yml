@@ -35,10 +35,9 @@ jobs:
         run: |
           set -uo pipefail
           mkdir -p work
-          rc=0
-          python3 scripts/af_daily_audit.py --json work/daily_audit.json --issue || rc=$?
-          echo "audit rc=$rc (1 = something in the sweep is RED or BLOCKED)"
-          exit $rc
+          # Exit 0 once the report is published, however red it is: the issue is the alarm, and
+          # a nonzero exit would make rail-due re-dispatch a working sweep as a broken rail.
+          python3 scripts/af_daily_audit.py --json work/daily_audit.json --issue
       - uses: actions/upload-artifact@v4
         if: always()
         with:
