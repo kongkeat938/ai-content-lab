@@ -19,6 +19,7 @@ WORKFLOWS = os.path.join(ROOT, ".github", "workflows")
 sys.path.insert(0, HERE)
 
 import longform_due as LD  # noqa: E402 -- one cron reader
+import ai_label as AL  # noqa: E402 -- the account-wide budget it enforces
 
 RESET_HOUR = 8          # the Data API quota day starts 08:00 UTC
 WINDOW_H = 18           # a slot this late is past the fresh half of the day
@@ -70,6 +71,27 @@ def check(pub: list[int], upkeep: dict[str, list[int]],
     return bad
 
 
+def account_checks() -> list[str]:
+    """The reserve must be read against the ACCOUNT, not one channel at a time.
+
+    Measured 2026-12-27: two manual runs at 10:20 UTC, each seeing its own channel
+    under the reserve, spent 6,000 units between them and left the evening publish
+    short. A per-channel verdict would pass both of them again.
+    """
+    bad = []
+    if AL.affordable({"ch1": 3300, "ch2": 3300}, 60) != 0:
+        bad.append("two channels at 3,300 units each still label -- the reserve is "
+                   "checked per channel, not per account")
+    if AL.affordable({"ch1": 6000}, 60) != 12:
+        bad.append("6,000 units booked leaves 600 before the reserve -- that is 12 "
+                   "clips, and the clamp must say so instead of labelling 60")
+    if AL.affordable({}, 40) != 40:
+        bad.append("a fresh quota day refuses the default 40 clips")
+    if AL.affordable({"ch1": 1000}, 60) != 60:
+        bad.append("a channel with room is being clamped for no reason")
+    return bad
+
+
 def main() -> int:
     if "--selftest" in sys.argv:
         bad = check([300, 540], {"ai-label.yml": [20]}, {"ai-label.yml": 4000})
@@ -78,7 +100,7 @@ def main() -> int:
     pub = slots("publish-shorts.yml")
     upkeep = {w: slots(w) for w in ("ai-label.yml", "covers-daily.yml")}
     budgets = {w: upkeep_units(w) for w in upkeep}
-    bad = check(pub, upkeep, budgets)
+    bad = check(pub, upkeep, budgets) + account_checks()
     print(f"publish slots after the 08:00 reset: {[f'{f // 60:02d}:{f % 60:02d}' for f in pub]}")
     for name in upkeep:
         print(f"{name}: {[f'{f // 60:02d}:{f % 60:02d}' for f in upkeep[name]]} "
