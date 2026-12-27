@@ -1,0 +1,47 @@
+name: daily-audit
+
+# K directive 2026-12-27: every day at 07:00 Bangkok, read the whole state from evidence,
+# find what is broken or stalled, and put it in one place -- without waiting for an order.
+# The sweep itself is scripts/af_daily_audit.py (the single owner of this concern); this
+# workflow is only the clock.
+#
+# GitHub cron drops most fires in this repo, so a missed fire is backfilled by rail-due:
+# this workflow is registered in scripts/longform_due.RAILS. The second line is a second
+# chance the same morning, not a second sweep -- the issue is updated, never duplicated.
+on:
+  schedule:
+    - cron: "0 0 * * *"    # 07:00 Asia/Bangkok
+    - cron: "25 0 * * *"   # 07:25 Bangkok, in case the first fire was dropped
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+  actions: read
+
+concurrency:
+  group: daily-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Report every rail from its own evidence
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          mkdir -p work
+          rc=0
+          python3 scripts/af_daily_audit.py --json work/daily_audit.json --issue || rc=$?
+          echo "audit rc=$rc (1 = something in the sweep is RED or BLOCKED)"
+          exit $rc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: daily-audit
+          path: work/daily_audit.json
+          if-no-files-found: warn
