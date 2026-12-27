@@ -387,9 +387,17 @@ def build(image_path: str, out: str, title: str, subtitle: str,
                   lay["sub_font"], (198, 190, 178), anchor=f"{ha}m")
 
     if lay["chapter_lines"]:
+        # Grey on busy art was unreadable at 4K and the reviewer refused the clip
+        # for it (2026-12-27: "ข้อความภาษาไทยตัดขาดและล้นเฟรม อ่านไม่ออก"). A dark
+        # plate plus a stroke keeps the line legible over any backdrop.
+        cy = h - bar - int(44 * s)
         for ln in lay["chapter_lines"]:
-            draw_text(d, (x, h - bar - int(44 * s)), ln, lay["chapter_font"],
-                      (170, 164, 154), anchor=f"{ha}m")
+            box = d.textbbox((x, cy), ln, font=lay["chapter_font"], anchor=f"{ha}m")
+            pad = int(12 * s)
+            d.rectangle([box[0] - pad, box[1] - pad // 2,
+                         box[2] + pad, box[3] + pad // 2], fill=(0, 0, 0, 130))
+            draw_text(d, (x, cy), ln, lay["chapter_font"], (238, 234, 226),
+                      anchor=f"{ha}m", stroke=int(2 * s), stroke_fill=(10, 8, 6))
 
     if index:
         d.text((w - int(60 * s), int(34 * s)), index, font=f_idx, fill=accent, anchor="ra")
