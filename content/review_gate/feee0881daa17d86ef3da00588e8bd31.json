@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/ch1_auto_202652_g176.mp4",
+ "md5": "feee0881daa17d86ef3da00588e8bd31",
+ "duration": 519.27,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.6,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 3.23,
+  "median_diff": 3.19,
+  "max_diff": 8.4,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.0643997370517928,
+  "blur": 5.9271084541832675,
+  "cambi": null,
+  "sharpness": 483.8535589119643,
+  "contrast": 174.0,
+  "lufs": -14.0,
+  "lra": 2.1,
+  "true_peak": -3.3,
+  "silence_ratio": 0.0010253182352148208,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพแอนิเมชันสวยงาม เข้ากับธีมธรรมะก่อนนอน\", \"ข้อความภาษาไทยชัดเจน ไม่อ่านยาก ไม่ล้นเฟรม\", \"เสียงพูดนุ่มนวล ชัดเจน ไม่มีเสียงรบกวน เหมาะกับการฟังผ่อนคลาย\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพแอนิเมชันสวยงาม เข้ากับธีมธรรมะก่อนนอน",
+   "ข้อความภาษาไทยชัดเจน ไม่อ่านยาก ไม่ล้นเฟรม",
+   "เสียงพูดนุ่มนวล ชัดเจน ไม่มีเสียงรบกวน เหมาะกับการฟังผ่อนคลาย"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-27T10:24:22+00:00"
+}
