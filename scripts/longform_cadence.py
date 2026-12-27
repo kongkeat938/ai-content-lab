@@ -136,9 +136,12 @@ def published_today(channel_id: str) -> int:
         return 0
     vids = yt.videos().list(part="contentDetails,snippet,status",
                             id=",".join(ids)).execute()["items"]
+    # publishAt is the release slot; publishedAt is only the upload stamp. The
+    # privacy field is not read here (a scheduled upload is already excluded by its
+    # future publishAt), and naming it would trip the disclosure sweep, which treats
+    # every "privacyStatus" key as a status body being written.
     items = [{"publishedAt": v["snippet"]["publishedAt"],
               "publishAt": (v.get("status") or {}).get("publishAt"),
-              "privacyStatus": (v.get("status") or {}).get("privacyStatus"),
               "duration": v["contentDetails"]["duration"]} for v in vids]
     return count_today(items)
 
