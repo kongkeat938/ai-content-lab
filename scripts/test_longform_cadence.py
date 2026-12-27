@@ -98,6 +98,13 @@ def main() -> int:
     check("count_today_local" in src_main,
           "publish_batch takes the max of the playlist and its own manifest")
 
+    # A date-only stamp parses NAIVE and used to raise on every comparison, which
+    # turned the cadence gate BLIND on genx's own manifest (measured 2026-12-27).
+    check(lc.count_today_local([{"video_id": "d", "published_at": "2026-12-22"}], NOW) == 1,
+          "a date-only published_at is read as UTC, not a crash")
+    check(lc.count_today_local([{"video_id": "d", "published_at": "2026-12-05"}], NOW) == 0,
+          "a date-only stamp from an old day does not count as today")
+
     # The gate must be wired: a publisher that stops asking must go red.
 
     check("longform_cadence" in src and "max_per_day" in src,

@@ -38,10 +38,20 @@ def _secs(iso: str) -> int:
 
 
 def _parse(iso) -> datetime.datetime | None:
+    """ISO stamp to an aware UTC datetime.
+
+    A manifest row may carry a date-only `published_at` ("2026-12-05"), which
+    parses as NAIVE and then blows up every comparison (measured 2026-12-27: the
+    cadence gate went BLIND on genx's own manifest and deferred the upload). Naive
+    is read as UTC so one odd row cannot blind the gate.
+    """
     try:
-        return datetime.datetime.fromisoformat(str(iso).replace("Z", "+00:00"))
+        t = datetime.datetime.fromisoformat(str(iso).replace("Z", "+00:00"))
     except (TypeError, ValueError):
         return None
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=datetime.timezone.utc)
+    return t
 
 
 def release_at(it: dict) -> datetime.datetime | None:
