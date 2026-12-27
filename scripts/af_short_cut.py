@@ -17,6 +17,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 
 W, H = 2160, 3840   # af_upload refuses a Short that is not 4K vertical
 
@@ -67,6 +68,59 @@ def cut(video: str, out: str, start: float, length: float) -> None:
     ], check=True, stdin=subprocess.DEVNULL)
 
 
+MOTION_FLOOR = 0.080
+
+
+def _frame(video: str, at: float, raw: str) -> None:
+    subprocess.run([exe("ffmpeg"), "-y", "-loglevel", "error", "-ss", f"{max(0.0, at):.2f}",
+                    "-i", video, "-frames:v", "1", "-vf", "scale=270:480,format=gray",
+                    "-f", "rawvideo", raw], check=True, stdin=subprocess.DEVNULL)
+
+
+def motion_score(video: str, start: float, length: float) -> float:
+    """How far the picture travels across a window (0 = a frozen picture).
+
+    A frame-to-frame scene score could not tell a still from a slow drift: the
+    refused short measured 0.0078 and a slow pan measures about the same, while a
+    real motion clip measures 0.26 here. Comparing the window's first and last
+    frame separates them (measured 2026-12-27: refused still 0.038, moving clip
+    0.261).
+
+    The reviewer refused `pcsev_52091438797_s0.mp4` -- "ภาพเป็นภาพนิ่งค้างตลอดทั้งคลิป
+    ไม่มีโมชัน" -- and a Short cut from a still section inherits the stillness.
+    """
+    import numpy as np
+
+    tmp = tempfile.mkdtemp(prefix="motion_")
+    first, last = os.path.join(tmp, "a.raw"), os.path.join(tmp, "b.raw")
+    try:
+        _frame(video, start, first)
+        _frame(video, start + max(0.0, length - 0.2), last)
+        a = np.fromfile(first, dtype=np.uint8)
+        b = np.fromfile(last, dtype=np.uint8)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    n = min(len(a), len(b))
+    if n == 0:
+        return 0.0
+    return float(np.mean(np.abs(a[:n].astype(np.int16) - b[:n].astype(np.int16))) / 255.0)
+
+
+def moving_window(video: str, start: float, length: float,
+                  tries: int = 4, step: float = 8.0) -> float:
+    """Slide the window forward until the picture moves; refuse if it never does."""
+    best, best_at = -1.0, start
+    for i in range(tries):
+        at = start + i * step
+        score = motion_score(video, at, length)
+        if score > best:
+            best, best_at = score, at
+        if score >= MOTION_FLOOR:
+            return at
+    raise SystemExit(f"2: no moving window in {tries} tries from {start:.1f}s "
+                     f"(best {best:.3f} < {MOTION_FLOOR}) -- a still Short must not ship")
+
+
 def probe(path: str) -> dict:
     raw = subprocess.run([exe("ffprobe"), "-v", "error", "-print_format", "json",
                           "-show_format", "-show_streams", path],
@@ -95,6 +149,7 @@ def main(argv: list[str]) -> int:
                                        a.section, a.pad)
 
     os.makedirs(os.path.dirname(os.path.abspath(a.out)) or ".", exist_ok=True)
+    start = moving_window(a.video, start, length)
     cut(a.video, a.out, start, length)
     info = probe(a.out)
     vs = next(s for s in info["streams"] if s["codec_type"] == "video")

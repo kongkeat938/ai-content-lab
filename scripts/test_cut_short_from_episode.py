@@ -37,9 +37,12 @@ os.environ["PATH"] = os.path.dirname(ffmpeg_owner.ffprobe()) + os.pathsep + os.e
 
 with tempfile.TemporaryDirectory() as tmp:
     ep = os.path.join(tmp, "episode.mp4")
-    subprocess.run([ff, "-y", "-v", "error", "-f", "lavfi", "-i", "testsrc=size=640x360:rate=30",
+    # The picture has to travel: a still episode is refused by af_short_cut now
+    # (measured 2026-12-27, a real Short was refused as "ภาพนิ่งค้างตลอดทั้งคลิป").
+    subprocess.run([ff, "-y", "-v", "error", "-f", "lavfi", "-i", "testsrc=size=1280x720:rate=30",
                     "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000",
-                    "-t", "30", "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac",
+                    "-t", "30", "-vf", "crop=640:360:'(in_w-out_w)*t/30':0",
+                    "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac",
                     "-ac", "2", "-shortest", ep], check=True, stdin=subprocess.DEVNULL)
     receipt = os.path.join(tmp, "receipt.json")
     json.dump({"video_info": {"chapter_seconds": [6.0, 6.0, 6.0]}},
