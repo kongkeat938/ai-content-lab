@@ -46,6 +46,11 @@ check(build.thumb_url("https://example.com/a/b.jpg") == "https://example.com/a/b
       "a non-Commons url is untouched")
 check(build.thumb_url(build.thumb_url(ORIG)) == build.thumb_url(ORIG),
       "an already-thumbnailed url is not rewritten twice")
+# The Commons API appends utm_* to every url it returns; a build that ignores the query
+# downloads 5-24 MB originals (measured 2026-12-27: 23.8 MB for one ramakien_17 picture).
+check(build.thumb_url(ORIG + "?utm_source=commons.wikimedia.org&utm_content=original") ==
+      build.thumb_url(ORIG),
+      "a Commons url carrying the api's utm query still becomes a thumb")
 
 # 2. fetch retries a 429 and succeeds on the next attempt.
 attempts: list[str] = []
