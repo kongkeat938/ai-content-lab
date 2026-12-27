@@ -38,10 +38,12 @@ ORIG = ("https://upload.wikimedia.org/wikipedia/commons/2/22/"
         "104_Ramakien_Murals_%289148225737%29.jpg")
 
 # 1. thumb_url rewrites a Commons original and leaves everything else alone.
+#    3840 is a size upload.wikimedia.org actually lists; 2560 was refused with HTTP 400
+#    (measured 2026-12-27), which sent every build back to the multi-megabyte originals.
 check(build.thumb_url(ORIG) ==
       ("https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/"
-       "104_Ramakien_Murals_%289148225737%29.jpg/2560px-104_Ramakien_Murals_%289148225737%29.jpg"),
-      "a Commons original becomes a 2560px thumb")
+       "104_Ramakien_Murals_%289148225737%29.jpg/3840px-104_Ramakien_Murals_%289148225737%29.jpg"),
+      "a Commons original becomes a 3840px thumb")
 check(build.thumb_url("https://example.com/a/b.jpg") == "https://example.com/a/b.jpg",
       "a non-Commons url is untouched")
 check(build.thumb_url(build.thumb_url(ORIG)) == build.thumb_url(ORIG),
