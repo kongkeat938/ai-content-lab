@@ -1969,7 +1969,9 @@
       "publish_at": "2027-01-05T12:30:00Z",
       "video_id": "-BG5j-NrCjc",
       "published_at": "2026-12-27T11:07:55Z",
-      "url": "https://youtu.be/-BG5j-NrCjc"
+      "url": "https://youtu.be/-BG5j-NrCjc",
+      "thumbnail_set": true,
+      "playlist_added": true
     }
   ]
 }
