@@ -433,7 +433,16 @@ jobs:
           # ramakien_11 was blocked ("hook is 54.3s, outside 2-30s") and the history still
           # said "record ... as published".
           state=$(python3 -c "import json;d=json.load(open('content/ch4_publish.json'));it=d.get('videos') or d.get('entries') or [];print(next((e.get('state') or '?' for e in it if e.get('key')=='$KEY'),'absent'))")
-          if [ "$rc" -ne 0 ]; then
+          # rc=3 is EXIT_WAITING, not a failure: the channel's own cadence (one long-form
+          # per Bangkok day) or the upload cap pushed this row to the next tick, and the row
+          # stays state=ready for the drain. A red build for a healthy deferral is how a
+          # channel learns to ignore red -- run 52091438797 (2026-12-27) rendered 948 s,
+          # graded A, uploaded its release, then went red because ramakien_16 already
+          # counted for the day.
+          if [ "$rc" -eq 3 ]; then
+            echo "::notice::pcsev: $KEY is ready and deferred to the next tick (publish_batch rc=3); row kept as state=$state"
+            rc=0
+          elif [ "$rc" -ne 0 ]; then
             msg="pcsev: $KEY did NOT publish (publish_batch rc=$rc); row kept as-is"
             echo "::warning::$msg"
           elif [ "$state" = "published" ]; then
