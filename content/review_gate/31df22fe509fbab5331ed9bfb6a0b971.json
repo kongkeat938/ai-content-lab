@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch2_shorts/381/short_381.mp4",
+ "md5": "31df22fe509fbab5331ed9bfb6a0b971",
+ "duration": 37.896,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.8,
+ "motion": {
+  "frames": 38,
+  "mean_diff": 28.89,
+  "median_diff": 27.61,
+  "max_diff": 98.5,
+  "cuts": 20,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.218681750830565,
+  "blur": 5.983520860465116,
+  "cambi": null,
+  "sharpness": 1034.5318666805053,
+  "contrast": 238.0,
+  "lufs": -14.2,
+  "lra": 2.3,
+  "true_peak": -2.9,
+  "silence_ratio": 0.27647596052353807,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยงาม สอดคล้องกับเนื้อหาเกี่ยวกับการพักผ่อนและธรรมชาติ\", \"ข้อความภาษาไทยถูกต้อง อ่านง่าย ไม่ล้นเฟรม\", \"เสียงพูดชัดเจน ดนตรีประกอบเข้ากับบรรยากาศการผ่อนคลาย\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงาม สอดคล้องกับเนื้อหาเกี่ยวกับการพักผ่อนและธรรมชาติ",
+   "ข้อความภาษาไทยถูกต้อง อ่านง่าย ไม่ล้นเฟรม",
+   "เสียงพูดชัดเจน ดนตรีประกอบเข้ากับบรรยากาศการผ่อนคลาย"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-27T19:53:41+00:00"
+}
