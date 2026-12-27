@@ -81,12 +81,17 @@ def say(text: str, path: str) -> float:
     return duration(path)
 
 
-def thumb_url(url: str, width: int = 2560) -> str:
+def thumb_url(url: str, width: int = 3840) -> str:
     """Commons: a listed thumbnail size, not the 5-8 MB original.
 
     Measured 2026-12-23: a spec of 16 originals is ~100 MB of Wikimedia traffic per build,
     and upload.wikimedia.org answers shared runner/sandbox IPs with 429 ("instead use
     thumbnail images in sizes listed"). The thumb URL is the same file rendered server-side.
+    Measured 2026-12-27: "listed" is literal. upload.wikimedia.org answers 2560px (the old
+    default) with HTTP 400 "Use thumbnail sizes listed", so every build fell back to the
+    originals, and the cover rail logged "cover not fetched (HTTP 400)" and kept the stock
+    thumbnail. 3840px is served (4.47 MB against a 23.8 MB original on Ramakien_04.jpg) and
+    is the largest listed size at or under the 5,184 px pan width.
     Non-Commons URLs and URLs already pointing at a thumb are returned untouched.
     """
     # The Commons API hands back ".../File.jpg?utm_source=commons.wikimedia.org&..." and the
