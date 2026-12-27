@@ -271,6 +271,17 @@ def spent_today(ch_id: str, manifest: str | None, ledger: dict,
     return used
 
 
+def affordable(used_by_slug: dict, asked: int) -> int:
+    """How many clips this run may label and still leave the publish reserve.
+
+    The quota is per ACCOUNT, so the answer is one number for the whole run, not a
+    verdict per channel: two channels that each looked affordable spent 6,000 units
+    between them on 2026-12-27 and left the evening publish short.
+    """
+    budget = DAY_CAP - PUBLISH_RESERVE - sum(used_by_slug.values())
+    return max(0, min(asked, budget // UPDATE_COST))
+
+
 def apply(limit: int, with_language: bool = False) -> int:
     """Write the disclosure, and (with_language) declare the audio Thai in the same call.
 
@@ -286,7 +297,7 @@ def apply(limit: int, with_language: bool = False) -> int:
         lang_doc = lang.load_ledger()
     ledger = load_ledger()
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    owners, queues, broke = {}, [], set()
+    owners, queues, broke, used_by_slug = {}, [], set(), {}
     for slug, env, refresh in channels():
         try:
             yt = service(refresh)
@@ -294,13 +305,8 @@ def apply(limit: int, with_language: bool = False) -> int:
         except Exception as err:  # noqa: BLE001
             print(f"{slug}: cannot read channel -- {str(err)[:110]}")
             continue
-        used = spent_today(ch_id, manifest_for(ch_id), ledger,
-                           lang_doc if lang else None, today, slug)
-        if used >= DAY_CAP - PUBLISH_RESERVE:
-            print(f"{slug}: {used} units already booked today; "
-                  f"keeping the rest for publishing")
-            broke.add(slug)
-            continue
+        used_by_slug[slug] = spent_today(ch_id, manifest_for(ch_id), ledger,
+                                          lang_doc if lang else None, today, slug)
         todo = pending(ids, ledger)
         if lang:
             # A clip the language pass already fixed still needs the label, and one
@@ -310,7 +316,22 @@ def apply(limit: int, with_language: bool = False) -> int:
         queues.append(todo)
         for vid in todo:
             owners[vid] = (slug, ch_id, yt)
-        print(f"{slug}: {len(todo)} pending")
+        print(f"{slug}: {len(todo)} pending ({used_by_slug[slug]} units booked today)")
+    # The quota is per ACCOUNT, not per channel. Measured 2026-12-27: two manual
+    # runs at 10:20 UTC each saw its own channel under the reserve and spent 6,000
+    # units between them, so the evening publish went short -- the 12-24 incident
+    # in a new shape. The reserve is now checked against the account total, and the
+    # run's own limit is clamped to what the day can still afford.
+    account_used = sum(used_by_slug.values())
+    afford = affordable(used_by_slug, limit)
+    if afford <= 0:
+        print(f"{account_used} units already booked account-wide; keeping the rest "
+              f"for publishing -- nothing labelled this run")
+        return 0
+    if afford < limit:
+        print(f"{account_used} units booked account-wide; {afford} clips affordable "
+              f"(asked {limit}) -- the rest of the day is kept for publishing")
+        limit = afford
     order = interleave(queues)[:limit]
     print(f"labelling {len(order)} clips, one per channel in turn")
     stats = run_plan(order, owners, ledger, lang, lang_doc if lang else None,
