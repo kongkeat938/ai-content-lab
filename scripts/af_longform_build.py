@@ -89,6 +89,11 @@ def thumb_url(url: str, width: int = 2560) -> str:
     thumbnail images in sizes listed"). The thumb URL is the same file rendered server-side.
     Non-Commons URLs and URLs already pointing at a thumb are returned untouched.
     """
+    # The Commons API hands back ".../File.jpg?utm_source=commons.wikimedia.org&..." and the
+    # regex is anchored at the end of the string, so a query made this a no-op: measured
+    # 2026-12-27, a ramakien_17 picture was fetched as its 23.8 MB original instead of a
+    # 2560 px thumb, which is exactly the traffic that earns shared runner IPs a 429.
+    url = url.split("?", 1)[0]
     m = re.match(r"https://upload\.wikimedia\.org/wikipedia/([^/]+)/([0-9a-f])/([0-9a-f]{2})/([^/]+)$",
                  url)
     if not m:
