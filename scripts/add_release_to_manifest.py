@@ -23,8 +23,11 @@ import glob
 import json
 import os
 import re
+import time
 import subprocess
 import sys
+import urllib.error
+import urllib.request
 from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -72,7 +75,6 @@ def cover_from_spec(spec_path: str, key: str) -> str:
     photo, because no rail passed --image and cover_source() fell back to
     DEFAULT_IMAGE. A story episode always has its own picture, so use it.
     """
-    import urllib.request
     with open(spec_path, encoding="utf-8") as fh:
         spec = json.load(fh)
     try:
@@ -83,10 +85,37 @@ def cover_from_spec(spec_path: str, key: str) -> str:
     if os.path.exists(out) and os.path.getsize(out) > 20000:
         return out
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    req = urllib.request.Request(src, headers=UA)
-    with urllib.request.urlopen(req, timeout=120) as r, open(out, "wb") as fh:
-        fh.write(r.read())
-    return out
+    # Ask for a listed thumbnail size, not the 5-8 MB original: measured 2026-12-23,
+    # upload.wikimedia.org answers shared runner IPs with 429 and names this as the
+    # remedy. Then back off, because a transient 429 killed a whole PCSEV build
+    # (measured 2026-12-27: HTTP 429 straight out of urlopen, no second attempt).
+    import af_longform_build as afb
+    url = afb.thumb_url(src)
+    delay = 5.0
+    last = ""
+    for attempt in range(1, 5):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=120) as r, open(out, "wb") as fh:
+                fh.write(r.read())
+            return out
+        except urllib.error.HTTPError as e:
+            last = f"HTTP {e.code}"
+            if e.code not in (429, 500, 502, 503, 504):
+                break
+            wait = float(e.headers.get("Retry-After") or delay)
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            last = str(e)[:80]
+            wait = delay
+        if attempt == 4:
+            break
+        print(f"  cover: {last} on {url} — retrying in {wait:.0f}s", flush=True)
+        time.sleep(wait)
+        delay = min(delay * 2, 60)
+    # No cover is not a dead build: the caller keeps the video's existing thumbnail
+    # and logs the skip, which is louder than shipping a stock photo as a cover.
+    print(f"  cover not fetched ({last}); keeping the current thumbnail")
+    return ""
 
 
 def story_cover(key: str, title: str, image: str, cover_dir: str) -> str:
