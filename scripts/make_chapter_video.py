@@ -325,10 +325,34 @@ def fill_to_audio(segs: list[tuple[str, float]], adur: float,
     return [(segs[i % len(segs)][0], each) for i in range(n)]
 
 
-def label_for(name: str) -> str:
-    """A human chapter label from a piece name: `03_others` -> `03 others`."""
-    base = os.path.splitext(os.path.basename(name))[0]
-    return re.sub(r"[_]+", " ", base).strip()
+THAI = re.compile(r"[\u0e00-\u0e7f]")
+
+
+def label_for(name: str, content: str | None = None, limit: int = 44) -> str:
+    """A Thai chapter label taken from the piece's own first sentence.
+
+    The old label was the file stem with the underscores swapped for spaces, so a
+    card read `02 body` -- the vision reviewer refused two genx clips for it
+    (2026-12-27: "มีข้อความ Debug หลุดมาซ้อนทับบนหน้าจอ"). A slug is not a label:
+    with no Thai text to draw, draw nothing.
+    """
+    if not content:
+        return ""
+    stem = os.path.splitext(os.path.basename(name))[0]
+    path = os.path.join(content, stem + ".txt")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            text = " ".join(fh.read().split())
+    except OSError:
+        return ""
+    if not THAI.search(text):
+        return ""
+    sentence = re.split(r"(?<=[.!?\u0e2f])\s|\n", text)[0]
+    if len(sentence) > limit:
+        cut = sentence[:limit]
+        space = cut.rfind(" ")
+        sentence = cut[:space] if space > limit // 2 else cut
+    return sentence.strip()
 
 
 def find_image(images: str, name: str, fallback: str) -> str:
@@ -474,7 +498,8 @@ def merge_clips(clips: list, durs: list, fade: float, tmp: str, crf: int,
 
 def build(audio: str, info: dict, images: str, out: str, title: str,
           subtitle: str = "", fade: float = XFADE, style: str = "dharma",
-          prompt: str = "", max_cards: int = MAX_CARDS) -> dict:
+          prompt: str = "", max_cards: int = MAX_CARDS,
+          content: str | None = None) -> dict:
     segs = coalesce(piece_boundaries(info), max_cards)
     if not segs:
         raise SystemExit("info has no pieces; cannot lay out chapters")
@@ -495,8 +520,8 @@ def build(audio: str, info: dict, images: str, out: str, title: str,
         for i, (name, dur) in enumerate(segs):
             src = ensure_image(images, name, style, prompt)
             card = os.path.join(tmp, f"card_{i:03d}.jpg")
-            make_poster.build(src, card, title, subtitle, i, chapter=label_for(name),
-                              index=f"{i + 1:02d}", scale=CARD_SCALE,
+            make_poster.build(src, card, title, subtitle, i,
+                              chapter=label_for(name, content), scale=CARD_SCALE,
                               require_native=True)
             cards.append(graded(card, tmp))
             zooms.append(card_motion(i))
@@ -612,10 +637,13 @@ def main() -> None:
     ap.add_argument("--max-cards", type=int, default=MAX_CARDS,
                     help="cap on chapter cards (long files group pieces)")
     ap.add_argument("--fade", type=float, default=XFADE)
+    ap.add_argument("--content", default=None,
+                    help="directory of NN_name.txt pieces (source of the Thai labels)")
     a = ap.parse_args()
     info = json.load(open(a.info, encoding="utf-8"))
     print(json.dumps(build(a.audio, info, a.images, a.out, a.title, a.subtitle,
-                           a.fade, a.style, a.prompt, a.max_cards), ensure_ascii=False))
+                           a.fade, a.style, a.prompt, a.max_cards, a.content),
+                     ensure_ascii=False))
 
 
 if __name__ == "__main__":

@@ -173,7 +173,7 @@ def run(cmd: list) -> None:
     subprocess.run(cmd, check=True, capture_output=True)
 
 
-def loudnorm2(src: str, dst: str, pad: float = 0.0) -> None:
+def loudnorm2(src: str, dst: str, pad: float = 0.0, highpass: float = 60.0) -> None:
     """Two-pass EBU R128 normalisation to the -14 LUFS YouTube target.
 
     Any trailing silence is added inside the same encode. Writing it as a
@@ -194,6 +194,12 @@ def loudnorm2(src: str, dst: str, pad: float = 0.0) -> None:
         f":measured_LRA={s['input_lra']}:measured_thresh={s['input_thresh']}"
         f":offset={s['target_offset']}:linear=true"
     )
+    # A mains hum at 49.6 Hz reached the master and the reviewer refused the clip
+    # (2026-12-27, `ch1_auto_202651_g163`: 13.5 dB above its neighbours). Thai
+    # speech never needs anything under 60 Hz, so the cut is free -- and it is the
+    # last place every path (narration, compilation, bed) passes through.
+    if highpass:
+        chain = f"highpass=f={highpass}:poles=2," + chain
     if pad > 0:
         chain += f",apad=pad_dur={pad}"
     # soxr resamples cleanly; the default swr leaves aliasing on a 24 kHz source.

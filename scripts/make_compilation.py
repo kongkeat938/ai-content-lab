@@ -265,6 +265,13 @@ def _pick_unique_bed(pool: list[str], key: str | None, ledger: str | None) -> st
     return random.choice(pool)
 
 
+# The bed carries the low end the voice chain already cut at 85 Hz, so a 49.6 Hz
+# mains hum in a bed is the only way it reaches the master -- measured 2026-12-27
+# (`ch1_auto_202651_g163`: 13.5 dB above its neighbours, reviewer refused). The
+# bed is high-passed at 80 Hz: still musical bass, no mains.
+BED_HIGHPASS = 80
+
+
 def mix(voice: str, bed: str, out: str,
         headroom_db: float = BED_UNDER_VOICE_DB) -> None:
     v_lufs, _ = make_audio.measure(voice)
@@ -273,9 +280,12 @@ def mix(voice: str, bed: str, out: str,
         raise RuntimeError(f"could not measure levels (voice={v_lufs} bed={b_lufs})")
     target_bed = float(v_lufs) - headroom_db
     gain = target_bed - float(b_lufs)
+    bed_chain = (f"highpass=f={BED_HIGHPASS}:poles=2,"
+                 f"highpass=f={BED_HIGHPASS}:poles=2," if BED_HIGHPASS else "")
     run(["ffmpeg", "-y", "-loglevel", "error", "-i", voice, "-i", bed,
          "-filter_complex",
-         f"[1:a]volume={gain:.2f}dB,afade=t=in:st=0:d=8[m];"
+         f"[1:a]{bed_chain}volume={gain:.2f}dB,"
+         f"afade=t=in:st=0:d=8[m];"
          f"[0:a][m]amix=inputs=2:duration=longest:normalize=0,"
          f"alimiter=limit=0.85[out]",
          "-map", "[out]", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", out])

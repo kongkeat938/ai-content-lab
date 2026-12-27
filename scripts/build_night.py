@@ -405,7 +405,8 @@ def main() -> int:
                               "--images", images_dir, "--out", mp4,
                               "--title", a.title, "--subtitle", a.subtitle,
                               "--style", a.image_style,
-                              "--prompt", a.image_prompt])
+                              "--prompt", a.image_prompt,
+                              "--content", a.content])
         return ("cover", [sys.executable, "-c",
                           f"import sys;sys.path.insert(0,{HERE!r});import make_thumb;"
                           f"make_thumb.build({image!r},{cover!r},{a.title!r},"
