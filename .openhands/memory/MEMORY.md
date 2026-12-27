@@ -22,8 +22,7 @@
 - **Pod:** `pip -r requirements.txt` + `static-ffmpeg`; **commit before long runs**; heavy renders = Actions.
 
 ## 🧭 Traps still true (detail in `topics/`, esp. `05-durable-traps.md`)
-- **A one-brace expression is literal:** `GH_TOKEN: ${ secrets.X }` never substituted → step BLIND,
-  `|| true` hid it for 3 days (2026-12-15). Guard `test_workflow_yaml.py`.
+- **`${ secrets.X }` (มีช่องว่าง) = literal** → step BLIND; guard `test_workflow_yaml.py`.
 - **The cap must count the union of channel-id and slug ledger keys**, and **one upload = one stamp**
   even when two clocks write it (rail time + `publishedAt`, ~1 min apart): `_ledger_keys()`,
   `sync_upload_log.DEDUPE_MINUTES`.
@@ -49,8 +48,7 @@
 - **Long-form rails** (`topics/05`): `skip` ≠ `skip_pub`; xfade ≤6/pass; one encode pass then `-c copy`;
   4K medium 0.44x. Size: CRF ladder 20–30, one projection for the whole timeline.
 - **cron ขาดได้จริง** → `rail-due` เติมจาก cron ของแต่ละ workflow; gate ที่ผ่านไม่ได้ = rail ตายเงียบ.
-- **Alerts must close themselves:** `alert_issue.py --close` on success, `brain_wake.close_issues()`
-  on a clean check, or 30 issues sit open and the alarm goes unreadable.
+- **Alerts must close themselves** (`alert_issue.py --close`) or 30 open issues hide the alarm.
 - **TTS: เสียงชายเท่านั้น** (K 2026-12-19) — `th-TH-NiwatNeural` (F0 142 Hz vs หญิง 193 Hz);
   Gemini male-list; **`gtts` ตัดออก** (หญิง) → `NARRATOR=gtts` = raise; probe เปลี่ยน *จังหวะ*;
   guard `test_male_voice_only.py`.
@@ -66,6 +64,11 @@
 - **Wake 2 ชั้น:** rails = มือ, `AK brain-wake (hourly)` = สมอง **เทสต์ที่ไม่เรียก main() = ไม่พิสูจน์.**
 - **apt ช้า → 124 = rail ตาย** → install retry + `Acquire::http::Timeout`; **`exit 0` จบ step ไม่จบ job**
   → กัน loop ด้วย **guard job + `needs`**, cap 3/ชม. ที่ rail-due.
+
+- **YPP = long-form 365 วัน + subs net** (`counter_ledger.ypp_one`; ยอดทั้งช่องปน Shorts = เกินจริง 7×).
+  12-27: genx 35.1 h / dharma 125.8 h จาก 4,000 (4%); subs 463/1,000. **คอขวด = วิว long-form**
+  (7–26 วิว/คลิป, AVD ~3 นาที) ไม่ใช่จำนวนคลิป; คิวลึก 10 วัน → `QUEUE_MAX_DAYS=7` (`longform_due`).
+  **upload ≠ release**: นับ `publishAt` ไม่ใช่ `publishedAt`. `docs/YPP-DISTANCE-2026-12-27.md`.
 
 ## 🗺️ Map
 - `topics/*.md` · `docs/DECISION-*` · `docs/HEALTH.md` · `docs/watch_hours.json`.

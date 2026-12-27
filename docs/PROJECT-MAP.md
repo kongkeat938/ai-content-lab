@@ -7,6 +7,8 @@
 retired PC1; what binds is only what protects the goal -> `docs/DECISION-2026-11-29-autonomy.md`.
 **Where the hours actually come from (live 28-day measurement + the arithmetic to 4,000 h):**
 `docs/PLAN-YPP-2026-11-29.md` -- RELATED_VIDEO 5.0 min/view, PLAYLIST 9.7, YT_SEARCH 0.23, Shorts 0.20.
+`docs/YPP-DISTANCE-2026-12-27.md` -- the measured distance to both bars (long-form 365 d, subs net),
+why the channel total was wrong, and what the numbers say the bottleneck is.
 **Focus:** **dharma** (96% of long-form watch time). **genx** = Shorts engine + subs.
 **PCSEV** = ch4 (internal slug `kongkeat-story`), **LIVE** (@PCSEV). Paused 2026-11-12,
 **UNPAUSED 2026-11-13** on K's order — `content/PAUSED` has no active line.
