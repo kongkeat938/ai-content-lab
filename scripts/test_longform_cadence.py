@@ -58,6 +58,26 @@ def main() -> int:
           "23:30 Bangkok yesterday does not count")
     check(lc.count_today([], NOW) == 0, "an empty channel is 0")
 
+    # An upload is not a release. Measured live 2026-12-27: g174 and g175 were
+    # uploaded at 00:48 and 00:54 Bangkok as PRIVATE with publishAt in January, and
+    # the gate counted them as "2 published today" -- refusing the whole day's
+    # upload for a cadence breach that had not happened. The regression below is the
+    # exact pair from the channel.
+    scheduled = [
+        {"publishedAt": "2026-12-27T00:48:00Z", "publishAt": "2027-01-04T12:30:00Z",
+         "privacyStatus": "private", "duration": "PT8M46S"},
+        {"publishedAt": "2026-12-27T00:54:00Z", "publishAt": "2027-01-05T12:30:00Z",
+         "privacyStatus": "private", "duration": "PT8M54S"},
+    ]
+    check(lc.count_today(scheduled, NOW) == 0,
+          "two private uploads waiting for January slots are not published today")
+    # ...and when one of them really goes live on its slot day, it counts.
+    now_slot = datetime.datetime(2027, 1, 4, 13, 0, tzinfo=datetime.timezone.utc)  # 20:00 Bangkok
+    check(lc.count_today(scheduled, now_slot) == 1,
+          "the slot day counts the release, and only that one")
+    check(lc.release_at(scheduled[0]).day == 4,
+          "release_at prefers publishAt over the upload stamp")
+
     # The lag-free half: our own manifest. Measured 2026-12-24, the drain published two
     # long-forms in one run because the uploads playlist still showed zero when the second
     # row was checked.
@@ -68,6 +88,11 @@ def main() -> int:
     check(lc.count_today_local(rows, NOW) == 2,
           "the local counter sees today's uploads by Bangkok date and skips rows without an id")
     check(lc.count_today_local([], NOW) == 0, "an empty manifest is 0")
+    # Same rule for the manifest: a row scheduled for January is not today's release,
+    # even though its upload stamp is today.
+    check(lc.count_today_local([{"video_id": "z", "published_at": "2026-12-27T00:48:00Z",
+                                 "publish_at": "2027-01-04T12:30:00Z"}], NOW) == 0,
+          "a manifest row scheduled for a future slot does not count as today")
     check(lc.now_stamp().endswith("Z") and len(lc.now_stamp()) == 20,
           "now_stamp writes the 20-char Z form the manifest reads back")
     check("count_today_local" in src_main,
@@ -79,6 +104,15 @@ def main() -> int:
           "publish_batch asks the cadence gate before it uploads")
     m = re.search(r'--max-per-day",\s*type=int,\s*default=(\d+)', src)
     check(bool(m) and int(m.group(1)) == 1, "the default is one long-form a day")
+
+    # A deferral is the rail working; a refusal is not. Measured 2026-12-27: the
+    # cadence deferral exited 3 and turned the whole publish run red.
+    wf = open(os.path.join(os.path.dirname(HERE), ".github", "workflows",
+                           "publish-batch.yml"), encoding="utf-8").read()
+    check('if [ "$rc" = "3" ]' in wf,
+          "the workflow recognises EXIT_WAITING and does not call it a failure")
+    check("exit $rc" in wf,
+          "a real failure (1) or a HELD clip (4) still fails the run")
 
     print()
     if failures:

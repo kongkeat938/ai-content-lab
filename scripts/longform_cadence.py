@@ -37,17 +37,34 @@ def _secs(iso: str) -> int:
     return d * 86400 + h * 3600 + mi * 60 + s
 
 
+def _parse(iso) -> datetime.datetime | None:
+    try:
+        return datetime.datetime.fromisoformat(str(iso).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+
+
+def release_at(it: dict) -> datetime.datetime | None:
+    """When the video actually becomes public: publishAt if set, else publishedAt.
+
+    A scheduled upload is private with a future publishAt, and its snippet.publishedAt
+    is the UPLOAD time -- not the release. Measured live 2026-12-27: two January
+    releases uploaded at 00:48/00:54 Bangkok were counted as "2 published today" and
+    the rail refused the whole day's upload. An upload is not a release.
+    """
+    return _parse(it.get("publishAt")) or _parse(it.get("publishedAt"))
+
+
 def count_today(items: list[dict], now: datetime.datetime | None = None) -> int:
-    """Long-form entries whose Bangkok date is `now`'s date."""
+    """Long-form videos whose Bangkok release date is `now`'s date."""
     now = now or datetime.datetime.now(datetime.timezone.utc)
     today = now.astimezone(BANGKOK).date()
     n = 0
     for it in items:
-        try:
-            pub = datetime.datetime.fromisoformat(it["publishedAt"].replace("Z", "+00:00"))
-        except (KeyError, ValueError):
+        rel = release_at(it)
+        if rel is None or rel > now:      # still private, waiting for its slot
             continue
-        if pub.astimezone(BANGKOK).date() != today:
+        if rel.astimezone(BANGKOK).date() != today:
             continue
         if _secs(it.get("duration") or "") >= LONGFORM_MIN_SEC:
             n += 1
@@ -74,11 +91,12 @@ def count_today_local(entries: list[dict], now: datetime.datetime | None = None)
     for v in entries or []:
         if not isinstance(v, dict) or not v.get("video_id"):
             continue
-        try:
-            pub = datetime.datetime.fromisoformat(str(v["published_at"]).replace("Z", "+00:00"))
-        except (KeyError, ValueError):
+        # publish_at is the release slot; published_at is the upload stamp. A
+        # scheduled upload records both, and only the slot can say it went live.
+        rel = _parse(v.get("publish_at")) or _parse(v.get("published_at"))
+        if rel is None or rel > now:
             continue
-        if pub.astimezone(BANGKOK).date() == today:
+        if rel.astimezone(BANGKOK).date() == today:
             n += 1
     return n
 
@@ -106,8 +124,11 @@ def published_today(channel_id: str) -> int:
                                    maxResults=10).execute()["items"]]
     if not ids:
         return 0
-    vids = yt.videos().list(part="contentDetails,snippet", id=",".join(ids)).execute()["items"]
+    vids = yt.videos().list(part="contentDetails,snippet,status",
+                            id=",".join(ids)).execute()["items"]
     items = [{"publishedAt": v["snippet"]["publishedAt"],
+              "publishAt": (v.get("status") or {}).get("publishAt"),
+              "privacyStatus": (v.get("status") or {}).get("privacyStatus"),
               "duration": v["contentDetails"]["duration"]} for v in vids]
     return count_today(items)
 

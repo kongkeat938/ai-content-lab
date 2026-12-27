@@ -108,7 +108,20 @@ jobs:
             PUB="slot"
           fi
           if [ -n "$PUB" ]; then ARGS="$ARGS --publish-at $PUB"; fi
+          # Exit 3 is EXIT_WAITING: the channel already has today's long-form, or
+          # the upload cap is spent, and the next tick retries. That is the rail
+          # working, not failing -- measured 2026-12-27, a deferral turned the run
+          # red and hid nothing useful. Exit 4 (HELD by the review gate) stays red
+          # on purpose: a refused clip must be visible (the 2026-12-05 lesson).
+          set +e
           python3 scripts/publish_batch.py --manifest "${{ matrix.manifest }}" $ARGS
+          rc=$?
+          set -e
+          if [ "$rc" = "3" ]; then
+            echo "::notice::deferred (exit 3): nothing to release today; the next tick retries"
+            exit 0
+          fi
+          exit $rc
 
       - name: Record the new video ids
         # Runs even when Publish exits 1: a HELD decision is written into the
