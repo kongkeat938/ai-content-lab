@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/227/short_227.mp4",
+ "md5": "a1793e92d4590bfd2fa37a892e18de10",
+ "duration": 48.312,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.7,
+ "motion": {
+  "frames": 48,
+  "mean_diff": 29.35,
+  "median_diff": 21.52,
+  "max_diff": 94.4,
+  "cuts": 20,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.9414211661129566,
+  "blur": 5.36276580730897,
+  "cambi": null,
+  "sharpness": 1118.312999121492,
+  "contrast": 255.0,
+  "lufs": -14.2,
+  "lra": 3.0,
+  "true_peak": -2.9,
+  "silence_ratio": 0.25210866865375064,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n  \"picture_matches_topic\": true,\n  \"text_readable\": true,\n  \"motion_visible\": true,\n  \"audio_audible\": true,\n  \"audio_kind\": \"speech\",\n  \"mos\": 5,\n  \"score\": 10,\n  \"reasons\": [\n    \"ภาพสอดคล้องกับเนื้อหาเกี่ยวกับการหยุดพักและใช้ชีวิตตามจังหวะของตัวเอง\",\n    \"ข้อความภาษาไทยคมชัด ใหญ่อ่านง่าย และอยู่ในกรอบ\",\n    \"วิดีโอมีการเคลื่อนไหวตลอดเวลา ไม่นิ่งค้าง\",\n    \"เสียงพูดชัดเจน จังหวะและน้ำเสียงเข้ากับบรรยากาศของคลิป\"\n  ],\n  \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสอดคล้องกับเนื้อหาเกี่ยวกับการหยุดพักและใช้ชีวิตตามจังหวะของตัวเอง",
+   "ข้อความภาษาไทยคมชัด ใหญ่อ่านง่าย และอยู่ในกรอบ",
+   "วิดีโอมีการเคลื่อนไหวตลอดเวลา ไม่นิ่งค้าง",
+   "เสียงพูดชัดเจน จังหวะและน้ำเสียงเข้ากับบรรยากาศของคลิป"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-27T13:51:25+00:00"
+}
