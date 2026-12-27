@@ -35,9 +35,13 @@ WORKFLOWS = os.path.join(ROOT, ".github", "workflows")
 # the heavy builds, because a late cron that still fires would double a 4K render,
 # and tight on Shorts, where a missed slot is simply a lost upload and the channel
 # cap bounds any duplicate.
+# How many release slots may already be queued before a build is refused. Measured
+# 2026-12-27: two dharma builds a day against one release a day pushed the queue to
+# 2027-01-06 (10 days), each build costing ~5 h of runner for a video that waits.
+QUEUE_MAX_DAYS = 7
 RAILS = {
-    "night-compilation": {"grace": 240, "inputs": {}},
-    "genx-longform": {"grace": 240, "inputs": {}},
+    "night-compilation": {"grace": 240, "inputs": {}, "manifest": "content/ch2_publish.json"},
+    "genx-longform": {"grace": 240, "inputs": {}, "manifest": "content/ch1_publish.json"},
     "publish-shorts": {"grace": 120, "inputs": {"per_run": "1"}},
     # The only rail that can put a finished long-form on a channel. Measured
     # 2026-12-02: it was dharma-only for weeks and nothing noticed; a lost fire
@@ -152,6 +156,31 @@ def next_fire(after: datetime, table: list[tuple[set[int], set[int], set[int]]]
     return None
 
 
+def queue_depth(manifest: dict, now: datetime) -> tuple[int, str]:
+    """How many future release slots the manifest already holds, and the last one.
+
+    A queued release is a finished video waiting for its 19:30 slot. Building more
+    while the queue is deep spends a 4-5 h render on a video that cannot go out for
+    days, and the content goes stale in the meantime.
+    """
+    slots = []
+    for v in (manifest or {}).get("videos", []):
+        if not isinstance(v, dict) or v.get("state") == "withdrawn":
+            continue
+        stamp = v.get("publish_at")
+        if not stamp:
+            continue
+        try:
+            when = datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))
+        except (TypeError, ValueError):
+            continue
+        if when > now:
+            slots.append(when)
+    if not slots:
+        return 0, ""
+    return len(slots), max(slots).strftime("%Y-%m-%d")
+
+
 def should_dispatch(last_success: datetime | None, now: datetime,
                     running: bool, table: list | None = None,
                     window_h: float = WINDOW_H, grace_min: float = GRACE_MIN
@@ -170,6 +199,16 @@ def should_dispatch(last_success: datetime | None, now: datetime,
     if age_h > window_h:
         return True, f"last success {age_h:.1f} h ago (window {window_h:.0f} h)"
     return False, f"last success {age_h:.1f} h ago, inside the {window_h:.0f} h window"
+
+
+def _load_manifest(rel: str) -> dict:
+    if not rel:
+        return {}
+    try:
+        with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
 
 
 def _gh(path: str) -> dict:
@@ -339,6 +378,12 @@ def check(target: str, dispatch: bool) -> int:
     if age is not None:
         print(f"{target}: DUE but its last run failed {age:.0f} min ago -- backing off "
               f"{BACKOFF_MIN:.0f} min instead of re-dispatching a broken rail")
+        return 0
+    depth, last_slot = queue_depth(_load_manifest(conf.get("manifest", "")),
+                                   datetime.now(timezone.utc))
+    if depth >= QUEUE_MAX_DAYS:
+        print(f"{target}: DUE but the queue already holds {depth} releases through "
+              f"{last_slot} -- not spending a render on a video that waits")
         return 0
     body = json.dumps({"ref": "main", "inputs": conf["inputs"]}).encode()
     req = urllib.request.Request(

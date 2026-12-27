@@ -265,6 +265,27 @@ def main() -> int:
         print(f"FAIL: {b}")
     if bad:
         return 1
+    # A deep queue means the next build waits days: refuse to spend the render.
+    # Measured 2026-12-27, the dharma queue reached 2027-01-06 while two builds a
+    # day ran against one release a day.
+    now = datetime(2026, 12, 27, 12, 0, tzinfo=timezone.utc)
+    queued = {"videos": [
+        {"key": "a", "publish_at": "2026-12-28T12:30:00Z"},
+        {"key": "b", "publish_at": "2027-01-04T12:30:00Z"},
+        {"key": "c", "publish_at": "2026-12-20T12:30:00Z"},   # already released
+        {"key": "d", "publish_at": "2027-01-09T12:30:00Z", "state": "withdrawn"},
+        {"key": "e"},
+    ]}
+    depth, last = D.queue_depth(queued, now)
+    if depth != 2:
+        fail(f"the queue depth is wrong (released/withdrawn/no-slot rows must not count): {depth}")
+    if last != "2027-01-04":
+        fail(f"the last slot is wrong: {last}")
+    if D.queue_depth({}, now) != (0, ""):
+        fail("an empty manifest is not a deep queue")
+    if D.QUEUE_MAX_DAYS < 3:
+        fail("a queue guard that trips at one or two days would starve the rail")
+
     print("OK: rail-due fires on a lost build, stays quiet on time, never stacks a "
           "second build, and stops waking a rail that keeps failing")
     return 0
