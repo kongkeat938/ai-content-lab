@@ -127,6 +127,13 @@ proc = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "af_daily_a
 check(proc.returncode == 1 and "AF daily audit" in proc.stdout,
       "the CLI exits 1 on a red sweep and prints the report")
 
+# 8. --issue without a token cannot publish, and says so instead of pretending it did.
+env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN")}
+proc = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "af_daily_audit.py"),
+                       "--no-network", "--issue"], capture_output=True, text=True, env=env)
+check(proc.returncode == 2 and "cannot open the issue" in proc.stderr,
+      "--issue without a token exits 2 rather than reporting success")
+
 print()
 if failures:
     print(f"FAILED ({len(failures)} failures)")
