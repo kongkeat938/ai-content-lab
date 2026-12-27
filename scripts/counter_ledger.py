@@ -85,13 +85,32 @@ def measure_one(token: str, end: str) -> dict:
     return {name: int(rows[0][i]) for i, name in enumerate(METRICS)}
 
 
+def longform_from_rows(rows: list) -> int:
+    """Long-form minutes out of a creatorContentType split.
+
+    The split is used instead of a `filters=creatorContentType==...` query because
+    the filter answered 400 (measured 2026-12-27); the dimension is what
+    `analytics.py` has read since 2026-11-09, so the values are known: `shorts`
+    and `videoOnDemand`. Anything that is not Shorts is long-form or live, and
+    both count toward the 4,000-hour bar.
+    """
+    total = 0
+    for row in rows or []:
+        if len(row) < 2:
+            continue
+        kind, minutes = str(row[0]).lower(), row[1] or 0
+        if "short" in kind:
+            continue
+        total += int(minutes)
+    return total
+
+
 def ypp_one(token: str, end: str) -> dict:
-    """Long-form watch time inside the YPP window, in minutes (0 when unreadable)."""
+    """Long-form watch time inside the YPP window, in minutes."""
     from datetime import date, timedelta
     start = (date.fromisoformat(end) - timedelta(days=YPP_WINDOW_DAYS)).isoformat()
     params = {"ids": "channel==MINE", "startDate": start, "endDate": end,
-              "metrics": "estimatedMinutesWatched",
-              "filters": "creatorContentType==VIDEO_ON_DEMAND"}
+              "metrics": "estimatedMinutesWatched", "dimensions": "creatorContentType"}
     req = urllib.request.Request(
         ANALYTICS + "?" + urllib.parse.urlencode(params),
         headers={"Authorization": f"Bearer {token}"})
@@ -99,8 +118,8 @@ def ypp_one(token: str, end: str) -> dict:
         with urllib.request.urlopen(req, timeout=60) as fh:
             rows = json.load(fh).get("rows") or []
     except urllib.error.HTTPError as exc:
-        return {"error": f"ypp query {exc.code}"}
-    return {"longform_min_365": int(rows[0][0]) if rows else 0}
+        return {"ypp_error": f"ypp query {exc.code}"}
+    return {"longform_min_365": longform_from_rows(rows)}
 
 
 def owned_channels() -> dict:
@@ -134,7 +153,7 @@ def measure(end: str | None = None) -> dict:
 
 def ypp_line(c: dict) -> str:
     """One readable line per channel: distance to both YPP bars."""
-    if not c or "error" in c:
+    if not c or "error" in c or "ypp_error" in c:
         return ""
     mins = c.get("longform_min_365")
     if mins is None:

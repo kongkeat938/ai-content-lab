@@ -132,6 +132,32 @@ def main() -> int:
     if not r["ok"]:
         fail(f"watch time ageing out of the 365-day window was called a violation: {r}")
 
+    # The YPP split parser: Shorts are excluded, everything else counts.
+    if cl.longform_from_rows([["shorts", 2126], ["videoOnDemand", 2664]]) != 2664:
+        fail("the long-form split counted Shorts")
+    if cl.longform_from_rows([["videoOnDemand", 10], ["liveStream", 5]]) != 15:
+        fail("live watch time inside the YPP window was dropped")
+    if cl.longform_from_rows([]) != 0 or cl.longform_from_rows(None) != 0:
+        fail("an empty split must read as 0, not crash")
+
+    # A failed YPP read must not cost the daily measurement: measured 2026-12-27,
+    # the first version returned a 400 for every channel and the counter appended
+    # NOTHING, so the daily proof stopped while the job still reported success.
+    saved = (cl.access_token, cl.measure_one, cl.ypp_one, cl.owned_channels)
+    try:
+        cl.access_token = lambda env: "t"
+        cl.measure_one = lambda token, end: {"views": 10, "watch_min": 20,
+                                             "subs_gained": 3, "subs_lost": 1}
+        cl.ypp_one = lambda token, end: {"ypp_error": "ypp query 400"}
+        cl.owned_channels = lambda: {"genx": "YT_CH1_REFRESH_TOKEN"}
+        got = cl.measure()
+    finally:
+        cl.access_token, cl.measure_one, cl.ypp_one, cl.owned_channels = saved
+    if got.get("genx", {}).get("views") != 10:
+        fail(f"a YPP failure dropped the channel's counters: {got}")
+    if not any("error" not in v for v in got.values() if isinstance(v, dict)):
+        fail("a YPP failure made the whole channel look unreadable")
+
     print("OK: a counter that goes down is a violation, a growing one is clean, a "
           "frozen one is flagged, and one measurement proves nothing; the YPP line "
           "counts long-form only and flags a bar that stops moving")
