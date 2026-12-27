@@ -374,7 +374,19 @@ def main() -> int:
         if not token:
             print("no token: cannot open the issue", file=sys.stderr)
             return 2
-        print(publish_issue(f"{ISSUE_PREFIX} — {report['date']}", body, verdict, token))
+        try:
+            print(publish_issue(f"{ISSUE_PREFIX} — {report['date']}", body, verdict, token))
+        except Exception as exc:  # noqa: BLE001 - a report nobody can read is the failure
+            print(f"cannot publish the issue: {exc}", file=sys.stderr)
+            return 2
+        # The sweep's verdict is data, not the job's status. A nonzero exit on RED would make
+        # rail-due treat a completed sweep as a broken rail and re-dispatch it every hour.
+        # The report is the alarm: the issue is labelled `bug` and the run page is annotated.
+        if verdict in (RED, BLOCKED):
+            print(f"::error::{ISSUE_PREFIX} {report['date']}: {verdict} -- see the issue")
+        else:
+            print(f"::notice::{ISSUE_PREFIX} {report['date']}: {verdict}")
+        return 0
     return 1 if verdict in (RED, BLOCKED) else 0
 
 
