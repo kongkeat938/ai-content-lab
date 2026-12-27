@@ -34,7 +34,8 @@ def tone(path: str, freqs: dict, seconds: float = 3.0) -> None:
     fc += f"amix=inputs={len(freqs)}:normalize=0[out]"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *sum(
         (["-f", "lavfi", "-i", p] for p in parts), []),
-        "-filter_complex", fc, "-map", "[out]", "-ac", "2", path], check=True)
+        "-filter_complex", fc, "-map", "[out]", "-ac", "2", path], check=True,
+        stdin=subprocess.DEVNULL)
 
 
 def level_db(path: str, freq: float) -> float:

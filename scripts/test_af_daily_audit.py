@@ -104,10 +104,12 @@ check(A.check_rails(None, NOW, longform_due.should_dispatch)["verdict"] == A.BLO
 
 # 5. analytics -- the number the whole lane is judged on must be fresh.
 check(A.check_analytics([], NOW)["verdict"] == A.BLOCKED, "no analytics snapshot is BLOCKED")
-fresh = [{"at": "2026-12-27 15:10", "channels": [{"channel": "ch4", "hours": 29.8, "subs_gained": 16}]}]
+fresh_at = (dt.datetime.now() - dt.timedelta(hours=2)).strftime("%Y-%m-%d %H:%M")
+fresh = [{"at": fresh_at, "channels": [{"channel": "ch4", "hours": 29.8, "subs_gained": 16}]}]
 r = A.check_analytics(fresh, NOW)
 check(r["verdict"] == A.GREEN and "ch4 29.8 h" in r["evidence"], "a fresh snapshot reports ch4")
-stale = [{"at": "2026-12-20 15:10", "channels": []}]
+stale_at = (dt.datetime.now() - dt.timedelta(hours=72)).strftime("%Y-%m-%d %H:%M")
+stale = [{"at": stale_at, "channels": []}]
 check(A.check_analytics(stale, NOW)["verdict"] == A.AMBER, "a snapshot older than 36 h is amber")
 
 # 6. the report takes the worst verdict, and the wiring covers every check.
@@ -123,14 +125,16 @@ check(verdict == A.BLOCKED, "a BLOCKED check makes the whole sweep BLOCKED, not 
 
 # 7. the CLI exits nonzero when the sweep is red, so a workflow step cannot pass silently.
 proc = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "af_daily_audit.py"),
-                       "--no-network"], capture_output=True, text=True)
+                       "--no-network"], capture_output=True, text=True,
+                      stdin=subprocess.DEVNULL)
 check(proc.returncode == 1 and "AF daily audit" in proc.stdout,
       "the CLI exits 1 on a red sweep and prints the report")
 
 # 8. --issue without a token cannot publish, and says so instead of pretending it did.
 env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN")}
 proc = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "af_daily_audit.py"),
-                       "--no-network", "--issue"], capture_output=True, text=True, env=env)
+                       "--no-network", "--issue"], capture_output=True, text=True,
+                      env=env, stdin=subprocess.DEVNULL)
 check(proc.returncode == 2 and "cannot open the issue" in proc.stderr,
       "--issue without a token exits 2 rather than reporting success")
 

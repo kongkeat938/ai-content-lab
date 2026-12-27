@@ -257,17 +257,13 @@ def dispatch_cap_problems() -> list[str]:
     return out
 
 
-def main() -> int:
-    bad = (cases() + real_cadence_problems() + workflow_problems() + state_problems()
-           + aux_run_problems() + backoff_problems() + dispatch_cap_problems())
-    bad.extend(check_cron_fields())
-    for b in bad:
-        print(f"FAIL: {b}")
-    if bad:
-        return 1
-    # A deep queue means the next build waits days: refuse to spend the render.
-    # Measured 2026-12-27, the dharma queue reached 2027-01-06 while two builds a
-    # day ran against one release a day.
+def queue_depth_problems() -> list[str]:
+    """A deep queue means the next build waits days: refuse to spend the render.
+
+    Measured 2026-12-27, the dharma queue reached 2027-01-06 while two builds a
+    day ran against one release a day.
+    """
+    out = []
     now = datetime(2026, 12, 27, 12, 0, tzinfo=timezone.utc)
     queued = {"videos": [
         {"key": "a", "publish_at": "2026-12-28T12:30:00Z"},
@@ -278,16 +274,28 @@ def main() -> int:
     ]}
     depth, last = D.queue_depth(queued, now)
     if depth != 2:
-        fail(f"the queue depth is wrong (released/withdrawn/no-slot rows must not count): {depth}")
+        out.append("the queue depth is wrong (released/withdrawn/no-slot rows must "
+                   f"not count): {depth}")
     if last != "2027-01-04":
-        fail(f"the last slot is wrong: {last}")
+        out.append(f"the last slot is wrong: {last}")
     if D.queue_depth({}, now) != (0, ""):
-        fail("an empty manifest is not a deep queue")
+        out.append("an empty manifest is not a deep queue")
     if D.QUEUE_MAX_DAYS < 3:
-        fail("a queue guard that trips at one or two days would starve the rail")
+        out.append("a queue guard that trips at one or two days would starve the rail")
+    return out
 
+
+def main() -> int:
+    bad = (cases() + real_cadence_problems() + workflow_problems() + state_problems()
+           + aux_run_problems() + backoff_problems() + dispatch_cap_problems()
+           + queue_depth_problems())
+    bad.extend(check_cron_fields())
+    for b in bad:
+        print(f"FAIL: {b}")
+    if bad:
+        return 1
     print("OK: rail-due fires on a lost build, stays quiet on time, never stacks a "
-          "second build, and stops waking a rail that keeps failing")
+          "second build, stops waking a rail that keeps failing, and refuses a deep queue")
     return 0
 
 

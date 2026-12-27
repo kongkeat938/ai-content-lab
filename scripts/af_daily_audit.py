@@ -253,7 +253,8 @@ def rows_of(manifest: dict) -> list[dict]:
 def picker(root: str) -> tuple[int, str, str]:
     try:
         out = subprocess.run([sys.executable, os.path.join(root, "scripts", "pcsev_next_story.py")],
-                             capture_output=True, text=True, timeout=120)
+                             capture_output=True, text=True, timeout=120,
+                             stdin=subprocess.DEVNULL)
     except (OSError, subprocess.SubprocessError) as exc:  # noqa: BLE001 - reported, not hidden
         return 9, "", f"picker did not run: {exc}"
     lines = [l for l in out.stdout.strip().splitlines() if l.strip()]
