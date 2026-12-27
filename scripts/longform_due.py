@@ -54,6 +54,13 @@ RAILS = {
     # name it; `file: next` lets the rail find the oldest unpublished clip itself, and exit 3
     # ("nothing waiting") is a wait, not a miss.
     "pcsev-short-af": {"grace": 240, "inputs": {"file": "next"}},
+    # K's 07:00 sweep (2026-12-27). It writes one issue instead of staying silent, so a lost
+    # fire is visible; the grace covers a busy morning on a shared runner.
+    "daily-audit": {"grace": 180, "inputs": {}},
+    # The rail that measures reach (YPP hours/subs). Its 08:30Z fire was missed on 2026-12-27
+    # and nothing noticed -- rail-due only watched the builders, so the ledger was left 26.9 h
+    # old. Registered here so a dropped fire is backfilled like any other rail's.
+    "analytics": {"grace": 120, "inputs": {}},
     # The daily 4K build on PCSEV, the channel AF is actively publishing to. Its
     # cron dropped every fire on 2026-12-13 (all runs that day were manual
     # dispatches), and a missed fire leaves the channel silent, so it gets the
