@@ -48,7 +48,14 @@ ANALYTICS = "https://youtubeanalytics.googleapis.com/v2/reports"
 # end is always today, so every run extends it.
 BEGINNING = "2020-01-01"
 METRICS = {"views": "views", "watch_min": "estimatedMinutesWatched",
-           "subs_gained": "subscribersGained"}
+           "subs_gained": "subscribersGained", "subs_lost": "subscribersLost"}
+# The goal itself, measured the way YouTube measures it: 4,000 hours of PUBLIC
+# LONG-FORM watch time in the last 365 days, and 1,000 subscribers. The channel
+# total cannot answer this -- measured 2026-11-09: 99% of genx watch time was
+# Shorts, so the total read 39% of the bar while the qualifying number was 0.4%.
+YPP_HOURS = 4000.0
+YPP_SUBS = 1000
+YPP_WINDOW_DAYS = 365
 # A cumulative counter that has not moved in this many days is a flag, not noise.
 STALL_DAYS = 3
 LEDGER_CAP = 2000  # keep the file small; the newest entries are the ones read
@@ -78,6 +85,24 @@ def measure_one(token: str, end: str) -> dict:
     return {name: int(rows[0][i]) for i, name in enumerate(METRICS)}
 
 
+def ypp_one(token: str, end: str) -> dict:
+    """Long-form watch time inside the YPP window, in minutes (0 when unreadable)."""
+    from datetime import date, timedelta
+    start = (date.fromisoformat(end) - timedelta(days=YPP_WINDOW_DAYS)).isoformat()
+    params = {"ids": "channel==MINE", "startDate": start, "endDate": end,
+              "metrics": "estimatedMinutesWatched",
+              "filters": "creatorContentType==VIDEO_ON_DEMAND"}
+    req = urllib.request.Request(
+        ANALYTICS + "?" + urllib.parse.urlencode(params),
+        headers={"Authorization": f"Bearer {token}"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as fh:
+            rows = json.load(fh).get("rows") or []
+    except urllib.error.HTTPError as exc:
+        return {"error": f"ypp query {exc.code}"}
+    return {"longform_min_365": int(rows[0][0]) if rows else 0}
+
+
 def owned_channels() -> dict:
     """Only the channels this agent produces for, read from content/OWNERS.json.
 
@@ -99,10 +124,26 @@ def measure(end: str | None = None) -> dict:
     out = {}
     for name, env in owned_channels().items():
         try:
-            out[name] = measure_one(access_token(env), end)
+            token = access_token(env)
+            out[name] = measure_one(token, end)
+            out[name].update(ypp_one(token, end))
         except Exception as exc:  # noqa: BLE001 - one channel down must not stop the rest
             out[name] = {"error": str(exc)[:120]}
     return out
+
+
+def ypp_line(c: dict) -> str:
+    """One readable line per channel: distance to both YPP bars."""
+    if not c or "error" in c:
+        return ""
+    mins = c.get("longform_min_365")
+    if mins is None:
+        return ""
+    hours = mins / 60.0
+    subs = (c.get("subs_gained") or 0) - (c.get("subs_lost") or 0)
+    return (f"YPP long-form 365d = {hours:6.1f} h / {YPP_HOURS:.0f} h "
+            f"(gap {max(0.0, YPP_HOURS - hours):6.1f})   "
+            f"subs net {subs}/{YPP_SUBS} (gap {max(0, YPP_SUBS - subs)})")
 
 
 def read_ledger(path: str) -> list[dict]:
@@ -191,6 +232,16 @@ def check(series: list[dict]) -> dict:
                     flags.append(f"{ch}.{c} flat at {l[c]} for "
                                  f"~{age_days(baseline):.1f} days")
 
+    # The goal counter: long-form watch time inside the rolling YPP window. Unlike a
+    # lifetime counter it CAN fall (old watch time ages out), so it is not a
+    # monotonicity check -- but a week with no growth is the one fact worth a flag.
+    for ch in CHANNELS:
+        o = (counters(baseline).get(ch) or {}).get("longform_min_365") if baseline else None
+        l = (counters(last).get(ch) or {}).get("longform_min_365")
+        if isinstance(o, int) and isinstance(l, int) and l == o:
+            flags.append(f"{ch}.ypp_longform_hours flat at {l/60.0:.1f} h for "
+                         f"~{age_days(baseline):.1f} days (the 4,000-hour bar is not moving)")
+
     return {"ok": not violations, "violations": violations, "flags": flags}
 
 
@@ -239,6 +290,9 @@ def main() -> int:
                     print(f"  {ch:9s} lifetime views={c.get('views'):>8} "
                           f"watch-h={c.get('watch_min', 0)/60:>8.1f} "
                           f"subs+={c.get('subs_gained')}")
+                    line = ypp_line(c)
+                    if line:
+                        print(f"  {ch:9s} {line}")
         for v in result["violations"]:
             print(f"  VIOLATION: {v}")
         for f in result["flags"]:

@@ -99,8 +99,42 @@ def main() -> int:
     if not r["ok"]:
         fail(f"a valid series was rejected: {r}")
 
+    # The YPP line: long-form hours inside the window and the net subscriber gap.
+    # A total that includes Shorts once read 39% of the bar when the qualifying
+    # number was 0.4% (2026-11-09), so this line must be built from long-form only.
+    line = cl.ypp_line({"longform_min_365": 6000, "subs_gained": 300, "subs_lost": 50})
+    if "100.0 h" not in line or "gap 3900.0" not in line:
+        fail(f"the YPP hours/gap are wrong: {line}")
+    if "subs net 250/1000 (gap 750)" not in line:
+        fail(f"the subscriber gap is wrong (gained minus lost): {line}")
+    if cl.ypp_line({"error": "ypp query 403"}) or cl.ypp_line({}):
+        fail("an unreadable channel still printed a YPP line (BLIND read as zero)")
+
+    # Long-form watch time inside the rolling window is NOT monotonic (it ages out),
+    # so a fall is not a violation -- but a week without growth is the flag that
+    # matters, because it is the 4,000-hour bar itself that has stopped.
+    def ypp_entry(hours: int, days_ago: float) -> dict:
+        t = datetime.now(timezone.utc) - timedelta(days=days_ago)
+        return {"measured_at": t.isoformat(timespec="seconds"),
+                "counters": {ch: {"views": 1000, "watch_min": 5000, "subs_gained": 10,
+                                  "longform_min_365": hours * 60}
+                             for ch in ("genx", "dharma")}}
+
+    r = cl.check([ypp_entry(100, 8.0), ypp_entry(100, 0.0)])
+    if not any("ypp_longform_hours flat" in f for f in r["flags"]):
+        fail(f"a frozen YPP counter was not flagged: {r['flags']}")
+    if not r["ok"]:
+        fail(f"a flat YPP counter was called a violation: {r['violations']}")
+    r = cl.check([ypp_entry(100, 8.0), ypp_entry(120, 0.0)])
+    if any("ypp_longform_hours flat" in f for f in r["flags"]):
+        fail(f"a growing YPP counter was flagged as flat: {r['flags']}")
+    r = cl.check([ypp_entry(120, 8.0), ypp_entry(100, 0.0)])
+    if not r["ok"]:
+        fail(f"watch time ageing out of the 365-day window was called a violation: {r}")
+
     print("OK: a counter that goes down is a violation, a growing one is clean, a "
-          "frozen one is flagged, and one measurement proves nothing")
+          "frozen one is flagged, and one measurement proves nothing; the YPP line "
+          "counts long-form only and flags a bar that stops moving")
     return 0
 
 
