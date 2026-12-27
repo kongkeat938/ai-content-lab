@@ -116,6 +116,28 @@ def next_theme(themes: list[str]) -> str:
     return theme_for(themes, used)
 
 
+THEME_FLOOR = 0.35
+
+
+def theme_fit(theme: str, text: str) -> float:
+    """Share of the theme's character trigrams that the piece actually carries.
+
+    Measured 2026-12-27 on `ch1_auto_202652_g171` (theme "ดึงโทรศัพท์ออกห่างจากตัวคุณ"):
+    the opening piece scored 100% and every later piece 15-21% -- the fixed sleep
+    ARC took over and the set became a body-scan while the title stayed on the
+    phone. The reviewer refused it ("ภาพและข้อความไม่ตรงกับหัวข้อ"). A piece that
+    does not carry its theme is a piece that must be rewritten, not shipped.
+    """
+    def tris(t: str) -> set:
+        t = re.sub(r"\s+", "", t or "")
+        return {t[i:i + 3] for i in range(max(0, len(t) - 2))}
+
+    want = tris(theme)
+    if not want:
+        return 1.0
+    return len(want & tris(text)) / len(want)
+
+
 def prompt_for(theme: str, angle: str, want: str, rules: list[str] | None = None) -> str:
     rule_block = ""
     if rules:
@@ -154,7 +176,11 @@ def prompt_for(theme: str, angle: str, want: str, rules: list[str] | None = None
 - ห้ามเปิดด้วยการทวนปัญหาหรือปูเรื่องกว้าง ๆ ให้เริ่มจากสิ่งที่คนฟัง "ทำได้เดี๋ยวนี้" ทันที
 - คุมจังหวะด้วยการชวนทำ micro-action ต่อเนื่อง (หายใจ วางมือ ผ่อนทีละส่วน) ไม่ปล่อยให้เป็น
   การบรรยายลอย ๆ ที่คนฟังไม่มีส่วนร่วม{bridge}
-- ห้ามจบด้วยบรรทัดที่ทำให้รู้สึกว่า "จบแล้ว" (เช่น สรุป สั่งลา ขอบคุณที่ฟัง) ในท่อนที่ไม่ใช่ท่อนสุดท้าย"""
+- ห้ามจบด้วยบรรทัดที่ทำให้รู้สึกว่า "จบแล้ว" (เช่น สรุป สั่งลา ขอบคุณที่ฟัง) ในท่อนที่ไม่ใช่ท่อนสุดท้าย
+
+กติกาหัวข้อ (สำคัญที่สุด):
+- ทุกท่อนต้องเอ่ยถึงหัวข้อของชุดนี้อย่างน้อยหนึ่งครั้ง ด้วยถ้อยคำเดียวกับหัวข้อ
+  (ห้ามเปลี่ยนเรื่องไปพูดเรื่องอื่นจนหัวข้อหายไป) แล้วค่อยเชื่อมเข้ากับ {want}"""
 
 
 def ask(key: str, prompt: str) -> str:
@@ -236,8 +262,13 @@ def main() -> int:
             cand = ask(key, prompt_for(a.theme, name, want, rules))
             ok, reason = valid(cand)
             if ok:
-                text = cand
-                break
+                fit = theme_fit(a.theme, cand)
+                if fit < THEME_FLOOR:
+                    ok, reason = False, (f"theme fit {fit:.0%} "
+                                         f"(floor {THEME_FLOOR:.0%})")
+                else:
+                    text = cand
+                    break
             time.sleep(2)
         if not text:
             skipped.append((name, reason))
