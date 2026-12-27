@@ -226,7 +226,10 @@ def render(date: dt.date, results: list[dict]) -> tuple[str, str]:
     for r in results:
         lines.append(f"| {r['check']} | {r['verdict']} | {r['evidence']} |")
     lines += ["", "_Every number above is read from the rail that owns it; a check that could "
-                  "not be read says BLOCKED and turns the verdict red._"]
+                  "not be read says BLOCKED and turns the verdict red._", "",
+              "_Scope: this sweep covers the channel. The brain half (af_eval, the memory gate, the "
+              "registry) is not reachable from here -- AX_MASTER_BRAIN is private and out of Action "
+              "minutes -- so it runs when a session opens, not on this clock._"]
     return verdict, "\n".join(lines)
 
 
