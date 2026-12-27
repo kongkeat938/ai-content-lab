@@ -1661,7 +1661,7 @@
     },
     {
       "key": "pcsev_52091438797",
-      "state": "ready",
+      "state": "held_unwatched",
       "content": "content/af_longform/ramakien_17",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_52091438797/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_52091438797/compilation.mp3",
@@ -1697,7 +1697,9 @@
           "hook_sec": 26.7,
           "true_peak_dbfs": -1.7
         }
-      }
+      },
+      "held_attempts": 1,
+      "held_reason": "audio stops at 7 kHz (long-term spectrum) -- that is telephone-band, not a soundtrack"
     }
   ]
 }
