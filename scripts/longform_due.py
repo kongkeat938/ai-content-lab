@@ -57,6 +57,10 @@ RAILS = {
     # K's 07:00 sweep (2026-12-27). It writes one issue instead of staying silent, so a lost
     # fire is visible; the grace covers a busy morning on a shared runner.
     "daily-audit": {"grace": 180, "inputs": {}},
+    # The 07:00 command set (K 2026-12-28): audit -> dispatch -> queue gate, as one entry point.
+    # It runs the audit that daily-audit also runs, so the two can be backfilled independently;
+    # re-running is idempotent (the issue is updated by title, a running rail is never doubled).
+    "morning-run": {"grace": 240, "inputs": {}},
     # The rail that measures reach (YPP hours/subs). Its 08:30Z fire was missed on 2026-12-27
     # and nothing noticed -- rail-due only watched the builders, so the ledger was left 26.9 h
     # old. Registered here so a dropped fire is backfilled like any other rail's.
