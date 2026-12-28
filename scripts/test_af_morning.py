@@ -94,6 +94,84 @@ check("group: morning-run" in yaml_text, "one concurrency group, so two fires ne
 check("cancel-in-progress: false" in yaml_text,
       "a fire in progress is never cancelled (a cancelled render costs the full 45 minutes)")
 
+
+# MEASURED 2026-12-28 17:21 Bangkok: pasting the morning command in an afternoon session
+# dispatched watch-hours and pcsev-short-af (a 45-minute render class). The command may only
+# start work inside 06:30-10:30 Bangkok; outside it reports and dispatches nothing.
+import datetime as _dt  # noqa: E402
+_BK = _dt.timezone(_dt.timedelta(hours=7))
+def _at(h, m): return _dt.datetime(2026, 12, 28, h, m, tzinfo=_BK)
+check(af_morning.in_live_window(_at(7, 5)), "07:05 Bangkok is inside the live window")
+check(not af_morning.in_live_window(_at(17, 21)), "17:21 Bangkok is outside it (the measured case)")
+check(not af_morning.in_live_window(_at(6, 29)), "06:29 is still outside")
+check(not af_morning.in_live_window(_at(10, 31)), "10:31 is outside again")
+dispatch_task = next(t for t in af_morning.TASKS if t["name"] == "dispatch")
+check("--dispatch" not in dispatch_task["report_argv"],
+      "outside the window the dispatcher is called without --dispatch, so it only reports")
+
+# A crash exits 1 as well, so rc=1 cannot be read as "the queue is empty" -- that sends the
+# reader off to write a spec while the manifest was unreadable.
+crashing = dict(ghost, name="queue", owner="scripts/af_morning.py",
+                argv=[sys.executable, "-c", "1/0"], rc_ok=(0, 1), red_on={1: "empty queue"})
+r = af_morning.run(crashing, ROOT)
+check(r["verdict"] == af_morning.BLOCKED and "crashed" in r["evidence"],
+      f"a traceback at rc=1 is BLOCKED, not 'empty queue' ({r['evidence'][:40]})")
+
+# The summary must say which tasks this repo cannot run, or three green rows read as "all done".
+double = af_morning.summary(
+    [{"task": "audit", "verdict": "BLOCKED", "evidence": "no token"},
+     {"task": "queue", "verdict": "RED", "evidence": "no spec"}], _at(7, 0))
+check("BLOCKED+RED" in double, "a blocked and a red are both named, not one hiding the other")
+check("not run from this repo" in double and "af_trade_heartbeat.py" in double
+      and "af_revenue_verify.py" in double, "the summary maps the tasks it does not run")
+check(sum(1 for n, _o, _w in af_morning.NOT_HERE if n) == 8,
+      "eight tasks of AF_MORNING_PROMPT.md are mapped as not run here")
+
+# Four fires must not post the same report four times.
+a = af_morning.summary([{"task": "queue", "verdict": "GREEN", "evidence": "spec"}], _at(7, 0))
+b = af_morning.summary([{"task": "queue", "verdict": "GREEN", "evidence": "spec"}], _at(9, 30))
+c = af_morning.summary([{"task": "queue", "verdict": "RED", "evidence": "no spec"}], _at(9, 30))
+check(af_morning.same_report(a, b), "the same report under a new stamp is not a new comment")
+check(not af_morning.same_report(a, c), "a changed verdict is a new comment")
+
+# Every task the prompt table lists is either executed here or mapped as not-run-here.
+doc_rows = re.findall(r"^\| \d+ \| ([^|]+?) \|", doc, re.M)
+executed = {t["name"] for t in af_morning.TASKS} | {n for n, _o, _w in af_morning.NOT_HERE}
+accounted = executed | {"covers / shelves", "cash lane", "trade lane", "brain half",
+                        "queue (content)", "covers", "shelves"}
+missing = [r.strip() for r in doc_rows if r.strip() not in accounted]
+check(not missing, f"every task in the prompt table has a home ({missing})")
+
+
+# The dispatch line used to say "N dispatched or flagged", which was true in neither mode: in
+# report-only nothing is dispatched, and a rail held back by the spin cap was counted as a
+# dispatch. Each outcome the dispatcher prints is now counted by name.
+stub_out = ("a: DUE -- cron 05:45 passed, no run since\n"
+            "b: ok -- ran 10 min ago\n"
+            "dispatched one a\n"
+            "c: DUE but already woken 3 times in the last hour -- refusing to spin (cap 3)\n")
+with tempfile.TemporaryDirectory() as tmp:
+    disp = {"name": "dispatch", "owner": "scripts/af_morning.py",
+            "argv": [sys.executable, "-c", f"print({stub_out!r})"],
+            "report_argv": [sys.executable, "-c", f"print({stub_out!r})"],
+            "what": "stub", "rc_ok": (0,)}
+    r = af_morning.run(disp, ROOT, dispatch=True)
+    check("1 dispatched" in r["evidence"] and "1 held by a guard" in r["evidence"],
+          f"the dispatch evidence counts what happened ({r['evidence'][:70]})")
+    # In report-only the real dispatcher prints no "dispatched one" line at all: --dispatch is
+    # what it is called without, so the stub mirrors that.
+    quiet_out = stub_out.replace("dispatched one a\n", "")
+    disp["report_argv"] = [sys.executable, "-c", f"print({quiet_out!r})"]
+    r = af_morning.run(disp, ROOT, dispatch=False)
+    check("0 dispatched" in r["evidence"] and "report only" in r["evidence"],
+          f"report-only says it dispatched nothing ({r['evidence'][:70]})")
+
+note_a = af_morning.summary([{"task": "queue", "verdict": "GREEN", "evidence": "s"}], _at(7, 0))
+note_b = af_morning.summary([{"task": "queue", "verdict": "GREEN", "evidence": "s"}], _at(12, 0),
+                            "report only (12:00 Bangkok is outside 06:30-10:30) -- nothing was dispatched")
+check(af_morning.same_report(note_a, note_b),
+      "how the fire ran (live vs report-only) does not make it a new report")
+
 print()
 if failures:
     print(f"FAILED ({len(failures)} failures)")
