@@ -317,10 +317,40 @@ def monitor_backfill_problems() -> list[str]:
     return bad
 
 
+def light_rail_repair_problems() -> list[str]:
+    """A read-only rail must be repaired inside two hours, or the morning read is blind.
+
+    Measured 2026-12-28: watch-hours' daily 06:17Z fire produced no run at all. Its
+    backfill grace was 240 min, so rail-due was not even allowed to dispatch it until
+    10:17Z -- one minute after the 07:00 audit read the rail at 10:16Z and turned the
+    day RED. Repair and judgment shared one deadline, so the counter could only ever be
+    judged blind. The same held for daily-audit (180 min).
+
+    The set is swept, never listed: any rail whose workflow declares a whole job of
+    15 minutes or less is a read-and-commit, and its repair must be due more than an
+    hour before the evening, i.e. grace <= 120. A builder keeps its own longer grace.
+    """
+    bad: list[str] = []
+    for rail, conf in D.RAILS.items():
+        path = os.path.join(ROOT, ".github", "workflows", f"{rail}.yml")
+        if not os.path.exists(path):
+            continue
+        with open(path, encoding="utf-8") as fh:
+            src = fh.read()
+        m = re.search(r"timeout-minutes:\s*(\d+)", src)
+        if not m or int(m.group(1)) > 15:
+            continue
+        if conf["grace"] > 120:
+            bad.append(f"{rail} is a {m.group(1)}-min read job with a {conf['grace']}-min "
+                       f"repair grace: the morning read judges it before rail-due may act")
+    return bad
+
+
 def main() -> int:
     bad = (cases() + real_cadence_problems() + workflow_problems() + state_problems()
            + aux_run_problems() + backoff_problems() + dispatch_cap_problems()
-           + queue_depth_problems() + monitor_backfill_problems())
+           + queue_depth_problems() + monitor_backfill_problems()
+           + light_rail_repair_problems())
     bad.extend(check_cron_fields())
     for b in bad:
         print(f"FAIL: {b}")

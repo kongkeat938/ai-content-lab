@@ -55,8 +55,10 @@ RAILS = {
     # ("nothing waiting") is a wait, not a miss.
     "pcsev-short-af": {"grace": 240, "inputs": {"file": "next"}},
     # K's 07:00 sweep (2026-12-27). It writes one issue instead of staying silent, so a lost
-    # fire is visible; the grace covers a busy morning on a shared runner.
-    "daily-audit": {"grace": 180, "inputs": {}},
+    # fire is visible; the grace covers a busy morning on a shared runner. Capped at two
+    # hours with watch-hours: the run is a 15-min read-and-commit, and a repair that is not
+    # due until after the morning read has already judged it is a blind morning.
+    "daily-audit": {"grace": 120, "inputs": {}},
     # The 07:00 command set (K 2026-12-28): audit -> dispatch -> queue gate, as one entry point.
     # It runs the audit that daily-audit also runs, so the two can be backfilled independently;
     # re-running is idempotent (the issue is updated by title, a running rail is never doubled).
@@ -73,9 +75,13 @@ RAILS = {
     "pcsev-af": {"grace": 240, "inputs": {"publish": "true"}},
     # The YPP measurement itself. Its daily 06:17 fire is dropped like every other
     # cron in this repo, and a lost fire is a missing day in the only series the
-    # business is judged by. Cheap (~1 min), so the grace is generous and a
-    # duplicate sample in one day is harmless (the history keeps the last 53).
-    "watch-hours": {"grace": 240, "inputs": {}},
+    # business is judged by. Cheap (~1 min) and a duplicate sample in one day is
+    # harmless (the history keeps the last 53), so it is repaired inside the hour:
+    # measured 2026-12-28, the 06:17Z fire produced no run, and with a 240-min grace
+    # the repair was not even due until 10:17Z -- one minute AFTER the 07:00 audit
+    # read the rail (10:16Z) and called the day RED. A repair deadline that lands
+    # after the read can only ever produce a blind morning.
+    "watch-hours": {"grace": 120, "inputs": {}},
     # The disclosure backfill: 381 clips without the flag at 50 units each, so it needs
     # ~4 nightly runs. A dropped fire is a lost night of the debt, and the label job is
     # the only thing that pays it -- measured 2026-12-22, its 08:05 fire is as droppable

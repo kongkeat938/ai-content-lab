@@ -38,6 +38,8 @@
   4K medium 0.44x. Size: CRF ladder 20–30, one projection for the whole timeline.
 - **cron ขาดได้จริง** → `rail-due`/`longform_due` backfill from each workflow's own cron; a failed fire
   retries after its grace, so a *gate that cannot pass* is what starves a rail (2026-12-05).
+  **Repair grace must expire BEFORE the morning read** (measured 12-28: watch-hours grace 240 ⇒ repair
+  due 10:17Z, audit read 10:16Z ⇒ blind morning); read jobs (timeout ≤15) capped at 120.
 - **Alerts must close themselves:** `alert_issue.py --close` on success, `brain_wake.close_issues()`
   on a clean check, or 30 issues sit open and the alarm goes unreadable.
 - **TTS:** `PremwadeeNeural` refuses some texts → `speak()` uses VOICE; edge-tts คำขอถี่ = NoAudioReceived.
