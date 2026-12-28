@@ -922,5 +922,54 @@
   "why": "same picture as Cy1R3p-b7Pk (0.980)",
   "luma": 105.7,
   "nearest_kept": 0.777
+ },
+ "D4rm07qlYM8": {
+  "channel": "genx",
+  "at": "2026-12-28T01:20Z",
+  "why": "same picture as l62KXuY31mE (0.965)",
+  "luma": 104.1,
+  "nearest_kept": 0.791
+ },
+ "uMVFbFdLg2E": {
+  "channel": "dharma",
+  "at": "2026-12-28T01:21Z",
+  "why": "same picture as HXx8wtyWilI (0.986)",
+  "luma": 84.3,
+  "nearest_kept": 0.698
+ },
+ "fZdqM_KnVyM": {
+  "channel": "dharma",
+  "at": "2026-12-28T01:21Z",
+  "why": "same picture as vzCDRTVvPuE (0.968)",
+  "luma": 97.1,
+  "nearest_kept": 0.726
+ },
+ "CUEbM1ptC3Q": {
+  "channel": "dharma",
+  "at": "2026-12-28T01:21Z",
+  "why": "same picture as vzCDRTVvPuE (0.966)",
+  "luma": 88.2,
+  "nearest_kept": 0.656
+ },
+ "7tYxL7P6s2A": {
+  "channel": "dharma",
+  "at": "2026-12-28T01:21Z",
+  "why": "same picture as vzCDRTVvPuE (0.979)",
+  "luma": 84.6,
+  "nearest_kept": 0.771
+ },
+ "ylVEUQOkpfk": {
+  "channel": "dharma",
+  "at": "2026-12-28T01:21Z",
+  "why": "same picture as vzCDRTVvPuE (0.967)",
+  "luma": 86.0,
+  "nearest_kept": 0.767
+ },
+ "Z5NPDbrpRMA": {
+  "channel": "dharma",
+  "at": "2026-12-28T01:21Z",
+  "why": "same picture as vzCDRTVvPuE (0.971)",
+  "luma": 104.8,
+  "nearest_kept": 0.726
  }
 }
