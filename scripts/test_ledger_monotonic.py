@@ -38,7 +38,8 @@ NOW = datetime(2026, 12, 28, 6, 30, tzinfo=timezone.utc)
 
 with tempfile.TemporaryDirectory() as tmp:
     def git(*a: str) -> None:
-        subprocess.run(["git", *a], cwd=tmp, capture_output=True, text=True, check=True, env=ENV)
+        subprocess.run(["git", *a], cwd=tmp, capture_output=True, text=True, check=True,
+                        env=ENV, stdin=subprocess.DEVNULL)
 
     os.makedirs(f"{tmp}/content")
     led = Path(tmp) / "content" / "analytics_ledger.json"
