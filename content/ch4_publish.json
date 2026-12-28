@@ -1829,10 +1829,11 @@
           "true_peak_dbfs": -1.8
         }
       },
-      "thumbnail_set": false,
+      "thumbnail_set": true,
       "video_id": "4LFYgErTesE",
       "published_at": "2026-12-28T20:22:55Z",
-      "url": "https://youtu.be/4LFYgErTesE"
+      "url": "https://youtu.be/4LFYgErTesE",
+      "playlist_added": true
     },
     {
       "key": "pcsev_52269477480",
