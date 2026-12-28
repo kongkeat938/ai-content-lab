@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/ch1_auto_202653_g178.mp4",
+ "md5": "975fbd85350a089ac85fb1fd7f3ea2c0",
+ "duration": 530.28,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -18.0,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 3.53,
+  "median_diff": 3.49,
+  "max_diff": 20.1,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.067869796812749,
+  "blur": 5.982926258964143,
+  "cambi": null,
+  "sharpness": 612.3357049551572,
+  "contrast": 211.0,
+  "lufs": -14.5,
+  "lra": 2.8,
+  "true_peak": -3.2,
+  "silence_ratio": 0.03704382967488874,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n \"picture_matches_topic\": true,\n \"text_readable\": true,\n \"motion_visible\": true,\n \"audio_audible\": true,\n \"audio_kind\": \"speech\",\n \"mos\": 5,\n \"score\": 10,\n \"reasons\": [\n  \"ภาพเคลื่อนไหวสวยงาม สอดคล้องกับเนื้อหาข้อคิดก่อนนอนและบรรยากาศสงบ\",\n  \"ข้อความภาษาไทยคมชัด อ่านง่าย จัดวางในตำแหน่งที่เหมาะสมไม่ล้นเฟรม\",\n  \"เสียงพูดนุ่มนวล ชัดเจน ไม่มีเสียงรบกวน เข้ากันได้ดีกับภาพและบรรยากาศโดยรวม\"\n ],\n \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพเคลื่อนไหวสวยงาม สอดคล้องกับเนื้อหาข้อคิดก่อนนอนและบรรยากาศสงบ",
+   "ข้อความภาษาไทยคมชัด อ่านง่าย จัดวางในตำแหน่งที่เหมาะสมไม่ล้นเฟรม",
+   "เสียงพูดนุ่มนวล ชัดเจน ไม่มีเสียงรบกวน เข้ากันได้ดีกับภาพและบรรยากาศโดยรวม"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-28T11:51:04+00:00"
+}
