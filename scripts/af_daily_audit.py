@@ -236,7 +236,8 @@ def ledger_went_backwards(root: str, path: str = "content/analytics_ledger.json"
 
     def git(*args: str) -> str | None:
         try:
-            r = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, timeout=60)
+            r = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True,
+                               timeout=60, stdin=subprocess.DEVNULL)
         except (OSError, subprocess.SubprocessError):
             return None
         return r.stdout if r.returncode == 0 else None
