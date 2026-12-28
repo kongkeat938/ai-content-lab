@@ -80,7 +80,7 @@ check(A.check_rails(state_ok, NOW, longform_due.should_dispatch)["verdict"] == A
       "a rail that fired twenty minutes ago is green")
 state_missed = [{"rail": "pcsev-af", "table": table_hourly, "running": False,
                  "last": {"conclusion": "success"},
-                 "last_success": NOW - dt.timedelta(hours=5)}]
+                 "last_success": NOW - dt.timedelta(hours=7)}]
 check(A.check_rails(state_missed, NOW, longform_due.should_dispatch)["verdict"] == A.RED,
       "a rail whose fire came and went with no build is red")
 state_failed = [{"rail": "pcsev-af", "table": table_hourly, "running": False,
@@ -101,6 +101,25 @@ check(A.check_rails(state_repair_bad, NOW, longform_due.should_dispatch)["verdic
       "but a repair rail whose last run failed is red")
 check(A.check_rails(None, NOW, longform_due.should_dispatch)["verdict"] == A.BLOCKED,
       "no token is BLOCKED, never green")
+# The monitor must read the grace that the rail's own dispatcher acts on, for every rail
+# that has an owner -- not a second number written in this file.
+for _rail in [r for r in A.AF_RAILS if r in longform_due.RAILS]:
+    check(A.rail_grace(_rail) == longform_due.RAILS[_rail]["grace"],
+          f"the audit uses {_rail}'s own grace ({longform_due.RAILS[_rail]['grace']} min)")
+# The monitor must judge a rail by the grace that rail's own dispatcher acts on.
+# Measured 2026-12-28: pcsev-drain's fire at 02:45Z was called RED at 90 min while
+# rail-due's own log said "ok -- next fire 02:45Z is not due yet" (its grace is 120).
+state_own_grace = [{"rail": "pcsev-af", "table": table_hourly, "running": False,
+                    "last": {"conclusion": "success"}, "grace": 240, "backfilled": True,
+                    "last_success": NOW - dt.timedelta(hours=3)}]
+check(A.check_rails(state_own_grace, NOW, longform_due.should_dispatch)["verdict"] == A.GREEN,
+      "a rail 2 h past its fire is green under its own 240 min grace, not red at a guessed 90")
+state_no_owner = [{"rail": "pcsev-hourly", "table": table_hourly, "running": False,
+                   "last": {"conclusion": "success"}, "grace": 90, "backfilled": False,
+                   "last_success": NOW - dt.timedelta(minutes=20)}]
+r = A.check_rails(state_no_owner, NOW, longform_due.should_dispatch)
+check(r["verdict"] == A.RED and "no backfill" in r["evidence"],
+      "a watched rail whose lost fire nothing backfills is red even when it just ran")
 
 # 5. analytics -- the number the whole lane is judged on must be fresh.
 check(A.check_analytics([], NOW)["verdict"] == A.BLOCKED, "no analytics snapshot is BLOCKED")

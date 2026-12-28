@@ -151,6 +151,22 @@ def check_cadence(rows: list[dict], today: dt.date, now=None, counter=None) -> d
     return {"check": "cadence", "verdict": AMBER if drift else GREEN, "evidence": ev + drift}
 
 
+def rail_grace(rail: str, rails: dict | None = None) -> float:
+    """The grace the rail's own dispatcher acts on -- never a second, guessed threshold.
+
+    Measured 2026-12-28: this check judged every rail at 90 min while rail-due acted on
+    the rail's own value (pcsev-drain 120), so the 02:45Z fire was reported RED at 03:00
+    while rail-due's log at 03:22Z said "pcsev-drain: ok -- next fire 02:45Z is not due
+    yet". The monitor has to read the number that acts.
+    """
+    if rails is None:
+        sys.path.insert(0, os.path.join(ROOT, "scripts"))
+        import longform_due
+
+        rails = longform_due.RAILS
+    return float((rails.get(rail) or {}).get("grace", 90))
+
+
 def check_rails(rail_state: list[dict] | None, now=None, due_fn=None) -> dict:
     """Is AF's own clock still firing?
 
@@ -159,6 +175,9 @@ def check_rails(rail_state: list[dict] | None, now=None, due_fn=None) -> dict:
     in this file would drift from the one that acts (the "monitor that guesses its own
     threshold cries wolf" lesson). A rail with no cron is a repair rail and can only be
     judged on its last conclusion.
+
+    A watched rail that rail-due does not carry is red on its own account: its lost fires
+    are reported but nothing can backfill them, so the red can never clear.
     """
     now = now or now_utc()
     if due_fn is None:
@@ -172,6 +191,9 @@ def check_rails(rail_state: list[dict] | None, now=None, due_fn=None) -> dict:
     for st in rail_state:
         rail, last = st["rail"], st.get("last")
         conclusion = (last or {}).get("conclusion")
+        if st.get("backfilled") is False:
+            red.append(f"{rail} has no backfill owner in rail-due, so a lost fire stays lost")
+            continue
         if not st.get("table"):
             if conclusion and conclusion not in ("success", "skipped"):
                 red.append(f"{rail} last run {conclusion} (unscheduled repair rail)")
@@ -184,7 +206,8 @@ def check_rails(rail_state: list[dict] | None, now=None, due_fn=None) -> dict:
         if conclusion and conclusion not in ("success", "skipped"):
             red.append(f"{rail} last run {conclusion}")
             continue
-        due, why = due_fn(st.get("last_success"), now, False, st["table"], grace_min=st.get("grace", 90))
+        due, why = due_fn(st.get("last_success"), now, False, st["table"],
+                          grace_min=st.get("grace") or rail_grace(rail))
         if due:
             red.append(f"{rail} {why}")
         else:
@@ -296,13 +319,15 @@ def rail_state(token: str | None) -> list[dict] | None:
         sys.path.insert(0, os.path.join(ROOT, "scripts"))
         import longform_due  # owner of the rail table and of should_dispatch()
 
-        crons = longform_due.crons
+        crons, rails = longform_due.crons, longform_due.RAILS
     except Exception:  # noqa: BLE001 - reported as BLOCKED
         return None
     out = []
     for rail in AF_RAILS:
         table = crons(os.path.join(ROOT, ".github", "workflows", f"{rail}.yml"))
-        entry = {"rail": rail, "table": table, "last": None, "last_success": None, "running": False}
+        entry = {"rail": rail, "table": table, "last": None, "last_success": None,
+                 "running": False, "grace": rail_grace(rail, rails),
+                 "backfilled": rail in rails}
         try:
             runs = api(f"https://api.github.com/repos/{REPO}/actions/workflows/{rail}.yml/runs?per_page=10",
                        token).get("workflow_runs") or []

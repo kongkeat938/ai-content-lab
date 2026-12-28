@@ -84,6 +84,19 @@ RAILS = {
     # rail-due re-dispatches it like every other builder. The drain is idempotent: it
     # publishes at most one row (cadence) and says so when nothing is waiting.
     "pcsev-drain": {"grace": 120, "inputs": {}},
+    # The hourly view-count series (`content/af_shorts/hourly.jsonl`) -- the only live
+    # measure of what a Short earns after the RSS lag. Measured 2026-12-28: it was watched
+    # by the 07:00 audit but absent from this table, so four fires (00:07/01:07/02:07/03:07Z)
+    # dropped unbackfilled and the series sat 5 h with 11 lines/day instead of 24. Hourly
+    # cron self-heals after one lost fire, so the grace covers two before it re-dispatches;
+    # the job is a read plus a commit, ~1 min, and it refuses to upload anything.
+    "pcsev-hourly": {"grace": 90, "inputs": {}},
+    # The cover re-cut budget (`thumbnails.set` = 50 quota units each, ledger
+    # `content/short_covers_recut.json`). A lost night is a lost slice of the 331-cover debt,
+    # so it gets backfilled -- but at half the nightly budget, because a backfill can land
+    # outside the 21:20Z slot and a 100-cover run at 08:20Z once spent the day's quota before
+    # the channel posted anything (measured 2026-12-23).
+    "covers-daily": {"grace": 120, "inputs": {"budget": "5"}},
 }
 TARGET = "night-compilation"
 WORKFLOW = os.path.join(WORKFLOWS, f"{TARGET}.yml")

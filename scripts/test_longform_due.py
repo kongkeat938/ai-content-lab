@@ -285,10 +285,42 @@ def queue_depth_problems() -> list[str]:
     return out
 
 
+def monitor_backfill_problems() -> list[str]:
+    """Every rail the 07:00 audit watches must have a backfill owner in RAILS.
+
+    Measured 2026-12-28: `pcsev-hourly` (cron `7 * * * *`) was in
+    af_daily_audit.AF_RAILS but not in this table, so the audit called its lost fires
+    red while rail-due had nothing to dispatch -- the series sat 5 h (last line
+    02:40Z, fires 00:07/01:07/02:07/03:07 all dropped). A monitor red that no actor
+    can clear is a false alarm that hides the real one.
+
+    The set is swept from the audit's own list and each workflow's own cron, never
+    hardcoded: a rail with no cron is a repair rail (nothing to backfill), and
+    rail-due cannot wake itself without a second copy of itself.
+    """
+    import af_daily_audit as A
+
+    bad: list[str] = []
+    for rail in A.AF_RAILS:
+        table = D.crons(os.path.join(ROOT, ".github", "workflows", f"{rail}.yml"))
+        if not table or rail == "rail-due":
+            continue
+        if rail not in D.RAILS:
+            bad.append(f"{rail} has a cron and is watched by the audit but no rail "
+                       f"backfills its lost fire")
+    for rail in D.RAILS:
+        table = D.crons(os.path.join(ROOT, ".github", "workflows", f"{rail}.yml"))
+        if not table:
+            bad.append(f"{rail} is in RAILS but its workflow has no cron to backfill")
+        if D.RAILS[rail]["grace"] < 30:
+            bad.append(f"{rail} grace {D.RAILS[rail]['grace']} min is under half an hour")
+    return bad
+
+
 def main() -> int:
     bad = (cases() + real_cadence_problems() + workflow_problems() + state_problems()
            + aux_run_problems() + backoff_problems() + dispatch_cap_problems()
-           + queue_depth_problems())
+           + queue_depth_problems() + monitor_backfill_problems())
     bad.extend(check_cron_fields())
     for b in bad:
         print(f"FAIL: {b}")
