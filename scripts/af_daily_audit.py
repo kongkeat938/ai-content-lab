@@ -132,7 +132,11 @@ def check_cadence(rows: list[dict], today: dt.date, now=None, counter=None) -> d
     `created`: measured 2026-12-27, `created` said "0 live today" for a row that went live
     at 00:04 Bangkok.
     """
-    now = now or now_utc()
+    if now is None:
+        # One clock for both halves: `today` may be any date a caller is auditing
+        # (a test, a replay), and judging it against the real clock turned a green
+        # day into a false drift alarm -- measured 2026-12-28, two checks red.
+        now = dt.datetime.combine(today, dt.time(23, 59, 59), tzinfo=BKK)
     if counter is None:
         from longform_cadence import count_today_local as counter
 
