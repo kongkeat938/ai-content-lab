@@ -50,6 +50,18 @@ with tempfile.TemporaryDirectory() as tmp:
     r = af_morning.run(ghost, Path(tmp))
     check(r["verdict"] == af_morning.BLOCKED, f"a missing owner is BLOCKED, not green ({r['evidence'][:40]})")
 
+# REGRESSION 2026-12-28: a first version of run() returned BLOCKED for every dispatch, because the
+# rc check ended up nested inside the dispatch branch. A step that passed must be GREEN.
+with tempfile.TemporaryDirectory() as tmp:
+    passing = {"name": "dispatch", "owner": "scripts/af_morning.py",
+               "argv": [sys.executable, "-c", "print('all rails looked at')"],
+               "what": "stub", "rc_ok": (0,)}
+    r = af_morning.run(passing, ROOT)
+    check(r["verdict"] == af_morning.OK, f"rc=0 with output is GREEN, not BLOCKED ({r['verdict']})")
+    failing = dict(passing, argv=[sys.executable, "-c", "raise SystemExit(3)"])
+    r = af_morning.run(failing, ROOT)
+    check(r["verdict"] == af_morning.BLOCKED, f"an unexpected rc is BLOCKED ({r['verdict']})")
+
 # The summary must carry every task and must not soften a red into green.
 report = af_morning.summary(
     [{"task": "audit", "verdict": "GREEN", "evidence": "ok"},
