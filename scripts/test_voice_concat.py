@@ -38,14 +38,16 @@ def tone(path: str) -> None:
     """Three seconds of a 10 kHz tone at 24 kHz mono -- the shape gTTS returns."""
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i",
                     "sine=frequency=10000:sample_rate=24000:duration=3",
-                    "-ac", "1", "-c:a", "libmp3lame", "-b:a", "96k", path], check=True)
+                    "-ac", "1", "-c:a", "libmp3lame", "-b:a", "96k", path], check=True,
+                   stdin=subprocess.DEVNULL)
 
 
 def high_band_db(path: str) -> float:
     """Mean level above 9 kHz. The tone lives here; a lowpass encode leaves only noise."""
     out = subprocess.run(["ffmpeg", "-hide_banner", "-i", path, "-af",
                           "highpass=f=9000:poles=2,volumedetect", "-f", "null", "-"],
-                         capture_output=True, text=True).stderr
+                         capture_output=True, text=True,
+                         stdin=subprocess.DEVNULL).stderr
     m = re.search(r"mean_volume: (-?[\d.]+) dB", out)
     return float(m.group(1)) if m else float("nan")
 
@@ -70,7 +72,8 @@ try:
 
     old = os.path.join(tmp, "old.mp3")
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst,
-                    "-c:a", "libmp3lame", old], check=True)
+                    "-c:a", "libmp3lame", old], check=True,
+                   stdin=subprocess.DEVNULL)
     old_db = high_band_db(old)
     check(old_db < source - 20,
           f"the old 32 kbps join loses it, so this test can fail ({old_db} dB)")
