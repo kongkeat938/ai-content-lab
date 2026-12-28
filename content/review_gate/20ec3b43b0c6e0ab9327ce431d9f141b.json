@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch1_shorts/320/short_320.mp4",
+ "md5": "20ec3b43b0c6e0ab9327ce431d9f141b",
+ "duration": 49.152,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.8,
+ "motion": {
+  "frames": 49,
+  "mean_diff": 27.19,
+  "median_diff": 20.58,
+  "max_diff": 103.0,
+  "cuts": 19,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.9152740299003321,
+  "blur": 5.405730830564784,
+  "cambi": null,
+  "sharpness": 1962.5128378980335,
+  "contrast": 253.0,
+  "lufs": -14.2,
+  "lra": 3.1,
+  "true_peak": -2.9,
+  "silence_ratio": 0.2599987386067708,
+  "verdict": "PASS"
+ },
+ "model_text": "{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true, \"audio_audible\": true, \"audio_kind\": \"speech\", \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพตรงกับเนื้อหาเกี่ยวกับความเงียบสงบและการพักผ่อนใจ\", \"ข้อความภาษาไทยชัดเจน อ่านง่าย ไม่ล้นเฟรม\", \"ภาพมีการเคลื่อนไหวหลากหลายและสวยงาม\", \"เสียงพูดชัดเจน จังหวะและน้ำเสียงเข้ากับบรรยากาศ\"], \"verdict\": \"PASS\"}",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพตรงกับเนื้อหาเกี่ยวกับความเงียบสงบและการพักผ่อนใจ",
+   "ข้อความภาษาไทยชัดเจน อ่านง่าย ไม่ล้นเฟรม",
+   "ภาพมีการเคลื่อนไหวหลากหลายและสวยงาม",
+   "เสียงพูดชัดเจน จังหวะและน้ำเสียงเข้ากับบรรยากาศ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-28T12:08:15+00:00"
+}
