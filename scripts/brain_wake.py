@@ -143,6 +143,32 @@ def business_fault(biz: dict) -> str | None:
     return None
 
 
+FAULT_KINDS = (
+    ("long-form watch-hours are falling", "long-form watch-hours falling"),
+    ("the YPP counter is stale", "the YPP counter is stale"),
+    ("the YPP counter is BLIND", "the YPP counter is blind"),
+    ("rails are asleep", "a rail is asleep"),
+    ("orphaned clips", "orphaned clips"),
+    ("heartbeat", "the heartbeat is unreadable"),
+)
+_DIGITS = re.compile(r"[0-9][0-9.,%-]*")
+
+
+def alert_title(fault: str) -> str:
+    """One open issue per kind of fault (2026-12-28).
+
+    The title used to be the fault text itself, numbers included, and a number changes every run:
+    #518 said -10.1%, #520 said -1x%, #521 said -10.6% -- three open issues for one condition in
+    24 hours, each invisible to the others' dedupe. The number belongs in the body; the title
+    carries only the kind, so `existing_issue()` can find it.
+    """
+    fault = (fault or "").strip()
+    for prefix, kind in FAULT_KINDS:
+        if fault.lower().startswith(prefix.lower()):
+            return f"brain-wake: {kind}"
+    return ("brain-wake: " + _DIGITS.sub("", fault)).strip()[:70]
+
+
 def build_prompt(snap: dict) -> str:
     clean = (not snap["rails_asleep"] and not snap.get("rails_failing")
              and not snap["orphaned_clips"] and not snap["heartbeat_error"]
@@ -152,12 +178,19 @@ def build_prompt(snap: dict) -> str:
         task = ("The snapshot is clean. Reply 'ALL GREEN' with one sentence and stop. "
                 "Do not explore, do not run tools.")
     else:
+        faults = [f for f in (snap.get("rails_asleep_fault"), business_fault(snap.get("business") or {}),
+                              snap.get("heartbeat_error")) if f]
+        fault_text = faults[0] if faults else "something is wrong"
         task = (
             "Something is wrong. Diagnose it with at most 6 tool calls. If the fix is "
             "small and safe (a wrong path, a stale manifest field, a channel filter), "
             "make it, run the relevant test, and commit with scripts/gh_auth.py push. "
-            "If it is not small, open an issue titled 'brain-wake: <fault>' quoting the "
-            "evidence and stop. Never publish or upload: the gates decide that.")
+            "If it is not small, open ONE issue and stop. Search open issues for that title "
+            "first and comment there instead of opening a second one. Use exactly this title, "
+            f"which carries no numbers: {alert_title(fault_text)}\n"
+            "Put the measured numbers in the body, never in the title -- a title with a number "
+            "changes every run, so three duplicate issues were opened for one condition on "
+            "2026-12-27/28 (#518/#520/#521). Never publish or upload: the gates decide that.")
     return (
         "You are ak, woken by the hourly brain-wake on kongkeat938/ai-content-lab.\n\n"
         f"State measured one minute ago:\n{body}\n\n{task}\n\n"
