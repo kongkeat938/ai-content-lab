@@ -1,0 +1,60 @@
+name: morning-run
+
+# K directive 2026-12-28: at 07:00 run the whole command set -- every task, each one to its own
+# requirements -- and pick the interval that is free and most effective.
+#
+# The clock is GitHub's scheduler because it is free, and it is untrustworthy: measured in this
+# repo, cron drops most fires (rail-due itself produced zero scheduled runs in eight hours on
+# 2026-12-02). So 07:00 is not one fire but four, and being late is harmless because the whole
+# sequence is idempotent: the audit updates the day's issue by title, and the dispatcher never
+# doubles a rail that is already running or queued. The 00:00Z fire is 07:00 Asia/Bangkok.
+#
+# This workflow is only the clock and the order. Every step calls the file that owns the
+# concern (scripts/af_morning.py is that order, and it calls the owners):
+#   audit -> dispatch -> queue
+# daily-audit.yml keeps its own 00:00Z line as a second chance; this orchestration adds the
+# dispatch and the queue gate and comments one summary on the same day's issue.
+on:
+  schedule:
+    - cron: "0 0 * * *"    # 07:00 Bangkok
+    - cron: "20 0 * * *"   # 07:20 Bangkok, if the first fire was dropped
+    - cron: "5 1 * * *"    # 08:05 Bangkok, third chance
+    - cron: "30 2 * * *"   # 09:30 Bangkok, last chance before the day's publish slot
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+  actions: write
+
+concurrency:
+  group: morning-run
+  cancel-in-progress: false
+
+jobs:
+  morning:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run every task in order, each through its owner
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          mkdir -p work
+          # Exit 0 when the sequence ran, however red the verdicts are: the issue is the alarm and
+          # a nonzero exit would make rail-due re-dispatch a working sweep as a broken rail.
+          # Exit 2 is BLOCKED -- a step that could not be read -- and must stay visible.
+          python3 scripts/af_morning.py --issue 2>&1 | tee work/morning.log
+          rc=${PIPESTATUS[0]}
+          [ "$rc" = "2" ] && echo "::error::morning run BLOCKED -- see the log" || true
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: morning-run
+          path: |
+            work/morning.log
+            artifacts/morning/*.json
+          if-no-files-found: warn
