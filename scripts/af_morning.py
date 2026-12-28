@@ -48,7 +48,8 @@ TASKS = [
     {
         "name": "audit",
         "owner": "scripts/af_daily_audit.py",
-        "argv": [sys.executable, "scripts/af_daily_audit.py", "--issue"],
+        "argv": [sys.executable, "scripts/af_daily_audit.py", "--json", "work/morning_audit.json", "--issue"],
+        "json_out": "work/morning_audit.json",
         "what": "queue, manifest, cadence, rails, analytics -- each read from the rail that owns it",
         "rc_ok": (0,),
     },
@@ -80,7 +81,23 @@ def run(task: dict, cwd: Path) -> dict:
     except subprocess.TimeoutExpired:
         return {"task": task["name"], "verdict": BLOCKED, "evidence": "no answer in 30 minutes"}
     tail = (p.stdout.strip().splitlines() or [""])[-1][:300]
-    if p.returncode not in task["rc_ok"]:
+    if task.get("json_out"):
+        # The audit's last stdout line is a GitHub ::notice, which is not evidence. The verdicts
+        # are in the json it wrote, one per check.
+        try:
+            rep = json.loads((cwd / task["json_out"]).read_text(encoding="utf-8"))
+            checks = rep.get("results") or []
+            tail = " · ".join(f"{c.get('check')} {c.get('verdict')}" for c in checks) or rep.get("verdict", "")
+            if checks and rep.get("verdict") and rep["verdict"] != OK:
+                return {"task": task["name"], "verdict": rep["verdict"], "evidence": tail}
+        except (OSError, ValueError) as exc:
+            return {"task": task["name"], "verdict": BLOCKED,
+                    "evidence": f"the audit wrote no readable report ({exc})"}
+    if task["name"] == "dispatch":
+        lines = [l for l in p.stdout.strip().splitlines() if l.strip()]
+        quiet = sum(1 for l in lines if " ok -- " in l)
+        tail = f"{quiet} of {len(lines)} rails were not due; {len(lines) - quiet} dispatched or flagged"
+
         return {"task": task["name"], "verdict": BLOCKED,
                 "evidence": f"rc={p.returncode} {(p.stderr or p.stdout).strip()[-300:]}"}
     red = (task.get("red_on") or {}).get(p.returncode)
