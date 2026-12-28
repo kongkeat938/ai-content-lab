@@ -191,14 +191,17 @@ def check_rails(rail_state: list[dict] | None, now=None, due_fn=None) -> dict:
     for st in rail_state:
         rail, last = st["rail"], st.get("last")
         conclusion = (last or {}).get("conclusion")
-        if st.get("backfilled") is False:
-            red.append(f"{rail} has no backfill owner in rail-due, so a lost fire stays lost")
-            continue
         if not st.get("table"):
             if conclusion and conclusion not in ("success", "skipped"):
                 red.append(f"{rail} last run {conclusion} (unscheduled repair rail)")
             else:
                 ok.append(f"{rail} unscheduled")
+            continue
+        # A watched rail with a cron and no owner in rail-due can never be repaired: its
+        # lost fire is reported here and nothing dispatches it. rail-due is the one
+        # exception -- it cannot wake itself.
+        if st.get("backfilled") is False and rail != "rail-due":
+            red.append(f"{rail} has no backfill owner in rail-due, so a lost fire stays lost")
             continue
         if st.get("running"):
             notes.append(f"{rail} in flight")

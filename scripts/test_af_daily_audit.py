@@ -120,6 +120,15 @@ state_no_owner = [{"rail": "pcsev-hourly", "table": table_hourly, "running": Fal
 r = A.check_rails(state_no_owner, NOW, longform_due.should_dispatch)
 check(r["verdict"] == A.RED and "no backfill" in r["evidence"],
       "a watched rail whose lost fire nothing backfills is red even when it just ran")
+check(A.check_rails([{"rail": "pcsev-playlist", "table": [], "running": False,
+                      "last": {"conclusion": "success"}, "backfilled": False}],
+                    NOW, longform_due.should_dispatch)["verdict"] == A.GREEN,
+      "a repair rail with no cron needs no owner (there is no fire to lose)")
+check(A.check_rails([{"rail": "rail-due", "table": table_hourly, "running": False,
+                      "last": {"conclusion": "success"}, "backfilled": False,
+                      "last_success": NOW - dt.timedelta(minutes=10)}],
+                    NOW, longform_due.should_dispatch)["verdict"] == A.GREEN,
+      "rail-due cannot back itself up and is not red for it")
 
 # 5. analytics -- the number the whole lane is judged on must be fresh.
 check(A.check_analytics([], NOW)["verdict"] == A.BLOCKED, "no analytics snapshot is BLOCKED")
