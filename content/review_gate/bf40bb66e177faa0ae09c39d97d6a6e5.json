@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/night_auto_202653_r228.mp4",
+ "md5": "bf40bb66e177faa0ae09c39d97d6a6e5",
+ "duration": 2970.32,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -18.0,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 3.9,
+  "median_diff": 3.95,
+  "max_diff": 21.3,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.0635267011952192,
+  "blur": 6.1849819721115535,
+  "cambi": null,
+  "sharpness": 615.8895704018556,
+  "contrast": 210.0,
+  "lufs": -14.5,
+  "lra": 2.8,
+  "true_peak": -3.1,
+  "silence_ratio": 0.00021934370707533195,
+  "verdict": "PASS"
+ },
+ "model_text": "{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true, \"audio_audible\": true, \"audio_kind\": \"speech\", \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพแอนิเมชันบรรยากาศยามค่ำคืนตรงกับธีมธรรมะก่อนนอน\", \"ข้อความภาษาไทยคมชัด ไม่ล้นเฟรม อ่านง่าย\", \"มีการเคลื่อนไหวของภาพอย่างราบรื่น\", \"เสียงบรรยายชัดเจน มีคุณภาพ ไม่มีเสียงรบกวน เข้ากับภาพและเรื่องราว\"], \"verdict\": \"PASS\"}",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพแอนิเมชันบรรยากาศยามค่ำคืนตรงกับธีมธรรมะก่อนนอน",
+   "ข้อความภาษาไทยคมชัด ไม่ล้นเฟรม อ่านง่าย",
+   "มีการเคลื่อนไหวของภาพอย่างราบรื่น",
+   "เสียงบรรยายชัดเจน มีคุณภาพ ไม่มีเสียงรบกวน เข้ากับภาพและเรื่องราว"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-28T12:22:06+00:00"
+}

@@ -2016,7 +2016,9 @@
       "publish_at": "2027-01-06T12:30:00Z",
       "video_id": "PpiYOpUAU-w",
       "published_at": "2026-12-28T12:22:44Z",
-      "url": "https://youtu.be/PpiYOpUAU-w"
+      "url": "https://youtu.be/PpiYOpUAU-w",
+      "thumbnail_set": true,
+      "playlist_added": true
     }
   ]
 }
