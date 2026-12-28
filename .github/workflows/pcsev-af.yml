@@ -439,8 +439,14 @@ jobs:
           # channel learns to ignore red -- run 52091438797 (2026-12-27) rendered 948 s,
           # graded A, uploaded its release, then went red because ramakien_16 already
           # counted for the day.
+          # Initialised before every branch: the deferral path is the common one, and leaving `msg`
+          # unset made `bash -u` fail the step after the work had already succeeded (measured
+          # 2026-12-28, run 52234564780: QA grade A, release created, row state=ready, then
+          # "msg: unbound variable" turned a healthy deferral into a red build).
+          msg=""
           if [ "$rc" -eq 3 ]; then
             echo "::notice::pcsev: $KEY is ready and deferred to the next tick (publish_batch rc=3); row kept as state=$state"
+            msg="pcsev: $KEY deferred to the next tick (publish_batch rc=3)"
             rc=0
           elif [ "$rc" -ne 0 ]; then
             msg="pcsev: $KEY did NOT publish (publish_batch rc=$rc); row kept as-is"
@@ -453,7 +459,7 @@ jobs:
           fi
           # publish_batch already commits the manifest; a second commit finds nothing to do
           # and returns 1, which failed the 2026-12-05 upload after the video was live.
-          git -c user.name=openhands -c user.email=openhands@all-hands.dev commit -m "$msg" || true
+          [ -n "$msg" ] && git -c user.name=openhands -c user.email=openhands@all-hands.dev commit -m "$msg" || true
           bash scripts/git_push_retry.sh
           exit $rc
 
