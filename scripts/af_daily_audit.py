@@ -223,7 +223,41 @@ def check_rails(rail_state: list[dict] | None, now=None, due_fn=None) -> dict:
     return {"check": "rails", "verdict": RED if red else GREEN, "evidence": ev}
 
 
-def check_analytics(snapshots: list[dict], now=None) -> dict:
+def ledger_went_backwards(root: str, path: str = "content/analytics_ledger.json") -> int | None:
+    """How many snapshots the last commit touching the ledger removed (None = cannot tell).
+
+    Measured 2026-12-28: the ledger's last commit was a *memory* commit, and the file it wrote held
+    11 snapshots with the newest at 27 Dec 15:35 while the audit two hours earlier had read a
+    28 Dec 05:05 snapshot. A stale working tree pushed over the analytics rail: the number the
+    whole lane is judged on lost samples, and every check still said GREEN. A count that only ever
+    grows makes the loss visible instead of silent.
+    """
+    import subprocess
+
+    def git(*args: str) -> str | None:
+        try:
+            r = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, timeout=60)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return r.stdout if r.returncode == 0 else None
+
+    revs = (git("log", "-n", "2", "--format=%H", "--", path) or "").split()
+    if len(revs) < 2:
+        return None
+    def count(blob: str | None) -> int | None:
+        if not blob:
+            return None
+        try:
+            return len(json.loads(blob).get("snapshots") or [])
+        except ValueError:
+            return None
+    now_n, prev_n = count(git("show", f"{revs[0]}:{path}")), count(git("show", f"{revs[1]}:{path}"))
+    if now_n is None or prev_n is None:
+        return None
+    return max(0, prev_n - now_n)
+
+
+def check_analytics(snapshots: list[dict], now=None, lost: int | None = None) -> dict:
     """Reach is measured by the analytics rail; a stale ledger means nobody is watching the
     number the whole lane is judged on."""
     now = now or now_utc()
@@ -243,6 +277,10 @@ def check_analytics(snapshots: list[dict], now=None) -> dict:
         ev += " · " + " · ".join(parts)
     if age_h is None:
         return {"check": "analytics", "verdict": AMBER, "evidence": ev + " · unreadable timestamp"}
+    if lost:
+        return {"check": "analytics", "verdict": RED,
+                "evidence": ev + f" · the last commit touching the ledger REMOVED {lost} snapshot(s) -- "
+                "a stale working tree was pushed over the analytics rail; re-run analytics.yml"}
     return {"check": "analytics", "verdict": AMBER if age_h > 36 else GREEN, "evidence": ev}
 
 
@@ -361,7 +399,8 @@ def audit(root: str, token: str | None, network: bool = True, now=None) -> dict:
     results.append(check_rails(rail_state(token) if network else None, now))
 
     ledger = read_json(os.path.join(root, "content", "analytics_ledger.json"), {}) or {}
-    results.append(check_analytics(ledger.get("snapshots") or [], now))
+    results.append(check_analytics(ledger.get("snapshots") or [], now,
+                                    lost=ledger_went_backwards(ROOT)))
     return {"at": now.isoformat(), "date": str(today), "results": results}
 
 
