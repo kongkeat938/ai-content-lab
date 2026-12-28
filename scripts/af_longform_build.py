@@ -81,6 +81,22 @@ def say(text: str, path: str) -> float:
     return duration(path)
 
 
+def concat_voice(lst: str, tmp: str) -> str:
+    """Join the section voices into one narration track, losslessly.
+
+    Measured 2026-12-27 (build 52091438797): this step wrote `-c:a libmp3lame` with no bitrate,
+    which is 32 kbps at 24 kHz -- it cut the narration from 11 kHz to 8 kHz, av_audit read ~7 kHz
+    and held a finished fifteen-minute episode as "telephone-band". The source was never the
+    problem: the same concat at 192 kbps keeps 11 kHz, and PCM keeps it with no lossy step. The
+    file is temporary, so ~60 MB for twelve minutes costs nothing.
+    """
+    voice = os.path.join(tmp, "voice.wav")
+    subprocess.run([exe("ffmpeg"), "-y", "-v", "error", "-f", "concat", "-safe", "0",
+                    "-i", lst, "-c:a", "pcm_s16le", voice],
+                   check=True, stdin=subprocess.DEVNULL)
+    return voice
+
+
 def thumb_url(url: str, width: int = 3840) -> str:
     """Commons: a listed thumbnail size, not the 5-8 MB original.
 
@@ -263,10 +279,7 @@ def main(argv: list[str]) -> int:
         with open(lst, "w") as fh:
             for p in voices:
                 fh.write(f"file '{p}'\nfile '{sil}'\n")
-        voice = os.path.join(tmp, "voice.mp3")
-        subprocess.run([exe("ffmpeg"), "-y", "-v", "error", "-f", "concat", "-safe", "0",
-                        "-i", lst, "-c:a", "libmp3lame", voice],
-                       check=True, stdin=subprocess.DEVNULL)
+        voice = concat_voice(lst, tmp)
 
         cat = os.path.join(tmp, "segs.txt")
         with open(cat, "w") as fh:
