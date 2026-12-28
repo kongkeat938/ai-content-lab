@@ -77,7 +77,8 @@ def run(task: dict, cwd: Path) -> dict:
         return {"task": task["name"], "verdict": BLOCKED,
                 "evidence": f"{task['owner']} is missing -- the morning run cannot read this check"}
     try:
-        p = subprocess.run(task["argv"], cwd=cwd, capture_output=True, text=True, timeout=1800)
+        p = subprocess.run(task["argv"], cwd=cwd, capture_output=True, text=True,
+                           timeout=1800, stdin=subprocess.DEVNULL)
     except subprocess.TimeoutExpired:
         return {"task": task["name"], "verdict": BLOCKED, "evidence": "no answer in 30 minutes"}
     if p.returncode not in task["rc_ok"]:
