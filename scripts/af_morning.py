@@ -80,29 +80,39 @@ def run(task: dict, cwd: Path) -> dict:
         p = subprocess.run(task["argv"], cwd=cwd, capture_output=True, text=True, timeout=1800)
     except subprocess.TimeoutExpired:
         return {"task": task["name"], "verdict": BLOCKED, "evidence": "no answer in 30 minutes"}
-    tail = (p.stdout.strip().splitlines() or [""])[-1][:300]
+    if p.returncode not in task["rc_ok"]:
+        return {"task": task["name"], "verdict": BLOCKED,
+                "evidence": f"rc={p.returncode} {(p.stderr or p.stdout).strip()[-300:]}"}
+
+    red = (task.get("red_on") or {}).get(p.returncode)
+    if red:
+        return {"task": task["name"], "verdict": RED, "evidence": red}
+
     if task.get("json_out"):
         # The audit's last stdout line is a GitHub ::notice, which is not evidence. The verdicts
         # are in the json it wrote, one per check.
-        try:
-            rep = json.loads((cwd / task["json_out"]).read_text(encoding="utf-8"))
-            checks = rep.get("results") or []
-            tail = " · ".join(f"{c.get('check')} {c.get('verdict')}" for c in checks) or rep.get("verdict", "")
-            if checks and rep.get("verdict") and rep["verdict"] != OK:
-                return {"task": task["name"], "verdict": rep["verdict"], "evidence": tail}
-        except (OSError, ValueError) as exc:
+        out = cwd / task["json_out"]
+        if not out.exists():
             return {"task": task["name"], "verdict": BLOCKED,
-                    "evidence": f"the audit wrote no readable report ({exc})"}
-    if task["name"] == "dispatch":
-        lines = [l for l in p.stdout.strip().splitlines() if l.strip()]
-        quiet = sum(1 for l in lines if " ok -- " in l)
-        tail = f"{quiet} of {len(lines)} rails were not due; {len(lines) - quiet} dispatched or flagged"
+                    "evidence": f"no report at {task['json_out']} -- the step ran but proved nothing"}
+        try:
+            rep = json.loads(out.read_text(encoding="utf-8"))
+        except ValueError as exc:
+            return {"task": task["name"], "verdict": BLOCKED,
+                    "evidence": f"the audit report is unreadable ({exc})"}
+        checks = rep.get("results") or []
+        evidence = " · ".join(f"{c.get('check')} {c.get('verdict')}" for c in checks) or rep.get("verdict", "")
+        verdict = rep.get("verdict") or OK
+        return {"task": task["name"], "verdict": verdict if verdict in (OK, RED, BLOCKED) else OK,
+                "evidence": evidence}
 
-        return {"task": task["name"], "verdict": BLOCKED,
-                "evidence": f"rc={p.returncode} {(p.stderr or p.stdout).strip()[-300:]}"}
-    red = (task.get("red_on") or {}).get(p.returncode)
-    return {"task": task["name"], "verdict": RED if red else OK,
-            "evidence": red or tail or f"rc={p.returncode}"}
+    lines = [l for l in p.stdout.strip().splitlines() if l.strip()]
+    if task["name"] == "dispatch":
+        quiet = sum(1 for l in lines if " ok -- " in l)
+        return {"task": task["name"], "verdict": OK,
+                "evidence": f"{quiet} of {len(lines)} rails were not due; {len(lines) - quiet} dispatched or flagged"}
+
+    return {"task": task["name"], "verdict": OK, "evidence": (lines[-1] if lines else f"rc={p.returncode}")[:300]}
 
 
 def summary(results: list[dict], now: datetime) -> str:
