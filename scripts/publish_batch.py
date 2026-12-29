@@ -225,6 +225,16 @@ def _publishable(v: dict) -> bool:
     return True
 
 
+def over_daily_cap(already: int, max_per_day: int) -> bool:
+    """Is the channel's own daily floor already used up?
+
+    Pulled out of `main` so the boundary is testable without an API call: the floor is a
+    count we read from the channel and from our own manifest, and an off-by-one here either
+    posts two long-forms in one Bangkok day or silently stops posting at all.
+    """
+    return already >= max_per_day
+
+
 def _due(v: dict) -> bool:
     """False while a video is deliberately held for cadence (not_before in the future)."""
     nb = v.get("not_before")
@@ -557,7 +567,7 @@ def main() -> int:
         except Exception as exc:  # noqa: BLE001 - quota or network, both are BLIND
             print(f"cadence check is BLIND ({exc}); deferring instead of guessing")
             return EXIT_WAITING
-        if already >= args.max_per_day:
+        if over_daily_cap(already, args.max_per_day):
             print(f"channel {man['channel_id']} already published {already} long-form "
                   f"today (max {args.max_per_day}); deferring to tomorrow's tick")
             return EXIT_WAITING
