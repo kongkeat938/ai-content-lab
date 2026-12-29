@@ -144,6 +144,11 @@ def _render_one(job: dict) -> str:
                     "-i", job["src"], "-t", f"{dur:.3f}", "-vf", vf,
                     "-c:v", "libx264", "-preset", "superfast", "-crf", "23",
                     "-tune", "stillimage", "-r", str(job["fps"]),
+                    # A JPEG source carries the full-range tag, and ffmpeg versions disagree on
+                    # whether format=yuv420p clears it: the runner's ffmpeg 6 emitted yuvj420p where
+                    # this box's 7 emitted yuv420p (measured 2026-12-29, ledger-lint 74974bc7).
+                    # -c copy concat needs the parameters to match exactly, so pin them here.
+                    "-pix_fmt", "yuv420p", "-color_range", "tv",
                     "-video_track_timescale", str(job["fps"] * 1000), "-an", job["out"]],
                    check=True, stdin=subprocess.DEVNULL)
     return job["out"]
