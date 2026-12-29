@@ -808,7 +808,7 @@
     },
     {
       "key": "pcsev_49529589175",
-      "state": "held_unwatched",
+      "state": "blocked",
       "content": "content/af_longform/ramakien_03",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49529589175/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49529589175/compilation.mp3",
@@ -849,11 +849,12 @@
       },
       "held_attempts": 1,
       "held_reason": "audio stops at 7 kHz (long-term spectrum) -- that is telephone-band, not a soundtrack; the reviewer did not pass this clip: REFUSE (the reviewer refused: เนื้อหาในคลิปพูดถึงภาพจิตรกรรมฝาผนังและตัวละครยักษ์ ซึ่งไม่ตรงกับหัวข้อเรื่อง 'แก้ปัญหาอย่างมีหลักฐาน 1 เรื่อง 2026-12-15' ที่กำหนดไว้; คะแนน MOS และ Score ไม่ผ่านเกณฑ์ขั้นต่ำเนื)",
-      "thumbnail_set": false
+      "thumbnail_set": false,
+      "blocked_reason": "audio band ~8 kHz (long-term spectrum) -- the pre-2026-12-22 gTTS voice had no bed, so this file is telephone-band and a retry cannot fix it; needs a fresh render"
     },
     {
       "key": "pcsev_49535066629",
-      "state": "held_unwatched",
+      "state": "blocked",
       "content": "content/af_longform/ramakien_03",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49535066629/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49535066629/compilation.mp3",
@@ -894,11 +895,12 @@
       },
       "held_attempts": 1,
       "held_reason": "audio stops at 7 kHz (long-term spectrum) -- that is telephone-band, not a soundtrack",
-      "thumbnail_set": false
+      "thumbnail_set": false,
+      "blocked_reason": "audio band ~8 kHz (long-term spectrum) -- the pre-2026-12-22 gTTS voice had no bed, so this file is telephone-band and a retry cannot fix it; needs a fresh render"
     },
     {
       "key": "pcsev_49540036944",
-      "state": "held_unwatched",
+      "state": "blocked",
       "content": "content/af_longform/ramakien_03",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49540036944/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49540036944/compilation.mp3",
@@ -939,11 +941,12 @@
       },
       "held_attempts": 1,
       "held_reason": "audio stops at 7 kHz (long-term spectrum) -- that is telephone-band, not a soundtrack",
-      "thumbnail_set": false
+      "thumbnail_set": false,
+      "blocked_reason": "audio band ~8 kHz (long-term spectrum) -- the pre-2026-12-22 gTTS voice had no bed, so this file is telephone-band and a retry cannot fix it; needs a fresh render"
     },
     {
       "key": "pcsev_49545072547",
-      "state": "held_unwatched",
+      "state": "blocked",
       "content": "content/af_longform/ramakien_03",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49545072547/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_49545072547/compilation.mp3",
@@ -984,7 +987,8 @@
       },
       "held_attempts": 1,
       "held_reason": "audio stops at 7 kHz (long-term spectrum) -- that is telephone-band, not a soundtrack",
-      "thumbnail_set": false
+      "thumbnail_set": false,
+      "blocked_reason": "audio band ~8 kHz (long-term spectrum) -- the pre-2026-12-22 gTTS voice had no bed, so this file is telephone-band and a retry cannot fix it; needs a fresh render"
     },
     {
       "key": "pcsev_49551791212",
@@ -1482,7 +1486,7 @@
     },
     {
       "key": "pcsev_51490984722",
-      "state": "held_unwatched",
+      "state": "blocked",
       "content": "content/af_longform/ramakien_13",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_51490984722/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_51490984722/compilation.mp3",
@@ -1522,7 +1526,8 @@
       "held_attempts": 1,
       "held_reason": "the reviewer did not pass this clip: REFUSE (the reviewer refused: ภาพในวิดีโอไม่ตรงกับเนื้อหาเรื่องทศกัณฐ์และจิตรกรรมฝาผนังตามที่ระบุไว้; ลำดับภาพไม่สอดคล้องกับเนื้อหาที่เล่า; the reviewer scored it 2/5 on the ACR scale (floor is 4 = Good))",
       "hold_cleared": "2026-12-24T08:35Z: the hold was a BLIND -- the drain job had no ffmpeg, so the gate could not measure the file and neither watched nor refused it. Not a judgement about the file; the drain installs ffmpeg now.",
-      "thumbnail_set": false
+      "thumbnail_set": false,
+      "blocked_reason": "reviewer refused the footage: the reviewer did not pass this clip: REFUSE (the reviewer refused: ภาพในวิดีโอไม่ตรงกับเนื้อหาเรื่องทศกัณฐ์และจิตรกรรมฝาผนังตามที่ระบุไว้; ลำดับภาพไม่สอดคล้องกับเนื้อหาที่เล่า; the reviewer scored it 2/5 on the ACR scale -- one retry already spent, needs a fresh render"
     },
     {
       "key": "pcsev_51549354792",
@@ -1661,7 +1666,7 @@
     },
     {
       "key": "pcsev_52091438797",
-      "state": "held_unwatched",
+      "state": "blocked",
       "content": "content/af_longform/ramakien_17",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_52091438797/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_52091438797/compilation.mp3",
@@ -1700,11 +1705,12 @@
       },
       "held_attempts": 1,
       "held_reason": "audio stops at 7 kHz (long-term spectrum) -- that is telephone-band, not a soundtrack",
-      "thumbnail_set": false
+      "thumbnail_set": false,
+      "blocked_reason": "audio band ~8 kHz (long-term spectrum) -- the pre-2026-12-22 gTTS voice had no bed, so this file is telephone-band and a retry cannot fix it; needs a fresh render"
     },
     {
       "key": "pcsev_52145732508",
-      "state": "held_unwatched",
+      "state": "blocked",
       "content": "content/af_longform/ramakien_18",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_52145732508/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_52145732508/compilation.mp3",
@@ -1743,7 +1749,8 @@
       },
       "held_attempts": 1,
       "held_reason": "audio stops at 7 kHz (long-term spectrum) -- that is telephone-band, not a soundtrack",
-      "thumbnail_set": false
+      "thumbnail_set": false,
+      "blocked_reason": "audio band ~8 kHz (long-term spectrum) -- the pre-2026-12-22 gTTS voice had no bed, so this file is telephone-band and a retry cannot fix it; needs a fresh render"
     },
     {
       "key": "pcsev_52209388987",
