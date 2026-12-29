@@ -117,9 +117,15 @@ jobs:
           YT_CH2_REFRESH_TOKEN: ${{ secrets.YT_CH2_REFRESH_TOKEN }}
           YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
         run: |
-          set +e
-          python3 scripts/analytics.py --days 28 --retention --json /tmp/wh.json
-          test -f /tmp/wh.json || { echo "no measurement; nothing to record"; exit 0; }
+          # A 500 from the Analytics API must not look like a healthy day. Measured 2026-12-29:
+          # this step exited 0 while /tmp/wh.json never landed, so docs/watch_hours.json aged a
+          # full day with a green tick. Retry the transient, then fail closed.
+          for i in 1 2 3; do
+            python3 scripts/analytics.py --days 28 --retention --json /tmp/wh.json && break
+            echo "measurement attempt $i failed; retrying"
+            sleep 15
+          done
+          test -s /tmp/wh.json || { echo "::error::no measurement -- docs/watch_hours.json is stale"; exit 1; }
           python3 - <<'PY'
           import json, os
           new = json.load(open("/tmp/wh.json"))
