@@ -168,3 +168,22 @@
 - **Honest status:** the automatic path (`gen_cover_image` → `cover_compose` → `thumbnails.set`,
   50 units/cover) is **not wired yet** — today it is two commands a human/agent runs. Stated in the
   spec so nobody reads this as "covers are automatic now".
+
+## 2026-12-29.10 — K's five-step cover chain, as one command
+- **rollback_sha** = `543eb79`.
+- **New:** `scripts/auto_cover.py` — (1) background from `gen_cover_image.generate()` (returns
+  `(bytes, source)`; my first version wrote the tuple and crashed — fixed), (2) `cover_compose` A+B,
+  (3) pre-upload guard: 2 MB, video-id shape, `thumb_gate` near-duplicate, and "only cover_A.jpg is
+  uploaded", (4) `set_thumbnails.set_thumbnail()` — the existing rail, **not** a second
+  `thumbnails.set`, (5) artifact + one quota-log line (50 units on apply, 0 on dry run).
+- **Tests:** `test_auto_cover.py` 9 checks with the network stubbed: dry run never calls
+  `set_thumbnail` and logs 0 units; apply calls it exactly once and logs 50; a refused word budget
+  aborts **before** the upload; a non-`cover_A` path is refused; a >2 MB cover is refused (fixture
+  measured 7116 KB); a malformed id is refused.
+- **Real run (dry):** `background: pollinations -> work/covers/<id>/raw_bg.jpg`, A=B=75 KB, 0 units.
+  The fake-id artifact and its quota line were removed afterwards so the ledger holds only real
+  uploads.
+- **CI:** `ledger-lint` now runs `test_metadata_guard`, `test_cover_compose`, `test_auto_cover`;
+  `numpy` was already in `requirements.txt` (the pod just lacked it — reinstalled).
+- **Honest status:** still manual (no workflow calls `auto_cover` yet). Wiring it into
+  `covers-daily.yml` spends 50 units per cover, so that belongs in a budgeted cycle, not a drive-by.

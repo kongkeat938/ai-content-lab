@@ -141,6 +141,11 @@ All rails are GitHub Actions only (the pod is recycled when idle). Kill switch =
   enforced by `scripts/cover_compose.py` (guard `test_cover_compose.py`, 9 checks, gradient check
   proven to fail). Owns *text on a background* only — `gen_cover_image.py` makes the background and
   `make_cover_youtube.py` keeps the PCSEV poster card. Not yet on a rail (manual two commands).
+- The five-step cover chain (K's pipeline): `scripts/auto_cover.py` — (1) background, (2) A+B text
+  layer, (3) pre-upload guard (2 MB, id shape, near-duplicate via `thumb_gate`), (4) `thumbnails.set`
+  through `set_thumbnails.set_thumbnail` (never re-implemented), (5) artifact + one `docs/quota_log.jsonl`
+  line. Guard `test_auto_cover.py` (9 checks, dry run must spend 0 units). Manual today; the rail wiring
+  is the next cycle.
 - The metadata gate that stands between a script and the upload: `scripts/metadata_guard.py`
   (new 2026-12-29, guard `test_metadata_guard.py`, called by `publish_shorts.build_description`).
   Fatal = a hire/portfolio link or a video id that belongs to the other channel (exit 3, the item is

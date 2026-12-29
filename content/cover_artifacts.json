@@ -1,0 +1,14 @@
+{
+ "covers": [
+  {
+   "at": "2026-12-29T16:31:57+00:00",
+   "video_id": "AbCdEfGhIjK",
+   "channel": "dharma",
+   "cover_a": "/workspace/project/ai-content-lab/work/covers/AbCdEfGhIjK/cover_A.jpg",
+   "cover_b": "/workspace/project/ai-content-lab/work/covers/AbCdEfGhIjK/cover_B.jpg",
+   "calls": 0,
+   "units": 0,
+   "result": "dry-run"
+  }
+ ]
+}
