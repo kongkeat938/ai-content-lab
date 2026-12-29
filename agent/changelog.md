@@ -99,3 +99,31 @@
   minutes, which cannot be spent on the 4,000-hour criterion.
 - **The subs half is nearly solved:** +227 (dharma) and +236 (genx) subs per 28 days → 1,000 subs in
   ~3.4 / ~2.8 months. Watch-hours is the only binding constraint.
+
+## 2026-12-29.7 — the metadata gate (K's channel-page audit)
+- **rollback_sha** = `8e71169` (verified `git rev-parse HEAD` before the first edit).
+- **Verified in the repo before writing a rule:** the hire link was real and in the *builder* —
+  `publish_shorts.py` shipped "ต้องการคลิปแนวนี้สำหรับช่องคุณ? ดูราคา → …/portfolio/" in **both**
+  channels' `tail` and `pin_cta` (4 sites). Worse: `test_portfolio_prices.py` asserted the link was
+  there (**≥2 occurrences**), so a guard could not have caught it — the test itself demanded it.
+  The slug leak K saw is old output: `add_release_to_manifest.py` already documents fixing it
+  ("open · body · breath · letgo …"), so new chapters are Thai; only live descriptions still carry it.
+- **New:** `scripts/metadata_guard.py` — fatal: sales/hire link, a video id owned by the other
+  channel; warn: title sliced mid-word (char-level orphans + source-prefix check), English slug
+  lists, minute-in-title vs file length, banned openers per channel. Exit **3** on fatal (printed
+  reason first, because `SystemExit("3: …")` exits 1 — the lesson from `af_upload`).
+- **Removed:** the hire link from all 4 sites in `publish_shorts.py`; `test_portfolio_prices.py` now
+  asserts "Shorts CTA sells nothing".
+- **Wired (not orphaned):** `publish_shorts.build_description()` calls the guard; a fatal finding
+  refuses the item with exit 3. Proven: a clean spec builds (9 lines), a spec carrying the hire link
+  refuses with code 3.
+- **Tests:** `test_metadata_guard.py` 15 checks (every rule has a failing case);
+  `test_portfolio_prices`, `test_publish_shorts_*`, `test_every_publisher_gates`,
+  `test_shorts_cta_comment`, `test_upload_autonomy`, `test_short_standard`, `test_pace`,
+  `test_cta_mid`, `test_no_silent_funnel`, `test_publish_motion`, `test_short_art_music` all PASS
+  (the first run's 5 FAILs were a bare pod — `edge_tts`/`numpy`/`PIL`/`googleapiclient`/`ffmpeg`
+  missing; after installing them every one passes, so they were environmental, not regressions).
+- **Not done this cycle (recorded):** the live videos still show the old strings — fixing them is a
+  `videos.update` job (50 units/title, ~87+ live titles) and belongs in an explicit budget run; the
+  channel rename ("Farmmer" → a dhamma name) is not in the Data API and needs K's hands; the
+  genx↔dharma link mapping is now *blocked* for new uploads but existing wrong links remain.

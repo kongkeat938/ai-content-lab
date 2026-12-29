@@ -51,7 +51,10 @@ def main() -> int:
     check("portfolio links the GitHub hire form",
           "issues/new?template=hire.yml" in page)
     shorts_src = open(os.path.join(ROOT, "scripts", "publish_shorts.py"), encoding="utf-8").read()
-    check("Shorts CTA links the hire page", shorts_src.count("ai-content-lab/portfolio/") >= 2)
+    # K, 2026-12-29: the hire link inside a Short description is a mass-produced-channel
+    # signal on a channel that lives by YPP, and it breaks the tone. The portfolio page
+    # keeps its own links; the channel description must not sell.
+    check("Shorts CTA sells nothing", "portfolio/" not in shorts_src)
     print("a sellable pack can be bought without leaving the page")
     for p in packs["packages"]:
         if p.get("sellable"):

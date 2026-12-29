@@ -36,6 +36,7 @@ from datetime import datetime, timedelta, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+import metadata_guard  # noqa: E402  (same dir)
 import kill_switch  # noqa: E402 -- the one STOP switch
 
 import short_standard  # noqa: E402  -- the one place that decides pass/fail
@@ -128,17 +129,13 @@ CHANNELS = {
         "tail": ("\n\nฟังเวอร์ชันเต็ม {minutes} นาทีได้ที่นี่ → {long}\n"
                  f"ฟังยาว ๆ ทั้งคืน (รวมทุกตอน) → "
                  f"https://www.youtube.com/playlist?list={LONG_PLAYLIST}\n\n"
-                 "ต้องการคลิปแนวนี้สำหรับช่องคุณ? ดูราคา → "
-                 "https://kongkeat938.github.io/ai-content-lab/portfolio/\n\n"
                  "#ธรรมะก่อนนอน #นอนไม่หลับ #ปล่อยวาง"),
         # The pinned comment (pin_cta_comment) -- the CTA that shows on the Shorts
         # screen. Points at the durable playlist so one tap autoplays into the next
         # long file (the conversion bridge the 2026-11-12 panel named).
         "pin_cta": ("กดติดตามไว้ ไม่พลาดธรรมะก่อนนอนทุกคืน 🔔\n"
                     f"ฟังยาว ๆ ทั้งคืน (รวมทุกตอน) → "
-                    f"https://www.youtube.com/playlist?list={LONG_PLAYLIST}\n"
-                    "จ้างตัดคลิปแนวนี้ → "
-                    "https://kongkeat938.github.io/ai-content-lab/portfolio/"),
+                    f"https://www.youtube.com/playlist?list={LONG_PLAYLIST}"),
     },
     "genx": {
         "scripts": os.path.join(ROOT, "content", "ch1_shorts", "scripts.json"),
@@ -165,14 +162,10 @@ CHANNELS = {
                  "รวมข้อคิดปรัชญาชีวิตไว้ให้แล้ว → "
                  "https://www.youtube.com/playlist?list=PLXEV3B3DcgsU\n"
                  "ทุกตอนอยู่ในช่องเดียว → https://www.youtube.com/@tatagenxgeny\n\n"
-                 "ต้องการคลิปแนวนี้สำหรับช่องคุณ? ดูราคา → "
-                 "https://kongkeat938.github.io/ai-content-lab/portfolio/\n\n"
                  "#ปรัชญาชีวิต #ข้อคิด #แง่คิด"),
         "pin_cta": ("กดติดตามตาต้า GenX ไว้ ไม่พลาดข้อคิดดี ๆ 🔔\n"
                     "รวมข้อคิดปรัชญาชีวิตไว้ให้แล้ว → "
-                    "https://www.youtube.com/playlist?list=PLXEV3B3DcgsU\n"
-                    "จ้างตัดคลิปแนวนี้ → "
-                    "https://kongkeat938.github.io/ai-content-lab/portfolio/"),
+                    "https://www.youtube.com/playlist?list=PLXEV3B3DcgsU"),
     },
     "kongkeat": {
         "scripts": os.path.join(ROOT, "content", "ch4_shorts", "scripts.json"),
@@ -668,7 +661,18 @@ def build_description(s: dict, spec: dict) -> str:
     parts = [links.strip(), body,
              MUSIC_CREDIT if spec.get("music_dir") else "",
              ("#" + tags).strip() if sep else ""]
-    return "\n\n".join(p for p in parts if p)
+    desc = "\n\n".join(p for p in parts if p)
+    slug = "genx" if str(spec.get("token", "")).endswith("CH1_REFRESH_TOKEN") else "dharma"
+    problems = metadata_guard.check(s.get("title", ""), desc, None, slug)
+    if metadata_guard.refused(problems):
+        for sev, rule, detail in problems:
+            print(f"  metadata_guard {sev}: {rule}: {detail}", file=sys.stderr)
+        print(f"REFUSED: the {slug} description fails metadata_guard -- not uploading it",
+              file=sys.stderr)
+        raise SystemExit(3)
+    for sev, rule, detail in problems:
+        print(f"  metadata_guard {sev}: {rule}: {detail}", file=sys.stderr)
+    return desc
 
 
 def pin_cta_comment(yt, video_id: str, spec: dict, s: dict, privacy: str) -> str | None:

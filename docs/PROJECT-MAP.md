@@ -137,6 +137,12 @@ All rails are GitHub Actions only (the pod is recycled when idle). Kill switch =
   `docs/COVERS-2026-12-15.md` records the 15 cleared covers and the 7 unreadable ids.
   A manifest video_id the channel does not hold is a `DEAD ID` (publish_batch exits 1;
   guard `test_publish_dead_id.py`) -- measured 2026-12-15 on `ch1_auto_202651_g139`.
+- The metadata gate that stands between a script and the upload: `scripts/metadata_guard.py`
+  (new 2026-12-29, guard `test_metadata_guard.py`, called by `publish_shorts.build_description`).
+  Fatal = a hire/portfolio link or a video id that belongs to the other channel (exit 3, the item is
+  not uploaded); warn = title cut mid-word, `open · body · breath` slug lists, a minute in the title
+  that disagrees with the file, banned openers. It exists because K read both channel pages and found
+  all four on live Shorts, plus `test_portfolio_prices.py` was *requiring* the hire link until now.
 - The retention number that decides watch-hours: `scripts/retention_check.py` (kept@2/10/25% per
   long-form from `audienceWatchRatio`; guard `test_retention_check.py`). Measured 2026-12-15:
   73-82% of every long-form audience leaves inside the first two minutes and a 3-9% tail stays
