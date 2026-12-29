@@ -41,7 +41,7 @@ ROOT = os.path.dirname(HERE)
 
 CHANNELS = {
     "ch1": {"token": "YT_CH1_REFRESH_TOKEN", "name": "ตาต้า GenX"},
-    "ch2": {"token": "YT_CH2_REFRESH_TOKEN", "name": "Farmmer"},
+    "ch2": {"token": "YT_CH2_REFRESH_TOKEN", "name": "ธรรมะข้างหมอน"},
     "ch4": {"token": "YT_CH4_REFRESH_TOKEN", "name": "PCSEV"},
 }
 

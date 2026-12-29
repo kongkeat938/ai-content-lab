@@ -46,7 +46,7 @@ DESC = """{title} {sub}
 ฝากกดติดตามช่อง {channel} เพื่อรับคลิปใหม่ทุกวัน"""
 TAGS = ["เพลงบรรเลง", "ฟังก่อนนอน", "สมาธิ", "ผ่อนคลาย", "ใจสงบ", "ดนตรีบำบัด",
         "เพลงกล่อมนอน", "ambient", "sleep music", "ธรรมะ"]
-CHANNEL_NAME = {"dharma": "Farmmer — ธรรมะก่อนนอน", "genx": "ตาต้า GenX"}
+CHANNEL_NAME = {"dharma": "ธรรมะข้างหมอน — ธรรมะก่อนนอน", "genx": "ตาต้า GenX"}
 
 
 def sha(path: str) -> str:

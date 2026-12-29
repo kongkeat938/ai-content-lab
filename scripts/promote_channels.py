@@ -32,7 +32,9 @@ import yt_auth  # noqa: E402
 
 # The three channels promote each other, so each audience can find the other two.
 SIBLING = {
-    "genx": ("Farmmer — ธรรมะก่อนนอน", "https://www.youtube.com/@farmmer-n9t"),
+    # Measured 2026-12-29: genx was mapped to the dharma name and @farmmer-n9t, so a
+    # promotion run would have advertised the wrong channel. Fixed with the rename.
+    "genx": ("ตาต้า GenX", "https://www.youtube.com/@tatagenxgeny"),
     "dharma": ("PCSEV",
                "https://www.youtube.com/channel/UC7gCIu4G_7QCEJ8hJ-34zoQ"),
     "kongkeat-story": ("ตาต้า GenX — ปรัชญาชีวิต", "https://www.youtube.com/@tatagenxgeny"),

@@ -61,8 +61,12 @@ def main() -> int:
             skipped.append(slug)
             print(f"SKIP {slug}: RSS unreachable (offline) -- cannot read the live name")
             continue
-        ok = got == t["title"]
-        print(f"{'ok ' if ok else 'BAD'} {slug}: live={got!r} target={t['title']!r}")
+        # A rename waiting on K's hands is not drift: `title_pending` is accepted too, so the
+        # guard stays green before and after the Studio change and still catches a third name.
+        accepted = {t["title"]} | ({t["title_pending"]} if t.get("title_pending") else set())
+        ok = got in accepted
+        print(f"{'ok ' if ok else 'BAD'} {slug}: live={got!r} target={t['title']!r}"
+              + (f" pending={t['title_pending']!r}" if t.get("title_pending") else ""))
         if not ok:
             fails.append(f"{slug}: live name {got!r} != repo target {t['title']!r} -- "
                          f"the rail would rewrite the live name back to the stale target")

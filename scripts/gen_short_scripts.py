@@ -102,7 +102,7 @@ CHANNELS = {
         # The hooks that measured best all carry one of these; valid() enforces
         # it so the pool cannot fill up with the losing shape again.
         "cues": ("ลอง", "คืนนี้", "เปิดทิ้งไว้"),
-        "prompt": """คุณคือผู้เขียนสคริปต์ Shorts ภาษาไทยให้ช่อง "Farmmer — ธรรมะก่อนนอน"
+        "prompt": """คุณคือผู้เขียนสคริปต์ Shorts ภาษาไทยให้ช่อง "ธรรมะข้างหมอน — ธรรมะก่อนนอน"
 กลุ่มเป้าหมาย: คนไทยที่นอนไม่หลับ เครียด คิดมากตอนกลางคืน
 
 เขียน Shorts ใหม่ {count} คลิป เรื่อง: {angles}

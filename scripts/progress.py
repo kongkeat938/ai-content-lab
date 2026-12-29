@@ -43,7 +43,7 @@ HANDLES = {
     "dharma": "farmmer-n9t",
     "kongkeat": "PCSEV",
 }
-LABEL = {"genx": "ตาต้า GenX", "dharma": "Farmmer", "kongkeat": "PCSEV"}
+LABEL = {"genx": "ตาต้า GenX", "dharma": "ธรรมะข้างหมอน", "kongkeat": "PCSEV"}
 ISSUE_TITLE = "ความคืบหน้าถึงเป้า $500/เดือน — รายงานล่าสุด"
 
 

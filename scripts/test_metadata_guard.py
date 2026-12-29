@@ -70,12 +70,21 @@ def main() -> int:
         check("banned_opener" in rules(G.check(phrase, "", None, chan)),
               f"{chan} refuses to open with '{phrase[:12]}...'")
 
+    # 6b. a sleep channel must not promise the opposite of sleep (K's live example)
+    bad = G.check("ทดลองนอนตะแคงขวา: ทำให้หลับช้าและตื่นดี", "", None, "dharma")
+    check(G.refused(bad) and "sleep_anti_goal" in rules(bad),
+          "dharma refuses 'หลับช้า' as a benefit")
+    check(not G.refused(G.check("ทดลองนอนตะแคงขวา: ทำให้หลับเร็วและตื่นสดชื่น", "", None, "dharma")),
+          "the corrected wording passes")
+    check(not G.refused(G.check("ทำให้หลับช้า", "", None, "genx")),
+          "the rule is dharma-only")
+
     # 7. the rail itself: the hire link must be gone from the description builder
     src_shorts = open(os.path.join(HERE, "publish_shorts.py"), encoding="utf-8").read()
     check("portfolio/" not in src_shorts,
           "publish_shorts.py no longer sells a service in a channel description")
 
-    print(f"\n{'FAILED (' + str(len(FAILS)) + ' failure(s))' if FAILS else 'PASS: 15 checks'}")
+    print(f"\n{'FAILED (' + str(len(FAILS)) + ' failure(s))' if FAILS else 'PASS: 18 checks'}")
     return 1 if FAILS else 0
 
 

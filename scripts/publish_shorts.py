@@ -110,7 +110,7 @@ CHANNELS = {
         "music_dir": os.path.join(ROOT, "assets", "music"),
         "mood": "calm",
         "tags": ["ธรรมะก่อนนอน", "นอนไม่หลับ", "ปล่อยวาง", "ธรรมะ", "สมาธิ",
-                 "คลายเครียด", "ฟังก่อนนอน", "Farmmer", "Shorts"],
+                 "คลายเครียด", "ฟังก่อนนอน", "ธรรมะข้างหมอน", "Shorts"],
         "category": "22",
         # Hooks carrying one of these words name something the viewer can do
         # tonight, which is the shape that measured 300-570 views/day against

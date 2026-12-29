@@ -58,11 +58,18 @@ TARGET = {
         "token": "YT_CH2_REFRESH_TOKEN",
         "lang": "th",
         "loc": "th_TH",
+        # The live name, which the rails must not fight: the API cannot rename a channel
+        # (measured 2026-12-29 twice -- brandingSettings.channel.title PUT returns 200 and
+        # changes nothing, and localizations.th_TH.title is echoed back unchanged; the
+        # description and keywords in the same request DO land). So `title` follows the
+        # live name and the new one waits in `title_pending` until K sets it in
+        # YouTube Studio > Customization > Basic info.
         "title": "Farmmer — ธรรมะก่อนนอน",
+        "title_pending": "ธรรมะข้างหมอน — ธรรมะก่อนนอน",   # chosen 2026-12-29 (K)
         "description": "เสียงบรรยายธรรมะก่อนนอน ช่วยกล่อมจิตใจให้สงบ ปล่อยวางเรื่องกังวลและความเครียด "
                        "เหมาะกับคนที่นอนไม่หลับและคิดมากตอนกลางคืน เปิดทิ้งไว้ได้ทั้งคืน",
         "keywords": "ธรรมะก่อนนอน,นอนไม่หลับ,ปล่อยวาง,สมาธิ,คลายเครียด,ฟังก่อนนอน,หลับลึก,"
-                    "ธรรมะ,จิตสงบ,หายใจ,ผ่อนคลาย,Farmmer",
+                    "ธรรมะ,จิตสงบ,หายใจ,ผ่อนคลาย,ธรรมะข้างหมอน,หลับสบาย,นิทรา",
     },
     "kongkeat-story": {
         "token": "YT_CH4_REFRESH_TOKEN",

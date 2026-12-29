@@ -65,9 +65,15 @@ def _owner_map(ch1: str, ch2: str) -> dict[str, str]:
     return owners
 
 
+# K, 2026-12-29: a sleep channel must never promise the opposite of sleep. "หลับช้า" and
+# "ตื่นง่าย" read as a benefit in a test video and as a threat on a channel about falling
+# asleep. Fatal, because no wording fix keeps the promise while saying it.
+SLEEP_ANTI_GOAL = ("หลับช้า", "ตื่นง่าย")
+
+
 def check(title: str, description: str = "", duration_sec: float | None = None,
           channel: str = "", owners: dict[str, str] | None = None,
-          source: str = "") -> list[tuple[str, str, str]]:
+          source: str = "", script: str = "") -> list[tuple[str, str, str]]:
     """Every problem found, as (severity, rule, detail). Empty list means clean."""
     found: list[tuple[str, str, str]] = []
     text = f"{title}\n{description}"
@@ -100,6 +106,13 @@ def check(title: str, description: str = "", duration_sec: float | None = None,
         found.append((WARN, "english_slug",
                       "description carries a '·'-separated list of English identifiers"))
 
+    if channel == "dharma":
+        spoken = f"{title}\n{script}"
+        for phrase in SLEEP_ANTI_GOAL:
+            if phrase in spoken:
+                found.append((FATAL, "sleep_anti_goal",
+                              f"'{phrase}' contradicts falling asleep"))
+
     m = MINUTES.search(title or "")
     if m and duration_sec:
         real = duration_sec / 60.0
@@ -128,6 +141,7 @@ def main() -> int:
     ap.add_argument("--duration-sec", type=float)
     ap.add_argument("--channel", default="", choices=["genx", "dharma", ""])
     ap.add_argument("--source", default="", help="the full text the title was cut from")
+    ap.add_argument("--script", default="", help="the spoken script (semantic checks)")
     ap.add_argument("--strict", action="store_true", help="treat warnings as refusals")
     a = ap.parse_args()
 
@@ -150,7 +164,8 @@ def main() -> int:
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     owners = _owner_map(os.path.join(root, "content", "ch1_publish.json"),
                         os.path.join(root, "content", "ch2_publish.json"))
-    problems = check(title, desc, dur, chan, owners, a.source or item.get("source", ""))
+    problems = check(title, desc, dur, chan, owners, a.source or item.get("source", ""),
+                     script=a.script or item.get("script", ""))
     for sev, rule, detail in problems:
         print(f"{sev.upper()} {rule}: {detail}")
     if refused(problems) or (a.strict and problems):

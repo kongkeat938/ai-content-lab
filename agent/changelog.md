@@ -127,3 +127,26 @@
   `videos.update` job (50 units/title, ~87+ live titles) and belongs in an explicit budget run; the
   channel rename ("Farmmer" → a dhamma name) is not in the Data API and needs K's hands; the
   genx↔dharma link mapping is now *blocked* for new uploads but existing wrong links remain.
+
+## 2026-12-29.8 — rename attempt: the API cannot, and the guard caught me
+- **rollback_sha** = `7b08c30`.
+- **Chosen name (K's pick kept):** `ธรรมะข้างหมอน — ธรรมะก่อนนอน` — keeps the "ธรรมะก่อนนอน" keyword.
+- **Measured, twice, before believing any doc:** (1) `PUT channels?part=brandingSettings` with
+  `channel.title` → **200 OK and no change** (my own hand-written call); (2) `set_channel_name.py`,
+  which already documented the correct field (`localizations.th_TH.title`), PUT it and the API
+  **echoed the old title back**. The channel name is not API-writable on these two channels.
+- **What DID land (read-back verified):** channel **description** (marker appended) and **keywords**
+  (the tool wrote the comma form; `Farmmer` removed, `ธรรมะข้างหมอน / หลับสบาย / นิทรา` added).
+- **The guard caught the mistake:** `test_channel_name_live.py` failed with "live name … != repo
+  target … -- the rail would rewrite the live name back to the stale target". Fixed properly:
+  `title` follows the live name, the chosen one waits in `title_pending`, and the guard accepts
+  both — so it is green before and after K's Studio change and still catches a third name.
+- **Repo propagation (content-facing only, all syntax-checked):** `publish_shorts` hashtag,
+  `gen_night_scripts` persona, `gen_short_scripts` prompt, `shorts_from_long` + `add_release_to_manifest`
+  CTAs and the "ช่องพี่น้อง" block, `mv_run`/`progress`/`analyze_reach`/`report_reach`/`channel_overhaul`
+  labels, `promote_channels` mapping (**it had genx pointing at the dharma name and @farmmer-n9t** —
+  a real cross-channel bug, now `ตาต้า GenX` / @tatagenxgeny).
+- **Guard extended to K's G3:** dharma is now FATAL on `หลับช้า` / `ตื่นง่าย` (18 checks).
+- **Open, out of my scope:** `kongkeat-story` (ch4/PCSEV) is `BAD` in the live-name guard —
+  live `PCSEV เล่าเรื่องรอบตัว` vs repo `PCSEV`. Pre-existing (`git show HEAD` has the same target),
+  AF's channel, and not touched here.
