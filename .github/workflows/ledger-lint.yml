@@ -50,6 +50,8 @@ jobs:
           python3 scripts/test_vision_focus.py
           python3 scripts/test_pcsev_thumbnail.py
           python3 scripts/test_pcsev_spec_gate.py
+          python3 scripts/test_publish_batch_held_terminal.py
+          python3 scripts/test_shorts_episode_link.py
           python3 scripts/test_rail_channels.py
           python3 scripts/test_workflow_yaml.py
           python3 scripts/test_metadata_guard.py
