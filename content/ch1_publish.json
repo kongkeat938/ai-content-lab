@@ -1827,7 +1827,7 @@
     },
     {
       "key": "ch1_auto_202653_g180",
-      "state": "ready",
+      "state": "published",
       "content": "content/ch1_auto_202653_g180",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-2ff1c7f65fe4-a74f6e/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-2ff1c7f65fe4-a74f6e/compilation.mp3",
@@ -1867,7 +1867,11 @@
           "hook_sec": 20.5,
           "true_peak_dbfs": -3.2
         }
-      }
+      },
+      "publish_at": "2027-01-09T12:30:00Z",
+      "video_id": "WSr4JVtl2ic",
+      "published_at": "2026-12-29T12:11:55Z",
+      "url": "https://youtu.be/WSr4JVtl2ic"
     }
   ]
 }
