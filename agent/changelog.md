@@ -82,3 +82,20 @@
   channel-wide average is asserted.
 - **H3 opened:** is there a *structural* break inside the first 120 s (silence, hard cut, intro card,
   early CTA)? That is a measurable ffmpeg check on the newest ch1/ch2 render.
+
+## 2026-12-29.6 — Shorts and long-form split: the YPP clock is 10-16 years, not 4-5
+- **rollback_sha** = `74e1803`. Method: Analytics `dimensions=creatorContentType`
+  (`shorts` / `videoOnDemand`), metrics `estimatedMinutesWatched,views`, two windows.
+- **365-day cross-check (exact):** videoOnDemand minutes = dharma **7,574**, genx **2,152** —
+  identical to `counters.jsonl.longform_min_365` (7,574 / 2,152) from a different code path, so the
+  existing counter is right and this split is consistent with it.
+- **Shorts dominate total watch time and count zero toward YPP:** 365d shorts = dharma 12,805 min
+  (63% of the channel's minutes) and genx 13,059 min (86%).
+- **Correction to the reviewer table:** "13-14 s per view" is the channel-wide figure, i.e. Shorts.
+  Long-form in 28 days: dharma 669 views / 1,732 min = **AVD 2.59 min**; genx 640 / 1,168 =
+  **1.83 min** — 10-20x better than the 4-clip sample implied.
+- **Time to YPP at the current long-form rate:** dharma 61.9 min/day → **10.3 years** (needs 10.3x);
+  genx 41.7 min/day → **15.6 years** (needs 15.3x). The reviewer's 4 / 5.6 years used combined
+  minutes, which cannot be spent on the 4,000-hour criterion.
+- **The subs half is nearly solved:** +227 (dharma) and +236 (genx) subs per 28 days → 1,000 subs in
+  ~3.4 / ~2.8 months. Watch-hours is the only binding constraint.

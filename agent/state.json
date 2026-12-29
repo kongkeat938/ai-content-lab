@@ -152,5 +152,59 @@
   ],
   "finding": "ทุกคลิปเสีย 75-93% ระหว่าง ~1 ถึง ~2 นาที แล้วโค้งแบนสนิท (7-10%) หลังจาก ~3 นาที -> คนที่ผ่าน 2 นาทีไปได้ยาว; คันโยกเดียวคือ 2 นาทีแรก",
   "not_claimed": "n=4 (dharma 1, genx 3) และเป็นค่าสัมพัทธ์ภายในคลิปเดียวกัน -- ห้ามสรุปเป็นค่าเฉลี่ยทั้งช่อง"
+ },
+ "shorts_vs_longform": {
+  "measured_at": "2026-12-29T10:15Z",
+  "source": "YouTube Analytics dimensions=creatorContentType",
+  "unit": "estimatedMinutesWatched / views",
+  "28d": {
+   "dharma": {
+    "shorts_min": 2028,
+    "shorts_views": 17253,
+    "video_min": 1732,
+    "video_views": 669,
+    "video_avd_min": 2.59,
+    "shorts_avd_min": 0.12
+   },
+   "genx": {
+    "shorts_min": 1924,
+    "shorts_views": 13354,
+    "video_min": 1168,
+    "video_views": 640,
+    "video_avd_min": 1.83,
+    "shorts_avd_min": 0.14
+   }
+  },
+  "365d": {
+   "dharma": {
+    "shorts_min": 12805,
+    "video_min": 7574
+   },
+   "genx": {
+    "shorts_min": 13059,
+    "video_min": 2152
+   }
+  },
+  "cross_check": "365d video_min ตรงกับ counters.jsonl.longform_min_365 เป๊ะ: dharma 7574=7574, genx 2152=2152 (คนละ code path) -- ตัวนับเดิมถูกต้อง",
+  "time_to_ypp_at_current_rate": {
+   "dharma": {
+    "longform_min_per_day": 61.9,
+    "remaining_h": 3873.8,
+    "years": 10.3,
+    "needed_multiplier": 10.3
+   },
+   "genx": {
+    "longform_min_per_day": 41.7,
+    "remaining_h": 3964.1,
+    "years": 15.6,
+    "needed_multiplier": 15.3
+   }
+  },
+  "subs_half_of_ypp": {
+   "dharma": "+227 subs/28d จาก 227 -> 1,000 ใน ~3.4 เดือน",
+   "genx": "+236/28d จาก 236 -> ~2.8 เดือน",
+   "conclusion": "ครึ่งหนึ่งของ YPP (1,000 subs) แทบจะปิดได้ใน ~3 เดือน; ตัวผูกคือ watch-hours long-form (10-16 ปีที่อัตราปัจจุบัน)"
+  },
+  "correction_vs_reviewer_table": "ตัวเลข '13-14 วินาที/วิว' เป็นค่าเฉลี่ยทั้งช่อง (Shorts ท่วม); long-form AVD จริงใน 28 วัน = 2.59 นาที (dharma) / 1.83 นาที (genx) -- ดีกว่าตัวอย่าง 4 คลิปก่อนหน้าราว 10-20 เท่า และทำให้ '4 ปี / 5.6 ปี' ต้องแก้เป็น 10.3 / 15.6 ปี"
  }
 }
