@@ -42,5 +42,6 @@ jobs:
           python3 scripts/test_ai_label_on_upload.py
           python3 scripts/test_publish_shorts_cap.py
           python3 scripts/test_publish_order.py
+          python3 scripts/test_spec_audio_guard.py
           python3 scripts/test_rail_channels.py
           python3 scripts/test_workflow_yaml.py
