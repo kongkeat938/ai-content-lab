@@ -202,44 +202,10 @@ def caption_png(text: str, path: str) -> None:
 
 SHOT_SEC = 0.0  # 0 = one shot per image (the pre-2026-12-29 behaviour)
 
-# One image per section means one shot per section: measured 2026-12-29, the 24-section
-# "อ่านจิตรกรรมรามเกียรติ์ให้ออก" held each still for ~42 s and the 178-room episode ~19 s, with the
-# only motion an 8 % push. A viewer reads that as a slide deck. The fix is more cuts, not a bigger
-# zoom: alternate a wide push with a detail crop so the frame changes geometry every few seconds.
-WIDE, DETAIL = "wide", "detail"
-DETAIL_CROP = 0.78
-DETAIL_POSITIONS = ((0.02, 0.04), (0.20, 0.06), (0.06, 0.18), (0.18, 0.16))
-
-
-def shot_plan(dur: float, shot_sec: float = SHOT_SEC) -> list[tuple[str, float, float, float, float]]:
-    """[(kind, t_start, t_end, x_frac, y_frac)] covering `dur` -- wide and detail shots alternating."""
-    if shot_sec <= 0 or dur <= shot_sec * 1.5:
-        return [(WIDE, 0.0, dur, 0.0, 0.0)]
-    n = max(2, round(dur / shot_sec))
-    step = dur / n
-    plan = []
-    for i in range(n):
-        t0, t1 = i * step, (i + 1) * step
-        if i % 2 == 0:
-            plan.append((WIDE, t0, t1, 0.0, 0.0))
-        else:
-            x, y = DETAIL_POSITIONS[(i // 2) % len(DETAIL_POSITIONS)]
-            plan.append((DETAIL, t0, t1, x, y))
-    return plan
-
-
-def shot_filter(kind: str, share: float, x: float, y: float, w: int, h: int) -> str:
-    """The ffmpeg filter for one shot: a wide push, or a detail crop that drifts across itself."""
-    zoom = f"(1+0.08*min(t/{share:.3f},1))"
-    if kind == DETAIL:
-        cw, ch = DETAIL_CROP, DETAIL_CROP
-        drift = f"min(t/{share:.3f},1)"
-        return (f"crop=w='trunc(iw*{cw}/2)*2':h='trunc(ih*{ch}/2)*2':"
-                f"x='(iw-ow)*({x}+{0.04}*{drift})':y='(ih-oh)*({y}+{0.03}*{drift})',"
-                f"scale={w}:{h}")
-    drift = f"min(t/{share:.3f},1)"
-    return (f"crop=w='trunc(iw/{zoom}/2)*2':h='trunc(ih/{zoom}/2)*2':"
-            f"x='(iw-ow)*{drift}':y='(ih-oh)/2',scale={w}:{h}")
+# The shot plan and the ffmpeg strings live in af_mural_motion.py: one owner for the concern.
+# These aliases keep the call sites (and test_shot_plan.py) reading naturally.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import af_mural_motion as motion  # noqa: E402
 
 
 def main(argv: list[str]) -> int:
@@ -299,23 +265,32 @@ def main(argv: list[str]) -> int:
                 # 2.76 -> REFUSED "ภาพนิ่งค้างตลอดทั้งคลิป"), so the frame has to change
                 # geometry, not just slide. With --shot-sec the image is cut into several
                 # shots instead, so the geometry changes every few seconds.
-                for k, (kind, t0, t1, x, y) in enumerate(shot_plan(share, a.shot_sec)):
-                    seg = os.path.join(tmp, f"g{si:02d}{ii}_{k}.mp4")
-                    share_k = max(t1 - t0, 0.1)
-                    if a.shot_sec <= 0 and ii % 2 == 1:
-                        kind, x, y = WIDE, 0.0, 0.0
-                    vf = shot_filter(kind, share_k, x, y, W, H)
-                    if a.shot_sec <= 0 and ii % 2 == 1:
-                        # the legacy look: same crop, panning back the other way
-                        drift = f"(1-min(t/{share_k:.3f},1))"
-                        zoom = f"(1+0.08*min(t/{share_k:.3f},1))"
-                        vf = (f"crop=w='trunc(iw/{zoom}/2)*2':h='trunc(ih/{zoom}/2)*2':"
-                              f"x='(iw-ow)*{drift}':y='(ih-oh)/2',scale={W}:{H}")
+                if a.shot_sec <= 0:
+                    # FROZEN legacy branch: a scheduled build must not change its output because
+                    # a new module landed. This exact filter is the pre-2026-12-29 look and stays
+                    # until --shot-sec becomes the default.
+                    drift = f"min(t/{share:.3f},1)" if ii % 2 == 0 else f"(1-min(t/{share:.3f},1))"
+                    zoom = f"(1+0.08*min(t/{share:.3f},1))"
+                    vf = (f"crop=w='trunc(iw/{zoom}/2)*2':h='trunc(ih/{zoom}/2)*2':"
+                          f"x='(iw-ow)*{drift}':y='(ih-oh)/2',scale={W}:{H}")
+                    seg = os.path.join(tmp, f"g{si:02d}{ii}.mp4")
                     subprocess.run([exe("ffmpeg"), "-y", "-v", "error", "-loop", "1", "-i", base,
                                     "-i", cap, "-filter_complex",
                                     f"[0:v]{vf},fps={FPS},format=yuv420p[v];[v][1:v]overlay=0:0",
-                                    "-t", f"{share_k:.3f}", "-c:v", "libx264", "-preset", "veryfast",
+                                    "-t", f"{share:.3f}", "-c:v", "libx264", "-preset", "veryfast",
                                     "-crf", "21", seg],
+                                   check=True, stdin=subprocess.DEVNULL)
+                    segs.append(seg)
+                    continue
+                src_w = int(motion.probe(base).get("streams", [{}])[0].get("width") or 0)
+                for k, shot in enumerate(motion.plan(share, max_shot=a.shot_sec)):
+                    seg = os.path.join(tmp, f"g{si:02d}{ii}_{k}.mp4")
+                    vf = motion.filter_for(shot, src_w=src_w, out_w=W, out_h=H, fps=FPS)
+                    subprocess.run([exe("ffmpeg"), "-y", "-v", "error", "-loop", "1", "-i", base,
+                                    "-i", cap, "-filter_complex",
+                                    f"[0:v]{vf},fps={FPS},format=yuv420p[v];[v][1:v]overlay=0:0",
+                                    "-t", f"{shot['seconds']:.3f}", "-c:v", "libx264",
+                                    "-preset", "veryfast", "-crf", "21", seg],
                                    check=True, stdin=subprocess.DEVNULL)
                     segs.append(seg)
                 credits.append({"title": plain(img["title"]), "license": plain(img["license"]),
