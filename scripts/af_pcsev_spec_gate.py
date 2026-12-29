@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""The gate a 3-act script must pass before a single frame is rendered.
+
+Counting is the part that goes wrong quietly. Thai has no spaces between words, so `.split()` says a
+300-character paragraph is one word; the gate therefore counts **characters that are actually spoken**
+-- whitespace and `[pause 0.5s]` markers removed -- against the rate the channel actually speaks at.
+That rate is measured, not assumed: ramakien_04 ran 14,305 characters in 1,014.6 s of video, which is
+**14.1 characters per second** (read from `content/ch4_publish.json` and that episode's spec).
+
+    python3 scripts/af_pcsev_spec_gate.py content/pcsev_ep07_spec.json
+    python3 scripts/af_pcsev_spec_gate.py old.json --expect-fail   # a negative test
+
+Exit 0 = the spec may be rendered, 1 = it may not, 2 = the gate could not read its input.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+
+CHARS_PER_SEC = 14.1  # ramakien_04: 14,305 chars / 1,014.6 s
+SEG_SEC = (5.0, 7.0)
+EPISODE_MIN_SEC = 8 * 60
+EPISODE_MAX_SEC = 10 * 60
+TOLERANCE = 0.10
+PRESETS = ("wide_zoom_in", "detail_focus", "pan_l2r", "zoom_out_reveal")
+FOCUS_SAFE = (0.15, 0.85)
+TITLE_MAX = 75
+GREETINGS = ("สวัสดี", "ยินดีต้อนรับ", "ชาวช่อง", "วันนี้เราจะมาเล่า", "สวัสดีครับ")
+ACTS_REQUIRED = 3
+PAUSE = re.compile(r"\[pause[^\]]*\]", re.IGNORECASE)
+
+
+def spoken(text: str) -> str:
+    """What a viewer actually hears: no pause markers, no whitespace."""
+    return re.sub(r"\s+", "", PAUSE.sub("", text or ""))
+
+
+def chars(text: str) -> int:
+    return len(spoken(text))
+
+
+def seconds_for(text: str) -> float:
+    return round(chars(text) / CHARS_PER_SEC, 2)
+
+
+def words(text: str) -> int:
+    """Words for the report only. Never the pass/fail rule -- see the module docstring."""
+    try:
+        from pythainlp.tokenize import word_tokenize
+        return len([w for w in word_tokenize(spoken(text), keep_whitespace=False) if w.strip()])
+    except Exception:
+        return -1
+
+
+def check(spec: dict, images: list[str] | None = None) -> list[str]:
+    """Every reason the spec may not be rendered. Empty list means it may."""
+    bad: list[str] = []
+    acts = spec.get("acts")
+    if not isinstance(acts, list):
+        return ["no `acts` list: this is not a 3-act script"]
+    if len(acts) != ACTS_REQUIRED:
+        bad.append(f"{len(acts)} act(s); the channel's structure is exactly {ACTS_REQUIRED}")
+    numbers = [a.get("act_number") for a in acts if isinstance(a, dict)]
+    if sorted(n for n in numbers if isinstance(n, int)) != [1, 2, 3]:
+        bad.append(f"act_number must be 1,2,3 -- got {numbers}")
+
+    seg_ids: set[str] = set()
+    total_chars = 0
+    prev_preset, run = None, 0
+    for ai, act in enumerate(acts):
+        if not isinstance(act, dict):
+            bad.append(f"act {ai + 1} is not an object")
+            continue
+        if not str(act.get("act_title") or "").strip():
+            bad.append(f"act {ai + 1} has no act_title")
+        segs = act.get("segments") or []
+        if not segs:
+            bad.append(f"act {ai + 1} has no segments")
+        for si, seg in enumerate(segs):
+            tag = f"act{ai + 1}_seg{si + 1}"
+            sid = str(seg.get("segment_id") or "")
+            if not sid:
+                bad.append(f"{tag}: no segment_id")
+            elif sid in seg_ids:
+                bad.append(f"{tag}: duplicate segment_id {sid}")
+            seg_ids.add(sid)
+            n = chars(seg.get("narration", ""))
+            total_chars += n
+            lo = int(SEG_SEC[0] * CHARS_PER_SEC * (1 - TOLERANCE))
+            hi = int(SEG_SEC[1] * CHARS_PER_SEC * (1 + TOLERANCE))
+            if not (lo <= n <= hi):
+                bad.append(f"{tag}: {n} spoken chars ~ {seconds_for(seg.get('narration', ''))} s, "
+                           f"outside {SEG_SEC[0]:.0f}-{SEG_SEC[1]:.0f} s ({lo}-{hi} chars)")
+            preset = seg.get("motion_preset")
+            if preset not in PRESETS:
+                bad.append(f"{tag}: motion_preset {preset!r} is not one of {list(PRESETS)}")
+            run = run + 1 if preset == prev_preset else 1
+            prev_preset = preset
+            if run > 2:
+                bad.append(f"{tag}: {preset} repeated {run} segments in a row (max 2)")
+            for axis in ("focus_x", "focus_y"):
+                v = seg.get(axis)
+                if not isinstance(v, (int, float)) or not 0.0 <= float(v) <= 1.0:
+                    bad.append(f"{tag}: {axis}={v!r} is not in 0.0-1.0")
+                elif not FOCUS_SAFE[0] <= float(v) <= FOCUS_SAFE[1]:
+                    bad.append(f"{tag}: {axis}={v} is outside {FOCUS_SAFE} -- zoompan will crop past "
+                               f"the frame")
+            img = seg.get("image_id")
+            if not img:
+                bad.append(f"{tag}: no image_id")
+            elif images and str(img) not in images:
+                bad.append(f"{tag}: image_id {img!r} is not in the given image set")
+
+    total_sec = total_chars / CHARS_PER_SEC
+    lo = EPISODE_MIN_SEC * (1 - TOLERANCE)
+    hi = EPISODE_MAX_SEC * (1 + TOLERANCE)
+    if not (lo <= total_sec <= hi):
+        bad.append(f"episode is {total_chars} chars ~ {total_sec / 60:.1f} min, outside "
+                   f"{EPISODE_MIN_SEC // 60}-{EPISODE_MAX_SEC // 60} min")
+
+    title = str(spec.get("title") or "")
+    if len(title) > TITLE_MAX:
+        bad.append(f"title is {len(title)} chars (max {TITLE_MAX})")
+    if "ฉบับที่" in title:
+        bad.append("title carries 'ฉบับที่ N', which the channel does not use")
+
+    first = ""
+    for act in acts:
+        if isinstance(act, dict) and (act.get("segments") or []):
+            first = str(act["segments"][0].get("narration") or "")
+            break
+    head = spoken(first)[:40]
+    for g in GREETINGS:
+        if head.startswith(g):
+            bad.append(f"the first 15 s opens with a greeting ({g!r}); open on the puzzle instead")
+            break
+    if not str(spec.get("open_loop_question") or "").strip():
+        bad.append("no open_loop_question: the hook has nothing to hold the viewer for")
+
+    shorts = spec.get("shorts_hook_cut") or {}
+    for sid in shorts.get("source_segment_ids") or []:
+        if sid not in seg_ids:
+            bad.append(f"shorts_hook_cut references unknown segment {sid!r}")
+    return bad
+
+
+def report(spec: dict, bad: list[str]) -> str:
+    acts = spec.get("acts") or []
+    segs = [s for a in acts if isinstance(a, dict) for s in (a.get("segments") or [])]
+    total = sum(chars(s.get("narration", "")) for s in segs)
+    wc = sum(max(0, words(s.get("narration", ""))) for s in segs)
+    return (f"{len(acts)} acts, {len(segs)} segments, {total} spoken chars "
+            f"~ {total / CHARS_PER_SEC / 60:.1f} min"
+            + (f", {wc} Thai words (report only)" if wc else ""))
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("spec")
+    ap.add_argument("--images", nargs="*", default=[])
+    ap.add_argument("--expect-fail", action="store_true",
+                    help="exit 0 only if the spec is refused (a negative test)")
+    a = ap.parse_args(argv)
+    try:
+        spec = json.load(open(a.spec, encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        print(f"2: cannot read {a.spec}: {e}", file=sys.stderr)
+        return 2
+    bad = check(spec, a.images or None)
+    print(report(spec, bad))
+    for b in bad:
+        print(f"  REFUSED: {b}")
+    if not bad:
+        print("PASS: this script may be rendered")
+    if a.expect_fail:
+        return 0 if bad else 1
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
