@@ -23,14 +23,21 @@ import af_pcsev_thumbnail as T  # noqa: E402
 
 
 def synthetic_bg(path: str) -> str:
-    """A 1920x1080 gradient with a distinguishable block, built here so no asset is needed."""
+    """A textured 1920x1080 frame, built here so no asset is needed.
+
+    Texture matters: a flat gradient survives UnsharpMask unchanged, so a style-B test on a smooth
+    fixture exercises nothing. The real mural photo is what exposed this (2026-12-29) -- the
+    sharpened panel differs everywhere, and only a detailed fixture can tell a filter apart from a
+    drawing. The noise is deterministic so the test cannot flake.
+    """
     img = Image.new("RGB", (1920, 1080))
     px = img.load()
-    for y in range(0, 1080, 4):
-        for x in range(0, 1920, 4):
-            for dy in range(4):
-                for dx in range(4):
-                    px[x + dx, y + dy] = ((x // 8) % 256, (y // 8) % 256, 120)
+    seed = 12345
+    for y in range(1080):
+        for x in range(1920):
+            seed = (1103515245 * seed + 12345) & 0x7FFFFFFF
+            n = (seed >> 16) % 40
+            px[x, y] = ((x // 6 + n) % 256, (y // 6 + n) % 256, (120 + n) % 256)
     img.save(path, quality=95)
     return path
 
