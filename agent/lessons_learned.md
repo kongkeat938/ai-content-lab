@@ -1,0 +1,15 @@
+# lessons_learned.md — append-only. อ่านก่อน Preflight ทุกครั้ง.
+
+1. **Metric ที่ผิดชื่อ ทำให้ตัดสินใจผิดทั้งปี.** `audienceWatchRatio` ของ YouTube Analytics คือ
+   อัตราส่วนต่อ *ค่าเฉลี่ยของคลิปนั้นเอง* ไม่ใช่ "% คนที่ยังดูอยู่" (วัด 2026-12-29: คลิปหนึ่งคืน 1.07
+   ที่ 30 วินาที ซึ่งเป็น share ของคนดูไม่ได้). ตัวเลขที่คุม watch-hours คือ **AVD (นาที absolute)**.
+   → `retention_check.py` พิมพ์ AVD แล้ว และเทสต์ห้ามข้อความ "of viewers leave" กลับมา.
+2. **`SystemExit("3: msg")` = exit code 1.** รหัสที่ต้องการต้องเป็นเลข: `raise SystemExit(3)`.
+   (2026-12-29: ใบปฏิเสธถูกบันทึกและ push แล้ว แต่รางยังแดงเพราะเทียบ rc=3 ไม่เคยจริง.)
+3. **คิวที่ลึกกว่าความต้องการ = อย่าเพิ่ม supply.** ถ้า `queue_depth >= 7` แล้ว build เพิ่มคือการเผา
+   render 45 นาทีฟรี ๆ. วัดก่อนสร้างเสมอ (`longform_due.queue_depth`).
+4. **ขอบเขต = 2 ช่อง (dharma, genx).** ch4/PCSEV เป็นของ AF — แม้เห็นรางแดงก็ห้ามแตะ (K 2026-12-29).
+5. **เขียนไฟล์คิว (spec) ต้อง `git fetch` ก่อนเสมอ** — wake automation เขียน spec พร้อมกันได้
+   (2026-12-29: rebase conflict `AA` ที่ `ramakien_22/spec.json`).
+6. **ยืนยันผลด้วยของจริง ไม่ใช่ log ที่เราพิมพ์เอง**: run log บอก "committed" ยังไม่พอ ต้อง
+   `git cat-file -p origin/main:<file>` ว่าไฟล์ไปถึง main จริง.

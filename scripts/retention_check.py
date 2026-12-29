@@ -5,8 +5,13 @@ Watch-hours are the YPP gate, and they are set by two numbers: how many people
 arrive, and how long they stay. The rails measured neither. Measured 2026-12-15 on
 the night compilations:
 
-    lZ3HJ9aZwJs (94 min, 100 views): 100% at 1%, 25% at 2%, 17% at 3%, 5.6% at 25%
-    3ktmh37ofsE (94 min,  87 views): 100% at 1%, 23% at 2%, 13% at 3%, 3.2% at 25%
+    lZ3HJ9aZwJs (94 min, 100 views): 100 at 1%, 0.25 at 2%, 0.17 at 3%, 0.056 at 25%
+    3ktmh37ofsE (94 min,  87 views): 100 at 1%, 0.23 at 2%, 0.13 at 3%, 0.032 at 25%
+
+`audienceWatchRatio` is the watch time at one point **divided by the video's own average**,
+not the share of viewers still there (measured 2026-12-29: a video reported 1.07 at 30 s, which
+no share-of-viewers can be). So the ratio column says *where* the drop is, and the absolute
+number that sets watch-hours is the average view duration, which this report now prints beside it.
 
 Three quarters of the audience is gone inside the first two minutes, and the 4-6% who
 stay are worth ~3.4 h of watch time between them. That is the number to move, and it
@@ -77,6 +82,19 @@ def curve(token: str, video: str, days: int) -> list[tuple[float, float]]:
     return [(row[0], row[1]) for row in r.get("rows", [])]
 
 
+def watch_time(token: str, video: str, days: int) -> tuple[float, int]:
+    """Minutes actually watched and views for one video -- absolute, so it can be summed."""
+    end = dt.date.today()
+    r = get(token, "https://youtubeanalytics.googleapis.com/v2/reports",
+            {"ids": "channel==MINE", "startDate": str(end - dt.timedelta(days=days)),
+             "endDate": str(end), "metrics": "estimatedMinutesWatched,views",
+             "filters": f"video=={video}"})
+    rows = r.get("rows") or []
+    if not rows:
+        return 0.0, 0
+    return float(rows[0][0]), int(rows[0][1])
+
+
 def at(points: list[tuple[float, float]], ratio: float) -> float | None:
     if not points:
         return None
@@ -101,12 +119,17 @@ def main() -> int:
             c = curve(token, v["id"], a.days)
             if not c:
                 continue
+            mins = seconds(v["contentDetails"]["duration"]) / 60
+            watched, wviews = watch_time(token, v["id"], a.days)
+            avg = watched / wviews if wviews else 0.0
             rows.append({"id": v["id"], "title": v["snippet"]["title"][:60],
-                         "minutes": seconds(v["contentDetails"]["duration"]) // 60,
+                         "minutes": int(mins),
                          "views": int(v["statistics"].get("viewCount", 0)),
                          "keep_2pct": round(at(c, 0.02) or 0, 3),
                          "keep_10pct": round(at(c, 0.10) or 0, 3),
-                         "keep_25pct": round(at(c, 0.25) or 0, 3)})
+                         "keep_25pct": round(at(c, 0.25) or 0, 3),
+                         "avg_min": round(avg, 2),
+                         "share": round(avg / mins, 4) if mins else 0.0})
         report[slug] = rows
     if a.json:
         print(json.dumps(report, ensure_ascii=False, indent=1))
@@ -115,12 +138,14 @@ def main() -> int:
         print(f"== {slug}: {len(rows)} long-form(s) with a retention curve")
         for r in sorted(rows, key=lambda x: -x["views"]):
             print(f"  {r['id']} {r['minutes']:3d}m {r['views']:5d} views  "
-                  f"kept 2%={r['keep_2pct']:.2f} 10%={r['keep_10pct']:.2f} "
+                  f"avg {r['avg_min']:5.2f}m ({r['share']:.1%} of the file)  "
+                  f"ratio 2%={r['keep_2pct']:.2f} 10%={r['keep_10pct']:.2f} "
                   f"25%={r['keep_25pct']:.2f}  {r['title']}")
         if rows:
-            worst = min(rows, key=lambda r: r["keep_2pct"])
-            print(f"  the 2-minute cliff: {1 - worst['keep_2pct']:.0%} of viewers leave "
-                  f"before 2% of the file on {worst['id']} -- this, not the view count, "
+            worst = min(rows, key=lambda r: r["share"])
+            print(f"  the cliff, in absolute minutes: {worst['id']} keeps "
+                  f"{worst['avg_min']:.2f} min of a {worst['minutes']}-min file "
+                  f"({worst['share']:.1%}) -- average view duration, not the view count, "
                   f"is what the next build has to move")
     return 0
 

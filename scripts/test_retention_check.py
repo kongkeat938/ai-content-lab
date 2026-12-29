@@ -50,7 +50,10 @@ def fake_get(token, url, params):
         ]}
     if "youtubeanalytics" in url:
         vid = params["filters"].split("==")[1]
-        return {"rows": [list(p) for p in (CLIFF if vid == "cliff" else HOLDS)]}
+        if params.get("dimensions") == "elapsedVideoTimeRatio":
+            return {"rows": [list(p) for p in (CLIFF if vid == "cliff" else HOLDS)]}
+        # absolute watch time: cliff 420 min / 100 views = 4.2 min average of a 94-min file
+        return {"rows": [[420.0, 100]] if vid == "cliff" else [[3000.0, 500]]}
     raise AssertionError(url)
 
 
@@ -84,10 +87,13 @@ def main() -> int:
     finally:
         rc.get = real_get
 
-    check("kept 2%=0.25" in out, "the collapsing video shows 25% kept at 2%")
-    check("kept 2%=0.72" in out, "the holding video shows 72% kept at 2%")
-    check("the 2-minute cliff" in out, "the report names the cliff instead of a view count")
-    check("75% of viewers leave" in out, "the worst case is 75% gone, and it says so")
+    check("ratio 2%=0.25" in out, "the collapsing video shows 0.25 at 2%")
+    check("ratio 2%=0.72" in out, "the holding video shows 0.72 at 2%")
+    check("4.20m" in out, "the report prints the absolute average view duration")
+    check("(4.5% of the file)" in out, "and the share of the file that duration is")
+    check("the cliff, in absolute minutes" in out, "the cliff is named in minutes, not a ratio")
+    check("of viewers leave" not in out,
+          "the ratio is NOT reported as a share of viewers -- that is what it is not")
     check("9000" not in out, "the 9,000-view Short is not in a long-form report")
 
     print()

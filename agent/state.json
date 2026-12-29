@@ -1,0 +1,67 @@
+{
+ "agent": "ak",
+ "mission": {
+  "tangible_goal": "ดัน 2 ช่องที่ ak เป็นเจ้าของ (dharma/ch2, genx/ch1) ให้ผ่าน YPP: 1,000 subs + 4,000 ชั่วโมงดู long-form ใน 12 เดือน — ห้ามแตะ ch4/PCSEV (เป็นของ AF)",
+  "primary_kpi": "long-form watch-hours สะสม (YPP gate) = longform_min_365 / 60",
+  "secondary_kpi": "average view duration (AVD) ของ long-form ต่อคลิป — เพราะ watch-hours = views x AVD",
+  "why_avd": "วัดสด 2026-12-29: dharma 85 นาที AVD 0.13 นาที (0.1% ของไฟล์), genx 87-90 นาที AVD 0.29-1.58 นาที — ที่ AVD นี้ต้องใช้ ~1.8 ล้านวิวเพื่อถึง 4,000 ชม.",
+  "allowed_tools": "GitHub Actions (free), YouTube Data+Analytics API (free quota), Python/ffmpeg OSS, Commons CC BY-SA — งบ $0.00",
+  "reporting": "silent execution; สรุปให้ K เมื่อ milestone หรือ credential หมดอายุ"
+ },
+ "baselines": {
+  "measured_at": "2026-12-29T07:40:57Z",
+  "dharma": {
+   "views": 74719,
+   "watch_min_total": 20379,
+   "longform_min_365": 7574,
+   "ypp_hours": 126.2,
+   "ypp_hours_target": 4000,
+   "subs": 227,
+   "subs_target": 1000,
+   "avd_min": 0.13,
+   "file_min": 85
+  },
+  "genx": {
+   "views": 65580,
+   "watch_min_total": 15786,
+   "longform_min_365": 2152,
+   "ypp_hours": 35.9,
+   "ypp_hours_target": 4000,
+   "subs": 236,
+   "subs_target": 1000,
+   "avd_min": 0.7,
+   "file_min": 90
+  }
+ },
+ "supply": {
+  "dharma_queue_releases": 9,
+  "dharma_queue_through": "2027-01-06",
+  "genx_queue_releases": 11,
+  "genx_queue_through": "2027-01-08",
+  "note": "คิว 9-11 วันข้างหน้า => rail-due ไม่ยิง build เพิ่ม (QUEUE_MAX_DAYS=7) นี่คือถูก ไม่ใช่พัง"
+ },
+ "quota_trackers": {
+  "youtube_data_api_daily": 10000,
+  "reset": "08:00Z (15:00 ไทย)",
+  "videos_insert_cost": 1600,
+  "note": "ไม่มีการบันทึก uso ต่อ unit; ถ้าจะคุมจริงต้องอ่าน quota จาก response/latency — ยังไม่มี คือช่องว่างที่รู้ตัว"
+ },
+ "active_version": "2026-12-29.1",
+ "open_hypotheses": [
+  "H1: 30 วินาทีแรกของ long-form คือจุดที่คนออก (ต้องวัด retention แบบ absolute ที่ 0.5/1/2 นาที ก่อนแก้)",
+  "H2: ความยาว 85-90 นาทีทำให้ AVD ต่ำเพราะ 'share of file' ไม่ใช่ตัวชี้วัดจริง — ต้องเทียบ AVD absolute ระหว่างคลิป 8/9/45/90 นาที"
+ ],
+ "last_cycle": {
+  "cycle": "2026-12-29.1",
+  "at": "2026-12-29T08:10Z",
+  "objective": "ทำให้ KPI ที่ใช้ตัดสินใจเป็นตัวเลข absolute (AVD) ไม่ใช่ ratio สัมพัทธ์",
+  "action": "retention_check.py ถาม estimatedMinutesWatched,views ต่อคลิป + พิมพ์ avg_min/share + แก้ข้อความ cliff",
+  "verify": {
+   "tests": "test_retention_check.py 13/13 PASS",
+   "live": "dharma Tkm-7OZ9Zi8 AVD 0.13m (85m); genx 0.70/1.58/0.29m (87-90m)",
+   "cross_check": "channel 365d per-video sum: dharma 18,895 min / 73,392 views (AVD 0.26m); genx 14,746 min / 60,394 views (AVD 0.24m) — ตรงกับ counter ledger ภายใน ~7% (18,895 vs 20,379; 14,746 vs 15,786) โดยใช้คนละ code path"
+  },
+  "roi": "KPI ที่ใช้ตัดสินใจเปลี่ยนจากตัวที่ตีความผิดเป็น AVD ที่รวมได้จริง; ต้นทุน $0 (Analytics API ฟรี) + 1 call/คลิป",
+  "next": "H1: วัด retention absolute ที่ 0.5/1/2/3 นาที ของ long-form ทุกคลิป แล้วหาว่าจุดออกอยู่ที่วินาทีไหน ก่อนแก้ hook"
+ }
+}
