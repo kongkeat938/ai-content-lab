@@ -47,11 +47,14 @@
 - **Look:** long 3840x2160, Shorts 2160x3840, tv/bt709, −14 LUFS (`video_grade.py`, `av_quality.py`).
 - **4K เท่านั้นถึงอัพ · ห้ามซ้ำ** → `upload_gate.py` (md5, bed id, n-gram ≥45%); no ffprobe = exit 2 BLIND.
 - **rail ตายตอน IMPORT** → `test_workflow_deps.py`; **stdin → SIGTTIN** → `stdin=DEVNULL`.
+- **`SystemExit("3: msg")` = exit 1** → a refusal must raise `REFUSED_EXIT_CODE=3`; a refusal that
+  records nothing makes the selector hand back the SAME clip every run (10 red pcsev-short runs 12-29).
+- **Mural Shorts are stills** → reviewer REFUSE 1/5 "ภาพนิ่งค้าง"; motion must come from the long-form.
+- **คิว af_longform ต้องมี ≥2 สเปก** (`MIN_QUEUE`); คิว 1 = แห้งทันทีหลัง build ตัวถัดไป (12-22,23,27,28).
 - **PIL 2 กับดักเงียบ:** stale `ImageDraw` after `blend/composite`; use `Image.blend`, not `composite`.
 - **รูปซ้ำ 3 ชั้น:** 1 รูป/1 ประโยค (`SCENE_ART`); AI art ตาย → procedural scene, `backdrop` TARGET 88; pan สลับทิศ.
 - **CTA ซ้ำ:** dedupe `spoken_sequence` (`test_short_no_repeat_line.py`).
 - **ตรวจคลิปที่อัพแล้ว:** yt-dlp = 403 จาก pod → `i.ytimg.com/vi/<id>/maxresdefault.jpg`.
-- **Comment writes need `force-ssl`** → the pinned Short CTA 403s on every upload (needs K's re-consent).
 - **Wake 2 ชั้น:** rails = มือ, OpenHands automation `AK brain-wake (hourly)` = สมอง (`brain_wake.py`).
   **เทสต์ที่ไม่เรียก main() = พิสูจน์ไม่ได้ว่าโปรแกรมรันได้.**
 
