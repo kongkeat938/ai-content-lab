@@ -25,3 +25,11 @@
    ตรวจด้วย sweep: ทุก workflow ที่ commit `docs/counters.jsonl` ต้องมีเจ้าของ backfill.
 9. **guard ที่ดีจะดักคนเขียนเอง.** ใส่ grace 180 ให้ read job (timeout 15) → guard เดิมตอบกลับทันทีว่า
    "the morning read judges it before rail-due may act" → 120. ถ้า guard ไม่เคยล้มกับเรา แปลว่ามันไม่ทำงาน.
+
+## 10. A vault read can flake once; retry before declaring the credential dead (2026-12-29)
+`python3 scripts/gh_auth.py push` failed with "no token GitHub accepts" (vault key empty) right after
+two successful pushes in the same session, then succeeded unchanged on the next call
+(82b3e07..b7bd8ba). Meanwhile `KONGKEAT_GH_TOKEN` answered "Invalid username or token" and
+`$GITHUB_TOKEN` is read-only, so a single failure looks exactly like a dead credential.
+Rule: one retry of `gh_auth.py push` before reporting a push blocker, and report the *measured*
+message rather than "credentials dead".
