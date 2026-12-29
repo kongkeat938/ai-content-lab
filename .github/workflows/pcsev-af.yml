@@ -271,6 +271,12 @@ jobs:
       # A spec whose narration does not match must not spend a 45-minute render. The voice cache
       # is keyed by filename, so text edits silently reuse old audio (2026-12-29: four builds for
       # one episode). The guard checks the same three numbers qa_gate judges.
+      # A greeting spends the two seconds that decide whether anyone stays (2026-12-29: the
+      # compilations that opened with one held 3-27 s of their viewers; the murals series held 174-233 s).
+      - name: Refuse a hook that opens with a greeting
+        if: ${{ inputs.spec != '' }}
+        run: python3 scripts/test_spec_hook.py
+
       - name: Refuse a spec whose narration does not match
         if: ${{ inputs.spec != '' }}
         run: python3 scripts/af_spec_audio_guard.py --spec "$SPEC"
