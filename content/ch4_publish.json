@@ -1881,10 +1881,11 @@
           "true_peak_dbfs": -1.5
         }
       },
-      "thumbnail_set": false,
+      "thumbnail_set": true,
       "video_id": "gnaYoEV6088",
       "published_at": "2026-12-29T17:28:50Z",
-      "url": "https://youtu.be/gnaYoEV6088"
+      "url": "https://youtu.be/gnaYoEV6088",
+      "playlist_added": true
     },
     {
       "key": "pcsev_52432657777",
