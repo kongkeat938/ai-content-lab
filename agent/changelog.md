@@ -150,3 +150,21 @@
 - **Open, out of my scope:** `kongkeat-story` (ch4/PCSEV) is `BAD` in the live-name guard —
   live `PCSEV เล่าเรื่องรอบตัว` vs repo `PCSEV`. Pre-existing (`git show HEAD` has the same target),
   AF's channel, and not touched here.
+
+## 2026-12-29.9 — cover text layer: the safe zone is now measured, not assumed
+- **rollback_sha** = `5769bf0`.
+- **New:** `scripts/cover_compose.py` — takes any background, applies the left→right dark
+  gradient (0.78→0), wraps Thai text inside padding 60 px, keeps the bottom-right 220×100 free of
+  the duration badge, caps words per channel (genx 4-6, dharma 3-5), writes A (text-forward) and
+  B (image-forward) variants, forces JPEG under 2 MB. Exit 2 = BLIND (font/background missing),
+  3 = refused. Fonts were already in `assets/fonts/` (Kanit-Bold, Prompt-Bold) — no download.
+- **Tests:** `test_cover_compose.py` 9 checks on real pixels: 1280×720, <2 MB, left third darker
+  than the right, **nothing drawn under the badge corner** (pixel diff against the gradient-only
+  render), 6 words on dharma refused. Mutation (gradient removed) → 3 FAIL, restored → PASS.
+- **Real render:** procedural `candle` background → `cover_A.jpg` 1280×720 111 KB, left luma 30 vs
+  right 40; `cover_B.jpg` 113 KB.
+- **Docs:** `docs/COVER-SPEC-2026-12-29.md` is now the single copy of both image-generation prompts
+  (with the `{SCENE_SUBJECT}` slot) and the layout table; registered in `docs/PROJECT-MAP.md`.
+- **Honest status:** the automatic path (`gen_cover_image` → `cover_compose` → `thumbnails.set`,
+  50 units/cover) is **not wired yet** — today it is two commands a human/agent runs. Stated in the
+  spec so nobody reads this as "covers are automatic now".

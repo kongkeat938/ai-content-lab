@@ -137,6 +137,10 @@ All rails are GitHub Actions only (the pod is recycled when idle). Kill switch =
   `docs/COVERS-2026-12-15.md` records the 15 cleared covers and the 7 unreadable ids.
   A manifest video_id the channel does not hold is a `DEAD ID` (publish_batch exits 1;
   guard `test_publish_dead_id.py`) -- measured 2026-12-15 on `ch1_auto_202651_g139`.
+- Cover text layer + the only copy of the image prompts: `docs/COVER-SPEC-2026-12-29.md`
+  enforced by `scripts/cover_compose.py` (guard `test_cover_compose.py`, 9 checks, gradient check
+  proven to fail). Owns *text on a background* only — `gen_cover_image.py` makes the background and
+  `make_cover_youtube.py` keeps the PCSEV poster card. Not yet on a rail (manual two commands).
 - The metadata gate that stands between a script and the upload: `scripts/metadata_guard.py`
   (new 2026-12-29, guard `test_metadata_guard.py`, called by `publish_shorts.build_description`).
   Fatal = a hire/portfolio link or a video id that belongs to the other channel (exit 3, the item is
