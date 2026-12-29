@@ -48,7 +48,11 @@ def access_token(refresh: str) -> str:
         "https://oauth2.googleapis.com/token", body))["access_token"]
 
 
+CALLS = {"data": 0, "analytics": 0}
+
+
 def get(token: str, url: str, params: dict) -> dict:
+    CALLS["analytics" if "youtubeanalytics" in url else "data"] += 1
     req = urllib.request.Request(f"{url}?{urllib.parse.urlencode(params)}",
                                  headers={"Authorization": f"Bearer {token}"})
     return json.load(urllib.request.urlopen(req))
@@ -103,11 +107,14 @@ def at(points: list[tuple[float, float]], ratio: float) -> float | None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--slug", default=None)
+    ap.add_argument("--slug", action="append", default=None,
+                    help="channel slug; repeatable")
     ap.add_argument("--days", type=int, default=45)
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--quota-log", default=None,
+                    help="append one JSON line of API usage to this file")
     a = ap.parse_args()
-    slugs = [a.slug] if a.slug else list(TOKENS)
+    slugs = a.slug or list(TOKENS)
     report: dict[str, list] = {}
     for slug in slugs:
         refresh = os.environ.get(TOKENS[slug])
@@ -121,32 +128,55 @@ def main() -> int:
                 continue
             mins = seconds(v["contentDetails"]["duration"]) / 60
             watched, wviews = watch_time(token, v["id"], a.days)
-            avg = watched / wviews if wviews else 0.0
+            # No views in the window means NO DATA, not a 0.00-minute average: a zero here would
+            # be picked as the worst clip and reported as a cliff that does not exist.
+            avg = watched / wviews if wviews else None
             rows.append({"id": v["id"], "title": v["snippet"]["title"][:60],
                          "minutes": int(mins),
-                         "views": int(v["statistics"].get("viewCount", 0)),
+                         "lifetime_views": int(v["statistics"].get("viewCount", 0)),
+                         "window_views": wviews,
                          "keep_2pct": round(at(c, 0.02) or 0, 3),
                          "keep_10pct": round(at(c, 0.10) or 0, 3),
                          "keep_25pct": round(at(c, 0.25) or 0, 3),
-                         "avg_min": round(avg, 2),
-                         "share": round(avg / mins, 4) if mins else 0.0})
+                         "avg_min": round(avg, 2) if avg is not None else None,
+                         "share": round(avg / mins, 4) if (avg is not None and mins) else None})
         report[slug] = rows
+    usage = {"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+             "slugs": slugs, "days": a.days,
+             "data_api_calls": CALLS["data"], "data_units_est": CALLS["data"],
+             "analytics_calls": CALLS["analytics"],
+             "note": "units are an ESTIMATE: channels/playlistItems/videos cost 1 each per the "
+                     "Data API table; Analytics has its own quota and is not counted here"}
+    if a.quota_log:
+        os.makedirs(os.path.dirname(a.quota_log) or ".", exist_ok=True)
+        with open(a.quota_log, "a", encoding="utf-8") as f:
+            f.write(json.dumps(usage, ensure_ascii=False) + "\n")
     if a.json:
+        report["_usage"] = usage
         print(json.dumps(report, ensure_ascii=False, indent=1))
         return 0
+    print(f"api: data_calls={CALLS['data']} (units est {CALLS['data']}) "
+          f"analytics_calls={CALLS['analytics']}")
     for slug, rows in report.items():
         print(f"== {slug}: {len(rows)} long-form(s) with a retention curve")
-        for r in sorted(rows, key=lambda x: -x["views"]):
-            print(f"  {r['id']} {r['minutes']:3d}m {r['views']:5d} views  "
-                  f"avg {r['avg_min']:5.2f}m ({r['share']:.1%} of the file)  "
+        for r in sorted(rows, key=lambda x: -x["lifetime_views"]):
+            avd = (f"{r['avg_min']:5.2f}m ({r['share']:.1%} of the file)"
+                   if r["avg_min"] is not None else "no data in window")
+            print(f"  {r['id']} {r['minutes']:3d}m lifetime_views={r['lifetime_views']:5d}  "
+                  f"{a.days}d_AVD={avd}  "
                   f"ratio 2%={r['keep_2pct']:.2f} 10%={r['keep_10pct']:.2f} "
                   f"25%={r['keep_25pct']:.2f}  {r['title']}")
-        if rows:
-            worst = min(rows, key=lambda r: r["share"])
+        measured = [r for r in rows if r["share"] is not None]
+        if measured:
+            worst = min(measured, key=lambda r: r["share"])
             print(f"  the cliff, in absolute minutes: {worst['id']} keeps "
                   f"{worst['avg_min']:.2f} min of a {worst['minutes']}-min file "
-                  f"({worst['share']:.1%}) -- average view duration, not the view count, "
-                  f"is what the next build has to move")
+                  f"({worst['share']:.1%}) over {a.days} days -- average view duration, "
+                  f"not the view count, is what the next build has to move")
+        elif rows:
+            print(f"  no long-form on {slug} has watch time in the last {a.days} days: "
+                  f"BLIND, not zero -- nothing here says the clips are bad, only that "
+                  f"nobody watched them")
     return 0
 
 

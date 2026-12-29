@@ -48,11 +48,27 @@ jobs:
           YT_CH2_REFRESH_TOKEN: ${{ secrets.YT_CH2_REFRESH_TOKEN }}
         run: python3 scripts/counter_ledger.py
 
+      # The report existed but nothing ran it (audited 2026-12-29: `grep -rn retention_check`
+      # found only docs). It runs here, on the rail that already measures daily, and writes
+      # what it spent to a quota log so the Data API units are no longer a blind spot.
+      # No `|| true`: if Analytics cannot be read the step fails loudly -- BLIND is not zero.
+      - name: Measure where long-form viewers leave (AVD, absolute minutes)
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CH1_REFRESH_TOKEN: ${{ secrets.YT_CH1_REFRESH_TOKEN }}
+          YT_CH2_REFRESH_TOKEN: ${{ secrets.YT_CH2_REFRESH_TOKEN }}
+        run: |
+          # `| tee` alone would swallow a failing exit code: bash -e sees only tee's status.
+          set -o pipefail
+          python3 scripts/retention_check.py --slug genx --slug dharma --days 60 \
+            --quota-log docs/quota_log.jsonl | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Commit the appended measurement
         run: |
           git config user.name "openhands"
           git config user.email "openhands@all-hands.dev"
-          git add docs/counters.jsonl
+          git add docs/counters.jsonl docs/quota_log.jsonl
           if git diff --cached --quiet; then
             echo "no change"; exit 0
           fi

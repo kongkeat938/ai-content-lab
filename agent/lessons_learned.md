@@ -13,3 +13,9 @@
    (2026-12-29: rebase conflict `AA` ที่ `ramakien_22/spec.json`).
 6. **ยืนยันผลด้วยของจริง ไม่ใช่ log ที่เราพิมพ์เอง**: run log บอก "committed" ยังไม่พอ ต้อง
    `git cat-file -p origin/main:<file>` ว่าไฟล์ไปถึง main จริง.
+7. **Never commit a guessed cause as a fact.** If the process, actor or reason behind a
+   number is not in evidence, tag it `[UNVERIFIED]` with what IS known (time, file, rail)
+   -- `[UNVERIFIED: process unknown at 07:40:57Z]`. Measured 2026-12-29: a memory file
+   said "today's row came from a manual counter_ledger.py run" while `git log
+   docs/counters.jsonl` showed no such run. A guess in a committed file is a lie with a
+   timestamp.

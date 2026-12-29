@@ -4,7 +4,7 @@
   "tangible_goal": "ดัน 2 ช่องที่ ak เป็นเจ้าของ (dharma/ch2, genx/ch1) ให้ผ่าน YPP: 1,000 subs + 4,000 ชั่วโมงดู long-form ใน 12 เดือน — ห้ามแตะ ch4/PCSEV (เป็นของ AF)",
   "primary_kpi": "long-form watch-hours สะสม (YPP gate) = longform_min_365 / 60",
   "secondary_kpi": "average view duration (AVD) ของ long-form ต่อคลิป — เพราะ watch-hours = views x AVD",
-  "why_avd": "วัดสด 2026-12-29: dharma 85 นาที AVD 0.13 นาที (0.1% ของไฟล์), genx 87-90 นาที AVD 0.29-1.58 นาที — ที่ AVD นี้ต้องใช้ ~1.8 ล้านวิวเพื่อถึง 4,000 ชม.",
+  "why_avd": "watch-hours = views x AVD. วัดสด 2026-12-29 เฉพาะ long-form: dharma 85 นาที AVD 0.13 นาที, genx 87-90 นาที AVD 0.29-1.58 นาที. ต้องแยกสองหน่วยให้ชัด: **long-form AVD** (ใช้กับเกณฑ์ YPP 4,000 ชม.) vs **channel-wide AVD 0.26 นาที ซึ่งรวม Shorts** — ตัวหลังใช้หารเป้าไม่ได้. สูตรที่ถูก: needed_longform_views = 240,000 นาที / longform_AVD -> ที่ AVD 0.13 = ~1.85 ล้านวิว, ที่ AVD 1.58 = ~152,000 วิว",
   "allowed_tools": "GitHub Actions (free), YouTube Data+Analytics API (free quota), Python/ffmpeg OSS, Commons CC BY-SA — งบ $0.00",
   "reporting": "silent execution; สรุปให้ K เมื่อ milestone หรือ credential หมดอายุ"
  },
@@ -31,7 +31,8 @@
    "subs_target": 1000,
    "avd_min": 0.7,
    "file_min": 90
-  }
+  },
+  "origin": "[UNVERIFIED: process unknown at 07:40:57Z] -- the counter-ledger rail last ran 2026-12-28T13:39Z, so which process wrote this row is not in evidence"
  },
  "supply": {
   "dharma_queue_releases": 9,

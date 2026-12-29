@@ -15,3 +15,24 @@
 - **Rollback:** none needed (additive fields; old JSON keys unchanged). `v_prev` = commit before this.
 - **Risk accepted:** one extra Analytics call per video per run (~free, quota 10k/day).
 - **Promotion decision:** promoted, because it removes a mislabeled KPI (no performance claim).
+
+## 2026-12-29.2 — remediation of the 2026-12-29 FAIL audit
+- **v_prev** = `17e1127` (verified pre-edit HEAD, per the updated governance rule).
+- **Purged a guess:** `.openhands/memory/2026-12-29.md` claimed today's counter row "came from a
+  manual `counter_ledger.py` run"; `git log docs/counters.jsonl` shows the rail last ran 12-28 13:39Z,
+  so the origin is now `[UNVERIFIED: process unknown at 07:40:57Z]`, and the same tag is in
+  `agent/state.json`. Rule 7 in `lessons_learned.md`: never commit a guessed cause as a fact.
+- **Silent bug fixed:** `views == 0` produced `avg = 0.0` → the clip was chosen as the worst and
+  reported as "keeps 0.00 min", a cliff that does not exist. Now `avg_min/share = None` → the line
+  reads `no data in window`, the cliff uses only measured rows, and a channel with no watch time
+  prints "BLIND, not zero".
+- **Windows labelled:** the line is now `lifetime_views=N  {days}d_AVD=X.XXm (Y% of the file)` so the
+  lifetime count and the windowed average cannot be divided into a wrong AVD.
+- **YPP note corrected:** `state.json` now separates long-form AVD (the 4,000-hour criterion) from
+  channel-wide AVD including Shorts, with the formula `needed_views = 240,000 / longform_AVD`.
+- **Orphan wired:** `counter-ledger.yml` runs the report daily for genx+dharma with
+  `--quota-log docs/quota_log.jsonl`, and commits the log with the counter. `set -o pipefail` so a
+  failing report is not hidden by the `tee`; no `|| true`.
+- **Bugfix exception used:** A/B ≥5% is impossible for a mislabeled metric, so promotion rests on
+  deterministic regression tests. Both new guards were **proven to fail** by mutation: removing the
+  zero-view guard → 2 FAIL; removing `set -o pipefail` → 1 FAIL; restored → 22/22 PASS.
