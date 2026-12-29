@@ -43,3 +43,11 @@ pod's vault key. Rule: when a push fails, probe
 `GET https://app.all-hands.dev/api/automation/v1/kv/ak.github.token?automation_id=<AID>` with
 `$OPENHANDS_API_KEY` and report the HTTP status *before* asking K for a token. Fixes: refresh the
 sandbox (new key), or register `GH_PUSH_TOKEN` as a secret (`gh_auth` reads it first).
+
+## 12. A YouTube thumbnail URL never changes; verify the pixels (2026-12-29)
+`thumbnails.set` returned success and spent 50 units, yet `videos.list` still reported
+`.../maxresdefault.jpg` before and after -- because `i.ytimg.com/vi/<id>/maxresdefault.jpg` is a
+stable URL pattern, not a per-upload URL. Comparing URLs would have "proved" the set failed.
+The valid invariant is the image content: `set_thumbnails.matches_live(video_id, local_path, token)`
+downloads the live file and compares it -- returned True on the first attempt after the set.
+Rule: verify a thumbnail by pixels (matches_live), never by the URL string.

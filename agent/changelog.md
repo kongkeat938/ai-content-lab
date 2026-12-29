@@ -202,3 +202,19 @@
 - **Real dry run:** `background: pollinations -> .staging-AbCdEfGhIjK-1622/raw_bg.jpg`, A=B=75 KB,
   `0 units`; staging folder gone; final folder holds cover_A, cover_B, raw_bg; quota log line
   `data_api_calls: 0, data_units_est: 0`.
+
+## 2026-12-29.13 — first real cover set (K confirmed the id): 50 units, verified by pixels
+- **rollback_sha** = `ee817c8`.
+- **Target:** `jntlkwip0Us` (dharma, public, `PT1H38M55S`), title claims **90 นาที** → the live file is
+  **99 นาที**, i.e. the G7 duration mismatch is real on an already-published video, not only a
+  new-upload risk.
+- **Ran:** `auto_cover.py --video-id jntlkwip0Us --channel dharma --line "วางลงเถอะ" --line "คืนนี้พักใจ"
+  --apply` → staging → A+B → guard → `thumbnails.set` = **1 call, 50 units**, result `set`.
+- **Artifacts:** `work/covers/jntlkwip0Us/` cover_A 76 KB, cover_B 76 KB, raw_bg 42 KB (B kept for
+  Studio A/B). Ledgers: `content/cover_artifacts.json` (units 50) and `docs/quota_log.jsonl`
+  (17:14:26Z, calls 1, units 50).
+- **Verify:** URL comparison was the wrong invariant (see lesson 12 — the URL never changes);
+  `set_thumbnails.matches_live()` returned **True** on the first attempt: the live image is our
+  cover_A.jpg.
+- **Open:** the title still says 90 นาที for a 99-minute file — fixing it is `videos.update`
+  (50 units) and is the next budgeted step.
