@@ -149,6 +149,10 @@ def _render_one(job: dict) -> str:
     return job["out"]
 
 
+def ffmpeg_available() -> bool:
+    return bool(shutil.which("ffmpeg")) or os.path.exists("/tmp/remediation/ffmpeg-7.0.2-amd64-static/ffmpeg")
+
+
 def ffmpeg() -> str:
     for name in ("ffmpeg",):
         p = shutil.which(name)
