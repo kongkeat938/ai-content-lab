@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/night_auto_202653_r230.mp4",
+ "md5": "4e868e5d1c40cc7a291f70ed270c3385",
+ "duration": 2867.868,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -18.1,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 3.99,
+  "median_diff": 4.05,
+  "max_diff": 21.5,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.089756390438247,
+  "blur": 6.033878147410358,
+  "cambi": null,
+  "sharpness": 744.4416692599087,
+  "contrast": 144.0,
+  "lufs": -14.5,
+  "lra": 2.4,
+  "true_peak": -3.1,
+  "silence_ratio": 0.0003581057426631909,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยงาม บรรยากาศยามค่ำคืนตรงตามธีมธรรมะก่อนนอน\", \"ข้อความภาษาไทยคมชัด อ่านง่าย จัดวางสวยงามไม่ล้นเฟรม\", \"ภาพมีการเคลื่อนไหวต่อเนื่อง ไม่ใช่นิ่งค้าง\", \"เสียงบรรยายชัดเจน พร้อมดนตรีประกอบและเสียงธรรมชาติเข้ากับเนื้อหาอย่างลงตัว ไม่มีเสียงแตก\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงาม บรรยากาศยามค่ำคืนตรงตามธีมธรรมะก่อนนอน",
+   "ข้อความภาษาไทยคมชัด อ่านง่าย จัดวางสวยงามไม่ล้นเฟรม",
+   "ภาพมีการเคลื่อนไหวต่อเนื่อง ไม่ใช่นิ่งค้าง",
+   "เสียงบรรยายชัดเจน พร้อมดนตรีประกอบและเสียงธรรมชาติเข้ากับเนื้อหาอย่างลงตัว ไม่มีเสียงแตก"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-29T17:33:24+00:00"
+}
