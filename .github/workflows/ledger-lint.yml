@@ -34,9 +34,6 @@ jobs:
           python-version: "3.12"
       - name: Install Python deps
         run: pip install -q -r requirements.txt
-      - name: Install ffmpeg
-        run: bash scripts/apt_ready.sh ffmpeg
-
       - name: The ledgers agree with themselves
         run: |
           python3 scripts/test_manifest_ids.py
