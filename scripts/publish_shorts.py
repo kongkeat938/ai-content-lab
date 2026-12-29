@@ -192,7 +192,12 @@ CHANNELS = {
         # ask sat at the tail after the viewer had swiped. Speak it after the
         # answer's peak instead.
         "cta_mid": True,
-        "tail": ("\n\nรวมเกร็ดความรู้ทุกตอน → "
+        # The episode comes first, the playlist second. Until 2026-12-29 this tail had no
+        # {long} at all, so a Shorts viewer was sent to a playlist index and never to the
+        # episode the Short came from -- the tap that was supposed to earn watch-hours
+        # landed on a shelf.
+        "tail": ("\n\nฟังตอนเต็มได้ที่นี่ → {long}\n"
+                 "รวมเกร็ดความรู้ทุกตอน → "
                  "https://www.youtube.com/playlist?list=PLU4aztRNvt28\n\n"
                  "#เกร็ดความรู้ #ความรู้รอบตัว #วิทยาศาสตร์"),
         # The pinned comment (the one CTA that shows on the Shorts screen). The
@@ -200,6 +205,7 @@ CHANNELS = {
         # honest: it is where the channel's long-form lives, not a "full clip" that
         # is not there (forbid_cta still bans that promise).
         "pin_cta": ("กดติดตามไว้ ไม่พลาดเกร็ดความรู้ทุกวัน 🔔\n"
+                    "ฟังตอนเต็มได้ที่นี่ → {long}\n"
                     "รวมเกร็ดความรู้ต่อเนื่องทุกตอน → "
                     "https://www.youtube.com/playlist?list=PLU4aztRNvt28"),
     },
@@ -640,13 +646,43 @@ def newest_longform(spec: dict) -> str:
     return LONG_URL
 
 
-def tail_text(spec: dict, privacy: dict | None = None) -> str:
-    """The description's link block, pointing at a long-form that is actually live."""
+def episode_url(record: dict | None) -> str | None:
+    """The episode a Short was cut from, when the record says which one.
+
+    A Short made from ramakien_04 must send the viewer to ramakien_04, not to whatever
+    long-form happens to be newest. The record carries `long_video_id` when a cutter
+    (`cut_short_from_episode.py`, `shorts_from_long.py`) knows the source.
+    """
+    vid = str((record or {}).get("long_video_id") or "").strip()
+    if not vid or len(vid) < 6:
+        return None
+    return f"https://youtu.be/{vid}"
+
+
+def link_target(spec: dict, record: dict | None = None,
+                privacy: dict | None = None) -> tuple[str, int]:
+    """The URL a Short should send its viewer to, and that episode's length in minutes.
+
+    The episode the Short was cut from wins; only a Short that does not know its source
+    falls back to the newest long-form that is live right now.
+    """
+    own = episode_url(record)
+    if own:
+        secs = float((record or {}).get("long_duration_sec") or 0)
+        return own, (max(5, int(round(secs / 600) * 10)) if secs else 120)
     target = longform_target(spec, privacy)
-    url, minutes = target if target else (LONG_URL, 120)
-    return (spec.get("tail", "")
-            .replace("{minutes}", str(minutes))
-            .replace("{long}", url))
+    return target if target else (LONG_URL, 120)
+
+
+def fill_links(text: str, spec: dict, record: dict | None = None,
+               privacy: dict | None = None) -> str:
+    url, minutes = link_target(spec, record, privacy)
+    return text.replace("{minutes}", str(minutes)).replace("{long}", url)
+
+
+def tail_text(spec: dict, privacy: dict | None = None, record: dict | None = None) -> str:
+    """The description's link block, pointing at the episode this Short came from."""
+    return fill_links(spec.get("tail", ""), spec, record, privacy)
 
 
 def build_description(s: dict, spec: dict) -> str:
@@ -656,7 +692,7 @@ def build_description(s: dict, spec: dict) -> str:
     has to be that line. The tail carries the link block followed by hashtags;
     the hashtags stay at the bottom where they read as tags, not as the ask.
     """
-    links, sep, tags = tail_text(spec).partition("\n\n#")
+    links, sep, tags = tail_text(spec, record=s).partition("\n\n#")
     body = f"{s['hook']}\n\n" + "\n".join(s["lines"]) + f"\n\n{s['cta']}"
     parts = [links.strip(), body,
              MUSIC_CREDIT if spec.get("music_dir") else "",
@@ -694,7 +730,7 @@ def pin_cta_comment(yt, video_id: str, spec: dict, s: dict, privacy: str) -> str
     if privacy != "public":
         return "skipped (not public yet)"
     from googleapiclient.errors import HttpError
-    body = f"{s.get('cta', '').strip()}\n\n{spec.get('pin_cta', '')}".strip()
+    body = f"{s.get('cta', '').strip()}\n\n{fill_links(spec.get('pin_cta', ''), spec, s)}".strip()
     try:
         res = yt.commentThreads().insert(
             part="snippet",
