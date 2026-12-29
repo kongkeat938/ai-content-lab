@@ -33,3 +33,13 @@ two successful pushes in the same session, then succeeded unchanged on the next 
 `$GITHUB_TOKEN` is read-only, so a single failure looks exactly like a dead credential.
 Rule: one retry of `gh_auth.py push` before reporting a push blocker, and report the *measured*
 message rather than "credentials dead".
+
+## 11. "No token GitHub accepts" can mean the KV vault bearer expired (2026-12-29)
+Measured: `gh_auth.py push` → "no token GitHub accepts" while `GITHUB_TOKEN` answered 401 Bad
+credentials. Probing the vault endpoint directly returned **HTTP 401 "Invalid or expired KV token"**
+for `$OPENHANDS_API_KEY` — so `gh_auth._vault()` swallows a 401 into `None` and the failure reads like
+"the saved token is wrong", which sent K looking for a new GitHub token when the real fault was the
+pod's vault key. Rule: when a push fails, probe
+`GET https://app.all-hands.dev/api/automation/v1/kv/ak.github.token?automation_id=<AID>` with
+`$OPENHANDS_API_KEY` and report the HTTP status *before* asking K for a token. Fixes: refresh the
+sandbox (new key), or register `GH_PUSH_TOKEN` as a secret (`gh_auth` reads it first).
