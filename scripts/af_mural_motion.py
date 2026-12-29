@@ -285,6 +285,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--fast", action="store_true", help="parallel shots + -c copy concat (24 fps)")
     ap.add_argument("--audio", default="", help="narration to mux in the same pass")
     ap.add_argument("--workers", type=int, default=0)
+    ap.add_argument("--burn-subs", default="", help=".ass file to burn into the output")
+    ap.add_argument("--fonts-dir", default="assets/fonts")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     focus = None
@@ -298,6 +300,14 @@ def main(argv: list[str] | None = None) -> int:
                         audio=a.audio, workdir=tempfile.mkdtemp(prefix="motion_fast_"), workers=a.workers)
     else:
         r = render(a.image, a.duration, a.out, focus, (uw, uh))
+    if a.burn_subs:
+        # The subtitle module owns the burn (font, fontsdir, encoder params); this flag only
+        # exposes it where the clip is assembled.
+        import af_thai_subtitles as subs
+        burned = os.path.splitext(a.out)[0] + "_subs.mp4"
+        subs.burn(a.out, a.burn_subs, burned, a.fonts_dir)
+        print(f"subtitles burned -> {burned}")
+        r["burned"] = burned
     if a.json:
         print(json.dumps(r, ensure_ascii=False))
     else:
