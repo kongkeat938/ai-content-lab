@@ -51,3 +51,18 @@
   the counter ledger but no rail backfills its lost fire`; restored → OK.
 - **Still open (recorded, not fixed):** the 07:00 audit's `AF_RAILS` does not watch the counter
   either — that file is AF's monitor, so the change belongs to them, not to this cycle.
+
+## 2026-12-29.4 — K's audit question: are ALL manifest reads guarded?
+- **rollback_sha** = `4bafebf` (verified `git rev-parse HEAD` before this cycle's edits).
+- **Inventory (grep, not memory):** `manifest` appears in `longform_due.py` at 43/44 (only the two
+  publish rails declare one), 195/203 (`queue_depth` does `(manifest or {}).get(...)`), 240
+  (`_load_manifest("")` returns `{}`), 418 (`conf.get("manifest", "")`). **One** read site in the
+  check path, already defaulted. No `daily_cap` / `last_published` manifest function exists here.
+- **Proof by execution:** the whole `check("counter-ledger", True)` path with the network stubbed
+  returns rc 0 and builds `{"ref": "main", "inputs": {}}` — no manifest touched.
+- **Now guarded:** `test_longform_due.manifestless_dispatch_problems()` runs that path forever.
+  Mutation (`conf.get` -> `conf["manifest"]`) → `FAIL: dispatching a manifest-less rail raised
+  KeyError: 'manifest'` + `FAIL: ... built the wrong dispatch body`; restored → OK.
+- **Live, after the fact:** rail-due run 52495715245 log (09:57:53Z) prints
+  `counter-ledger: ok -- next fire 2026-12-30 04:43Z is not due yet` — the entry is evaluated in
+  production and does not re-dispatch a rail it already repaired.

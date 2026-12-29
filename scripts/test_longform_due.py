@@ -341,6 +341,60 @@ def counter_backfill_problems() -> list[str]:
     return bad
 
 
+def manifestless_dispatch_problems() -> list[str]:
+    """A rail that declares no manifest must still be dispatchable.
+
+    K's audit question, 2026-12-29: `counter-ledger` has no `manifest`, so which reads of it
+    are guarded? `check()` touches the manifest in exactly one place --
+    `_load_manifest(conf.get("manifest", ""))` -> `{}` -> `queue_depth` returns 0. That holds
+    only while every read keeps its default, so this exercises the WHOLE dispatch path with
+    the network stubbed: a KeyError on `conf["manifest"]` or a crash in `queue_depth` shows up
+    here instead of in rail-due, where it would stop every other repair.
+    """
+    import io
+    import json as _json
+    import urllib.request
+    from contextlib import redirect_stdout
+
+    bad: list[str] = []
+    keep = (D._workflow_id, D._state, D._gh, D._recent_failure, urllib.request.urlopen)
+    sent: dict = {}
+
+    class _Resp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def read(self):
+            return b""
+
+    def _fake_urlopen(req, timeout=0):
+        sent["body"] = req.data
+        return _Resp()
+
+    try:
+        D._workflow_id = lambda target="x": 1
+        D._state = lambda wid: (None, False)          # nothing on record -> DUE
+        D._gh = lambda path: {"workflow_runs": []}
+        D._recent_failure = lambda wid: None
+        urllib.request.urlopen = _fake_urlopen
+        with redirect_stdout(io.StringIO()):
+            rc = D.check("counter-ledger", True)
+    except Exception as exc:                          # noqa: BLE001 - the point is to catch it
+        bad.append(f"dispatching a manifest-less rail raised {type(exc).__name__}: {exc}")
+        rc = None
+    finally:
+        (D._workflow_id, D._state, D._gh, D._recent_failure,
+         urllib.request.urlopen) = keep
+    if rc not in (0, None):
+        bad.append(f"check() returned {rc} for a manifest-less rail")
+    if _json.loads(sent.get("body") or b"{}") != {"ref": "main", "inputs": {}}:
+        bad.append("a manifest-less rail built the wrong dispatch body")
+    return bad
+
+
 def light_rail_repair_problems() -> list[str]:
     """A read-only rail must be repaired inside two hours, or the morning read is blind.
 
@@ -374,7 +428,8 @@ def main() -> int:
     bad = (cases() + real_cadence_problems() + workflow_problems() + state_problems()
            + aux_run_problems() + backoff_problems() + dispatch_cap_problems()
            + queue_depth_problems() + monitor_backfill_problems()
-           + counter_backfill_problems() + light_rail_repair_problems())
+           + counter_backfill_problems() + manifestless_dispatch_problems()
+           + light_rail_repair_problems())
     bad.extend(check_cron_fields())
     for b in bad:
         print(f"FAIL: {b}")
