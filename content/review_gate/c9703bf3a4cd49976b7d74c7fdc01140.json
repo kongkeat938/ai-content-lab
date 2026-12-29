@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/ch1_auto_202653_g180.mp4",
+ "md5": "c9703bf3a4cd49976b7d74c7fdc01140",
+ "duration": 593.24,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -18.0,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 3.48,
+  "median_diff": 3.55,
+  "max_diff": 16.9,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.0739235179282869,
+  "blur": 5.894605509960159,
+  "cambi": null,
+  "sharpness": 569.8567521745991,
+  "contrast": 179.0,
+  "lufs": -14.5,
+  "lra": 2.8,
+  "true_peak": -3.2,
+  "silence_ratio": 0.000772663677432405,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพแอนิเมชันสวยงาม เข้ากับธีมธรรมะก่อนนอนและคนวัยทำงาน\", \"ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม\", \"มีการเคลื่อนไหวของภาพเหมาะสม ไม่นิ่งค้าง\", \"เสียงพูดนุ่มนวล ชัดเจน ไม่มีเสียงแตก พร้อมดนตรีประกอบเข้ากับบรรยากาศ\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพแอนิเมชันสวยงาม เข้ากับธีมธรรมะก่อนนอนและคนวัยทำงาน",
+   "ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม",
+   "มีการเคลื่อนไหวของภาพเหมาะสม ไม่นิ่งค้าง",
+   "เสียงพูดนุ่มนวล ชัดเจน ไม่มีเสียงแตก พร้อมดนตรีประกอบเข้ากับบรรยากาศ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-29T12:11:37+00:00"
+}
