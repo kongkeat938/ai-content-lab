@@ -1990,6 +1990,50 @@
           "true_peak_dbfs": -1.6
         }
       }
+    },
+    {
+      "key": "pcsev_52498046196",
+      "state": "blocked",
+      "content": "content/af_longform/ramakien_03",
+      "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_52498046196/video.mp4",
+      "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/pcsev-pcsev_52498046196/compilation.mp3",
+      "thumbnail": "assets/branding/thumbs/pcsev_52498046196.jpg",
+      "duration_sec": 314.1,
+      "title": "อ่านยักษ์ให้ออก — ขนาด สี และทอง ที่จิตรกรรมวัดพระแก้วใช้เล่าเรื่อง",
+      "description": "อ่านยักษ์ให้ออก — ขนาด สี และทอง ที่จิตรกรรมวัดพระแก้วใช้เล่าเรื่อง\n\nเล่าเรื่องจากจิตรกรรมฝาผนังไทย 5 นาที — ทุกภาพคือภาพเขียนจริงบนผนัง ที่ยังมีให้ดูอยู่ทุกวันนี้ ทุกตอนอ้างถึงตัวบทเรื่องและตำแหน่งของภาพ ไม่แต่งเติมเหตุการณ์ ที่ไม่มีในภาพ\n\nลำดับเรื่องในคลิปนี้:\n00:00 ยักษ์ที่ตัวใหญ่กว่าทุกคน\n00:13 ยักษ์ครึ่งตัวกลางทะเล\n00:36 ใบหน้าคือคำเตือน\n00:57 ภาพเดี่ยวที่ไม่มีฉากหลัง\n01:24 ยักษ์ทองหน้ากำแพงเมือง\n01:49 เมื่อกองทัพมาถึงประตู\n02:13 ทองทั้งหลังคือที่ของอำนาจ\n02:37 ตัวเล็กแต่มีจำนวน\n02:59 มุมกว้างของทั้งสมรภูมิ\n03:20 ศาลาที่ลอยอยู่กลางเมฆ\n03:46 ผู้ที่อยู่เหนือกว่า\n04:12 ยักษ์ที่ใหญ่กว่าภูเขา\n04:35 สิ่งที่ภาพบอกโดยไม่ต้องเขียน\n\nภาพทุกภาพมีสัญญาอนุญาตเปิดเผย (CC0 / CC BY) และระบุผู้สร้างไว้ในรายการเครดิตด้านล่าง\nเสียงบรรยายสร้างด้วยระบบสังเคราะห์เสียง (TTS) — ภาพทุกภาพเป็นภาพเขียนจริงบนผนัง ไม่ได้สร้างขึ้นด้วย AI\nฟังต่อเป็นชุด เรียงตามลำดับเรื่อง: https://www.youtube.com/playlist?list=PLL4sEHpuzru8\n\nฝากกดติดตามช่อง PCSEV เพื่อรับเรื่องเล่าจากจิตรกรรมเรื่องใหม่ทุกสัปดาห์\n\n— ช่องพี่น้อง —\nFarmmer — ธรรมะก่อนนอน\nhttps://www.youtube.com/channel/UCM3QO5L_pmj34n1JVlbhh-w\n\nภาพทุกภาพมาจาก Wikimedia Commons — เครดิตผู้สร้างและสัญญาอนุญาต (ชื่อไฟล์ภาพอยู่ในลิงก์ของแต่ละบรรทัด):\n\n- Prof Ranga Sai — CC0 — 11 ภาพ\nhttps://commons.wikimedia.org/wiki/File:Ramakien_02.jpg\nhttps://commons.wikimedia.org/wiki/File:Ramakien_05.jpg\nhttps://commons.wikimedia.org/wiki/File:Ramakien_04.jpg\nhttps://commons.wikimedia.org/wiki/File:Ramakien_06.jpg\nhttps://commons.wikimedia.org/wiki/File:Ramakien_07.jpg\nhttps://commons.wikimedia.org/wiki/File:Ramakien_11.jpg\nhttps://commons.wikimedia.org/wiki/File:Ramakien_01.jpg\nhttps://commons.wikimedia.org/wiki/File:Ramakien_15.jpg\nhttps://commons.wikimedia.org/wiki/File:Ramakien_20.jpg\nhttps://commons.wikimedia.org/wiki/File:Ramakien_18.jpg\nhttps://commons.wikimedia.org/wiki/File:Ramakien_03.jpg",
+      "tags": [
+        "จิตรกรรมฝาผนัง",
+        "รามเกียรติ์",
+        "วัดพระแก้ว",
+        "ศิลปะไทย",
+        "เรื่องเล่าไทย",
+        "ตำนาน",
+        "วรรณคดีไทย",
+        "ประวัติศาสตร์ไทย",
+        "ฟังเพลิน",
+        "Thai mural",
+        "Ramakien"
+      ],
+      "category_id": 27,
+      "privacy": "public",
+      "playlist": "PLL4sEHpuzru8",
+      "qa": {
+        "grade": "D",
+        "blocked": true,
+        "reasons": [
+          "length 5.2 min is far from any usable format"
+        ],
+        "warnings": [
+          "length 5.2 min is outside the 10-40 min or 85-100 min or 110-130 min bands where a listener stays"
+        ],
+        "metrics": {
+          "duration_min": 5.2,
+          "chapters": 13,
+          "longest_card_min": 0.6,
+          "hook_sec": 13.1,
+          "true_peak_dbfs": -1.8
+        }
+      }
     }
   ]
 }
