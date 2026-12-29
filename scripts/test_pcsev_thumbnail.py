@@ -49,6 +49,22 @@ def test_safe_zone_pixel_diff() -> int:
     return 0 if ok else 1
 
 
+def test_safe_zone_style_b_wide() -> int:
+    """Style B has no ring, but the sharpened panel and the text panel must still stay out."""
+    d = tempfile.mkdtemp()
+    bg = synthetic_bg(os.path.join(d, "bg.jpg"))
+    ref = T.render(bg, "", style="wide", draw_text=False, draw_ring=False, draw_overlay=False)
+    wide = T.render(bg, "ทำไมป่าเหมือนกันทุกห้อง", style="wide", draw_ring=False,
+                    highlight_word="ทำไม")
+    ok_zone, why = T.safe_zone_clean(ref, wide)
+    drawn = ImageChops.difference(ref.crop((0, 0, 500, 400)),
+                                  wide.crop((0, 0, 500, 400))).getbbox() is not None
+    ok = ok_zone and drawn
+    print(("ok   " if ok else "FAIL ") + f"style B safe zone clean={ok_zone} ({why}), "
+                                        f"text drawn={drawn}")
+    return 0 if ok else 1
+
+
 def test_auto_avoidance() -> int:
     """A focus at the very corner would put the ring under the badge; layout must move it out."""
     sx0, sy0, _, _ = T.SAFE
@@ -114,6 +130,7 @@ def test_mutation_guard_bites() -> int:
 if __name__ == "__main__":
     bad = 0
     bad += test_safe_zone_pixel_diff()
+    bad += test_safe_zone_style_b_wide()
     bad += test_auto_avoidance()
     bad += test_output_spec_and_font()
     bad += test_mutation_guard_bites()
