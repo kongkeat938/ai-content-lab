@@ -193,6 +193,19 @@ def retire_exhausted(man: dict) -> list[str]:
     return retired
 
 
+def upload_order(vids: list[dict]) -> list[dict]:
+    """Publishable rows, fresh renders ahead of review retries.
+
+    A `ready` row has a file nobody has argued with yet; a `held_unwatched` retry is a
+    guess that costs a 1.5 GB download before the gate answers. Measured 2026-12-29:
+    nine renders from before the 2026-12-22 voice bed were held for an 8 kHz audio
+    band and sat at the head of the list, so a day that had two ready rows still opened
+    by downloading a file the reviewer had already refused twice.
+    """
+    return sorted((v for v in vids if _publishable(v)),
+                  key=lambda v: 0 if v.get("state") == "ready" else 1)
+
+
 def _publishable(v: dict) -> bool:
     """An entry the rail may upload now.
 
@@ -489,7 +502,7 @@ def main() -> int:
     # failed every three hours (2026-12-03: an entry marked "abandoned" still carried a
     # release URL for a 120-minute build that had been cancelled at the job wall, so
     # every run downloaded a 404 and died).
-    todo = [v for v in vids if _publishable(v)]
+    todo = upload_order(vids)
     needs_rebuild = [v for v in vids if not v.get("video_id")
                      and v.get("state") in ("abandoned", "missing_source")]
     held = [v for v in vids if not v.get("video_id") and not _due(v)
