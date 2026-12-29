@@ -277,6 +277,12 @@ jobs:
       # one episode). The guard checks the same three numbers qa_gate judges.
       # A greeting spends the two seconds that decide whether anyone stays (2026-12-29: the
       # compilations that opened with one held 3-27 s of their viewers; the murals series held 174-233 s).
+      # ffmpeg lives here, so the render-dependent checks run here instead of in ledger-lint.
+      - name: Motion and subtitle self-tests
+        run: |
+          python3 scripts/test_mural_motion.py
+          python3 scripts/test_thai_subtitles.py
+
       - name: Refuse a hook that opens with a greeting
         if: ${{ inputs.spec != '' }}
         run: python3 scripts/test_spec_hook.py
