@@ -268,6 +268,13 @@ jobs:
                   print('stamped the restored loop with', d['src_sha256'][:12])
           PY
 
+      # A spec whose narration does not match must not spend a 45-minute render. The voice cache
+      # is keyed by filename, so text edits silently reuse old audio (2026-12-29: four builds for
+      # one episode). The guard checks the same three numbers qa_gate judges.
+      - name: Refuse a spec whose narration does not match
+        if: ${{ inputs.spec != '' }}
+        run: python3 scripts/af_spec_audio_guard.py --spec "$SPEC"
+
       - name: Build the compilation
         if: ${{ inputs.key == '' || inputs.spec != '' }}
         env:
