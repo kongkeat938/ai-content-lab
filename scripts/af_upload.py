@@ -81,6 +81,26 @@ def channel_verdict(mine: dict | None, expect_channel: str) -> str | None:
     return None
 
 
+def record_refusal(path: str, file: str, reason: str) -> None:
+    """Append the gate's verdict so the next run picks a different clip.
+
+    A refusal used to record nothing, and the selector kept returning the same oldest path:
+    pcsev-short-af spent ten runs on pcsev_52091438797_s0 (2026-12-29) while the clips behind
+    it never got a turn.
+    """
+    if not path:
+        return
+    from datetime import datetime, timezone
+
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    d = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {"refused": []}
+    rows = d.setdefault("refused", [])
+    rows[:] = [r for r in rows if (r or {}).get("file") != file]
+    rows.append({"file": file, "reason": reason,
+                 "at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
+    json.dump(d, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
 def main(argv: list[str]) -> int:
     kill_switch.require_running("af_upload")
     ap = argparse.ArgumentParser()
@@ -92,6 +112,9 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--kind", default="short", choices=["short", "long"])
     ap.add_argument("--expect-channel", default="UC7gCIu4G_7QCEJ8hJ-34zoQ")
     ap.add_argument("--record", default="", help="append the result to this JSON file")
+    ap.add_argument("--refuse-record", default="",
+                    help="append a gate refusal (file, reason) to this JSON file, so the "
+                         "selector stops handing the same clip back every run")
     ap.add_argument("--token-env", default="",
                     help="the secret holding the refresh token (default: from the channel id)")
     ap.add_argument("--dry-run", action="store_true")
@@ -170,6 +193,7 @@ def main(argv: list[str]) -> int:
         print("watch and listen: " + " ".join((r.stdout or r.stderr or "").split())[-300:])
         left = upload_gate.precheck(a.file, title=a.title)
         if left:
+            record_refusal(a.refuse_record, a.file, "; ".join(left))
             raise SystemExit("3: held unwatched — " + "; ".join(left))
     req = yt.videos().insert(part="snippet,status", body=body, media_body=media,
                              notifySubscribers=True)

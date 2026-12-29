@@ -25,6 +25,8 @@ SPECS = os.path.join(ROOT, "content", "af_longform", "*", "spec.json")
 MANIFEST = os.path.join(ROOT, "content", "ch4_publish.json")
 MIN_SECTIONS = 12
 MIN_TEXT = 120
+# A queue of one is dry after the next build; the alarm must fire a day early, not at 02:17Z.
+MIN_QUEUE = 2
 # Measured 2026-12-22: ramakien_10's 5,437 Thai characters became 378 s of audio
 # (6.3 min) through gTTS, the only provider a GitHub runner can reach -- 14.4
 # chars/s. The 14-minute target had been computed against edge-tts, which speaks at
@@ -75,6 +77,14 @@ def check(ok: bool, what: str) -> None:
 
 def _latin(text: str) -> list[str]:
     return [w for w in re.findall(r"[A-Za-z]{2,}", text) if w not in LATIN_OK]
+
+
+def queue_problems(unbuilt: list[str]) -> list[str]:
+    """A queue shorter than MIN_QUEUE is the next red build, seen a day early."""
+    if len(unbuilt) >= MIN_QUEUE:
+        return []
+    return [f"only {len(unbuilt)} unbuilt spec(s): pcsev-af builds one a day, so the queue runs "
+            f"dry after the next build -- write content/af_longform/<episode>/spec.json now"]
 
 
 def problems(spec: dict, name: str, published: bool) -> list[str]:
@@ -175,8 +185,14 @@ def main() -> int:
     # The build picks the next spec that has no manifest row yet; an empty queue is a red build
     # after a zero-second failure. Measured 2026-12-22 (three red runs) and 2026-12-23 (five),
     # because nothing produced specs. The alarm belongs here, a day before the build finds out.
+    #
+    # One spec is not a queue: pcsev-af builds one a day, so a queue of one is dry the moment
+    # the build records its manifest row and the next 02:17Z run dies -- measured 2026-12-22,
+    # 12-23, 12-27 (five red runs) and 12-28, each time because exactly one spec was left.
     unbuilt = [p for p in specs if os.path.dirname(os.path.relpath(p, ROOT)) not in published_dirs]
-    check(bool(unbuilt), f"the queue holds a spec for the next build ({len(unbuilt)} unbuilt)")
+    qbad = queue_problems(unbuilt)
+    check(not qbad, f"the queue holds {len(unbuilt)} unbuilt spec(s), floor {MIN_QUEUE}"
+          + ("" if not qbad else " -- " + "; ".join(qbad)))
 
     # The rules must be able to FAIL. Three deliberate breaks, same function.
     # MIN_SECTIONS sections must together clear MIN_MINUTES at the measured pace.
@@ -197,6 +213,9 @@ def main() -> int:
           "a script too short to reach the length gate is caught before the render")
     long_hook = json.loads(json.dumps(good))
     long_hook["sections"][0]["text"] = "ก" * (HOOK_MAX_CHARS + 200)
+    check(queue_problems([]) and queue_problems(unbuilt[:1]),
+          "a queue with one spec left is caught a day before the build runs dry")
+    check(not queue_problems(["a", "b"]), "two unbuilt specs pass the queue floor")
     check(any("hook limit" in p for p in problems(long_hook, "fixture", False)),
           "a first section too long to be a hook is caught before the render")
     broken = json.loads(json.dumps(good))

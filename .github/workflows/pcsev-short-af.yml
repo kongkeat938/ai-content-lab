@@ -106,14 +106,33 @@ jobs:
           # af_upload runs watch_listen before the upload; no key means BLIND and a held clip
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          set -euo pipefail
+          set -uo pipefail
           if [ "$FILE" = "next" ]; then
             [ -n "${RESOLVED_FILE:-}" ] || { echo "nothing waiting"; exit 0; }
             FILE="$RESOLVED_FILE"; TITLE="$RESOLVED_TITLE"; DESC="$RESOLVED_DESC"
           fi
+          rc=0
           python3 scripts/af_upload.py --file "$FILE" --title "$TITLE" --kind "$KIND" \
             --description "$DESC" --privacy "$PRIVACY" \
-            --record content/af_shorts/uploaded.json | tee /tmp/upload.json
+            --record content/af_shorts/uploaded.json \
+            --refuse-record content/af_shorts/refused.json | tee /tmp/upload.json || rc=$?
+          if [ "$rc" != "0" ]; then
+            # A refusal is a verdict, not an outage: the ledger now says which clip the gate
+            # refused, so the next run picks a different one. Record and push it either way --
+            # measured 2026-12-29, ten red runs in a row on one clip because nothing was kept.
+            if [ -f content/af_shorts/refused.json ]; then
+              git add content/af_shorts/refused.json
+              git -c user.name=openhands -c user.email=openhands@all-hands.dev \
+                commit -m "pcsev: record a refused short $(basename "$FILE")" || true
+              bash scripts/git_push_retry.sh || true
+            fi
+            if [ "$rc" = "3" ]; then
+              echo "::notice::the gate refused $FILE — recorded; the next run picks the next clip"
+              tail -3 /tmp/upload.json >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            exit "$rc"
+          fi
           # the upload prints progress lines too, so the id is on the last line only
           VID=$(tail -1 /tmp/upload.json | python3 -c "import sys,json;print(json.load(sys.stdin)['video_id'])")
           echo "video: https://youtube.com/shorts/$VID" >> "$GITHUB_STEP_SUMMARY"

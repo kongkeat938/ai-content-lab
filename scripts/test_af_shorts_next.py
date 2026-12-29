@@ -46,6 +46,35 @@ with tempfile.TemporaryDirectory() as tmp:
     check(todo and todo[0]["description"] == "คำอธิบาย", "the description is read when present")
     check(todo and todo[0]["file"].endswith("a_s1.mp4"), "the file path is what the upload needs")
 
+    # A refusal must be remembered, or the same clip comes back forever. Measured 2026-12-29:
+    # ten red pcsev-short-af runs on one clip.
+    refused = os.path.join(pool, "refused.json")
+    json.dump({"refused": [{"file": "content/af_shorts/rm04/a_s1.mp4",
+                            "reason": "the reviewer saw a still picture"}]},
+              open(refused, "w", encoding="utf-8"), ensure_ascii=False)
+    check(sel.candidates(pool, record, refused=refused) == [],
+          "a refused clip is not offered again")
+    check(sel.main(["--pool", pool, "--record", record, "--refused", refused]) == 3,
+          "a pool whose only clip was refused is 'nothing waiting' (exit 3), not a retry")
+
+    # A Short cut from a render the gate held would publish the very thing the gate refused.
+    deep = os.path.join(pool, "held_1")
+    os.makedirs(deep)
+    open(os.path.join(deep, "held_1_s0.mp4"), "wb").write(b"x")
+    open(os.path.join(deep, "held_1_s0.title.txt"), "w", encoding="utf-8").write("ตัดจากคลิปที่ถูกกัก")
+    manifest = os.path.join(tmp, "ch4_publish.json")
+    json.dump({"videos": [{"key": "held_1", "state": "held_unwatched",
+                           "title": "คลิปที่ถูกกัก"}]},
+              open(manifest, "w", encoding="utf-8"), ensure_ascii=False)
+    json.dump({"refused": []}, open(refused, "w", encoding="utf-8"))
+    left = sel.candidates(pool, record, manifest=manifest, refused=refused)
+    check([c["file"].rsplit("/", 1)[-1] for c in left] == ["a_s1.mp4"],
+          "a clip cut from a held render is skipped and the good clip behind it is offered")
+    json.dump({"videos": [{"key": "held_1", "state": "published"}]},
+              open(manifest, "w", encoding="utf-8"))
+    left = sel.candidates(pool, record, manifest=manifest, refused=refused)
+    check(len(left) == 2, "the same clip is offered once its parent render is published")
+
     # nothing waiting is a WAIT (exit 3), not a failure and not a green "published"
     empty = os.path.join(tmp, "empty")
     os.makedirs(empty)
@@ -59,9 +88,23 @@ with tempfile.TemporaryDirectory() as tmp:
 
     buf = io.StringIO()
     with redirect_stdout(buf):
-        code = sel.main(["--pool", pool, "--record", record])
-    check(code == 0 and json.loads(buf.getvalue())["file"].endswith("a_s1.mp4"),
+        code = sel.main(["--pool", pool, "--record", record, "--refused", refused,
+                         "--manifest", manifest])
+    check(code == 0 and json.loads(buf.getvalue())["file"].endswith("held_1_s0.mp4"),
           "a waiting clip is printed as JSON on one line")
+
+    # K's rule: one live title, one video. Three near-identical cuts sharing a title is the
+    # repetitive volume that measured 0 views (2026-12-05..14), so the selector offers one.
+    for n in (1, 2):
+        d = os.path.join(pool, f"dup_{n}")
+        os.makedirs(d)
+        base = os.path.join(d, f"dup_{n}_s0")
+        open(base + ".mp4", "wb").write(b"x")
+        open(base + ".title.txt", "w", encoding="utf-8").write("ภาพเดียวกันทั้งเรื่อง")
+    same = [c for c in sel.candidates(pool, record, manifest=manifest, refused=refused)
+            if c["title"] == "ภาพเดียวกันทั้งเรื่อง"]
+    check(len(same) == 1, "two clips with the same title are offered once, not twice")
+
 
 print()
 if fails:
