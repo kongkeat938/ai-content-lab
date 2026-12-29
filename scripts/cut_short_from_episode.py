@@ -50,11 +50,37 @@ def title_for(section: dict, key: str, index: int) -> str:
     return title[:TITLE_MAX]
 
 
-def description_for(section: dict, channel_url: str = CHANNEL_URL) -> str:
+LEDGERS = ("content/ch4_publish.json", "content/ch1_publish.json", "content/ch2_publish.json")
+
+
+def resolve_video_id(key: str) -> str:
+    """The published id of the episode this key names, or "" when it is not published yet.
+
+    A Short that points at the channel page is the defect (K 2026-12-29): the viewer taps, lands on
+    a shelf, and leaves. So the id is looked up in the publish ledgers instead of being passed in by
+    hand, and a Short with no episode to point at is not written at all.
+    """
+    root = os.path.dirname(HERE)
+    for rel in LEDGERS:
+        path = os.path.join(root, rel)
+        if not os.path.exists(path):
+            continue
+        try:
+            vids = json.load(open(path, encoding="utf-8")).get("videos") or []
+        except (OSError, ValueError):
+            continue
+        for v in vids:
+            content = str(v.get("content") or "").rstrip("/")
+            if content.endswith(key) and v.get("video_id") and v.get("state", "published") == "published":
+                return str(v["video_id"])
+    return ""
+
+
+def description_for(section: dict, episode_url: str) -> str:
     text = (section.get("text") or "").strip()
     first = text.split(". ")[0].strip()
     head = first if first else "คลิปสั้นจากจิตรกรรมไทย"
-    return f"{head}\n\nดูคลิปเต็มได้ในช่อง PCSEV: {channel_url}\n"
+    return f"{head}\n\nดูคลิปเต็มได้ที่นี่: {episode_url}\n"
 
 
 def main(argv: list[str]) -> int:
@@ -102,9 +128,20 @@ def main(argv: list[str]) -> int:
     section = sections[index] if index < len(sections) else {}
     base = os.path.splitext(out)[0]
     open(base + ".title.txt", "w", encoding="utf-8").write(title_for(section, a.key, index) + "\n")
-    link = (f"https://youtu.be/{a.video_id}" if a.video_id else CHANNEL_URL)
+    vid = a.video_id or resolve_video_id(a.key)
+    if not vid:
+        # No channel-page fallback: a Short that cannot name its episode is not published.
+        print(f"BLOCKED: {a.key} has no published video_id in the ledgers -- the Short would point "
+              f"at the channel page instead of the episode. Publish the episode, then re-run.",
+              file=sys.stderr)
+        return 3
+    link = f"https://youtu.be/{vid}"
     open(base + ".desc.txt", "w", encoding="utf-8").write(description_for(section, link))
-    print(f"cut {out} from chapter {index}")
+    json.dump({"long_video_id": vid,
+               "long_duration_sec": float(receipt.get("video_info", {}).get("duration_sec") or 0),
+               "chapter_index": index, "key": a.key},
+              open(base + ".meta.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"cut {out} from chapter {index}, links {link}")
     return 0
 
 
