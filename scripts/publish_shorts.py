@@ -1368,6 +1368,16 @@ def main() -> int:
         print("  upload gate: 4K + picture/music/script are all fresh")
 
         description = build_description(s, spec)
+        # K (2026-12-29): a Shorts upload is refused when its title, description or hook
+        # breaks a rule -- before a single unit is spent.
+        import af_metadata_and_hook_guard as HG
+        _probs = HG.audit(title, description, None, args.channel, script=" ".join(s.get("lines") or []),
+                          hook=str(s.get("hook") or ""), episode_index=len(scripts))
+        if _probs:
+            for _rule, _detail in _probs:
+                print(f"  REFUSED [{_rule}] {_detail}")
+            rc = 1
+            continue
         body = {
             "snippet": {
                 "title": title,

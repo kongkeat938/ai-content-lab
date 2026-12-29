@@ -28,12 +28,40 @@ import sys
 FATAL, WARN = "fatal", "warn"
 
 SALES = ("portfolio/", "issues/new?template=hire", "ต้องการคลิปแนวนี้", "จ้างตัดคลิป",
-         "ดูราคา →", "hire me")
+         "ดูราคา →", "hire me", "ai-content-lab/", "สนใจจ้าง", "จ้างทำคลิป", "รับจ้างทำคลิป",
+         "รับทำคลิป")
 
 # A Thai cluster is a base consonant plus optional marks. A slice that lands inside one
 # leaves either a bare mark/vowel at the end, or a leading vowel (เ แ โ ใ ไ) at the start.
 THAI_MARKS = "\u0e31\u0e34-\u0e3a\u0e47-\u0e4e"
-ORPHAN_TAIL = re.compile(rf"[{THAI_MARKS}]$|[\u0e40-\u0e44]$")
+# A tone mark at the end is only a cut when it sits on a bare consonant ("น่"); after a
+# vowel it closes a real word ("อยู่", "ได้"). Measured 2026-12-29: the flat mark rule
+# refused "คืนนี้ใจยังหนักอยู่", which is a complete title.
+# Only these endings cannot close a Thai word: a tone mark sitting on a bare consonant
+# ("น่"), sara-a and mai-taikhu (never final), and a leading vowel with nothing after it
+# ("ทดสอบเ"). Vowel-final words such as "อยู่" and "ได้" are complete.
+THAI_CONSONANTS = "\u0e01-\u0e2e"
+LEADING_VOWELS = "\u0e40\u0e41\u0e42\u0e43\u0e44"
+ORPHAN_TAIL = re.compile(rf"[\u0e31\u0e47]$|[{LEADING_VOWELS}]$")
+
+
+def tail_cut(title: str) -> bool:
+    """True when the title cannot end a Thai word where it stops.
+
+    A tone mark on a bare consonant ("น่") is a cut; on a vowel ("อยู่") or after a
+    leading vowel ("ได้") the syllable is complete. Measured 2026-12-29: a flat
+    "ends with a mark" rule refused "คืนนี้ใจยังหนักอยู่" and "ได้", both real titles.
+    """
+    if not title:
+        return False
+    last = title[-1]
+    if ORPHAN_TAIL.search(title):
+        return True
+    if last in "\u0e48\u0e49\u0e4a\u0e4b":
+        if len(title) < 2 or not re.match(rf"[{THAI_CONSONANTS}]", title[-2]):
+            return False
+        return not (len(title) >= 3 and title[-3] in LEADING_VOWELS)
+    return False
 ORPHAN_HEAD = re.compile(rf"^[{THAI_MARKS}]")
 
 SLUG_LIST = re.compile(r"(?:[a-z][a-z_]{2,})(?:\s*·\s*[a-z][a-z_]{2,})+")
@@ -96,7 +124,7 @@ def check(title: str, description: str = "", duration_sec: float | None = None,
             and re.match(r"[\u0e00-\u0e7f]", source[len(title)]):
         found.append((WARN, "truncated_thai",
                       f"title is a slice of the source at char {len(title)}, mid-word"))
-    if title and (ORPHAN_TAIL.search(title) or ORPHAN_HEAD.search(title)):
+    if title and (tail_cut(title) or ORPHAN_HEAD.search(title)):
         found.append((WARN, "truncated_thai",
                       "the title ends or starts inside a Thai cluster (cut mid-word)"))
     if len(title) > 75:

@@ -218,3 +218,21 @@
   cover_A.jpg.
 - **Open:** the title still says 90 นาที for a 99-minute file — fixing it is `videos.update`
   (50 units) and is the next budgeted step.
+
+## Cycle .12 — 2026-12-29 (K's content-quality order)
+- `scripts/hook_shapes.py` (new): five GenX hook shapes, `shape_for(index)` = `index % 5`.
+- `scripts/gen_short_scripts.py`: genx prompt drops the permission hook, injects the shape for
+  `len(existing)`; `valid()` refuses a banned opener and a wrong shape; dharma prompt bans a physical
+  opener and moves relaxation to the tail.
+- `scripts/gen_philosophy_scripts.py` / `scripts/gen_night_scripts.py`: structure = real situation ->
+  flipped view -> one insight + open loop (genx); story/karma/specific-suffering axis with the
+  relaxation ARC moved to the end (dharma).
+- `scripts/af_metadata_and_hook_guard.py` (new, guard `test_af_metadata_and_hook_guard.py`, 20 checks):
+  every rule K named blocks (exit 1); wired before TTS in `af_longform_build` and before
+  `videos.insert` in `publish_shorts`.
+- `scripts/metadata_guard.py`: `tail_cut()` replaces the flat "ends with a mark" rule (it refused
+  "คืนนี้ใจยังหนักอยู่" and "ได้"), and the sales list gained the portfolio phrases.
+- `scripts/add_release_to_manifest.py`: cross-channel promo blocks removed from dharma and genx
+  descriptions (dharma -> PCSEV, genx -> dharma). ch3/ch4 builders untouched (not ak's).
+- Dry run: 1 spec generated per channel (genx 344 parable, dharma 393 tree story), cover A/B for
+  `jntlkwip0Us` and `aOtlVHi-g1M` -> `dry-run (0 units)`, quota log records `data_units_est: 0`.

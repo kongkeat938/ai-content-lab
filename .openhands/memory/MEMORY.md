@@ -53,6 +53,11 @@
 - **PIL 2 กับดักเงียบ:** stale `ImageDraw` after `blend/composite`; use `Image.blend`, not `composite`.
 - **รูปซ้ำ 3 ชั้น:** 1 รูป/1 ประโยค (`SCENE_ART`); AI art ตาย → procedural scene, `backdrop` TARGET 88; pan สลับทิศ.
 - **CTA ซ้ำ:** dedupe `spoken_sequence` (`test_short_no_repeat_line.py`).
+- **Hook/เมตา 1 ด่าน (2026-12-29):** `af_metadata_and_hook_guard.py` ก่อน TTS + ก่อน upload; hook genx
+  หมุน 5 แบบตาม `episode_index % 5` (`hook_shapes.py`), แบน "คุณมีสิทธิ์/ไม่ต้อง/อนุญาต"; dharma ห้าม
+  คำสั่งกายภาพใน 60 วิแรก (ผ่อนคลายท้ายคลิป); นาทีในชื่อ = ffprobe เท่านั้น; ลิงก์ข้ามช่อง = refuse.
+- **`scripts/progress.py` บัง `progress` ของ static_ffmpeg** → หา ffmpeg/ffprobe ด้วย glob
+  `site-packages/static_ffmpeg/bin/*/`; **"ลงท้ายด้วยวรรณยุกต์" ไม่ใช่คำตัด** ("อยู่","ได้" ผ่าน).
 - **ตรวจคลิปที่อัพแล้ว:** yt-dlp = 403 จาก pod → `i.ytimg.com/vi/<id>/maxresdefault.jpg`.
 - **Wake 2 ชั้น:** rails = มือ, OpenHands automation `AK brain-wake (hourly)` = สมอง (`brain_wake.py`).
   **เทสต์ที่ไม่เรียก main() = พิสูจน์ไม่ได้ว่าโปรแกรมรันได้.**

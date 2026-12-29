@@ -51,3 +51,19 @@ stable URL pattern, not a per-upload URL. Comparing URLs would have "proved" the
 The valid invariant is the image content: `set_thumbnails.matches_live(video_id, local_path, token)`
 downloads the live file and compares it -- returned True on the first attempt after the set.
 Rule: verify a thumbnail by pixels (matches_live), never by the URL string.
+
+## 2026-12-29 — content quality + hook gate
+13. **`scripts/progress.py` shadows the `progress` package.** `import static_ffmpeg` dies with
+    "No module named 'progress.bar'; 'progress' is not a package" because scripts/ is first on
+    sys.path. Locate ffmpeg/ffprobe by globbing `site-packages/static_ffmpeg/bin/*/` instead
+    (`af_metadata_and_hook_guard.find_binary`).
+14. **A flat "ends with a Thai mark" rule refuses real titles.** "คืนนี้ใจยังหนักอยู่" and "ได้"
+    were flagged as cut mid-word; only a tone mark on a bare consonant ("น่"), sara-a/mai-taikhu, or
+    a trailing leading-vowel is a real cut (`metadata_guard.tail_cut`).
+15. **The 1-minute tolerance in `metadata_guard` hides short files.** A 3-second file passed behind
+    "1 นาที"; the gate now uses 0.5 min.
+16. **A guard test must assert the rule K holds today, not the one it replaced.** `test_hook_concrete`
+    was still requiring a physical action in the dharma opening after K banned it (2026-12-29);
+    it now requires a story anchor and refuses the physical words.
+17. **`gen_short_scripts` uses `existing`, not `scripts`,** for the pool -- `len(scripts)` raised
+    NameError only when the generator actually ran (the dry-run caught it).

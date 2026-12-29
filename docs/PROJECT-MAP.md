@@ -154,6 +154,18 @@ All rails are GitHub Actions only (the pod is recycled when idle). Kill switch =
   not uploaded); warn = title cut mid-word, `open · body · breath` slug lists, a minute in the title
   that disagrees with the file, banned openers. It exists because K read both channel pages and found
   all four on live Shorts, plus `test_portfolio_prices.py` was *requiring* the hire link until now.
+- The metadata **and hook** gate K ordered (2026-12-29): `scripts/af_metadata_and_hook_guard.py`
+  (guard `test_af_metadata_and_hook_guard.py`, 20 checks, every rule proven to refuse). It escalates
+  the rules K named to **blocking** (title > 75 chars or cut mid-word, banned opener, English slug
+  list, cross-channel link, minute count vs ffprobe, selling line) and adds the two `metadata_guard`
+  cannot see: a **physical instruction inside the first 60 s** (dharma) and the **hook shape the
+  episode index asks for** (genx, `scripts/hook_shapes.py`, five shapes rotated by `episode_index % 5`).
+  Wired at two chokepoints: `af_longform_build.main` **before the first TTS call** and
+  `publish_shorts.main` **before `videos.insert`**. BLIND (no ffprobe / unreadable file) = exit 2.
+- The five GenX hook shapes: `scripts/hook_shapes.py` — สถานการณ์จริง / ความจริงสวนกระแส 40+ /
+  คำถามแทงใจ / อุปมาเรื่องสั้น / เช็กลิสต์ 3 สัญญาณ, chosen by the number of scripts already in the
+  pool. The permission hook ("คุณมีสิทธิ์ / คุณไม่ต้อง / คุณอนุญาต") is banned in the prompt, in
+  `gen_short_scripts.valid()` and in the gate.
 - The retention number that decides watch-hours: `scripts/retention_check.py` (kept@2/10/25% per
   long-form from `audienceWatchRatio`; guard `test_retention_check.py`). Measured 2026-12-15:
   73-82% of every long-form audience leaves inside the first two minutes and a 3-9% tail stays

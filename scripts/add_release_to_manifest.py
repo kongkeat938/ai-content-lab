@@ -434,9 +434,7 @@ def description_for(title: str, minutes: int, content: str) -> str:
             f"เปิดทิ้งไว้ได้ทั้งคืน ไม่ต้องเพ่ง ไม่ต้องตั้งใจ แค่หลับตาฟังเสียงเบา ๆ ไปพร้อมลมหายใจ\n\n"
             f"ฟังต่อเป็นชุด หลับยาวทั้งคืน: https://www.youtube.com/playlist?list=PLBpZCGnd7Q5Y\n\n"
             f"บทที่ผ่านมา: {topics}\n\n"
-            f"ฝากกดติดตามช่อง ธรรมะข้างหมอน — ธรรมะก่อนนอน เพื่อรับคลิปกล่อมใจทุกคืน ขอให้คืนนี้เป็นคืนที่ใจได้พัก\n\n"
-            f"— ช่องพี่น้อง —\nPCSEV — เกร็ดน่ารู้และวิทยาศาสตร์ในชีวิตประจำวัน\n"
-            f"https://www.youtube.com/channel/UC7gCIu4G_7QCEJ8hJ-34zoQ")
+            f"ฝากกดติดตามช่อง ธรรมะข้างหมอน — ธรรมะก่อนนอน เพื่อรับคลิปกล่อมใจทุกคืน ขอให้คืนนี้เป็นคืนที่ใจได้พัก")
 
 
 def _mmss(sec: float) -> str:
@@ -540,9 +538,7 @@ def philosophy_description(title: str, minutes: int, content: str) -> str:
             f"ไม่ต้องเพ่ง ไม่ต้องตั้งใจ แค่ฟังเสียงนุ่ม ๆ ไปเรื่อย ๆ\n\n"
             f"ฟังต่อเป็นชุด ข้อคิดดี ๆ ทั้งวัน: https://www.youtube.com/playlist?list=PLXEV3B3DcgsU\n\n"
             f"ตอนในคลิปนี้: {topics}\n\n"
-            f"ฝากกดติดตามช่อง ตาต้า GenX — ปรัชญาชีวิต เพื่อรับข้อคิดใหม่ ๆ ที่ช่วยให้ใจเบาลง\n\n"
-            f"— ช่องพี่น้อง —\nธรรมะข้างหมอน — ธรรมะก่อนนอน\n"
-            f"https://www.youtube.com/channel/UCM3QO5L_pmj34n1JVlbhh-w")
+            f"ฝากกดติดตามช่อง ตาต้า GenX — ปรัชญาชีวิต เพื่อรับข้อคิดใหม่ ๆ ที่ช่วยให้ใจเบาลง")
 
 
 # Per-channel publish shape: tags, category, description builder, cover directory,

@@ -83,9 +83,15 @@ def main() -> int:
     if not m:
         fail("could not find the 'open' angle in gen_night_scripts.py ARC")
     open_angle = m.group(1)
-    if not any(c in open_angle for c in ("ลงมือ", "วางมือ", "หายใจ", "ทำทันที")):
-        fail("the night-set opening angle is abstract again; it must ask for a "
-             f"concrete action. Got: {open_angle!r}")
+    # K (2026-12-29): the opening is a story or tonight's specific suffering. A physical
+    # instruction there is the banned shape (the viewer is already lying down).
+    if not any(c in open_angle for c in ("เรื่องเล่า", "ทุกข์เฉพาะจุด", "นิทาน", "กฎแห่งกรรม")):
+        fail("the night-set opening angle lost its story/suffering anchor; it must open "
+             f"with a tale, not an abstraction. Got: {open_angle!r}")
+    for banned in ("วางมือ", "สูดลมหายใจ", "กำมือ", "คลายมือ", "micro-action"):
+        if banned in open_angle:
+            fail(f"the night-set opening angle asks for '{banned}'; K moved relaxation to "
+                 "the tail of the clip (2026-12-29)")
 
     # Retention lever #2 (measured 2026-11-18): the 120-min curve holds 97.9% at
     # 1:12 then drops to 28.4% by 2:24 -- 71% leave inside the first piece, where
@@ -111,7 +117,7 @@ def main() -> int:
                  "has drifted back out of the prompt")
 
     print("OK: every channel hook is concrete and short (the measured retention "
-          "lever), the night-set opening asks for a concrete action, and the "
+          "lever), the night-set opening is a story, and the "
           "generator keeps a micro-action running with a bridge instead of a close")
     return 0
 

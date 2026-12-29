@@ -222,6 +222,18 @@ def main(argv: list[str]) -> int:
     a = ap.parse_args(argv)
 
     spec = json.load(open(a.spec, encoding="utf-8"))
+    # K (2026-12-29): no TTS before the metadata and the opening line pass the gate.
+    # A refused spec costs nothing to fix; a refused render costs the whole voice pass.
+    import af_metadata_and_hook_guard as HG
+    _channel = str(spec.get("channel") or "dharma")
+    if _channel in HG.CHANNELS:
+        _title, _script, _hook = HG.spec_parts(spec)
+        _probs = HG.audit(_title, str(spec.get("description") or ""), None, _channel, _script,
+                          _hook)
+        if _probs:
+            for _rule, _detail in _probs:
+                print(f"REFUSED [{_rule}] {_detail}", file=sys.stderr)
+            return 1
     sections = spec["sections"]
     tmp = tempfile.mkdtemp(prefix="af_long_")
     credits: list[dict] = []

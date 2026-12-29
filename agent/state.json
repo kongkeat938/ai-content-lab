@@ -206,5 +206,35 @@
    "conclusion": "ครึ่งหนึ่งของ YPP (1,000 subs) แทบจะปิดได้ใน ~3 เดือน; ตัวผูกคือ watch-hours long-form (10-16 ปีที่อัตราปัจจุบัน)"
   },
   "correction_vs_reviewer_table": "ตัวเลข '13-14 วินาที/วิว' เป็นค่าเฉลี่ยทั้งช่อง (Shorts ท่วม); long-form AVD จริงใน 28 วัน = 2.59 นาที (dharma) / 1.83 นาที (genx) -- ดีกว่าตัวอย่าง 4 คลิปก่อนหน้าราว 10-20 เท่า และทำให้ '4 ปี / 5.6 ปี' ต้องแก้เป็น 10.3 / 15.6 ปี"
+ },
+ "cycles": {
+  ".12": {
+   "date": "2026-12-29",
+   "task": "K: content quality + leak closure for genx/dharma",
+   "status": "done",
+   "changes": [
+    "hook_shapes.py",
+    "af_metadata_and_hook_guard.py",
+    "gen_short_scripts prompt+valid",
+    "gen_philosophy_scripts prompt",
+    "gen_night_scripts prompt+ARC",
+    "metadata_guard.tail_cut",
+    "add_release_to_manifest cross-channel removal",
+    "wiring: af_longform_build (pre-TTS), publish_shorts (pre-insert)"
+   ],
+   "verify": {
+    "tests": "test_af_metadata_and_hook_guard 20/20; test_metadata_guard 18; test_hook_concrete OK; test_auto_cover 13; suite regressions: none new (2 pre-existing failures on HEAD: test_af_daily_audit, test_af_voice_dir)",
+    "dry_run": {
+     "genx_spec": "episode 344 parable hook generated",
+     "dharma_spec": "episode 393 tree story hook generated",
+     "cover": {
+      "jntlkwip0Us": "dry-run (0 units)",
+      "aOtlVHi-g1M": "dry-run (0 units)"
+     },
+     "quota_log": "data_api_calls 0 / data_units_est 0"
+    },
+    "gate_evidence": "newest pool script (ep 343) refused: banned_opener + hook_shape"
+   }
+  }
  }
 }

@@ -29,6 +29,26 @@
    "calls": 1,
    "units": 50,
    "result": "set"
+  },
+  {
+   "at": "2026-12-29T18:00:30+00:00",
+   "video_id": "jntlkwip0Us",
+   "channel": "dharma",
+   "cover_a": "/workspace/project/ai-content-lab/work/covers/jntlkwip0Us/cover_A.jpg",
+   "cover_b": "/workspace/project/ai-content-lab/work/covers/jntlkwip0Us/cover_B.jpg",
+   "calls": 0,
+   "units": 0,
+   "result": "dry-run"
+  },
+  {
+   "at": "2026-12-29T18:00:35+00:00",
+   "video_id": "aOtlVHi-g1M",
+   "channel": "genx",
+   "cover_a": "/workspace/project/ai-content-lab/work/covers/aOtlVHi-g1M/cover_A.jpg",
+   "cover_b": "/workspace/project/ai-content-lab/work/covers/aOtlVHi-g1M/cover_B.jpg",
+   "calls": 0,
+   "units": 0,
+   "result": "dry-run"
   }
  ]
 }

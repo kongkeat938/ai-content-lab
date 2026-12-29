@@ -16,6 +16,8 @@ answers on this key (measured 2026-11-03).
 from __future__ import annotations
 
 import argparse
+
+import hook_shapes as H
 import json
 import os
 import re
@@ -101,7 +103,10 @@ CHANNELS = {
         ],
         # The hooks that measured best all carry one of these; valid() enforces
         # it so the pool cannot fill up with the losing shape again.
-        "cues": ("ลอง", "คืนนี้", "เปิดทิ้งไว้"),
+        "cues": ("คืนนี้", "เปิดทิ้งไว้", "ลอง"),
+        # K (2026-12-29): a physical instruction is the banned dharma opener.
+        "forbid_hook": __import__("re").compile(
+            r"วางมือ|วางฝ่ามือ|สูดลมหายใจ|หายใจเข้าลึก|กำหนดลมหายใจ|กำมือ|คลายมือ"),
         "prompt": """คุณคือผู้เขียนสคริปต์ Shorts ภาษาไทยให้ช่อง "ธรรมะข้างหมอน — ธรรมะก่อนนอน"
 กลุ่มเป้าหมาย: คนไทยที่นอนไม่หลับ เครียด คิดมากตอนกลางคืน
 
@@ -113,10 +118,12 @@ CHANNELS = {
 
 กติกา:
 - lines 8-9 บรรทัด แต่ละบรรทัด 6-12 คำ รวมแล้วพูดได้ประมาณ 50-60 วินาที
-- hook บังคับ: ต้องมีคำใดคำหนึ่งในนี้ "ลอง" หรือ "คืนนี้" หรือ "เปิดทิ้งไว้" และต้องบอก
-  สิ่งที่ทำได้จริงคืนนี้ เช่น "คืนนี้ลองวางมือบนท้องแล้วหายใจช้า ๆ"
-  ห้ามเขียนฮุกที่เป็นแค่การทวนปัญหาว่า "ทำไมนอนไม่หลับ" เด็ดขาด
-  (วัดจริง: ฮุกที่บอกให้ลงมือทำได้ 300-570 วิว/วัน ฮุกที่ทวนปัญหาได้ 74-173 วิว/วัน)
+- hook บังคับ: ต้องมีคำใดคำหนึ่งในนี้ "คืนนี้" หรือ "เปิดทิ้งไว้" และต้องเป็นเรื่องเล่า
+  หรือข้อคิดที่คนฟังเห็นภาพ เช่น "คืนนี้มีเรื่องของคนที่แบกคำขอโทษไว้สิบปี"
+- ห้ามเปิดด้วยคำสั่งกายภาพ (K, 2026-12-29): ห้ามมี "วางมือ" "สูดลมหายใจ" "หายใจเข้าลึก"
+  "กำหนดลมหายใจ" "กำมือ" "คลายมือ" ใน hook เด็ดขาด การผ่อนคลายร่างกายให้อยู่ช่วงท้ายคลิป
+- ห้ามเขียนฮุกที่เป็นแค่การทวนปัญหาว่า "ทำไมนอนไม่หลับ" และห้ามใช้คำที่ขัดเป้าหมายการนอน
+  เช่น "หลับช้า" หรือ "ตื่นง่าย"
 - ชื่อเรื่อง (angles) เป็นแค่ "หัวข้อ" ไม่ใช่ตัวฮุก ให้เปลี่ยนหัวข้อนั้นให้เป็นคำแนะนำที่ลงมือทำได้
 - เนื้อหาธรรมะใช้ได้จริง มี "หนึ่งสิ่งที่ทำได้จริง" แล้วทิ้งปมให้ไปดูคลิปยาว
 - ห้ามใช้เลขอารบิกหรือเลขไทย ให้เขียนเป็นคำเสมอ
@@ -144,7 +151,10 @@ CHANNELS = {
             "การเห็นคุณค่าในสิ่งเล็ก ๆ", "ความกล้าที่จะเริ่มใหม่",
             "การไม่จมอยู่กับอดีต", "ความสุขที่ไม่ต้องรอใคร",
         ],
-        "cues": ("มีสิทธิ์", "ไม่ต้อง", "อนุญาต"),
+        # K (2026-12-29): the permission hook is retired. Any of the five shapes' cues
+        # passes this floor; which shape episode N must use is enforced by valid(shape=).
+        "cues": tuple(c for sh in H.SHAPES for c in sh["cues"]),
+        "hook_by_index": True,
         "prompt": """คุณคือผู้เขียนสคริปต์ Shorts ภาษาไทยให้ช่อง "ตาต้า GenX — ปรัชญาชีวิต"
 กลุ่มเป้าหมาย: คนไทยวัยผู้ใหญ่ (Gen X) ที่เหนื่อยกับชีวิต คิดมาก กำลังหาความหมาย
 
@@ -156,12 +166,13 @@ CHANNELS = {
 
 กติกา:
 - lines 8-9 บรรทัด แต่ละบรรทัด 6-12 คำ รวมแล้วพูดได้ประมาณ 50-60 วินาที
-- hook บังคับ: ต้องมีคำใดคำหนึ่งในนี้ "มีสิทธิ์" หรือ "ไม่ต้อง" หรือ "อนุญาต" และต้องให้
-  "ความปลดปล่อย" หรือ "การอนุญาต" แก่คนอ่าน เช่น "คุณมีสิทธิ์พักโดยไม่ต้องขอโทษใคร"
-  ห้ามเขียนฮุกที่เป็นแค่การทวนความจริงเฉย ๆ เด็ดขาด
-  (วัดจริง: ฮุกแบบให้สิทธิ์ได้ 310-373 วิว/วัน ฮุกแบบทวนความจริงได้ต่ำกว่ามาก)
+- hook บังคับ: ใช้รูปแบบที่กำหนดไว้ด้านล่างเท่านั้น (สลับห้ารูปแบบตามตอน){shape_block}
+- ห้ามขึ้นต้นด้วย "คุณมีสิทธิ์" หรือ "คุณไม่ต้อง" หรือ "คุณอนุญาต" เด็ดขาด (K, 2026-12-29):
+  คำคมลอย ๆ แบบให้อนุญาตไม่ใช่เรื่องเล่า คนอ่านไม่เห็นภาพและเลื่อนผ่าน
+- ห้ามเป็นคำคมลอย ๆ ที่ไม่มีสถานการณ์ ไม่มีคน ไม่มีที่ ไม่มีเวลา ต้องเห็นภาพได้ทันที
 - ชื่อเรื่อง (angles) เป็นแค่ "หัวข้อ" ไม่ใช่ตัวฮุก ให้เปลี่ยนหัวข้อนั้นให้เป็นคำอนุญาตที่ลงมือทำได้
-- เนื้อหาต้องมี "สิ่งที่ทำได้จริง" หนึ่งอย่าง และทิ้งปมให้อยากรู้ต่อ
+- โครงเรื่องบังคับ: สถานการณ์จริง -> พลิกมุมมอง -> 1 ข้อคิด แล้วทิ้ง Open Loop
+  ชวนไปดูคลิปยาว (ห้ามเฉลยจบในคลิปสั้น)
 - โทนเสียงสงบ จริงใจ ไม่เทศนา ไม่ตัดสิน
 - ห้ามใช้เลขอารบิกหรือเลขไทย ให้เขียนเป็นคำเสมอ
 - ไม่มี emoji ไม่มี markdown
@@ -280,7 +291,8 @@ _PREACHY = re.compile(
     r"สิ่งสำคัญคือ|บทเรียนที่ได้|ข้อเตือนใจ")
 
 
-def valid(s: dict, cues=(), forbid=None, require=None) -> bool:
+def valid(s: dict, cues=(), forbid=None, require=None, shape: dict | None = None,
+          ban_openers: bool = False) -> bool:
     if not isinstance(s, dict):
         return False
     if not s.get("hook") or not isinstance(s.get("lines"), list) or not s.get("cta"):
@@ -305,6 +317,10 @@ def valid(s: dict, cues=(), forbid=None, require=None) -> bool:
     # kongkeat's pool filled with flat scenes and its feed stopped showing the
     # channel, so a draft that lacks the marker is rejected before it is rendered.
     if require and not require.search(s["hook"]):
+        return False
+    if ban_openers and H.banned_opener(s["hook"]):
+        return False
+    if shape is not None and not H.matches_shape(s["hook"], shape):
         return False
     return True
 
@@ -427,20 +443,31 @@ def main() -> int:
         sys.exit("no fresh angles available and Gemini returned none")
 
     cues = cfg.get("cues", ())
+    # The episode index is the number of scripts already in the pool, so the five
+    # shapes keep rotating across runs (K, 2026-12-29).
+    shape, shape_block = None, ""
+    if cfg.get("hook_by_index"):
+        shape = H.shape_for(len(existing))
+        shape_block = (f"\n  ตอนที่ {len(existing)}: รูปแบบ '{shape['name']}' -- {shape['ask']}"
+                       f"\n  ต้องมีคำใดคำหนึ่ง: {' / '.join(shape['cues'])}")
     prompt = cfg["prompt"].format(count=args.count, angles=", ".join(angles[:args.count + 4]),
-                                  done="; ".join(done[-12:]) or "ไม่มี")
+                                  done="; ".join(done[-12:]) or "ไม่มี", shape_block=shape_block)
     if rules:
         prompt += ("\n\nกฎที่เรียนรู้จากคลิปที่ทำได้ดี/แย่ของช่องนี้ (ต้องทำตาม):\n- "
                    + "\n- ".join(rules))
         print(f"  applying {len(rules)} rules learned from the video review")
     forbid = cfg.get("forbid_cta")
     require = cfg.get("require")
-    fresh = [s for s in ask(key, prompt) if valid(s, cues, forbid, require)]
+    fresh = [s for s in ask(key, prompt)
+             if valid(s, cues, forbid, require, shape=shape,
+                      ban_openers=bool(cfg.get("hook_by_index")))]
     # Gemini sometimes ignores the hook rule; ask once more before giving up, so
     # a thin batch does not silently leave the pool short.
     if len(fresh) < args.count:
         print(f"  only {len(fresh)}/{args.count} passed the hook check; asking again")
-        again = [s for s in ask(key, prompt) if valid(s, cues, forbid, require)]
+        again = [s for s in ask(key, prompt)
+                 if valid(s, cues, forbid, require, shape=shape,
+                          ban_openers=bool(cfg.get("hook_by_index")))]
         seen_hooks = {s["hook"] for s in fresh}
         fresh += [s for s in again if s["hook"] not in seen_hooks]
 
