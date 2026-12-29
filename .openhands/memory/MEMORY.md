@@ -63,11 +63,13 @@
 - **Accounts:** 1 ช่อง = 1 Google account; genx+dharma delegate to `ch3@example.invalid`.
 
 
+## 🚧 ขอบเขต (K, 2026-12-29)
+**ch4 / PCSEV ไม่ใช่ของ ak — ห้ามแตะ** (ห้ามแก้โค้ด, ห้ามทดสอบ, ห้ามรายงานสถานะช่องนั้น).
+ak รับผิดชอบแค่ **genx (ch1)** และ **dharma (ch2)**. ของ ch4 อยู่ในมือ AF.
+
 ## 🪪 ak's identity
 **Every tool uses its OWN mailbox, never K's** (`test_agent_own_email.py`); `ak_mail.py`.
 **ak decides alone** (2026-11-28): council/advise/team/panel deleted; no second opinion.
 
 ## 🗂️ Second copy moved out (2026-12-28)
-- The older full map (traps on PIL, CTA dedupe, thumb match, wake layers, money state,
-  sales, topic map, the 2026-12-05 lesson) now lives in `topics/11-memory-index-2026-12-28.md`.
-  Read it on demand; the index keeps one line per invariant only.
+Old full map (PIL, CTA dedupe, thumb match, wake layers, money, topics) → `topics/11-memory-index-2026-12-28.md`.
