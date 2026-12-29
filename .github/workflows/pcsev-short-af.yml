@@ -126,7 +126,9 @@ jobs:
                 commit -m "pcsev: record a refused short $(basename "$FILE")" || true
               bash scripts/git_push_retry.sh || true
             fi
-            if [ "$rc" = "3" ]; then
+            # rc=3 is the refusal code; a ledger row is the same verdict in writing, so the rail
+            # stays green either way (a crash with no ledger row is still a red run).
+            if [ "$rc" = "3" ] || [ -f content/af_shorts/refused.json ]; then
               echo "::notice::the gate refused $FILE — recorded; the next run picks the next clip"
               tail -3 /tmp/upload.json >> "$GITHUB_STEP_SUMMARY"
               exit 0

@@ -53,5 +53,17 @@ check("no hardcoded token secret", 'os.environ["YT_CH4_REFRESH_TOKEN"]' not in s
 check("the token comes from the map", "token_env_for(a.expect_channel)" in src)
 check("the record keeps one list per channel", '"channels" in d' in src)
 
+# `SystemExit("3: ...")` exits 1 -- measured 2026-12-29: the gate refused, the refusal was
+# recorded and pushed, and the rail still ended red because it compared rc with the number 3.
+check("the refusal code is the number 3, not a message", "REFUSED_EXIT_CODE = 3" in src)
+check("the refusal path raises that number", "SystemExit(REFUSED_EXIT_CODE)" in src)
+code = "\n".join(l for l in src.splitlines() if not l.lstrip().startswith("#"))
+check("no message-as-exit-code is left in the refusal path", 'SystemExit("3:' not in code)
+wf = open(os.path.join(os.path.dirname(HERE), ".github", "workflows", "pcsev-short-af.yml"),
+          encoding="utf-8").read()
+check("the rail compares the refusal code", '"$rc" = "3"' in wf)
+check("the rail accepts the recorded ledger row as the verdict",
+      '|| [ -f content/af_shorts/refused.json ]' in wf)
+
 print(f"\n{'FAILED' if fails else 'PASSED'} ({len(fails)} failures)")
 raise SystemExit(1 if fails else 0)

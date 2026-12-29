@@ -30,6 +30,9 @@ import upload_gate  # no clip is uploaded until something watched and listened t
 # fails with invalid_scope before the upload starts (measured 2026-12-03, run 47060680540)
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
           "https://www.googleapis.com/auth/youtube"]
+# SystemExit("3: ...") is exit code 1 -- measured 2026-12-29, the refusal path printed "3: held
+# unwatched" and the rail compared rc=3, so a recorded refusal still failed the run red.
+REFUSED_EXIT_CODE = 3
 FOUR_K = {"short": (2160, 3840), "long": (3840, 2160)}
 
 
@@ -194,7 +197,8 @@ def main(argv: list[str]) -> int:
         left = upload_gate.precheck(a.file, title=a.title)
         if left:
             record_refusal(a.refuse_record, a.file, "; ".join(left))
-            raise SystemExit("3: held unwatched — " + "; ".join(left))
+            print("3: held unwatched — " + "; ".join(left))
+            raise SystemExit(REFUSED_EXIT_CODE)
     req = yt.videos().insert(part="snippet,status", body=body, media_body=media,
                              notifySubscribers=True)
     name = (((mine or {}).get("items") or [{}])[0].get("snippet") or {}).get("title", got)
