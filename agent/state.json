@@ -1,12 +1,25 @@
 {
  "agent": "ak",
  "mission": {
-  "tangible_goal": "ดัน 2 ช่องที่ ak เป็นเจ้าของ (dharma/ch2, genx/ch1) ให้ผ่าน YPP: 1,000 subs + 4,000 ชั่วโมงดู long-form ใน 12 เดือน — ห้ามแตะ ch4/PCSEV (เป็นของ AF)",
-  "primary_kpi": "long-form watch-hours สะสม (YPP gate) = longform_min_365 / 60",
-  "secondary_kpi": "average view duration (AVD) ของ long-form ต่อคลิป — เพราะ watch-hours = views x AVD",
-  "why_avd": "watch-hours = views x AVD. วัดสด 2026-12-29 เฉพาะ long-form: dharma 85 นาที AVD 0.13 นาที, genx 87-90 นาที AVD 0.29-1.58 นาที. ต้องแยกสองหน่วยให้ชัด: **long-form AVD** (ใช้กับเกณฑ์ YPP 4,000 ชม.) vs **channel-wide AVD 0.26 นาที ซึ่งรวม Shorts** — ตัวหลังใช้หารเป้าไม่ได้. สูตรที่ถูก: needed_longform_views = 240,000 นาที / longform_AVD -> ที่ AVD 0.13 = ~1.85 ล้านวิว, ที่ AVD 1.58 = ~152,000 วิว",
-  "allowed_tools": "GitHub Actions (free), YouTube Data+Analytics API (free quota), Python/ffmpeg OSS, Commons CC BY-SA — งบ $0.00",
-  "reporting": "silent execution; สรุปให้ K เมื่อ milestone หรือ credential หมดอายุ"
+  "tangible_goal": "ดัน 2 ช่องที่ ak เป็นเจ้าของ (dharma/ch2, genx/ch1) ให้ผ่าน YPP: 1,000 subs + 4,000 ชั่วโมงดู long-form ใน 12 เดือน — ch4/PCSEV เป็นของ AF ห้ามแตะ",
+  "primary_kpi_north_star": "long-form watch-hours สะสม = longform_min_365 / 60 (เกณฑ์ YPP)",
+  "supporting_kpis": [
+   "long-form AVD (นาที absolute)",
+   "views ต่อคลิป",
+   "ความสดของ counter (ต้องมีแถวทุกวัน)"
+  ],
+  "authorized_accounts": {
+   "youtube": [
+    "ch1 genx",
+    "ch2 dharma"
+   ],
+   "github": "kongkeat938 (ผ่าน scripts/gh_auth.py)",
+   "forbidden": [
+    "ch4/PCSEV (AF)"
+   ]
+  },
+  "allowed_tools": "GitHub Actions free, YouTube Data+Analytics free quota, Python/ffmpeg OSS, Wikimedia Commons CC BY-SA — งบ $0.00",
+  "reporting_cadence": "silent execution; แจ้ง K เมื่อถึง milestone, credential หมดอายุ, หรือต้อง HALT เพราะ identity ไม่ชัด"
  },
  "baselines": {
   "measured_at": "2026-12-29T07:40:57Z",
@@ -47,22 +60,26 @@
   "videos_insert_cost": 1600,
   "note": "ไม่มีการบันทึก uso ต่อ unit; ถ้าจะคุมจริงต้องอ่าน quota จาก response/latency — ยังไม่มี คือช่องว่างที่รู้ตัว"
  },
- "active_version": "2026-12-29.1",
+ "active_version": {
+  "head": "b04201d3d2b33c530782ee9ce6c6e8a82a87f3a4",
+  "cycle": "2026-12-29.3",
+  "rollback_sha": "b04201d"
+ },
  "open_hypotheses": [
   "H1: 30 วินาทีแรกของ long-form คือจุดที่คนออก (ต้องวัด retention แบบ absolute ที่ 0.5/1/2 นาที ก่อนแก้)",
   "H2: ความยาว 85-90 นาทีทำให้ AVD ต่ำเพราะ 'share of file' ไม่ใช่ตัวชี้วัดจริง — ต้องเทียบ AVD absolute ระหว่างคลิป 8/9/45/90 นาที"
  ],
  "last_cycle": {
-  "cycle": "2026-12-29.1",
-  "at": "2026-12-29T08:10Z",
-  "objective": "ทำให้ KPI ที่ใช้ตัดสินใจเป็นตัวเลข absolute (AVD) ไม่ใช่ ratio สัมพัทธ์",
-  "action": "retention_check.py ถาม estimatedMinutesWatched,views ต่อคลิป + พิมพ์ avg_min/share + แก้ข้อความ cliff",
+  "cycle": "2026-12-29.3",
+  "at": "2026-12-29T09:45Z",
+  "objective": "North Star counter ไม่มีทั้งคนดูและคนซ่อม: cron 04:43Z วันนี้ไม่ยิง และไม่มี roster ไหน backfill",
+  "action": "เพิ่ม counter-ledger เข้า longform_due.RAILS (grace 120 = ครึ่งของ timeout 15 นาที ตามกฎ read-job) + guard แบบ sweep: ทุก workflow ที่ commit docs/counters.jsonl ต้องมีเจ้าของ backfill",
   "verify": {
-   "tests": "test_retention_check.py 13/13 PASS",
-   "live": "dharma Tkm-7OZ9Zi8 AVD 0.13m (85m); genx 0.70/1.58/0.29m (87-90m)",
-   "cross_check": "channel 365d per-video sum: dharma 18,895 min / 73,392 views (AVD 0.26m); genx 14,746 min / 60,394 views (AVD 0.24m) — ตรงกับ counter ledger ภายใน ~7% (18,895 vs 20,379; 14,746 vs 15,786) โดยใช้คนละ code path"
+   "report_only": "counter-ledger: DUE -- fire 2026-12-29 04:43Z ไม่มี build (120 min grace)",
+   "tests": "test_longform_due.py OK; mutation: ถอด roster entry -> FAIL 1 ข้อ",
+   "wired_rail": "rail-due.yml (ทุกชั่วโมง) จะ dispatch counter-ledger เมื่อ fire หาย"
   },
-  "roi": "KPI ที่ใช้ตัดสินใจเปลี่ยนจากตัวที่ตีความผิดเป็น AVD ที่รวมได้จริง; ต้นทุน $0 (Analytics API ฟรี) + 1 call/คลิป",
-  "next": "H1: วัด retention absolute ที่ 0.5/1/2/3 นาที ของ long-form ทุกคลิป แล้วหาว่าจุดออกอยู่ที่วินาทีไหน ก่อนแก้ hook"
+  "roi": "ตัววัด North Star ซ่อมตัวเองได้แล้ว; ต้นทุน $0",
+  "next": "ยืนยันด้วยการ dispatch counter-ledger จริง: ต้องได้แถว counters.jsonl ของวันนี้ + quota log บรรทัดที่ 2"
  }
 }

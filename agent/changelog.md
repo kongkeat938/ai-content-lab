@@ -36,3 +36,18 @@
 - **Bugfix exception used:** A/B ≥5% is impossible for a mislabeled metric, so promotion rests on
   deterministic regression tests. Both new guards were **proven to fail** by mutation: removing the
   zero-view guard → 2 FAIL; removing `set -o pipefail` → 1 FAIL; restored → 22/22 PASS.
+
+## 2026-12-29.3 — the North Star measurement had no watcher and no repair
+- **rollback_sha** = `b04201d` (verified `git rev-parse HEAD` before editing).
+- **Measured gap:** `counter-ledger` (cron `43 4 * * *`) — its 2026-12-29T04:43Z fire produced
+  no run (last run `2026-12-28T13:39Z`), it is absent from `longform_due.RAILS`, and
+  `af_daily_audit.AF_RAILS` does not watch it either. A dropped fire on the only rail that
+  measures the 4,000-hour criterion goes unrepaired and unreported.
+- **Change:** roster entry `counter-ledger: grace 120` (the existing guard caught my first 180:
+  a read job with `timeout-minutes: 15` must repair inside 120 min or the morning read judges it
+  first) + `counter_backfill_problems()` in `test_longform_due.py`, which **sweeps the workflows**
+  for anything committing `docs/counters.jsonl` and fails if it has no backfill owner.
+- **Tests:** `test_longform_due.py` OK; mutation (entry removed) → `FAIL: counter-ledger commits
+  the counter ledger but no rail backfills its lost fire`; restored → OK.
+- **Still open (recorded, not fixed):** the 07:00 audit's `AF_RAILS` does not watch the counter
+  either — that file is AF's monitor, so the change belongs to them, not to this cycle.

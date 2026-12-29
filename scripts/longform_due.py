@@ -107,6 +107,12 @@ RAILS = {
     # outside the 21:20Z slot and a 100-cover run at 08:20Z once spent the day's quota before
     # the channel posted anything (measured 2026-12-23).
     "covers-daily": {"grace": 120, "inputs": {"budget": "5"}},
+    # The North Star measurement itself was in NO roster: measured 2026-12-29, its 04:43Z
+    # fire produced no run (last run 2026-12-28 13:39Z) and nothing went red, so the
+    # 4,000-hour number could stand still for a day unnoticed. The job is a read plus a
+    # commit (~2 min, Analytics quota), it never renders or uploads, and its own append is
+    # idempotent -- so a backfill is always safe.
+    "counter-ledger": {"grace": 120, "inputs": {}},
 }
 TARGET = "night-compilation"
 WORKFLOW = os.path.join(WORKFLOWS, f"{TARGET}.yml")

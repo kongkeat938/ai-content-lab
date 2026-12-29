@@ -317,6 +317,30 @@ def monitor_backfill_problems() -> list[str]:
     return bad
 
 
+def counter_backfill_problems() -> list[str]:
+    """Every workflow that commits docs/counters.jsonl must have a backfill owner.
+
+    Measured 2026-12-29: `counter-ledger`'s 04:43Z fire produced no run (last run
+    2026-12-28T13:39Z) and the rail was in no roster at all -- no monitor watched it and
+    rail-due had nothing to dispatch, so the North Star number (watch-hours) could stand
+    still for a day with nothing red. Swept from the workflows, never hardcoded.
+    """
+    bad: list[str] = []
+    wfdir = os.path.join(ROOT, ".github", "workflows")
+    for name in sorted(os.listdir(wfdir)):
+        if not name.endswith(".yml"):
+            continue
+        with open(os.path.join(wfdir, name), encoding="utf-8") as fh:
+            text = fh.read()
+        if "docs/counters.jsonl" not in text:
+            continue
+        rail = name[:-4]
+        if rail not in D.RAILS:
+            bad.append(f"{rail} commits the counter ledger but no rail backfills "
+                       f"its lost fire")
+    return bad
+
+
 def light_rail_repair_problems() -> list[str]:
     """A read-only rail must be repaired inside two hours, or the morning read is blind.
 
@@ -350,7 +374,7 @@ def main() -> int:
     bad = (cases() + real_cadence_problems() + workflow_problems() + state_problems()
            + aux_run_problems() + backoff_problems() + dispatch_cap_problems()
            + queue_depth_problems() + monitor_backfill_problems()
-           + light_rail_repair_problems())
+           + counter_backfill_problems() + light_rail_repair_problems())
     bad.extend(check_cron_fields())
     for b in bad:
         print(f"FAIL: {b}")
