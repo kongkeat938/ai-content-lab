@@ -66,3 +66,19 @@
 - **Live, after the fact:** rail-due run 52495715245 log (09:57:53Z) prints
   `counter-ledger: ok -- next fire 2026-12-30 04:43Z is not due yet` — the entry is evaluated in
   production and does not re-dispatch a rail it already repaired.
+
+## 2026-12-29.5 — H1 measured: the exit is inside the first two minutes, then flat
+- **rollback_sha** = `84e2d0a`.
+- **Method:** `audienceWatchRatio` buckets (1% of duration) normalised to bucket 1, per clip against
+  itself — never against another clip, never as a share of viewers.
+- **Measured (n=4: dharma 1, genx 3, 60-day window):**
+  dharma `Tkm-7OZ9Zi8` 52 s = 100% → 103 s = **7%** → flat 7% to 3,146 s;
+  genx `mPnuzHoadAY` 54 s → 108 s = 20% → flat 7%; `N_EMtzKZNc4` 54 s → 108 s = 18% → 162 s = 10%
+  → flat 10%; `4teXTjRtZx4` 53 s → 105 s = 25% → 158 s = 11% → flat 8%.
+- **Finding:** 75-93% of the relative audience is lost between the first and second bucket
+  (~52-108 s), and after ~3 min the curve is flat at 7-10%. Everything that remains is reached
+  through the first two minutes, so the hook is the only lever that matters for hours.
+- **Not claimed:** bucket resolution is 52-54 s on these files; n=4; per-clip relative values, so no
+  channel-wide average is asserted.
+- **H3 opened:** is there a *structural* break inside the first 120 s (silence, hard cut, intro card,
+  early CTA)? That is a measurable ffmpeg check on the newest ch1/ch2 render.
