@@ -47,10 +47,9 @@
 - **Look:** long 3840x2160, Shorts 2160x3840, tv/bt709, −14 LUFS (`video_grade.py`, `av_quality.py`).
 - **4K เท่านั้นถึงอัพ · ห้ามซ้ำ** → `upload_gate.py` (md5, bed id, n-gram ≥45%); no ffprobe = exit 2 BLIND.
 - **rail ตายตอน IMPORT** → `test_workflow_deps.py`; **stdin → SIGTTIN** → `stdin=DEVNULL`.
-- **`SystemExit("3: msg")` = exit 1** → a refusal must raise `REFUSED_EXIT_CODE=3`; a refusal that
-  records nothing makes the selector hand back the SAME clip every run (10 red pcsev-short runs 12-29).
-- **Mural Shorts are stills** → reviewer REFUSE 1/5 "ภาพนิ่งค้าง"; motion must come from the long-form.
-- **คิว af_longform ต้องมี ≥2 สเปก** (`MIN_QUEUE`); คิว 1 = แห้งทันทีหลัง build ตัวถัดไป (12-22,23,27,28).
+- **ขอบเขตงาน = 2 ช่องเท่านั้น: dharma + genx** (K 2026-12-29 อีกครั้ง: "ทำแค่ 2 ช่อง ไม่ต้องไปยุ่ง pcsev").
+  PCSEV/ch4 = AF (`content/OWNERS.json`) — ห้าม build/อัพ/ตัด Short/แก้ rail ของ ch4 แม้จะเห็นมันแดง.
+- **`SystemExit("3: msg")` = exit 1** (ไม่ใช่ 3) — บทเรียน 2026-12-29; ใช้ `REFUSED_EXIT_CODE` เมื่อต้องส่งรหัสจริง.
 - **PIL 2 กับดักเงียบ:** stale `ImageDraw` after `blend/composite`; use `Image.blend`, not `composite`.
 - **รูปซ้ำ 3 ชั้น:** 1 รูป/1 ประโยค (`SCENE_ART`); AI art ตาย → procedural scene, `backdrop` TARGET 88; pan สลับทิศ.
 - **CTA ซ้ำ:** dedupe `spoken_sequence` (`test_short_no_repeat_line.py`).
