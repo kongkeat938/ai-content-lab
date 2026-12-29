@@ -49,5 +49,6 @@ jobs:
           python3 scripts/test_spec_hook_selftest.py
           python3 scripts/test_shot_plan.py
           python3 scripts/test_mural_motion.py
+          python3 scripts/test_thai_subtitles.py
           python3 scripts/test_rail_channels.py
           python3 scripts/test_workflow_yaml.py
