@@ -36,7 +36,7 @@
   **Upscale ปฏิเสธที่ต้นทาง** (`make_poster(require_native=True)`, `gen_cover_image --min-width`).
 - **Long-form rails** (`topics/05`): `skip` ≠ `skip_pub`; xfade ≤6/pass; one encode pass then `-c copy`;
   4K medium 0.44x. Size: CRF ladder 20–30, one projection for the whole timeline.
-- **cron ขาดได้จริง** → `rail-due`/`longform_due` backfill from each workflow's own cron; a failed fire
+- **cron ขาดได้จริง** → `rail-due`/`longform_due` backfill from each workflow's own cron (**รวม `counter-ledger` 12-29**); a failed fire
   retries after its grace, so a *gate that cannot pass* is what starves a rail (2026-12-05).
   **Repair grace must expire BEFORE the morning read** (measured 12-28: watch-hours grace 240 ⇒ repair
   due 10:17Z, audit read 10:16Z ⇒ blind morning); read jobs (timeout ≤15) capped at 120.

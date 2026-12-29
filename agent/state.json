@@ -61,7 +61,7 @@
   "note": "ไม่มีการบันทึก uso ต่อ unit; ถ้าจะคุมจริงต้องอ่าน quota จาก response/latency — ยังไม่มี คือช่องว่างที่รู้ตัว"
  },
  "active_version": {
-  "head": "b04201d3d2b33c530782ee9ce6c6e8a82a87f3a4",
+  "head": "38e1f30",
   "cycle": "2026-12-29.3",
   "rollback_sha": "b04201d"
  },
@@ -77,7 +77,16 @@
   "verify": {
    "report_only": "counter-ledger: DUE -- fire 2026-12-29 04:43Z ไม่มี build (120 min grace)",
    "tests": "test_longform_due.py OK; mutation: ถอด roster entry -> FAIL 1 ข้อ",
-   "wired_rail": "rail-due.yml (ทุกชั่วโมง) จะ dispatch counter-ledger เมื่อ fire หาย"
+   "wired_rail": "rail-due.yml (ทุกชั่วโมง) จะ dispatch counter-ledger เมื่อ fire หาย",
+   "dispatched_run": "52494558526 = success (2026-12-29T09:48:29Z)",
+   "counters": "87 rows, last measured_at 2026-12-29T09:49:08Z -> today's missing measurement restored",
+   "quota_log": "line 2 at 09:49:14Z written BY THE WORKFLOW (data_calls=6, analytics=19)",
+   "step_in_rail": "job log shows '60d_AVD=' lines + commit 38e1f30",
+   "kpi_now": {
+    "genx_ypp_h": 35.9,
+    "dharma_ypp_h": 126.2,
+    "note": "identical to the 07:40Z row -- flat over 2 h, expected; the invariant is a 24 h freeze"
+   }
   },
   "roi": "ตัววัด North Star ซ่อมตัวเองได้แล้ว; ต้นทุน $0",
   "next": "ยืนยันด้วยการ dispatch counter-ledger จริง: ต้องได้แถว counters.jsonl ของวันนี้ + quota log บรรทัดที่ 2"

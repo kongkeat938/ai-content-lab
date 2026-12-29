@@ -19,3 +19,9 @@
    said "today's row came from a manual counter_ledger.py run" while `git log
    docs/counters.jsonl` showed no such run. A guess in a committed file is a lie with a
    timestamp.
+8. **รางที่วัด KPI ต้องมีทั้งคนซ่อมและคนดู.** 2026-12-29: `counter-ledger` (ตัววัด 4,000 ชม.)
+   cron 04:43Z ไม่ยิง และมันไม่อยู่ใน `longform_due.RAILS` (ไม่มีใคร dispatch ซ่อม) และไม่อยู่ใน
+   `af_daily_audit.AF_RAILS` (ไม่มีใครรายงาน) → ตัวเลข North Star เงียบได้ทั้งวันโดยไม่มีอะไรแดง.
+   ตรวจด้วย sweep: ทุก workflow ที่ commit `docs/counters.jsonl` ต้องมีเจ้าของ backfill.
+9. **guard ที่ดีจะดักคนเขียนเอง.** ใส่ grace 180 ให้ read job (timeout 15) → guard เดิมตอบกลับทันทีว่า
+   "the morning read judges it before rail-due may act" → 120. ถ้า guard ไม่เคยล้มกับเรา แปลว่ามันไม่ทำงาน.
