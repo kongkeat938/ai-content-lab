@@ -154,7 +154,10 @@ def duration_mismatches(man: dict, live_secs: dict, tol: float = 5.0) -> list:
     return out
 
 
-TERMINAL_STATES = ("blocked", "abandoned", "retired", "missing_source", "superseded")
+# `held` is a human decision to stop a file, not a transient failure. It was missing here
+# until 2026-12-29, so a held row with no `held_attempts` was retried on every run: download
+# 1.5 GB, re-review, same refusal -- the loop the 2026-12-14 note describes, under another name.
+TERMINAL_STATES = ("blocked", "abandoned", "retired", "missing_source", "superseded", "held")
 HELD_MAX_ATTEMPTS = int(os.environ.get("AF_HELD_MAX_ATTEMPTS", "2"))
 
 
