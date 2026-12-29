@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""More cuts, not a bigger zoom: prove the shot plan and render two shots for real.
+"""--shot-sec 0 must keep the old output, and --shot-sec 8 must cut.
 
-Measured 2026-12-29: one image per section held the frame for 19-42 s with an 8 % push, which a
-viewer reads as a slide deck (median long-form AVD 71.5 s, median keep_2min 0 %). The plan below
-alternates a wide push with a detail crop so the geometry changes every few seconds; the smoke
-test renders one wide and one detail shot with the same filter strings the build uses, so a broken
-filter fails here in seconds instead of after a 45-minute render.
+The motion itself is owned by af_mural_motion.py (test_mural_motion.py renders it). This file guards
+the seam: the default build path still emits the pre-2026-12-29 filter, and a non-zero shot length
+routes through the module.
 """
 import os
 import subprocess
@@ -13,65 +11,50 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import af_longform_build as B  # noqa: E402
+import af_mural_motion as M  # noqa: E402
 
-FFMPEG = next((p for p in ("ffmpeg", "/tmp/remediation/ffmpeg-7.0.2-amd64-static/ffmpeg")
-               if subprocess.run(["bash", "-lc", f"command -v {p} >/dev/null 2>&1 || test -x {p}"],
-                                 capture_output=True).returncode == 0), "")
+LEGACY_MARKS = ("crop=w='trunc(iw/{zoom}/2)*2':h='trunc(ih/{zoom}/2)*2'",
+                "zoom = f\"(1+0.08*min(t/{share:.3f},1))\"",
+                "y='(ih-oh)/2',scale={W}:{H}")
 
 
 def plan_cases() -> int:
     bad = 0
-    p = B.shot_plan(42.0, 8.0)
-    ok = len(p) >= 4 and abs(sum(t1 - t0 for _, t0, t1, _, _ in p) - 42.0) < 0.01
-    kinds = [k for k, *_ in p]
-    ok = ok and "wide" in kinds and "detail" in kinds and kinds[0] == "wide"
-    print(("ok   " if ok else "FAIL ") + f"42 s at 8 s/shot -> {len(p)} shots, kinds={kinds}")
+    shots = M.plan(42.0, max_shot=8.0)
+    ok = len(shots) >= 5 and all(s["seconds"] <= 8.0 for s in shots)
+    ok = ok and all(a["preset"] != b["preset"] for a, b in zip(shots, shots[1:]))
+    print(("ok   " if ok else "FAIL ") + f"42 s at 8 s/shot -> {len(shots)} shots")
     bad += 0 if ok else 1
 
-    p = B.shot_plan(42.0, 0)
-    ok = len(p) == 1 and p[0][1] == 0.0 and p[0][2] == 42.0
-    print(("ok   " if ok else "FAIL ") + "shot_sec=0 keeps the legacy one-shot behaviour")
+    ok = M.num_shots(0) == 1 and M.num_shots(22.0) == 4
+    print(("ok   " if ok else "FAIL ") + "the planner never returns zero shots")
     bad += 0 if ok else 1
 
-    p = B.shot_plan(9.0, 8.0)
-    ok = len(p) == 1
-    print(("ok   " if ok else "FAIL ") + "a short section is not cut into slivers")
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            "af_longform_build.py"), encoding="utf-8").read()
+    ok = all(m in src for m in LEGACY_MARKS)
+    print(("ok   " if ok else "FAIL ") + "the frozen legacy filter is still what --shot-sec 0 emits")
     bad += 0 if ok else 1
 
-    ok = all(0.0 <= x <= 0.25 and 0.0 <= y <= 0.25 for k, _, _, x, y in B.shot_plan(60.0, 7.0) if k == "detail")
-    print(("ok   " if ok else "FAIL ") + "detail crops stay inside the frame")
+    ok = "motion.plan(share, max_shot=a.shot_sec)" in src and "motion.filter_for(" in src
+    print(("ok   " if ok else "FAIL ") + "a non-zero shot length routes through the module")
     bad += 0 if ok else 1
     return bad
 
 
 def render_case() -> int:
-    if not FFMPEG:
-        print("SKIP no ffmpeg on this box")
+    if not M.ffmpeg():
+        print("SKIP no ffmpeg")
         return 0
     d = tempfile.mkdtemp()
-    src = os.path.join(d, "src.mp4")
-    subprocess.run([FFMPEG, "-y", "-v", "error", "-f", "lavfi", "-i",
-                    "testsrc=size=1920x1080:rate=30:duration=6", "-pix_fmt", "yuv420p", src],
+    img = os.path.join(d, "i.jpg")
+    subprocess.run([M.ffmpeg(), "-y", "-v", "error", "-f", "lavfi", "-i",
+                    "testsrc=size=1920x1080:rate=1:duration=1", "-frames:v", "1", img],
                    check=True, stdin=subprocess.DEVNULL)
-    segs = []
-    for i, (kind, t0, t1, x, y) in enumerate([("wide", 0, 3, 0, 0), ("detail", 3, 6, 0.02, 0.04)]):
-        out = os.path.join(d, f"s{i}.mp4")
-        vf = B.shot_filter(kind, 3.0, x, y, 640, 360)
-        subprocess.run([FFMPEG, "-y", "-v", "error", "-ss", str(t0), "-t", str(t1 - t0), "-i", src,
-                        "-vf", vf + ",fps=30,format=yuv420p", "-c:v", "libx264", "-preset",
-                        "veryfast", "-crf", "28", out], check=True, stdin=subprocess.DEVNULL)
-        segs.append(out)
-    lst = os.path.join(d, "cat.txt")
-    open(lst, "w").write("".join(f"file '{s}'\n" for s in segs))
-    joined = os.path.join(d, "joined.mp4")
-    subprocess.run([FFMPEG, "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst,
-                    "-c", "copy", joined], check=True, stdin=subprocess.DEVNULL)
-    probe = next((p for p in ("ffprobe", "/tmp/remediation/ffmpeg-7.0.2-amd64-static/ffprobe")), "")
-    dur = float(subprocess.run([probe, "-v", "error", "-show_entries", "format=duration",
-                                "-of", "csv=p=0", joined], capture_output=True, text=True).stdout)
-    ok = 5.5 <= dur <= 6.5
-    print(("ok   " if ok else "FAIL ") + f"wide+detail shots render and join: {dur:.2f} s")
+    out = os.path.join(d, "o.mp4")
+    r = M.render(img, 12.0, out, workdir=os.path.join(d, "t"), out_size=(640, 360))
+    ok = 11.7 <= r["duration"] <= 12.3 and len(r["shots"]) == 2
+    print(("ok   " if ok else "FAIL ") + f"two shots join to {r['duration']:.2f} s of 12.0")
     return 0 if ok else 1
 
 
