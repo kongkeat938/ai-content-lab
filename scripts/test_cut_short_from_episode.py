@@ -54,8 +54,11 @@ with tempfile.TemporaryDirectory() as tmp:
     ]}, open(spec, "w", encoding="utf-8"))
     pack = os.path.join(tmp, "af_shorts")
 
+    # A Short must name its episode (K 2026-12-29). The demo key is not in any publish ledger, so
+    # the id is passed the way a published episode's id would be found.
+    EP_ID = "DEMO1234567"
     rc = cse.main(["--video", ep, "--receipt", receipt, "--key", "demo_ep",
-                   "--pack-dir", pack, "--spec", spec])
+                   "--pack-dir", pack, "--spec", spec, "--video-id", EP_ID])
     check(rc == 0, "the first call cuts a chapter")
     s0 = os.path.join(pack, "demo_ep", "demo_ep_s0.mp4")
     check(os.path.exists(s0), "chapter 0 lands in the pool as demo_ep_s0.mp4")
@@ -64,21 +67,33 @@ with tempfile.TemporaryDirectory() as tmp:
     check(title == "หินที่หายไปทุกคืน", "the title is the spec caption", title)
     desc = open(s0.replace(".mp4", ".desc.txt"), encoding="utf-8").read()
     check(desc.startswith("ทางถมทะเลทำเสร็จแล้ว"), "the description opens with the narration")
-    check("PCSEV" in desc, "the description points at the channel")
+    check(f"https://youtu.be/{EP_ID}" in desc, "the description links the episode itself", desc[:120])
+    check("youtube.com/channel/" not in desc and "youtube.com/@" not in desc,
+          "the description does not fall back to a channel page", desc[:120])
+    meta = json.load(open(s0.replace(".mp4", ".meta.json"), encoding="utf-8"))
+    check(meta.get("long_video_id") == EP_ID, "the pack records which episode it came from",
+          str(meta))
 
     rc = cse.main(["--video", ep, "--receipt", receipt, "--key", "demo_ep",
-                   "--pack-dir", pack, "--spec", spec])
+                   "--pack-dir", pack, "--spec", spec, "--video-id", EP_ID])
     check(rc == 0 and os.path.exists(os.path.join(pack, "demo_ep", "demo_ep_s1.mp4")),
           "the second call cuts chapter 1, not chapter 0 again")
     t1 = open(os.path.join(pack, "demo_ep", "demo_ep_s1.title.txt"), encoding="utf-8").read().strip()
     check(t1 == "ใครขโมยหิน", "chapter 1 keeps its own title", t1)
 
     rc = cse.main(["--video", ep, "--receipt", receipt, "--key", "demo_ep",
-                   "--pack-dir", pack, "--spec", spec])
+                   "--pack-dir", pack, "--spec", spec, "--video-id", EP_ID])
     check(rc == 0, "the third call cuts the last chapter")
     rc = cse.main(["--video", ep, "--receipt", receipt, "--key", "demo_ep",
-                   "--pack-dir", pack, "--spec", spec])
+                   "--pack-dir", pack, "--spec", spec, "--video-id", EP_ID])
     check(rc == 3, "past the last chapter it says nothing is waiting (exit 3)")
+
+    # An unpublished episode has no id to link, and a Short that points at the channel page is the
+    # defect. The cut must refuse instead of writing a channel-page description.
+    rc = cse.main(["--video", ep, "--receipt", receipt, "--key", "unpublished_ep",
+                   "--pack-dir", pack, "--spec", spec])
+    check(rc == 3 and not os.path.exists(os.path.join(pack, "unpublished_ep", "unpublished_ep_s0.desc.txt")),
+          "no published id means no Short (exit 3, no channel-page link)")
 
     refused = os.path.join(tmp, "refused.json")
     json.dump({"verdict": "held", "video_info": {"chapter_seconds": [6.0]}},
