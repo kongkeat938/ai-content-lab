@@ -26,11 +26,14 @@ import datetime as dt
 import json
 import os
 import re
+import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+
+from PIL import Image
 
 import cover_compose as C  # noqa: E402
 import set_thumbnails as S  # noqa: E402
@@ -60,17 +63,31 @@ def _background(channel: str, bg: str | None, out_dir: str) -> str:
     return path
 
 
-def _guard(video_id: str, channel: str, cover: str) -> None:
-    """Step 3. Refuse before spending 50 units -- and never upload the raw background."""
+def _guard(cover_a: str, cover_b: str, video_id: str, channel: str) -> None:
+    """Step 3. K's checklist, on BOTH variants, before a single unit is spent.
+
+    Checked: the id shape, that the upload candidate is named cover_A.jpg, the file size
+    (< 2 MB) and the pixel size (1280x720) of A and B, and that A is not a near-duplicate of
+    a cover already used. B is checked too because it is the file K keeps for Studio A/B --
+    a broken B is a broken deliverable even though it is never uploaded.
+    """
     if not VIDEO_ID.match(video_id):
         raise ValueError(f"'{video_id}' is not a YouTube video id")
-    if not cover.endswith("cover_A.jpg"):
+    if os.path.basename(cover_a) != "cover_A.jpg":
         raise ValueError("only cover_A.jpg is uploaded (B stays for Studio A/B)")
-    size = os.path.getsize(cover)
-    if size >= C.MAX_BYTES:
-        raise ValueError(f"{cover} is {size / 1024:.0f} KB, the upload limit is 2048 KB")
+    for path in (cover_a, cover_b):
+        if not os.path.exists(path):
+            raise ValueError(f"{path} was not produced")
+        size = os.path.getsize(path)
+        if size >= C.MAX_BYTES:
+            raise ValueError(f"{os.path.basename(path)} is {size / 1024:.0f} KB, "
+                             f"the upload limit is 2048 KB")
+        with Image.open(path) as im:
+            if im.size != (C.W, C.H):
+                raise ValueError(f"{os.path.basename(path)} is {im.size[0]}x{im.size[1]}, "
+                                 f"must be {C.W}x{C.H}")
     import thumb_gate
-    ok, why = thumb_gate.check(cover, channel, thumb_gate.load())
+    ok, why = thumb_gate.check(cover_a, channel, thumb_gate.load())
     if not ok:
         raise ValueError(f"near-duplicate of a cover already used: {why}")
 
@@ -99,16 +116,32 @@ def _record(entry: dict) -> None:
 
 def run(video_id: str, channel: str, lines: list[str], bg: str | None,
         apply: bool) -> int:
-    out_dir = os.path.join(ROOT, "work", "covers", video_id)
-    os.makedirs(out_dir, exist_ok=True)
+    """Compose into staging, guard both files, then move them in -- all or nothing."""
+    covers = os.path.join(ROOT, "work", "covers")
+    final_dir = os.path.join(covers, video_id)
+    staging = os.path.join(covers, f".staging-{video_id}-{os.getpid()}")
+    os.makedirs(staging, exist_ok=True)
+    try:
+        raw = _background(channel, bg, staging)                       # (1)
+        cover_a = C.compose(raw, channel, lines, os.path.join(staging, "cover_A.jpg"), "A")
+        cover_b = C.compose(raw, channel, lines, os.path.join(staging, "cover_B.jpg"), "B")
+        _guard(cover_a, cover_b, video_id, channel)                    # (3) both files
+    except BaseException:
+        shutil.rmtree(staging, ignore_errors=True)   # nothing may land in the final dir
+        raise
 
-    raw = _background(channel, bg, out_dir)                      # (1)
-    cover_a = C.compose(raw, channel, lines, os.path.join(out_dir, "cover_A.jpg"), "A")   # (2)
-    cover_b = C.compose(raw, channel, lines, os.path.join(out_dir, "cover_B.jpg"), "B")
-    _guard(video_id, channel, cover_a)                           # (3)
+    os.makedirs(final_dir, exist_ok=True)                             # (2) only now
+    for name in ("cover_A.jpg", "cover_B.jpg"):
+        os.replace(os.path.join(staging, name), os.path.join(final_dir, name))
+    raw_name = os.path.basename(raw)
+    if os.path.dirname(raw) == staging:
+        os.replace(raw, os.path.join(final_dir, raw_name))
+    shutil.rmtree(staging, ignore_errors=True)
+    cover_a = os.path.join(final_dir, "cover_A.jpg")
+    cover_b = os.path.join(final_dir, "cover_B.jpg")
 
     calls, units, result = 0, 0, "dry-run"
-    if apply:                                                    # (4)
+    if apply:                                                        # (4)
         token = S.access_token(channel)
         ok, msg = S.set_thumbnail(video_id, cover_a, token)
         calls, units, result = 1, UNITS, ("set" if ok else f"refused: {msg}")

@@ -187,3 +187,18 @@
   `numpy` was already in `requirements.txt` (the pod just lacked it — reinstalled).
 - **Honest status:** still manual (no workflow calls `auto_cover` yet). Wiring it into
   `covers-daily.yml` spends 50 units per cover, so that belongs in a budgeted cycle, not a drive-by.
+
+## 2026-12-29.11 — atomic staging + K's full guard checklist (dry-run only)
+- **rollback_sha** = `e87657d`.
+- **Atomic staging:** A and B are composed in `work/covers/.staging-<id>-<pid>/`; the guard runs on
+  both; only then `os.replace()` moves them into `work/covers/<id>/`. On any refusal the staging folder
+  is removed and the final folder is never created — proven by a test that stubs a guard refusal and
+  checks the final folder is absent and the earlier run's files are untouched.
+- **Checklist (on both variants):** id shape, upload candidate must be named `cover_A.jpg`, file
+  size < 2 MB, **pixel size 1280x720**, near-duplicate via `thumb_gate`. B is checked too: it is the
+  file kept for Studio A/B, so a broken B is a broken deliverable.
+- **Tests:** `test_auto_cover.py` 13 checks, network stubbed, **no real thumbnails.set** this cycle.
+  Mutation (guard call removed) → 3 FAIL; restored → 13 PASS.
+- **Real dry run:** `background: pollinations -> .staging-AbCdEfGhIjK-1622/raw_bg.jpg`, A=B=75 KB,
+  `0 units`; staging folder gone; final folder holds cover_A, cover_B, raw_bg; quota log line
+  `data_api_calls: 0, data_units_est: 0`.
