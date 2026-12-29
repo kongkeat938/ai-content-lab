@@ -43,7 +43,7 @@ def plan_cases() -> int:
 
 
 def render_case() -> int:
-    if not M.ffmpeg():
+    if not M.ffmpeg_available():
         print("SKIP no ffmpeg")
         return 0
     d = tempfile.mkdtemp()
