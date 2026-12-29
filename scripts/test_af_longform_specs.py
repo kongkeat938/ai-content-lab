@@ -48,7 +48,11 @@ LATIN_OK = {"PCSEV"}
 # Measured 2026-12-24: ramakien_13 carried Bangkok Wat Pho photographs under a title about
 # Thotsakan, and the review gate refused it at publish time -- after a 45-minute render and a
 # 1.5 GB download. A picture that names a different temple is a defect at spec time.
-GALLERY = re.compile(r"ramakien|wat ?phra ?kaew|watphrakeaw", re.I)
+# Measured 2026-12-29: the 164 Latin-titled "Ramakien Murals" photographs of the Photo Dharma
+# set were all in use, so the queue went dry while Commons still held 154 Thai-titled frames of
+# the SAME gallery ("จิตรกรรมรามเกียรติ์ วัดพระแก้ว (N).jpg", CC BY-SA 4.0). A guard that reads only
+# the Latin name refuses the largest remaining source of the wall it is protecting.
+GALLERY = re.compile(r"ramakien|wat ?phra ?kaew|watphrakeaw|จิตรกรรมรามเกียรติ์|วัดพระแก้ว", re.I)
 # A title that names a character promises a picture of that character; the reviewer asks the
 # video to show what its title says. The pool is labelled in Latin, so the match is explicit.
 CHARACTERS = {
@@ -223,6 +227,17 @@ def main() -> int:
     broken["sections"][4]["text"] = "ข้อความที่มี Perspective ปนอยู่"
     check(any("Latin" in p for p in problems(broken, "fixture", False)),
           "Latin letters in the narration are caught")
+    thai_gallery = json.loads(json.dumps(good))
+    for sec in thai_gallery["sections"]:
+        sec["images"][0]["title"] = "File:จิตรกรรมรามเกียรติ์ วัดพระแก้ว (6).jpg"
+        sec["images"][0]["license"] = "CC BY-SA 4.0"
+    check(not [p for p in problems(thai_gallery, "fixture", False) if "gallery" in p],
+          "a Thai-titled frame of the same gallery is accepted, not refused for its language")
+    thai_other = json.loads(json.dumps(thai_gallery))
+    for sec in thai_other["sections"]:
+        sec["images"][0]["title"] = "File:จิตรกรรมฝาผนัง วัดโพธิ์ (6).jpg"
+    check(any("not from the Ramakien gallery" in p for p in problems(thai_other, "fixture", False)),
+          "a Thai-titled frame of another temple is still refused")
 
     print()
     if failures:
