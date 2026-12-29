@@ -48,6 +48,7 @@ jobs:
           python3 scripts/test_mural_motion.py
           python3 scripts/test_thai_subtitles.py
           python3 scripts/test_vision_focus.py
+          python3 scripts/test_pcsev_thumbnail.py
           python3 scripts/test_rail_channels.py
           python3 scripts/test_workflow_yaml.py
           python3 scripts/test_metadata_guard.py
