@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch2_shorts/369/short_369.mp4",
+ "md5": "c663f079c7be352a2f195d6d76ec776b",
+ "duration": 38.808,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.6,
+ "motion": {
+  "frames": 39,
+  "mean_diff": 26.51,
+  "median_diff": 23.41,
+  "max_diff": 96.3,
+  "cuts": 17,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.2153088903654488,
+  "blur": 5.938211132890365,
+  "cambi": null,
+  "sharpness": 1033.3558266825237,
+  "contrast": 229.0,
+  "lufs": -14.2,
+  "lra": 2.4,
+  "true_peak": -3.0,
+  "silence_ratio": 0.26902048546691404,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยงาม สอดคล้องกับเนื้อหาการผ่อนคลายและลดความกังวล\", \"ข้อความภาษาไทยอ่านง่าย ชัดเจน ไม่ล้นเฟรม\", \"เสียงพูดชัดเจน ดนตรีประกอบเข้ากับบรรยากาศ ไม่มีเสียงรบกวน\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงาม สอดคล้องกับเนื้อหาการผ่อนคลายและลดความกังวล",
+   "ข้อความภาษาไทยอ่านง่าย ชัดเจน ไม่ล้นเฟรม",
+   "เสียงพูดชัดเจน ดนตรีประกอบเข้ากับบรรยากาศ ไม่มีเสียงรบกวน"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-29T17:45:39+00:00"
+}
