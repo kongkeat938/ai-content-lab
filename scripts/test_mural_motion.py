@@ -114,6 +114,9 @@ def test_vignette_only_on_the_detail_shot() -> int:
 
 
 if __name__ == "__main__":
+    if not M.ffmpeg_available():
+        print("SKIP no ffmpeg on this box -- the render cases cannot run (install ffmpeg to run them)")
+        raise SystemExit(0)
     bad = 0
     bad += test_splits_long_segment_under_7s()
     bad += test_low_res_caps_the_zoom()
