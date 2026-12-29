@@ -44,6 +44,9 @@ on:
       spec:
         description: "Path to an explainer spec.json (scripts/af_longform_build.py). Set = build this shape instead of a 12-question compilation"
         default: ""
+      shot_sec:
+        description: "Seconds per shot when cutting a still into several shots (0 = one shot per image, today's output). 7-8 tests the slide-deck fix"
+        default: "0"
       privacy:
         description: "public | unlisted | private. Public by default: AF's own watch/listen gate approves, not K (2026-12-13)"
         default: "public"
@@ -110,6 +113,7 @@ jobs:
       KEY: ${{ inputs.key || format('pcsev_{0}', github.run_id) }}
       NARRATOR: ${{ inputs.narrator || 'auto' }}
       SPEC: ${{ inputs.spec || '' }}
+      SHOT_SEC: ${{ inputs.shot_sec || '0' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -301,7 +305,7 @@ jobs:
             # av_audit holds as telephone band (runs 49535066629, 49540036944, 49545072547).
             VOICE_DIR=""
             [ -d "$CONTENT/audio" ] && VOICE_DIR="--voice-dir $CONTENT/audio"
-            python3 scripts/af_longform_build.py --spec "$SPEC" $VOICE_DIR \
+            python3 scripts/af_longform_build.py --spec "$SPEC" $VOICE_DIR --shot-sec "${SHOT_SEC:-0}" \
               --out work/pcsev/video.mp4 --receipt work/pcsev/receipt.json
             ffmpeg -y -loglevel error -i work/pcsev/video.mp4 -vn -c:a libmp3lame \
               -b:a 192k work/pcsev/compilation.mp3
