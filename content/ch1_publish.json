@@ -1877,7 +1877,7 @@
     },
     {
       "key": "ch1_auto_202653_g181",
-      "state": "held_unwatched",
+      "state": "blocked",
       "content": "content/ch1_auto_202653_g181",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-5a25bd626ac6-a74f6e/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-5a25bd626ac6-a74f6e/compilation.mp3",
@@ -1920,7 +1920,8 @@
       },
       "publish_at": "2027-01-11T12:30:00Z",
       "held_attempts": 2,
-      "held_reason": "the reviewer did not pass this clip: REFUSE (the reviewer refused: ข้อความภาษาไทยล้นเฟรมด้านซ้าย และข้อความบรรทัดล่างสุดตัวเล็กและชิดขอบล่างเกินไปจนอ่านยาก; คุณภาพวิดีโอมีตำหนิจากการจัดวางข้อความ; the reviewer scored it 2/5 on the ACR scale (flo)"
+      "held_reason": "the reviewer did not pass this clip: REFUSE (the reviewer refused: ข้อความภาษาไทยล้นเฟรมด้านซ้าย และข้อความบรรทัดล่างสุดตัวเล็กและชิดขอบล่างเกินไปจนอ่านยาก; คุณภาพวิดีโอมีตำหนิจากการจัดวางข้อความ; the reviewer scored it 2/5 on the ACR scale (flo)",
+      "blocked_reason": "held 2x: the reviewer did not pass this clip: REFUSE (the reviewer refused: ข้อความภาษาไทยล้นเฟรมด้านซ้าย และข้อความบรรทัดล่างสุดตัวเล็กและชิดขอบล่างเกินไปจนอ่านยาก; คุณภาพวิดีโอมีตำหนิจากการจัดวางข้อความ; the reviewer scored it 2/5 on the ACR scale (flo) -- needs a fresh render, not another upload"
     }
   ]
 }
