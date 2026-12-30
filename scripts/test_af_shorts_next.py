@@ -105,6 +105,32 @@ with tempfile.TemporaryDirectory() as tmp:
             if c["title"] == "ภาพเดียวกันทั้งเรื่อง"]
     check(len(same) == 1, "two clips with the same title are offered once, not twice")
 
+    # A refused STORY must not come back under a new file name. Measured 2026-12-30: three
+    # builds of 'ป่าเดียวกันทั้งเรื่อง' shared one picture (first-frame md5 10c4aba4) and each
+    # was refused for the same reason, and 'ยักษ์ที่ตัวใหญ่กว่าทุกคน' was built three times.
+    # Before the fix the selector skipped only the refused FILE, so every rebuild of the same
+    # story was offered again (issue #523, four rail fires on one story).
+    d = os.path.join(pool, "retry_1")
+    os.makedirs(d)
+    base = os.path.join(d, "retry_1_s0")
+    open(base + ".mp4", "wb").write(b"x")
+    open(base + ".title.txt", "w", encoding="utf-8").write("เรื่องที่ถูกตีกลับ")
+    json.dump({"refused": [{"file": "content/af_shorts/retry_1/retry_1_s0.mp4",
+                            "reason": "picture does not match the story"}]},
+              open(refused, "w", encoding="utf-8"), ensure_ascii=False)
+    d2 = os.path.join(pool, "retry_2")
+    os.makedirs(d2)
+    base2 = os.path.join(d2, "retry_2_s0")
+    open(base2 + ".mp4", "wb").write(b"x")
+    open(base2 + ".title.txt", "w", encoding="utf-8").write("เรื่องที่ถูกตีกลับ")
+    skipped = []
+    left = sel.candidates(pool, record, manifest=manifest, refused=refused, skipped=skipped)
+    check([c["file"].rsplit("/", 1)[-1] for c in left].count("retry_2_s0.mp4") == 0,
+          "a rebuild of a refused story is not offered again")
+    check(any("already refused" in s["why"] for s in skipped),
+          "the selector says out loud that the story was refused")
+    json.dump({"refused": []}, open(refused, "w", encoding="utf-8"))
+
 
 print()
 if fails:

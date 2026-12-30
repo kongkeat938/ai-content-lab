@@ -88,6 +88,27 @@ def _norm_title(text: str) -> str:
     return re.sub(r"[^0-9a-zก-๙]+", "", (text or "").lower().replace("#shorts", ""))
 
 
+def refused_titles(no: dict[str, str], pool: str = POOL) -> dict[str, str]:
+    """Normalised title -> refusal reason, for stories the gate already said no about.
+
+    A refused story must not come back under a new file name. Measured 2026-12-30: three
+    builds of 'ป่าเดียวกันทั้งเรื่อง' (52115947383, 52129857272, 52209388987) carried one
+    picture (first-frame md5 10c4aba4) and each was refused for the same reason, and
+    'ยักษ์ที่ตัวใหญ่กว่าทุกคน' was built three times -- four rail fires spent on one story
+    (issue #523). The gate was right; the picker kept handing the story back.
+    """
+    out: dict[str, str] = {}
+    for path in glob.glob(os.path.join(pool, "**", "*.mp4"), recursive=True):
+        if os.path.basename(path) not in no:
+            continue
+        tpath = os.path.splitext(path)[0] + ".title.txt"
+        if os.path.exists(tpath):
+            title = _norm_title(open(tpath, encoding="utf-8").read())
+            if title:
+                out[title] = no[os.path.basename(path)]
+    return out
+
+
 def live_short_titles(record: str = RECORD) -> set[str]:
     """Titles the Shorts record already published -- ห้ามซ้ำ starts with our own bookkeeping."""
     if not os.path.exists(record):
@@ -108,6 +129,7 @@ def candidates(pool: str = POOL, record: str = RECORD, manifest: str = MANIFEST,
     no = refused_files(refused)
     held = held_renders(manifest)
     titles = live_short_titles(record)
+    said_no = refused_titles(no, pool)
     out = []
     for path in sorted(glob.glob(os.path.join(pool, "**", "*.mp4"), recursive=True)):
         if os.path.basename(path) in done:
@@ -128,6 +150,12 @@ def candidates(pool: str = POOL, record: str = RECORD, manifest: str = MANIFEST,
                 skipped.append({"file": os.path.relpath(path, ROOT), "why": why})
             continue
         key = _norm_title(title)
+        if key in said_no:
+            if skipped is not None:
+                skipped.append({"file": os.path.relpath(path, ROOT),
+                                "why": f"title already refused -- do not rebuild the same story: "
+                                       f"{said_no[key]}"})
+            continue
         if key in titles:
             if skipped is not None:
                 skipped.append({"file": os.path.relpath(path, ROOT),
