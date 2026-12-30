@@ -5,12 +5,12 @@ PRE  2026-10-23..2026-11-05   POST 2026-11-06..2026-12-27
   treated  n= 6  POST   247 views (4.8/day)
   control  n=30  POST   608 views (11.7/day)
 
-=== dharma: long-form 49 (treated 12, control 37)
+=== dharma: long-form 50 (treated 12, control 38)
 PRE  2026-10-23..2026-11-05   POST 2026-11-06..2026-12-27
   treated  n=12  PRE   362 views (25.9/day)
-  control  n=37  PRE     0 views (0.0/day)
+  control  n=38  PRE     0 views (0.0/day)
   treated  n=12  POST   818 views (15.7/day)
-  control  n=37  POST  1259 views (24.2/day)
+  control  n=38  POST  1259 views (24.2/day)
 
 === kongkeat: long-form 33 (treated 4, control 29)
 PRE  2026-10-23..2026-11-05   POST 2026-11-06..2026-12-27
