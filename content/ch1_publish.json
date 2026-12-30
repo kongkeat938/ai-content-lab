@@ -1918,9 +1918,9 @@
           "true_peak_dbfs": -3.3
         }
       },
-      "publish_at": "2027-01-10T12:30:00Z",
-      "held_attempts": 1,
-      "held_reason": "the reviewer did not pass this clip: REFUSE (the reviewer refused: ข้อความบรรยายใต้คลิป (Subtitle) ซ้อนทับและล้นออกนอกเฟรมด้านล่าง ทำให้มองไม่เห็นและอ่านไม่ออก; คะแนน MOS ต่ำกว่า 4 และคะแนนรวมต่ำกว่า 6; the reviewer scored it 2/5 on the ACR scal)"
+      "publish_at": "2027-01-11T12:30:00Z",
+      "held_attempts": 2,
+      "held_reason": "the reviewer did not pass this clip: REFUSE (the reviewer refused: ข้อความภาษาไทยล้นเฟรมด้านซ้าย และข้อความบรรทัดล่างสุดตัวเล็กและชิดขอบล่างเกินไปจนอ่านยาก; คุณภาพวิดีโอมีตำหนิจากการจัดวางข้อความ; the reviewer scored it 2/5 on the ACR scale (flo)"
     }
   ]
 }

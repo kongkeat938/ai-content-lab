@@ -6,7 +6,7 @@
  "width": 3840,
  "height": 2160,
  "refusals": [
-  "the reviewer refused: ข้อความบรรยายใต้คลิป (Subtitle) ซ้อนทับและล้นออกนอกเฟรมด้านล่าง ทำให้มองไม่เห็นและอ่านไม่ออก; คะแนน MOS ต่ำกว่า 4 และคะแนนรวมต่ำกว่า 6",
+  "the reviewer refused: ข้อความภาษาไทยล้นเฟรมด้านซ้าย และข้อความบรรทัดล่างสุดตัวเล็กและชิดขอบล่างเกินไปจนอ่านยาก; คุณภาพวิดีโอมีตำหนิจากการจัดวางข้อความ",
   "the reviewer scored it 2/5 on the ACR scale (floor is 4 = Good)"
  ],
  "model": "gemini-3.5-flash-lite",
@@ -32,7 +32,7 @@
   "silence_ratio": 0.0010529703483549903,
   "verdict": "PASS"
  },
- "model_text": "```json\n{\n  \"picture_matches_topic\": true,\n  \"text_readable\": false,\n  \"motion_visible\": true,\n  \"audio_audible\": true,\n  \"audio_kind\": \"speech\",\n  \"mos\": 2,\n  \"score\": 4,\n  \"reasons\": [\n    \"ข้อความบรรยายใต้คลิป (Subtitle) ซ้อนทับและล้นออกนอกเฟรมด้านล่าง ทำให้มองไม่เห็นและอ่านไม่ออก\",\n    \"คะแนน MOS ต่ำกว่า 4 และคะแนนรวมต่ำกว่า 6\"\n  ],\n  \"verdict\": \"REFUSE\"\n}\n```",
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": false, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 2, \"score\": 4, \"reasons\": [\"ข้อความภาษาไทยล้นเฟรมด้านซ้าย และข้อความบรรทัดล่างสุดตัวเล็กและชิดขอบล่างเกินไปจนอ่านยาก\", \"คุณภาพวิดีโอมีตำหนิจากการจัดวางข้อความ\"], \"verdict\": \"REFUSE\"}\n```",
  "seen": {
   "picture_matches_topic": true,
   "text_readable": false,
@@ -42,11 +42,11 @@
   "mos": 2,
   "score": 4,
   "reasons": [
-   "ข้อความบรรยายใต้คลิป (Subtitle) ซ้อนทับและล้นออกนอกเฟรมด้านล่าง ทำให้มองไม่เห็นและอ่านไม่ออก",
-   "คะแนน MOS ต่ำกว่า 4 และคะแนนรวมต่ำกว่า 6"
+   "ข้อความภาษาไทยล้นเฟรมด้านซ้าย และข้อความบรรทัดล่างสุดตัวเล็กและชิดขอบล่างเกินไปจนอ่านยาก",
+   "คุณภาพวิดีโอมีตำหนิจากการจัดวางข้อความ"
   ],
   "verdict": "REFUSE"
  },
  "verdict": "REFUSE",
- "recorded_at": "2026-12-30T11:43:21+00:00"
+ "recorded_at": "2026-12-30T12:27:00+00:00"
 }
