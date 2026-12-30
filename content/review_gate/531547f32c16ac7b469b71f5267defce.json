@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/night_auto_202653_r231.mp4",
+ "md5": "531547f32c16ac7b469b71f5267defce",
+ "duration": 3098.268,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.8,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 4.1,
+  "median_diff": 4.1,
+  "max_diff": 20.5,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.1125070358565736,
+  "blur": 5.644291525896414,
+  "cambi": null,
+  "sharpness": 591.0479816259644,
+  "contrast": 114.0,
+  "lufs": -14.4,
+  "lra": 2.9,
+  "true_peak": -3.2,
+  "silence_ratio": 0.0009830221272013912,
+  "verdict": "PASS"
+ },
+ "model_text": "{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true, \"audio_audible\": true, \"audio_kind\": \"speech\", \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยงามบรรยากาศยามค่ำคืนตรงตามธีมธรรมะก่อนนอน\", \"ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม\", \"มีการเคลื่อนไหวของภาพอย่างราบรื่น ไม่นิ่งค้าง\", \"เสียงบรรยายชัดเจน น่าฟัง เหมาะกับการกล่อมให้นอนหลับ\"], \"verdict\": \"PASS\"}",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงามบรรยากาศยามค่ำคืนตรงตามธีมธรรมะก่อนนอน",
+   "ข้อความภาษาไทยคมชัด อ่านง่าย ไม่ล้นเฟรม",
+   "มีการเคลื่อนไหวของภาพอย่างราบรื่น ไม่นิ่งค้าง",
+   "เสียงบรรยายชัดเจน น่าฟัง เหมาะกับการกล่อมให้นอนหลับ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-30T12:33:12+00:00"
+}

@@ -2110,7 +2110,9 @@
       "publish_at": "2027-01-08T12:30:00Z",
       "video_id": "wxkGrvAQ63Q",
       "published_at": "2026-12-30T12:33:43Z",
-      "url": "https://youtu.be/wxkGrvAQ63Q"
+      "url": "https://youtu.be/wxkGrvAQ63Q",
+      "thumbnail_set": true,
+      "playlist_added": true
     }
   ]
 }
