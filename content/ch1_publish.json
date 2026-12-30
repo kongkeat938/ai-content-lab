@@ -1877,7 +1877,7 @@
     },
     {
       "key": "ch1_auto_202653_g181",
-      "state": "ready",
+      "state": "held_unwatched",
       "content": "content/ch1_auto_202653_g181",
       "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-5a25bd626ac6-a74f6e/video.mp4",
       "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-5a25bd626ac6-a74f6e/compilation.mp3",
@@ -1917,7 +1917,10 @@
           "hook_sec": 20.5,
           "true_peak_dbfs": -3.3
         }
-      }
+      },
+      "publish_at": "2027-01-10T12:30:00Z",
+      "held_attempts": 1,
+      "held_reason": "the reviewer did not pass this clip: REFUSE (the reviewer refused: ข้อความบรรยายใต้คลิป (Subtitle) ซ้อนทับและล้นออกนอกเฟรมด้านล่าง ทำให้มองไม่เห็นและอ่านไม่ออก; คะแนน MOS ต่ำกว่า 4 และคะแนนรวมต่ำกว่า 6; the reviewer scored it 2/5 on the ACR scal)"
     }
   ]
 }
