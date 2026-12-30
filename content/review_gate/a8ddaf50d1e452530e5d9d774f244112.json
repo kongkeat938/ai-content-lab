@@ -1,0 +1,52 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/ch1_auto_202653_g181.mp4",
+ "md5": "a8ddaf50d1e452530e5d9d774f244112",
+ "duration": 578.72,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [
+  "the reviewer refused: ข้อความบรรยายใต้คลิป (Subtitle) ซ้อนทับและล้นออกนอกเฟรมด้านล่าง ทำให้มองไม่เห็นและอ่านไม่ออก; คะแนน MOS ต่ำกว่า 4 และคะแนนรวมต่ำกว่า 6",
+  "the reviewer scored it 2/5 on the ACR scale (floor is 4 = Good)"
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.9,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 2.58,
+  "median_diff": 2.41,
+  "max_diff": 7.9,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.0499498964143426,
+  "blur": 5.932251828685259,
+  "cambi": null,
+  "sharpness": 466.2583380817969,
+  "contrast": 125.0,
+  "lufs": -14.5,
+  "lra": 3.1,
+  "true_peak": -3.3,
+  "silence_ratio": 0.0010529703483549903,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n  \"picture_matches_topic\": true,\n  \"text_readable\": false,\n  \"motion_visible\": true,\n  \"audio_audible\": true,\n  \"audio_kind\": \"speech\",\n  \"mos\": 2,\n  \"score\": 4,\n  \"reasons\": [\n    \"ข้อความบรรยายใต้คลิป (Subtitle) ซ้อนทับและล้นออกนอกเฟรมด้านล่าง ทำให้มองไม่เห็นและอ่านไม่ออก\",\n    \"คะแนน MOS ต่ำกว่า 4 และคะแนนรวมต่ำกว่า 6\"\n  ],\n  \"verdict\": \"REFUSE\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": false,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 2,
+  "score": 4,
+  "reasons": [
+   "ข้อความบรรยายใต้คลิป (Subtitle) ซ้อนทับและล้นออกนอกเฟรมด้านล่าง ทำให้มองไม่เห็นและอ่านไม่ออก",
+   "คะแนน MOS ต่ำกว่า 4 และคะแนนรวมต่ำกว่า 6"
+  ],
+  "verdict": "REFUSE"
+ },
+ "verdict": "REFUSE",
+ "recorded_at": "2026-12-30T11:43:21+00:00"
+}
