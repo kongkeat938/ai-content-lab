@@ -1926,10 +1926,11 @@
           "true_peak_dbfs": -1.7
         }
       },
-      "thumbnail_set": false,
+      "thumbnail_set": true,
       "video_id": "ELvbilMVBAw",
       "published_at": "2026-12-30T20:35:07Z",
-      "url": "https://youtu.be/ELvbilMVBAw"
+      "url": "https://youtu.be/ELvbilMVBAw",
+      "playlist_added": true
     },
     {
       "key": "pcsev_52484554180",
