@@ -1960,7 +1960,9 @@
       "playlist": "PLL4sEHpuzru8",
       "video_id": "wa4W6JcG68k",
       "published_at": "2026-12-31T17:17:36Z",
-      "url": "https://youtu.be/wa4W6JcG68k"
+      "url": "https://youtu.be/wa4W6JcG68k",
+      "thumbnail_set": true,
+      "playlist_added": true
     },
     {
       "key": "pcsev_52492051515",
