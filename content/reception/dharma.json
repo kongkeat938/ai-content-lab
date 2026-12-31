@@ -4,26 +4,6 @@
       "allowed": true,
       "verdict": "bad",
       "last_shape": null,
-      "last_video_id": "ow-Qnx7VMzQ",
-      "reason": "last post 4 views in 2.3h (1.8/h vs channel top-quarter 3.0/h), likes 1 comments 0 (250.0/1k) -> bad",
-      "hours_since_last": 2.26,
-      "stall": {
-        "stalled": false,
-        "flat": 4
-      },
-      "views": 4,
-      "likes": 1,
-      "comments": 0,
-      "engagement_per_1k": 250.0,
-      "per_hour": 1.77,
-      "baseline_per_hour": 3.0,
-      "baseline_clips": 49,
-      "at": "2026-12-16T19:33:16+00:00"
-    },
-    {
-      "allowed": true,
-      "verdict": "bad",
-      "last_shape": null,
       "last_video_id": "e5pLt3QagZU",
       "reason": "last post 0 views in 24.0h (0.0/h vs channel top-quarter 2.7/h) -> bad",
       "hours_since_last": 24.01,
@@ -938,6 +918,26 @@
       "baseline_per_hour": 0.6,
       "baseline_clips": 49,
       "at": "2026-12-31T20:29:02+00:00"
+    },
+    {
+      "allowed": true,
+      "verdict": "bad",
+      "last_shape": null,
+      "last_video_id": "RX8jx3dvdY0",
+      "reason": "last post 0 views in 51.8h (0.0/h vs channel top-quarter 0.6/h) -> bad",
+      "hours_since_last": 51.76,
+      "stall": {
+        "stalled": false,
+        "flat": 4
+      },
+      "views": 0,
+      "likes": 0,
+      "comments": 0,
+      "engagement_per_1k": null,
+      "per_hour": 0.0,
+      "baseline_per_hour": 0.6,
+      "baseline_clips": 49,
+      "at": "2026-12-31T21:31:27+00:00"
     }
   ],
   "latest": {
@@ -945,8 +945,8 @@
     "verdict": "bad",
     "last_shape": null,
     "last_video_id": "RX8jx3dvdY0",
-    "reason": "last post 0 views in 50.7h (0.0/h vs channel top-quarter 0.6/h) -> bad",
-    "hours_since_last": 50.72,
+    "reason": "last post 0 views in 51.8h (0.0/h vs channel top-quarter 0.6/h) -> bad",
+    "hours_since_last": 51.76,
     "stall": {
       "stalled": false,
       "flat": 4
@@ -958,6 +958,6 @@
     "per_hour": 0.0,
     "baseline_per_hour": 0.6,
     "baseline_clips": 49,
-    "at": "2026-12-31T20:29:02+00:00"
+    "at": "2026-12-31T21:31:27+00:00"
   }
 }
