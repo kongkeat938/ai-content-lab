@@ -1922,6 +1922,50 @@
       "held_attempts": 2,
       "held_reason": "the reviewer did not pass this clip: REFUSE (the reviewer refused: ข้อความภาษาไทยล้นเฟรมด้านซ้าย และข้อความบรรทัดล่างสุดตัวเล็กและชิดขอบล่างเกินไปจนอ่านยาก; คุณภาพวิดีโอมีตำหนิจากการจัดวางข้อความ; the reviewer scored it 2/5 on the ACR scale (flo)",
       "blocked_reason": "held 2x: the reviewer did not pass this clip: REFUSE (the reviewer refused: ข้อความภาษาไทยล้นเฟรมด้านซ้าย และข้อความบรรทัดล่างสุดตัวเล็กและชิดขอบล่างเกินไปจนอ่านยาก; คุณภาพวิดีโอมีตำหนิจากการจัดวางข้อความ; the reviewer scored it 2/5 on the ACR scale (flo) -- needs a fresh render, not another upload"
+    },
+    {
+      "key": "ch1_auto_202653_g182",
+      "state": "ready",
+      "content": "content/ch1_auto_202653_g182",
+      "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-56914d555c0b-a74f6e/video.mp4",
+      "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-56914d555c0b-a74f6e/compilation.mp3",
+      "thumbnail": "assets/branding/genx/thumbs/ch1_auto_202653_g182.jpg",
+      "duration_sec": 571.0,
+      "title": "ข้อคิดชีวิต 9 นาที · ความกังวลที่ขังคุณไว้ในค่ำคืนนี้ · ใจเบาลง",
+      "description": "รวมข้อคิดและปรัชญาชีวิตสำหรับคนวัยทำงาน 10 นาที ฟังเพลิน ๆ ช่วยให้ใจสงบ ได้มุมมองใหม่กับเรื่องที่แบกมาทั้งวัน\n\nเปิดฟังได้ทุกเวลา ทั้งตอนพัก ตอนขับรถ หรือก่อนนอน ไม่ต้องเพ่ง ไม่ต้องตั้งใจ แค่ฟังเสียงนุ่ม ๆ ไปเรื่อย ๆ\n\nฟังต่อเป็นชุด ข้อคิดดี ๆ ทั้งวัน: https://www.youtube.com/playlist?list=PLXEV3B3DcgsU\n\nตอนในคลิปนี้: ความกังวลที่ขังคุณไว้ในค่ำคืนนี้ · คืนนี้ปล่อยให้เสียงบรรยายธรรมนำใจสงบเพื่อการนอนหลับลึกโอบกอด · มีชายคนหนึ่งเดินแบกกระสอบทรายหนักอึ้งไว้บนบ่า · วางโทรศัพท์มือถือลงข้างหมอนเสียก่อน · คืนนี้เรามาทบทวนหัวข้อเสียงบรรยายธรรมนำใจสงบเพื่อการนอนหลับล · ความกังวลที่เกาะกุมหัวใจคุณในคืนนี้\n\nฝากกดติดตามช่อง ตาต้า GenX — ปรัชญาชีวิต เพื่อรับข้อคิดใหม่ ๆ ที่ช่วยให้ใจเบาลง",
+      "tags": [
+        "ปรัชญาชีวิต",
+        "ข้อคิดชีวิต",
+        "แง่คิด",
+        "กำลังใจ",
+        "คนวัยทำงาน",
+        "ปล่อยวาง",
+        "ความสุข",
+        "รักตัวเอง",
+        "คิดมาก",
+        "จิตสงบ",
+        "ฟังเพลิน",
+        "GenX",
+        "ให้กำลังใจตัวเอง"
+      ],
+      "category_id": 22,
+      "privacy": "public",
+      "playlist": "PLXEV3B3DcgsU",
+      "qa": {
+        "grade": "B",
+        "blocked": false,
+        "reasons": [],
+        "warnings": [
+          "length 9.5 min is outside the 10-40 min or 85-100 min or 110-130 min bands where a listener stays"
+        ],
+        "metrics": {
+          "duration_min": 9.5,
+          "chapters": 7,
+          "longest_card_min": 2.1,
+          "hook_sec": 20.5,
+          "true_peak_dbfs": -3.2
+        }
+      }
     }
   ]
 }
