@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import glob
 import json
 import os
 import subprocess
@@ -75,10 +76,39 @@ def worst(verdicts) -> str:
 # the runner can hand it the live file. No check reaches for a global.
 
 
-def check_queue(picker_rc: int, spec_path: str, picker_out: str) -> dict:
+def unbuilt_specs(root: str) -> list[str]:
+    """Spec dirs with no manifest row yet -- the picker's own rule, counted."""
+    rows = rows_of(read_json(os.path.join(root, "content", "ch4_publish.json"), {}) or {})
+    used = {os.path.normpath(r.get("content") or "") for r in rows}
+    return [os.path.relpath(d, root) for d in sorted(glob.glob(os.path.join(root, "content", "af_longform", "*")))
+            if os.path.exists(os.path.join(d, "spec.json"))
+            and os.path.normpath(os.path.relpath(d, root)) not in used]
+
+
+def queue_floor() -> int:
+    """The floor belongs to the spec guard that enforces it; importing it keeps one owner."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    from test_af_longform_specs import MIN_QUEUE
+    return MIN_QUEUE
+
+
+def check_queue(picker_rc: int, spec_path: str, picker_out: str, depth: int | None = None,
+                floor: int | None = None) -> dict:
     if picker_rc != 0:
         return {"check": "queue", "verdict": RED,
                 "evidence": f"the picker found no unbuilt spec (rc={picker_rc}): {picker_out.strip()[:160]}"}
+    # A queue of one is green only until the next build records its row: measured
+    # 2026-12-31, this check printed "next spec ramakien_25" while ramakien_25 was the
+    # only unbuilt spec left (test_af_longform_specs.py was red on the same tree).
+    if depth is not None and floor is not None and depth < floor:
+        return {"check": "queue", "verdict": RED,
+                "evidence": f"{depth} unbuilt spec(s), floor {floor}: the next build drains it "
+                            f"(next spec {spec_path})"}
+    if depth is not None:
+        return {"check": "queue", "verdict": GREEN,
+                "evidence": f"{depth} unbuilt spec(s), next {spec_path}"}
     return {"check": "queue", "verdict": GREEN, "evidence": f"next spec {spec_path}"}
 
 
@@ -391,7 +421,7 @@ def audit(root: str, token: str | None, network: bool = True, now=None) -> dict:
     today = now.astimezone(BKK).date()
     rc, spec, out = picker(root)
     rt = rc if spec else (rc or 1)
-    results = [check_queue(rt, spec, out)]
+    results = [check_queue(rt, spec, out, depth=len(unbuilt_specs(root)), floor=queue_floor())]
 
     rows = rows_of(read_json(os.path.join(root, "content", "ch4_publish.json"), {}) or {})
     results.append(check_manifest(rows, asset_probe(token) if network else None, now))
