@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/ch1_auto_202653_g182.mp4",
+ "md5": "766f11ff93bb2b0c2f3e2002082f1cb0",
+ "duration": 570.96,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.8,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 2.65,
+  "median_diff": 2.42,
+  "max_diff": 12.8,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.049779637450199,
+  "blur": 5.856807737051793,
+  "cambi": null,
+  "sharpness": 790.4435275086645,
+  "contrast": 166.0,
+  "lufs": -14.5,
+  "lra": 2.9,
+  "true_peak": -3.2,
+  "silence_ratio": 0.0014896700294241276,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n  \"picture_matches_topic\": true,\n  \"text_readable\": true,\n  \"motion_visible\": true,\n  \"audio_audible\": true,\n  \"audio_kind\": \"speech\",\n  \"mos\": 5,\n  \"score\": 10,\n  \"reasons\": [\n    \"ภาพสอดคล้องกับเนื้อหาเรื่องความกังวลและธรรมะก่อนนอน มีการเคลื่อนไหวของภาพ\",\n    \"ข้อความภาษาไทยอ่านง่าย ชัดเจน ไม่ล้นเฟรม\",\n    \"เสียงพูดมีความชัดเจน ไม่มีเสียงแตก และเข้ากับบรรยากาศของคลิป\"\n  ],\n  \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสอดคล้องกับเนื้อหาเรื่องความกังวลและธรรมะก่อนนอน มีการเคลื่อนไหวของภาพ",
+   "ข้อความภาษาไทยอ่านง่าย ชัดเจน ไม่ล้นเฟรม",
+   "เสียงพูดมีความชัดเจน ไม่มีเสียงแตก และเข้ากับบรรยากาศของคลิป"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2026-12-31T11:48:08+00:00"
+}
