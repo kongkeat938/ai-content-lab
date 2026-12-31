@@ -2113,6 +2113,47 @@
       "url": "https://youtu.be/wxkGrvAQ63Q",
       "thumbnail_set": true,
       "playlist_added": true
+    },
+    {
+      "key": "night_auto_202653_r232",
+      "state": "ready",
+      "content": "content/night_auto_202653_r232",
+      "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-3fbb4d267a11-a74f6e/video.mp4",
+      "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/night-3fbb4d267a11-a74f6e/compilation.mp3",
+      "thumbnail": "assets/branding/farmmer/thumbs/night_auto_202653_r232.jpg",
+      "duration_sec": 3184.2,
+      "title": "ธรรมะก่อนนอน 53 นาที · ดึกป่านนี้แล้ว · หลับลึกถึงเช้า",
+      "description": "ฟังเสียงบรรยายธรรมะก่อนนอน 53 นาที ช่วยกล่อมจิตใจให้สงบ ปล่อยวางเรื่องกังวลและความเครียดสะสมทั้งวัน เหมาะกับคนที่นอนไม่หลับและคิดมากตอนกลางคืน\n\nเปิดทิ้งไว้ได้ทั้งคืน ไม่ต้องเพ่ง ไม่ต้องตั้งใจ แค่หลับตาฟังเสียงเบา ๆ ไปพร้อมลมหายใจ\n\nฟังต่อเป็นชุด หลับยาวทั้งคืน: https://www.youtube.com/playlist?list=PLBpZCGnd7Q5Y\n\nบทที่ผ่านมา: ดึกป่านนี้แล้ว · ดึกดื่นป่านนี้แล้ว · มีชายคนหนึ่งเดินแบกกระสอบทรายหนักอึ้ง · ลองหลับตาลงช้า ๆ · ปล่อยวางความเครียดสะสมและความน้อยใจ · คืนนี้ก่อนปล่อยวางความเครียดสะสมและความน้อยใจ · และอีก 27 เรื่องในคลิป\n\nฝากกดติดตามช่อง ธรรมะข้างหมอน — ธรรมะก่อนนอน เพื่อรับคลิปกล่อมใจทุกคืน ขอให้คืนนี้เป็นคืนที่ใจได้พัก",
+      "tags": [
+        "ธรรมะก่อนนอน",
+        "ฟังธรรมะก่อนนอน",
+        "เสียงธรรมะนอนหลับ",
+        "ธรรมะผ่อนคลาย",
+        "แก้โรคนอนไม่หลับ",
+        "ลดความเครียด",
+        "นั่งสมาธิก่อนนอน",
+        "ปล่อยวาง",
+        "ทำใจให้สงบ",
+        "นอนหลับสบาย"
+      ],
+      "category_id": 22,
+      "privacy": "public",
+      "playlist": "PLBpZCGnd7Q5Y",
+      "qa": {
+        "grade": "B",
+        "blocked": false,
+        "reasons": [],
+        "warnings": [
+          "length 53.1 min is outside the 10-40 min or 85-100 min or 110-130 min bands where a listener stays"
+        ],
+        "metrics": {
+          "duration_min": 53.1,
+          "chapters": 17,
+          "longest_card_min": 3.8,
+          "hook_sec": 20.9,
+          "true_peak_dbfs": -3.1
+        }
+      }
     }
   ]
 }
