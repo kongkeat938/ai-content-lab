@@ -4,26 +4,6 @@
       "allowed": true,
       "verdict": "good",
       "last_shape": null,
-      "last_video_id": "87GzZrZtEwk",
-      "reason": "last post 77 views in 9.1h (8.5/h vs channel top-quarter 5.7/h), likes 0 comments 0 (0.0/1k) -> good",
-      "hours_since_last": 9.05,
-      "stall": {
-        "stalled": false,
-        "flat": 0
-      },
-      "views": 77,
-      "likes": 0,
-      "comments": 0,
-      "engagement_per_1k": 0.0,
-      "per_hour": 8.51,
-      "baseline_per_hour": 5.7,
-      "baseline_clips": 49,
-      "at": "2026-12-09T21:06:46+00:00"
-    },
-    {
-      "allowed": true,
-      "verdict": "good",
-      "last_shape": null,
       "last_video_id": "rOopfDMNiwQ",
       "reason": "last post 72 views in 9.0h (8.0/h vs channel top-quarter 4.3/h), likes 0 comments 0 (0.0/1k) -> good",
       "hours_since_last": 9.03,
@@ -938,6 +918,26 @@
       "baseline_per_hour": 0.62,
       "baseline_clips": 49,
       "at": "2026-12-31T06:03:11+00:00"
+    },
+    {
+      "allowed": true,
+      "verdict": "bad",
+      "last_shape": null,
+      "last_video_id": "RX8jx3dvdY0",
+      "reason": "last post 0 views in 37.3h (0.0/h vs channel top-quarter 0.6/h) -> bad",
+      "hours_since_last": 37.32,
+      "stall": {
+        "stalled": false,
+        "flat": 4
+      },
+      "views": 0,
+      "likes": 0,
+      "comments": 0,
+      "engagement_per_1k": null,
+      "per_hour": 0.0,
+      "baseline_per_hour": 0.62,
+      "baseline_clips": 49,
+      "at": "2026-12-31T07:05:12+00:00"
     }
   ],
   "latest": {
@@ -945,8 +945,8 @@
     "verdict": "bad",
     "last_shape": null,
     "last_video_id": "RX8jx3dvdY0",
-    "reason": "last post 0 views in 36.3h (0.0/h vs channel top-quarter 0.6/h) -> bad",
-    "hours_since_last": 36.29,
+    "reason": "last post 0 views in 37.3h (0.0/h vs channel top-quarter 0.6/h) -> bad",
+    "hours_since_last": 37.32,
     "stall": {
       "stalled": false,
       "flat": 4
@@ -958,6 +958,6 @@
     "per_hour": 0.0,
     "baseline_per_hour": 0.62,
     "baseline_clips": 49,
-    "at": "2026-12-31T06:03:11+00:00"
+    "at": "2026-12-31T07:05:12+00:00"
   }
 }
