@@ -2003,10 +2003,11 @@
           "true_peak_dbfs": -1.6
         }
       },
-      "thumbnail_set": false,
+      "thumbnail_set": true,
       "video_id": "urs9JWXlyLE",
       "published_at": "2027-01-01T19:59:28Z",
-      "url": "https://youtu.be/urs9JWXlyLE"
+      "url": "https://youtu.be/urs9JWXlyLE",
+      "playlist_added": true
     },
     {
       "key": "pcsev_52498046196",
