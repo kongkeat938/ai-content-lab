@@ -6,19 +6,6 @@
       "last_shape": null,
       "last_video_id": "T9kjnrzKjgo",
       "reason": "the last post is not measurable yet (fresh window / spent quota) -- keeping the current shape",
-      "hours_since_last": 39.98,
-      "stall": {
-        "stalled": false,
-        "flat": 0
-      },
-      "at": "2026-12-22T07:37:56+00:00"
-    },
-    {
-      "allowed": true,
-      "verdict": "unknown",
-      "last_shape": null,
-      "last_video_id": "T9kjnrzKjgo",
-      "reason": "the last post is not measurable yet (fresh window / spent quota) -- keeping the current shape",
       "hours_since_last": 40.02,
       "stall": {
         "stalled": false,
@@ -938,6 +925,26 @@
       "baseline_per_hour": 0.58,
       "baseline_clips": 49,
       "at": "2027-01-01T13:56:33+00:00"
+    },
+    {
+      "allowed": true,
+      "verdict": "bad",
+      "last_shape": null,
+      "last_video_id": "RX8jx3dvdY0",
+      "reason": "last post 0 views in 69.2h (0.0/h vs channel top-quarter 0.6/h) -> bad",
+      "hours_since_last": 69.2,
+      "stall": {
+        "stalled": false,
+        "flat": 4
+      },
+      "views": 0,
+      "likes": 0,
+      "comments": 0,
+      "engagement_per_1k": null,
+      "per_hour": 0.0,
+      "baseline_per_hour": 0.58,
+      "baseline_clips": 49,
+      "at": "2027-01-01T14:57:41+00:00"
     }
   ],
   "latest": {
@@ -945,8 +952,8 @@
     "verdict": "bad",
     "last_shape": null,
     "last_video_id": "RX8jx3dvdY0",
-    "reason": "last post 0 views in 68.2h (0.0/h vs channel top-quarter 0.6/h) -> bad",
-    "hours_since_last": 68.18,
+    "reason": "last post 0 views in 69.2h (0.0/h vs channel top-quarter 0.6/h) -> bad",
+    "hours_since_last": 69.2,
     "stall": {
       "stalled": false,
       "flat": 4
@@ -958,6 +965,6 @@
     "per_hour": 0.0,
     "baseline_per_hour": 0.58,
     "baseline_clips": 49,
-    "at": "2027-01-01T13:56:33+00:00"
+    "at": "2027-01-01T14:57:41+00:00"
   }
 }
