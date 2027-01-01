@@ -2,26 +2,6 @@
   "history": [
     {
       "allowed": true,
-      "verdict": "good",
-      "last_shape": null,
-      "last_video_id": "zrxtS8r3JaM",
-      "reason": "last post 34 views in 5.6h (6.1/h vs channel top-quarter 0.9/h), likes 0 comments 0 (0.0/1k) -> good",
-      "hours_since_last": 5.57,
-      "stall": {
-        "stalled": false,
-        "flat": 3
-      },
-      "views": 34,
-      "likes": 0,
-      "comments": 0,
-      "engagement_per_1k": 0.0,
-      "per_hour": 6.1,
-      "baseline_per_hour": 0.86,
-      "baseline_clips": 48,
-      "at": "2026-12-24T21:38:19+00:00"
-    },
-    {
-      "allowed": true,
       "verdict": "bad",
       "last_shape": null,
       "last_video_id": "2Gat5yupvBg",
@@ -774,6 +754,21 @@
         "reason": "the Shorts feed has not shown the last 5 clips (all <= 5 views) -- reach is removed, not weak"
       },
       "at": "2027-01-01T02:48:19+00:00"
+    },
+    {
+      "allowed": true,
+      "verdict": "bad",
+      "last_shape": null,
+      "last_video_id": "VGSJxnLzVoc",
+      "reason": "the Shorts feed has not shown the last 5 clips (all <= 5 views) -- reach is removed, not weak; paused 63h -- posting one changed clip to test whether the feed returns",
+      "hours_since_last": 63.4,
+      "stall": {
+        "stalled": true,
+        "flat": 5,
+        "last_hours": 63.4,
+        "reason": "the Shorts feed has not shown the last 5 clips (all <= 5 views) -- reach is removed, not weak"
+      },
+      "at": "2027-01-01T03:48:50+00:00"
     }
   ],
   "latest": {
@@ -781,14 +776,14 @@
     "verdict": "bad",
     "last_shape": null,
     "last_video_id": "VGSJxnLzVoc",
-    "reason": "the Shorts feed has not shown the last 5 clips (all <= 5 views) -- reach is removed, not weak; paused 62h -- posting one changed clip to test whether the feed returns",
-    "hours_since_last": 62.39,
+    "reason": "the Shorts feed has not shown the last 5 clips (all <= 5 views) -- reach is removed, not weak; paused 63h -- posting one changed clip to test whether the feed returns",
+    "hours_since_last": 63.4,
     "stall": {
       "stalled": true,
       "flat": 5,
-      "last_hours": 62.4,
+      "last_hours": 63.4,
       "reason": "the Shorts feed has not shown the last 5 clips (all <= 5 views) -- reach is removed, not weak"
     },
-    "at": "2027-01-01T02:48:19+00:00"
+    "at": "2027-01-01T03:48:50+00:00"
   }
 }
