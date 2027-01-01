@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/ch1_auto_202653_g183.mp4",
+ "md5": "9d2de4bab4751c0888aa2bc8ccb8645d",
+ "duration": 632.742,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.8,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 4.44,
+  "median_diff": 4.36,
+  "max_diff": 18.8,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.0540008844621513,
+  "blur": 5.437554561752989,
+  "cambi": null,
+  "sharpness": 571.3333970268095,
+  "contrast": 214.0,
+  "lufs": -14.5,
+  "lra": 3.1,
+  "true_peak": -3.1,
+  "silence_ratio": 0.0009441051803104583,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\n  \"picture_matches_topic\": true,\n  \"text_readable\": true,\n  \"motion_visible\": true,\n  \"audio_audible\": true,\n  \"audio_kind\": \"speech\",\n  \"mos\": 5,\n  \"score\": 10,\n  \"reasons\": [\n    \"ภาพสอดคล้องกับเนื้อหาเกี่ยวกับห้องนอนและการพักผ่อน\",\n    \"ข้อความภาษาไทยอ่านง่ายและจัดวางอยู่ในเฟรมที่เหมาะสม\",\n    \"เสียงพูดมีความคมชัด ไม่มีเสียงรบกวนและเข้ากับบรรยากาศ\"\n  ],\n  \"verdict\": \"PASS\"\n}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสอดคล้องกับเนื้อหาเกี่ยวกับห้องนอนและการพักผ่อน",
+   "ข้อความภาษาไทยอ่านง่ายและจัดวางอยู่ในเฟรมที่เหมาะสม",
+   "เสียงพูดมีความคมชัด ไม่มีเสียงรบกวนและเข้ากับบรรยากาศ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2027-01-01T11:58:59+00:00"
+}

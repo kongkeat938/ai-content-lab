@@ -2017,7 +2017,9 @@
       "publish_at": "2027-01-12T12:30:00Z",
       "video_id": "WvZkwkRhcGo",
       "published_at": "2027-01-01T11:59:15Z",
-      "url": "https://youtu.be/WvZkwkRhcGo"
+      "url": "https://youtu.be/WvZkwkRhcGo",
+      "thumbnail_set": true,
+      "playlist_added": true
     }
   ]
 }
