@@ -1972,6 +1972,48 @@
       "url": "https://youtu.be/uxlLQR6yj2k",
       "thumbnail_set": true,
       "playlist_added": true
+    },
+    {
+      "key": "ch1_auto_202653_g183",
+      "state": "ready",
+      "content": "content/ch1_auto_202653_g183",
+      "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-8d9b4764a285-a74f6e/video.mp4",
+      "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-8d9b4764a285-a74f6e/compilation.mp3",
+      "thumbnail": "assets/branding/genx/thumbs/ch1_auto_202653_g183.jpg",
+      "duration_sec": 632.7,
+      "title": "ข้อคิดชีวิต 10 นาที · แสงไฟในห้องนอนของใครบางคนเพิ่งดับล · ใจเบาลง",
+      "description": "รวมข้อคิดและปรัชญาชีวิตสำหรับคนวัยทำงาน 11 นาที ฟังเพลิน ๆ ช่วยให้ใจสงบ ได้มุมมองใหม่กับเรื่องที่แบกมาทั้งวัน\n\nเปิดฟังได้ทุกเวลา ทั้งตอนพัก ตอนขับรถ หรือก่อนนอน ไม่ต้องเพ่ง ไม่ต้องตั้งใจ แค่ฟังเสียงนุ่ม ๆ ไปเรื่อย ๆ\n\nฟังต่อเป็นชุด ข้อคิดดี ๆ ทั้งวัน: https://www.youtube.com/playlist?list=PLXEV3B3DcgsU\n\nตอนในคลิปนี้: แสงไฟในห้องนอนของใครบางคนเพิ่งดับลงในความเงียบสงบ · มีชายผู้หนึ่งแบกกระสอบทรายไว้บนหลังตลอดเวลา · มีชายชราคนหนึ่งเดินถือแก้วน้ำใสในมือ · ลองวางความกังวลก่อนนอนเพื่อสมองโล่งลงจากบ่าที่แบกมาตลอดทั้งว · มีเรื่องเล่าของชายคนหนึ่งที่แบกหินก้อนใหญ่ไว้บนหลังตลอดทางเด · ก่อนนอนคืนนี้ลองทิ้งความกังวลไว้ข้างหมอน\n\nฝากกดติดตามช่อง ตาต้า GenX — ปรัชญาชีวิต เพื่อรับข้อคิดใหม่ ๆ ที่ช่วยให้ใจเบาลง",
+      "tags": [
+        "ปรัชญาชีวิต",
+        "ข้อคิดชีวิต",
+        "แง่คิด",
+        "กำลังใจ",
+        "คนวัยทำงาน",
+        "ปล่อยวาง",
+        "ความสุข",
+        "รักตัวเอง",
+        "คิดมาก",
+        "จิตสงบ",
+        "ฟังเพลิน",
+        "GenX",
+        "ให้กำลังใจตัวเอง"
+      ],
+      "category_id": 22,
+      "privacy": "public",
+      "playlist": "PLXEV3B3DcgsU",
+      "qa": {
+        "grade": "A",
+        "blocked": false,
+        "reasons": [],
+        "warnings": [],
+        "metrics": {
+          "duration_min": 10.5,
+          "chapters": 7,
+          "longest_card_min": 1.9,
+          "hook_sec": 20.5,
+          "true_peak_dbfs": -3.1
+        }
+      }
     }
   ]
 }
