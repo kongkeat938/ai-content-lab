@@ -1,7 +1,7 @@
 {
-  "_comment": "Queries Google autocomplete returned 10 suggestions for on 2026-12-01 (hl=th, gl=th). A topic goes here only after that check: the channel's old topics were invented, and 118 invented uploads got 0-2 views each. Write the piece, then move the row to done.",
+  "_comment": "Topics come from Google autocomplete (hl=th, gl=th) and from the channel's own numbers. Measured 2027-01-02 on ch4: 7 titles opening with 'ทำไม...' averaged 71 views, 8 short concrete titles averaged 304, and the audience types scene names and 'เต็มเรื่อง' rather than questions. The science-era rows below are history: the channel is mural stories since 2026-12-14.",
   "source": "suggestqueries.google.com/complete/search?client=firefox&hl=th&gl=th",
-  "measured": "2026-12-01",
+  "measured": "2027-01-02",
   "done": [
     "ทำไมแมวถึงกลัวน้ำ",
     "ทำไมแมวกินหญ้า",
@@ -21,22 +21,27 @@
     "ทำไมอาหารไม่ย่อย"
   ],
   "queue": [
-    "ทำไมแมวกินหญ้าแล้วอาเจียน",
-    "ทำไมเวลานอนแล้วเหงื่อออก",
-    "ทำไมร่างกายถึงมีไฟฟ้าสถิต",
-    "ทำไมพืชถึงต้องสังเคราะห์แสง",
-    "ทำไมท้องฟ้าสีส้มตอนเย็น",
-    "ทำไมท้องฟ้าเปลี่ยนสี",
-    "ทำไมอวกาศถึงเย็น",
-    "ทำไมอาหารเป็นพิษบ่อย",
-    "ทำไมน้ำทะเลสีฟ้า",
-    "ทำไมเสียงแหบ",
-    "ทำไมไฟฟ้าดับบ่อย",
-    "ทำไมแมวถึงกัดเจ้าของ"
+    "หนุมานจับนางเบญจกาย",
+    "พระรามตามกวาง",
+    "สีดาลุยไฟ",
+    "นารายณ์ปราบนนทก",
+    "พระรามแผลงศร",
+    "หนุมานแผลงฤทธิ์",
+    "หนุมานเจอมัจฉานุ",
+    "พระรามลงสรง",
+    "พระรามเดินดง",
+    "จิตรกรรมฝาผนังวัดพระแก้ว",
+    "จิตรกรรมฝาผนังรามเกียรติ์",
+    "รามเกียรติ์ เต็มเรื่อง"
   ],
   "rejected": {
     "ทำไมอาหารอินเดียถึงสกปรก": "ไม่ใช่คำถามวิทยาศาสตร์ และเสี่ยงดูถูกวัฒนธรรม",
     "ทำไมอาหารในสนามบินถึงแพง": "เป็นเศรษฐศาสตร์ ไม่ใช่ความรู้รอบตัวที่ตอบจบใน 90 วินาที",
     "ทำไมเสียงโทรศัพท์ไม่ดัง": "เป็นปัญหาอุปกรณ์ ไม่ใช่คำถามที่คนค้นเพื่อเรียนรู้"
-  }
+  },
+  "_rule": "title = the scene name a viewer types (or <=30 chars naming the object), never a question opener",
+  "_evidence": [
+    "farmmer938-lgtm/AX_MASTER_BRAIN artifacts/channel/rss_stats.json",
+    "farmmer938-lgtm/AX_MASTER_BRAIN artifacts/channel/demand.json"
+  ]
 }
