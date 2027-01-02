@@ -27,7 +27,11 @@ EPISODE_MAX_SEC = 10 * 60
 TOLERANCE = 0.10
 PRESETS = ("wide_zoom_in", "detail_focus", "pan_l2r", "zoom_out_reveal")
 FOCUS_SAFE = (0.15, 0.85)
-TITLE_MAX = 75
+TITLE_MAX = 45  # measured 2027-01-02 (artifacts/channel/rss_stats.json): 20-35 char titles
+# averaged 304 views, 75-char question titles averaged 71. The old 75 left room for nothing good.
+DEMAND_WORDS = ("รามเกียรติ์", "วัดพระแก้ว", "จิตรกรรม", "หนุมาน", "พระราม", "สีดา",
+                "ทศกัณฐ์", "เบญจกาย", "มัจฉานุ", "นารายณ์")
+QUESTION_OPENERS = ("ทำไม", "ทําไม", "เพราะอะไร", "อย่างไร")
 GREETINGS = ("สวัสดี", "ยินดีต้อนรับ", "ชาวช่อง", "วันนี้เราจะมาเล่า", "สวัสดีครับ")
 ACTS_REQUIRED = 3
 PAUSE = re.compile(r"\[pause[^\]]*\]", re.IGNORECASE)
@@ -53,6 +57,32 @@ def words(text: str) -> int:
         return len([w for w in word_tokenize(spoken(text), keep_whitespace=False) if w.strip()])
     except Exception:
         return -1
+
+
+def title_problems(title: str) -> list[str]:
+    """The title rules the channel's own numbers produced (2027-01-02).
+
+    Seven uploads that opened with "ทำไม..." averaged 71 views; eight short concrete titles averaged
+    304, and the three best (1,299 / 365 / 362) all named the object instead of asking about it. The
+    audience types scene names and "เต็มเรื่อง" into search, never the question (autocomplete,
+    artifacts/channel/demand.json).
+    """
+    bad = []
+    title = (title or "").strip()
+    if len(title) > TITLE_MAX:
+        bad.append(f"title is {len(title)} chars (max {TITLE_MAX})")
+    if "ฉบับที่" in title:
+        bad.append("title carries 'ฉบับที่ N', which the channel does not use")
+    if title.startswith(QUESTION_OPENERS):
+        bad.append("title opens with a question word; the measured winners name the object instead "
+                   "(71 vs 304 mean views, 2027-01-02)")
+    # A short evocative title is allowed to skip the search phrase: "กำแพงที่ไม่มีกรอบ" (17 chars) is
+    # the channel's best upload at 1,299 views. What is not allowed is a long title that carries no
+    # phrase anyone would type -- those are the 22-111 view uploads.
+    if len(title) > 30 and not any(w in title for w in DEMAND_WORDS):
+        bad.append("a title over 30 chars must carry a phrase the audience searches "
+                   f"({', '.join(DEMAND_WORDS)})")
+    return bad
 
 
 def check(spec: dict, images: list[str] | None = None) -> list[str]:
@@ -122,10 +152,7 @@ def check(spec: dict, images: list[str] | None = None) -> list[str]:
                    f"{EPISODE_MIN_SEC // 60}-{EPISODE_MAX_SEC // 60} min")
 
     title = str(spec.get("title") or "")
-    if len(title) > TITLE_MAX:
-        bad.append(f"title is {len(title)} chars (max {TITLE_MAX})")
-    if "ฉบับที่" in title:
-        bad.append("title carries 'ฉบับที่ N', which the channel does not use")
+    bad.extend(title_problems(title))
 
     first = ""
     for act in acts:
