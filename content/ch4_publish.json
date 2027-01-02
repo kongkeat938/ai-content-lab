@@ -2093,10 +2093,11 @@
           "true_peak_dbfs": -1.7
         }
       },
-      "thumbnail_set": false,
+      "thumbnail_set": true,
       "video_id": "f5qamlJDY-A",
       "published_at": "2027-01-02T17:38:24Z",
-      "url": "https://youtu.be/f5qamlJDY-A"
+      "url": "https://youtu.be/f5qamlJDY-A",
+      "playlist_added": true
     },
     {
       "key": "pcsev_52513049279",
