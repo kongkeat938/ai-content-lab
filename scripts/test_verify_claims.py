@@ -52,9 +52,11 @@ def main() -> int:
 
     r = vc.compare(snap)
     stale = [k for k, v in r.items() if v["status"] == "DIVERGED"]
-    # The module holds only the channels ak runs (K, 2027-01-02); a retired channel in the snapshot
-    # must not be compared, let alone reported as stale.
-    if set(stale) != set(vc.CHANNELS) or "kongkeat" in stale:
+    # The verifier holds only the channels ak runs (PCSEV since K, 2027-01-02); a retired channel in
+    # the snapshot must not be compared, let alone reported as stale. The property under test is
+    # unchanged -- a snapshot behind the live source is called DIVERGED for every channel that is
+    # compared -- it just has to be asserted on the channel the module still reads.
+    if set(stale) != set(vc.CHANNELS) or set(vc.CHANNELS) != {"kongkeat"}:
         fail(f"the verifier did not flag the stale snapshot: {r}")
 
     # A snapshot that agrees within tolerance must NOT be flagged -- otherwise the
