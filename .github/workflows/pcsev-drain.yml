@@ -12,9 +12,9 @@ name: pcsev-drain  # publishes what a build left ready; see the header below
 # hour is not a rail, so this workflow gives the same single owner eight attempts a day;
 # the first one inside the fresh window publishes, the rest find nothing waiting.
 
-on:
-  schedule:
-    - cron: "45 2,5,8,11,14,17,20,23 * * *"
+on:  # K, 2027-01-02: "ทำช่องแค่ 2 ช่อง อย่าไปเกี่ยวช่องอื่น" -- ak runs dharma and genx only
+  # (content/CHANNELS_ACTIVE.json). The schedule is off; this file stays for reference and
+  # for a deliberate one-off run, so nothing here fires on its own.
   workflow_dispatch:
 
 permissions:

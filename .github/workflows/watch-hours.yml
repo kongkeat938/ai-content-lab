@@ -51,7 +51,7 @@ jobs:
           YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
         run: |
           set +e
-          { for c in genx dharma kongkeat; do
+          { for c in genx dharma; do   # K, 2027-01-02: two channels (content/CHANNELS_ACTIVE.json)
               python3 scripts/measure_changes.py --channel "$c" --control
               echo
             done; } > docs/change_measurement.txt 2>&1

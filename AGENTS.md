@@ -31,6 +31,13 @@ If a step cannot be completed yet (e.g. it needs a human at a machine), **say so
 an incomplete PCSEV stated honestly beats a finished-looking claim.
 
 ## Durable rules
+**ak runs exactly two channels** (K, 2027-01-02: "ทำช่องแค่ 2 ช่อง อย่าไปเกี่ยวช่องอื่น"). The list is
+`content/CHANNELS_ACTIVE.json` — `dharma` and `genx`; `kongkeat` (the PCSEV/ch4 Ramakien rail) is
+retired (measured 0.57 long-form watch-hours in 28 days against dharma 63.8 / genx 19.8). Both
+publish paths read the file, the pcsev schedules are off, and `scripts/test_channel_scope.py`
+fails if a third channel comes back through a workflow default. Add or retire a channel **there**,
+never in a script.
+
 - **Times are Thailand time (Asia/Bangkok, UTC+7), 24-hour (K, 2026-11-11).** When you name a
   time to K, write it as Thai local `HH:MM` (e.g. `00:30`, `17:30`) — never raw UTC and never
   12-hour. Convert UTC schedules once at the point of writing (e.g. cron `30 17 * * *` = `00:30`).

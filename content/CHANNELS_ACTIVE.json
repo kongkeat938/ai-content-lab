@@ -1,0 +1,7 @@
+{
+  "active": ["dharma", "genx"],
+  "retired": {
+    "kongkeat": "K, 2027-01-02: 'ทำช่องแค่ 2 ช่อง อย่าไปเกี่ยวช่องอื่น'. Measured 28 days to 2026-12-08: 0.57 long-form watch-hours and 97 views against dharma's 63.8 and genx's 19.8."
+  },
+  "note": "One source of truth for which channels ak runs. publish_shorts publishes only `active`; anything else is skipped with a reason (exit 0, no alert storm). Changing this file is the one place a channel is added or retired."
+}

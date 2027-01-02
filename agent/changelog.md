@@ -335,3 +335,17 @@
   Threshold 0.35 calibrated by sweeping this repository: 60 samples over 2,009 scripts, worst-case
   similarity min 0.053 / median 0.182 / p90 0.222 / max 0.254, verbatim 1.000. Today's night set
   scores 0.043.
+
+## Cycle .19 — 2027-01-02 (K: "ทำช่องแค่ 2 ช่อง อย่าไปเกี่ยวช่องอื่น")
+- Scope is now one file, `content/CHANNELS_ACTIVE.json`: **dharma + genx active**, `kongkeat` (ch4
+  PCSEV/Ramakien) retired with the measurement that retires it (0.57 long-form hours in 28 days vs
+  dharma 63.8 / genx 19.8).
+- `scripts/channel_scope.py` + wiring: `publish_shorts.py` skips a retired channel (exit 0, no alert
+  storm) before its pause check; `publish_youtube.py` refuses one (a person typed it).
+- ch4 automation stopped: the four scheduled pcsev workflows (`pcsev-af`, `pcsev-drain`,
+  `pcsev-hourly`, `pcsev-short-af`) now run on `workflow_dispatch` only, and `watch-hours.yml` counts
+  `genx dharma` instead of `genx dharma kongkeat`.
+- `scripts/test_channel_scope.py` (5 checks, all green): exactly two active, both publishable, a
+  retired channel is skipped without uploading, no scheduled workflow publishes one, and every
+  retired channel carries its reason. `test_workflow_yaml`, `test_workflow_deps`,
+  `test_upload_autonomy`, `test_no_repeat_paths` still pass.
