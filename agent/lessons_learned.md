@@ -77,3 +77,7 @@ Rule: verify a thumbnail by pixels (matches_live), never by the URL string.
 - **`huggingface.co` website can be 403 (CloudFront) while `huggingface.co/api` and `*.hf.space` are
   200.** So token creation/sign-up cannot be automated from the pod — that is a human-at-browser step.
 - Disposable-mail APIs rot: check `GET /domains` before writing any signup automation into a rail.
+
+- 2026-12-28: YouTube refuses an anonymous download from pod AND runner (bot check on every player client). The mp4 survives only as a workflow artifact -- keep it at build time.
+- 2026-12-28: a gate that runs AFTER the render burns the render and fails the rail (genx: 356/362 scripts predate the hook rule). Check a script against the gate BEFORE building it.
+- 2026-12-28: hours = views x AVD. dharma 90d = 128.6 h (85.7 min/day) with AVD 5 min; at AVD 30 min the 4,000-hour target needs only 22 long-form views/day. Lengthen the session, not the count.

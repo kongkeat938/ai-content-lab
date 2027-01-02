@@ -255,5 +255,13 @@
       },
       "resolution": "K supplied an HF read token (account kongkeat938, token ak-content-lab); stored ~/.hf_token chmod 600 (pod-ephemeral, NOT committed)"
     }
-  }
+  },
+  "cycle": "15",
+  "updated_at": "2026-12-28T19:05Z",
+  "status": "shorts->long compile rail built (guard 5/5), money plan from measured AVD",
+  "next": [
+    "raise AVD on dharma long-forms (measured 5 min -> target 30 min)",
+    "compile rail needs >=3 rendered Short artifacts (library grew from 2026-12-28)",
+    "genx: 356 stale scripts must be regenerated before the channel can post"
+  ]
 }
