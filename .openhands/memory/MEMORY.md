@@ -76,6 +76,9 @@ ak รับผิดชอบแค่ **genx (ch1)** และ **dharma (ch2)*
 ## 🪪 ak's identity
 **Every tool uses its OWN mailbox, never K's** (`test_agent_own_email.py`); `ak_mail.py`.
 **ak decides alone** (2026-11-28): council/advise/team/panel deleted; no second opinion.
+**gm = standing advisor on every job** (2027-01-02, `scripts/gm.py`): open with `gm.py task "<job>"` →
+`agent/tasks/` plan → fill decision + a **numbered** result (`task_problems()` refuses otherwise);
+`gemini-3.5-flash` + `thinkingBudget 0`, `DAILY_CAP 24` then BLIND; gm proposes, a gate decides.
 
 ## 🗂️ Second copy moved out
 Old full map (PIL, CTA dedupe, thumb, wake, money) → `topics/11-memory-index-2026-12-28.md`.
