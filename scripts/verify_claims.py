@@ -40,11 +40,17 @@ from datetime import datetime, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
-CHANNELS = {
+_ALL_CHANNELS = {
     "genx": "YT_CH1_REFRESH_TOKEN",
     "dharma": "YT_CH2_REFRESH_TOKEN",
     "kongkeat": "YT_CH4_REFRESH_TOKEN",
 }
+# Only the channels ak runs (K, 2027-01-02). A retired channel in the environment is not a channel.
+try:
+    import channel_scope
+    CHANNELS = {k: v for k, v in _ALL_CHANNELS.items() if k in channel_scope.active()}
+except Exception:
+    CHANNELS = dict(_ALL_CHANNELS)
 ANALYTICS = "https://youtubeanalytics.googleapis.com/v2/reports"
 
 # A committed number may differ from the live one by rounding noise and by the

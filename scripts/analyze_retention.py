@@ -20,8 +20,14 @@ import urllib.request
 
 import yt_duration
 
-CHANNELS = (("dharma", "YT_CH2_REFRESH_TOKEN"), ("genx", "YT_CH1_REFRESH_TOKEN"),
-            ("kongkeat", "YT_CH4_REFRESH_TOKEN"))
+# K, 2027-01-02: two channels only -- the retired ones must not appear in RETENTION.md either.
+_ALL_CHANNELS = (("dharma", "YT_CH2_REFRESH_TOKEN"), ("genx", "YT_CH1_REFRESH_TOKEN"),
+                 ("kongkeat", "YT_CH4_REFRESH_TOKEN"))
+try:
+    import channel_scope
+    CHANNELS = tuple(c for c in _ALL_CHANNELS if c[0] in channel_scope.active())
+except Exception:      # an unreadable scope must not silently shrink the report to nothing
+    CHANNELS = _ALL_CHANNELS
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 ANALYTICS = "https://youtubeanalytics.googleapis.com/v2/reports"
 DATA = "https://www.googleapis.com/youtube/v3/videos"

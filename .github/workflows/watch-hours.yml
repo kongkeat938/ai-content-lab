@@ -75,7 +75,7 @@ jobs:
           python3 scripts/analytics.py --days 28 --stats --stats-file docs/video_stats.json
           git add docs/video_stats.json
 
-      - name: Per-clip retention, every channel including ch4
+      - name: Per-clip retention, the channels ak runs (dharma, genx)
         # Which clip opened badly is a per-clip question (K, 2026-12-09). This tool listed only
         # dharma and genx until 2026-12-24, so the PCSEV lane's own clips were never analysed.
         continue-on-error: true

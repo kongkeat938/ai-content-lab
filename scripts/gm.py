@@ -22,6 +22,8 @@ import time
 import urllib.error
 import urllib.request
 
+import channel_scope
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 NOTES = os.path.join(ROOT, "agent", "gm_notes")
@@ -48,7 +50,8 @@ def facts() -> str:
         wh = json.load(open(os.path.join(ROOT, "docs", "watch_hours.json"), encoding="utf-8"))
         sample = (wh.get("samples") or [])[-1]
         per = "; ".join(f"{k}: views {v.get('views')} , long-form h {round(v.get('longform_watch_hours', 0), 1)}"
-                        for k, v in (sample.get("channels") or {}).items())
+                        for k, v in (sample.get("channels") or {}).items()
+                        if k in (channel_scope.active() or []))
         out.append(f"watch-hours {sample.get('days')}d to {sample.get('end')}: {per}")
     except (OSError, ValueError, IndexError):
         pass

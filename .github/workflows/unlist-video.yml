@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       slug:
-        description: "channel slug as check_duplicates knows it (kongkeat = the PCSEV rail, dharma, genx)"
+        description: "channel slug as check_duplicates knows it (dharma, genx -- ak runs two channels)"
         required: true
       video_id:
         description: "the video to take out of the feed"

@@ -30,7 +30,11 @@ def check(ok: bool, what: str) -> None:
 
 
 names = {name for name, _env in ar.CHANNELS}
-check("kongkeat" in names, "ch4 (kongkeat) is measured, not just dharma and genx")
+import channel_scope
+_active = set(channel_scope.active())
+check(_active <= names, f"every active channel is measured: active={sorted(_active)} names={sorted(names)}")
+_retired = {n for n in names if n not in _active and n in {"kongkeat", "genx", "dharma"}}
+check(not _retired, f"no retired channel is measured or reported: {sorted(_retired)}")
 for name, env in ar.CHANNELS:
     check(env.startswith("YT_CH") and env.endswith("_REFRESH_TOKEN"),
           f"{name} names a refresh-token variable like the others")

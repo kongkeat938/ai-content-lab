@@ -377,3 +377,21 @@
 - ch4 automation stays off: `grep -c cron:` over all seven `pcsev-*.yml` = 0, no ch4 job in flight.
 - Verified: `test_channel_scope` 5/5, `test_rail_channels` OK, `test_workflow_yaml`, `test_workflow_deps`,
   `test_gm` all pass, every workflow YAML parses.
+
+## Cycle .22 — 2027-01-02 (K: dharma+genx only; "ที่เหลือไม่ต้องมาอัปเดตให้เห็นอีก")
+- Scope confirmed: `active = dharma, genx`; ch4/kongkeat retired by K's word (`content/CHANNELS_ACTIVE.json`).
+- **Where the other channels kept leaking (found by grep, fixed one by one):**
+  | leak | file | fix |
+  |---|---|---|
+  | every report enumerated *every token present*, so a retired channel walked back into watch_hours.json, ai-label and the nightly rails | `scripts/ai_label.py:channels()` | token→slug map + `channel_scope.active()` filter |
+  | RETENTION.md printed a ch4 row | `scripts/analyze_retention.py:CHANNELS` | filtered (and the file was regenerated: 25 ch4 mentions → **0**) |
+  | stale-claim verifier compared ch4 | `scripts/verify_claims.py:CHANNELS` | filtered |
+  | the progress issue K reads had a ch4 row | `scripts/progress.py:HANDLES/LABEL` | filtered |
+  | gm's facts pack fed it our ch4 numbers | `scripts/gm.py:facts()` | filtered to active |
+  | ch4 named in a scheduled workflow | `unlist-video.yml` input text, `watch-hours.yml` step name | reworded |
+- Guards grew two checks that can FAIL: the enumerator still filters **with all four tokens set**, and no
+  scheduled workflow may name a retired channel at all (comments stripped). `test_channel_scope` = 7/7.
+- Touched tests updated to the rule (not weakened): `test_analyze_retention` now asserts every active
+  channel is measured *and* no retired one is; `test_verify_claims` compares against what the module
+  holds and refuses a ch4 row; `test_progress_honesty` computes the expected sum over the rows it shows
+  and fails if the retired channel is still a row.

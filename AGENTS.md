@@ -43,7 +43,10 @@ out by K's word, 2027-01-02 "Ch4 ตัดออกเลยอย่ายุ�
 number here revives it. Both
 publish paths read the file, the pcsev schedules are off, and `scripts/test_channel_scope.py`
 fails if a third channel comes back through a workflow default. Add or retire a channel **there**,
-never in a script.
+never in a script. **A retired channel must not appear in any report K reads** (K, 2027-01-02:
+"ที่เหลือไม่ต้องมาอัปเดตให้เห็นอีก"): `ai_label.channels()`, `analyze_retention`, `verify_claims`,
+`progress` and `gm.facts()` all filter through the scope file, and the guard fails if a *scheduled*
+workflow so much as names a retired channel.
 
 - **Times are Thailand time (Asia/Bangkok, UTC+7), 24-hour (K, 2026-11-11).** When you name a
   time to K, write it as Thai local `HH:MM` (e.g. `00:30`, `17:30`) — never raw UTC and never

@@ -38,12 +38,21 @@ HOURS_TARGET = 4000          # qualified watch-hours in 12 months (YPP)
 REVENUE_TARGET = 500         # USD per month, per channel
 RPM = 2.0                    # USD per 1,000 long-form views (Thai, mid estimate)
 
-HANDLES = {
+_ALL_HANDLES = {
     "genx": "tatagenxgeny",
     "dharma": "farmmer-n9t",
     "kongkeat": "PCSEV",
 }
-LABEL = {"genx": "ตาต้า GenX", "dharma": "ธรรมะข้างหมอน", "kongkeat": "PCSEV"}
+_ALL_LABEL = {"genx": "ตาต้า GenX", "dharma": "ธรรมะข้างหมอน", "kongkeat": "PCSEV"}
+# K, 2027-01-02: "ที่เหลือไม่ต้องมาอัปเดตให้เห็นอีก" -- this is the progress report K reads, so a
+# retired channel must not be a row in it.
+try:
+    import channel_scope
+    _ACTIVE = channel_scope.active()
+    HANDLES = {k: v for k, v in _ALL_HANDLES.items() if k in _ACTIVE}
+    LABEL = {k: v for k, v in _ALL_LABEL.items() if k in _ACTIVE}
+except Exception:
+    HANDLES, LABEL = dict(_ALL_HANDLES), dict(_ALL_LABEL)
 ISSUE_TITLE = "ความคืบหน้าถึงเป้า $500/เดือน — รายงานล่าสุด"
 
 

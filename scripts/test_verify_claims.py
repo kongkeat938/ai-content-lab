@@ -52,7 +52,9 @@ def main() -> int:
 
     r = vc.compare(snap)
     stale = [k for k, v in r.items() if v["status"] == "DIVERGED"]
-    if set(stale) != {"genx", "dharma", "kongkeat"}:
+    # The module holds only the channels ak runs (K, 2027-01-02); a retired channel in the snapshot
+    # must not be compared, let alone reported as stale.
+    if set(stale) != set(vc.CHANNELS) or "kongkeat" in stale:
         fail(f"the verifier did not flag the stale snapshot: {r}")
 
     # A snapshot that agrees within tolerance must NOT be flagged -- otherwise the

@@ -23,6 +23,8 @@ import sys
 import time
 from datetime import datetime, timezone
 
+import channel_scope  # noqa: E402  (scripts/ is on sys.path for every rail)
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 LEDGER = os.path.join(ROOT, "content", "ai_labels.json")
@@ -144,13 +146,33 @@ def is_quota_error(err: Exception) -> bool:
     return "quotaExceeded" in text or "quota" in text.lower() and "403" in text
 
 
+TOKEN_SLUG = {"YT_CH1_REFRESH_TOKEN": "genx", "YT_CH2_REFRESH_TOKEN": "dharma",
+              "YT_CH3_REFRESH_TOKEN": "genx", "YT_CH4_REFRESH_TOKEN": "kongkeat"}
+
+
 def channels() -> list:
+    """Only the channels ak runs (content/CHANNELS_ACTIVE.json).
+
+    This enumerator used to return every token present in the environment, which is why a retired
+    channel kept reappearing in every report: the token was still set, so watch_hours.py, ai-label and
+    the rest walked it as if it were live. The scope file is the filter now -- K, 2027-01-02, "ทำช่อง
+    dharma+genx 2 ช่องเท่านั้น ... ที่เหลือไม่ต้องมาอัปเดตให้เห็นอีก".
+    """
+    try:
+        active = set(channel_scope.active())
+    except Exception as e:
+        print(f"NOTE: channel scope unreadable ({e}); every token counts as active", file=sys.stderr)
+        active = None
     out = []
     for env in ("YT_CH1_REFRESH_TOKEN", "YT_CH2_REFRESH_TOKEN",
                 "YT_CH3_REFRESH_TOKEN", "YT_CH4_REFRESH_TOKEN"):
         value = os.environ.get(env)
-        if value:
-            out.append((env.split("_")[1].lower(), env, value))
+        if not value:
+            continue
+        slug = TOKEN_SLUG.get(env, env.split("_")[1].lower())
+        if active is not None and slug not in active:
+            continue
+        out.append((env.split("_")[1].lower(), env, value))
     return out
 
 

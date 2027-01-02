@@ -67,8 +67,15 @@ def main() -> int:
                      f"not the mixed 120.2")
             if not rows["genx"]["lf_exact"]:
                 fail("genx should be marked exact when longform_watch_hours is present")
-            if abs(d["total"]["hours"] - (1.3 + 44.4 + 0.5)) > 1e-6:
-                fail(f"total={d['total']['hours']}, expected the long-form sum 46.2")
+            # The report shows only the channels ak runs (K, 2027-01-02), so the expected total is
+            # the long-form sum over the channels it actually lists -- and it must not list kongkeat.
+            expected = sum(progress.LABEL.keys() and
+                           [split_sample["channels"][c]["longform_watch_hours"]
+                            for c in progress.HANDLES if c in split_sample["channels"]])
+            if abs(d["total"]["hours"] - expected) > 1e-6:
+                fail(f"total={d['total']['hours']}, expected the long-form sum {expected}")
+            if "kongkeat" in progress.HANDLES or "kongkeat" in progress.LABEL:
+                fail("the progress report still carries the retired channel")
             text = progress.render(d)
             if "long-form" not in text:
                 fail("the report does not say the number is long-form only")
