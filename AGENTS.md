@@ -32,26 +32,27 @@ an incomplete PCSEV stated honestly beats a finished-looking claim.
 
 ## Durable rules
 **gm is in every job** (K, 2027-01-02: "ต่อไปให้ gemini(gm) ช่วยวางแผน แก้ไข และพัฒนา ให้ทุกงานด้วยนะ").
-`scripts/gm.py` (`ask` / `review` / `facts` / `task`) asks Gemini with a **measured facts pack**, and every
-answer is checked against live numbers before it is acted on. **Every job, small or large, opens with
-`gm.py task "<the job>"`** — that writes `agent/tasks/<date>-<slug>.md` with a plan, and the file is not
-finished until section 2 (what ak accepted/rejected, and the number that decided) and section 3 (the
-measured result) are filled. `gm.py task_problems()` refuses a record with an empty or numberless result;
-`test_gm.py` proves that refusal. Past `DAILY_CAP` (24/day) gm answers **BLIND** instead of burning the
-free quota. gm proposes; a gate that can FAIL
+`scripts/gm.py` (`ask` / `review` / `facts`) asks Gemini with a **measured facts pack**, and every
+answer is checked against live numbers before it is acted on. gm proposes; a gate that can FAIL
 decides — no publish path imports gm (`test_gm.py`). Loop and settings:
 `docs/GM-PROTOCOL-2027-01-02.md`; answers are kept in `agent/gm_notes/<date>.jsonl`.
 
-**ak runs exactly two channels** (K, 2027-01-02: "ทำช่องแค่ 2 ช่อง อย่าไปเกี่ยวช่องอื่น"). The list is
-`content/CHANNELS_ACTIVE.json` — `dharma` and `genx`; **ch4 (`kongkeat`, the PCSEV/Ramakien 4K rail) is
-out by K's word, 2027-01-02 "Ch4 ตัดออกเลยอย่ายุ่ง"** — that is a decision, not a measurement, so no
-number here revives it. Both
-publish paths read the file, the pcsev schedules are off, and `scripts/test_channel_scope.py`
-fails if a third channel comes back through a workflow default. Add or retire a channel **there**,
-never in a script. **A retired channel must not appear in any report K reads** (K, 2027-01-02:
-"ที่เหลือไม่ต้องมาอัปเดตให้เห็นอีก"): `ai_label.channels()`, `analyze_retention`, `verify_claims`,
-`progress` and `gm.facts()` all filter through the scope file, and the guard fails if a *scheduled*
-workflow so much as names a retired channel.
+**ak runs ONE channel: PCSEV** (K, 2027-01-02 18:18Z: "ทำช่อง pcsev ช่องเดียวเท่านั้น"). The list is
+`content/CHANNELS_ACTIVE.json` — `active: ["kongkeat"]`, which is ch4 / PCSEV / @PCSEV
+(`UC7gCIu4G_7QCEJ8hJ-34zoQ`), AF's own rail. `dharma` and `genx` are retired there with their reasons.
+That is a decision, not a measurement, so no number here revives them.
+
+Read the timestamps before believing any other page: four sessions recorded four different pairs
+between 18:01Z and 18:16Z on 2027-01-02 (dharma+genx, dharma+ch4, PCSEV only, dharma+genx again),
+because each session obeyed the chat in front of it and nothing compared the two statements. K
+settled it at 18:18Z. The order now lives in the brain
+(`AX_MASTER_BRAIN:AF_MASTER_TASK_REGISTRY_v2.json` → `umbrella_project.channel_scope`) and
+`python3 tools/af_channel_scope_check.py` fails when this repo and that record disagree.
+
+Both publish paths read the file, `scripts/test_channel_scope.py` fails if a second channel comes
+back through a workflow default, and a retired rail must carry no cron (`test_daily_engine.py`) —
+a clock on a retired rail is how the previous scope returned. Add or retire a channel **there**,
+never in a script.
 
 - **Times are Thailand time (Asia/Bangkok, UTC+7), 24-hour (K, 2026-11-11).** When you name a
   time to K, write it as Thai local `HH:MM` (e.g. `00:30`, `17:30`) — never raw UTC and never
