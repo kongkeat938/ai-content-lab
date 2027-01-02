@@ -42,15 +42,16 @@ def main() -> int:
 
     # A sample that carries the split: the tracker must use the long-form number,
     # not the mixed total, and must mark it exact.
+    # The fixture is built on the channel that is in scope, because progress.py shows only the
+    # active ones (PCSEV since K, 2027-01-02 "ทำช่อง pcsev ช่องเดียวเท่านั้น"); a retired row in the
+    # same sample proves the filter, it cannot be the subject of the honesty checks.
     split_sample = {
         "measured_at": "2026-11-09T00:00:00+00:00", "days": 28,
         "channels": {
-            "genx": {"views": 27014, "watch_hours": 120.2, "longform_watch_hours": 1.3,
-                     "shorts_watch_hours": 118.9},
-            "dharma": {"views": 14017, "watch_hours": 79.8, "longform_watch_hours": 44.4,
-                       "shorts_watch_hours": 35.4},
-            "kongkeat": {"views": 6126, "watch_hours": 19.9, "longform_watch_hours": 0.5,
-                         "shorts_watch_hours": 19.4},
+            "kongkeat": {"views": 27014, "watch_hours": 120.2, "longform_watch_hours": 1.3,
+                         "shorts_watch_hours": 118.9, "retention_2min": 29.0},
+            "genx": {"views": 14017, "watch_hours": 79.8, "longform_watch_hours": 44.4,
+                     "shorts_watch_hours": 35.4},
         },
     }
     with tempfile.TemporaryDirectory() as td:
@@ -62,11 +63,11 @@ def main() -> int:
         try:
             d = progress.build()
             rows = {r["slug"]: r for r in d["rows"]}
-            if abs(rows["genx"]["hours"] - 1.3) > 1e-6:
-                fail(f"genx hours={rows['genx']['hours']}, expected the long-form 1.3, "
+            if abs(rows["kongkeat"]["hours"] - 1.3) > 1e-6:
+                fail(f"kongkeat hours={rows['kongkeat']['hours']}, expected the long-form 1.3, "
                      f"not the mixed 120.2")
-            if not rows["genx"]["lf_exact"]:
-                fail("genx should be marked exact when longform_watch_hours is present")
+            if not rows["kongkeat"]["lf_exact"]:
+                fail("kongkeat should be marked exact when longform_watch_hours is present")
             # The report shows only the channels ak runs (K, 2027-01-02), so the expected total is
             # the long-form sum over the channels it actually lists -- and it must not list kongkeat.
             expected = sum(progress.LABEL.keys() and
@@ -74,14 +75,14 @@ def main() -> int:
                             for c in progress.HANDLES if c in split_sample["channels"]])
             if abs(d["total"]["hours"] - expected) > 1e-6:
                 fail(f"total={d['total']['hours']}, expected the long-form sum {expected}")
-            if "kongkeat" in progress.HANDLES or "kongkeat" in progress.LABEL:
-                fail("the progress report still carries the retired channel")
+            if "genx" in rows or "genx" in progress.HANDLES or "genx" in progress.LABEL:
+                fail("the progress report still carries a retired channel")
             text = progress.render(d)
             if "long-form" not in text:
                 fail("the report does not say the number is long-form only")
 
             # The retention KPI must surface when the sample carries it.
-            split_sample["channels"]["dharma"]["retention_2min"] = 28.9
+            split_sample["channels"]["kongkeat"]["retention_2min"] = 28.9
             with open(os.path.join(td, "docs", "watch_hours.json"), "w") as fh:
                 json.dump({"samples": [split_sample]}, fh)
             text2 = progress.render(progress.build())
@@ -93,13 +94,11 @@ def main() -> int:
             # A pre-split sample: no longform field -> fall back to the total but
             # flag it, so a stale sample cannot masquerade as the exact number.
             stale = {"measured_at": "2026-11-08T00:00:00+00:00", "days": 28,
-                     "channels": {"genx": {"views": 1, "watch_hours": 99.0},
-                                  "dharma": {"views": 1, "watch_hours": 1.0},
-                                  "kongkeat": {"views": 1, "watch_hours": 1.0}}}
+                     "channels": {"kongkeat": {"views": 1, "watch_hours": 99.0}}}
             with open(os.path.join(td, "docs", "watch_hours.json"), "w") as fh:
                 json.dump({"samples": [stale]}, fh)
             d2 = progress.build()
-            r2 = {r["slug"]: r for r in d2["rows"]}["genx"]
+            r2 = {r["slug"]: r for r in d2["rows"]}["kongkeat"]
             if r2["lf_exact"]:
                 fail("a sample without longform_watch_hours must not be marked exact")
             if "รวม Shorts" not in progress.render(d2):
