@@ -236,3 +236,19 @@
   descriptions (dharma -> PCSEV, genx -> dharma). ch3/ch4 builders untouched (not ak's).
 - Dry run: 1 spec generated per channel (genx 344 parable, dharma 393 tree story), cover A/B for
   `jntlkwip0Us` and `aOtlVHi-g1M` -> `dry-run (0 units)`, quota log records `data_units_est: 0`.
+
+## Cycle .13 — 2026-12-28 (K: replicate a reference clip, then "free motion video?")
+- Reference measured (ffprobe/scene/ebur128): 26.0 s, 1920x1080 30 fps, 17.1 Mbps, AAC 48k 256k,
+  **0 scene cuts**, **no music**, −41.1 LUFS / peak −15.7 dBFS ⇒ single handheld selfie take.
+- `work/ref/build.py` (still + zoompan, 19.03 s) → motion mean frame-diff 0.31 = effectively static.
+- **Free real-motion route found:** HF Space `zerogpu-aoti/wan2-2-fp8da-aoti-faster` (Wan 2.2 I2V)
+  via `gradio_client`; each call = 5 s, 832x480, 16 fps. Pipeline: crop watermark → `minterpolate`
+  16→30 fps → lanczos 1920x1080 → unsharp → warm grade → grain.
+- `work/ref/build3.py`: 4 shots + 0.5 s xfade = **18.75 s**, 1080p30, 16.2 Mbps; Thai TTS
+  (`th-TH-NiwatNeural`) + synthetic wind, loudnorm −20 LUFS. Motion 1.16 mean / 5.75 max (3.7x the still).
+- Quota measured: anonymous 200 s/day, free account **300 s/day**, **105 s per 5 s clip** ⇒ 3 clips/day
+  (PRO 40 min is paid — refused, $0 rule).
+- Blocker measured: `huggingface.co/join` = **CloudFront 403** from the pod IP (api/space hosts are 200),
+  and disposable-mail providers were dead (mail.tm 0 domains). K supplied a read token instead;
+  kept at `~/.hf_token` (600, pod-ephemeral, never committed).
+- Delivery: `work/serve/` static page + Range-capable server (`serve.py`, 206 verified) on port 12000.

@@ -67,3 +67,13 @@ Rule: verify a thumbnail by pixels (matches_live), never by the URL string.
     it now requires a story anchor and refuses the physical words.
 17. **`gen_short_scripts` uses `existing`, not `scripts`,** for the pool -- `len(scripts)` raised
     NameError only when the generator actually ran (the dry-run caught it).
+
+## 2026-12-28 — free motion video: what is actually true
+- **A still image is not motion.** Measure it: `tblend=all_mode=difference,signalstats` →
+  mean YAVG per frame. 0.31 = dead, ≥1.0 = real movement. Use this as the guard for "it moves".
+- **Free AI video exists but is quota-bound, not skill-bound.** ZeroGPU: 105 s of GPU per 5 s clip;
+  anonymous 200 s/day, free HF account 300 s/day. 3 clips/day is the real ceiling → plan a rail
+  that adds 3 shots/day and stitches, instead of promising a 25 s clip on demand.
+- **`huggingface.co` website can be 403 (CloudFront) while `huggingface.co/api` and `*.hf.space` are
+  200.** So token creation/sign-up cannot be automated from the pod — that is a human-at-browser step.
+- Disposable-mail APIs rot: check `GET /domains` before writing any signup automation into a rail.

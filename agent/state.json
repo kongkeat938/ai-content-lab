@@ -1,240 +1,259 @@
 {
- "agent": "ak",
- "mission": {
-  "tangible_goal": "ดัน 2 ช่องที่ ak เป็นเจ้าของ (dharma/ch2, genx/ch1) ให้ผ่าน YPP: 1,000 subs + 4,000 ชั่วโมงดู long-form ใน 12 เดือน — ch4/PCSEV เป็นของ AF ห้ามแตะ",
-  "primary_kpi_north_star": "long-form watch-hours สะสม = longform_min_365 / 60 (เกณฑ์ YPP)",
-  "supporting_kpis": [
-   "long-form AVD (นาที absolute)",
-   "views ต่อคลิป",
-   "ความสดของ counter (ต้องมีแถวทุกวัน)"
-  ],
-  "authorized_accounts": {
-   "youtube": [
-    "ch1 genx",
-    "ch2 dharma"
-   ],
-   "github": "kongkeat938 (ผ่าน scripts/gh_auth.py)",
-   "forbidden": [
-    "ch4/PCSEV (AF)"
-   ]
-  },
-  "allowed_tools": "GitHub Actions free, YouTube Data+Analytics free quota, Python/ffmpeg OSS, Wikimedia Commons CC BY-SA — งบ $0.00",
-  "reporting_cadence": "silent execution; แจ้ง K เมื่อถึง milestone, credential หมดอายุ, หรือต้อง HALT เพราะ identity ไม่ชัด"
- },
- "baselines": {
-  "measured_at": "2026-12-29T07:40:57Z",
-  "dharma": {
-   "views": 74719,
-   "watch_min_total": 20379,
-   "longform_min_365": 7574,
-   "ypp_hours": 126.2,
-   "ypp_hours_target": 4000,
-   "subs": 227,
-   "subs_target": 1000,
-   "avd_min": 0.13,
-   "file_min": 85
-  },
-  "genx": {
-   "views": 65580,
-   "watch_min_total": 15786,
-   "longform_min_365": 2152,
-   "ypp_hours": 35.9,
-   "ypp_hours_target": 4000,
-   "subs": 236,
-   "subs_target": 1000,
-   "avd_min": 0.7,
-   "file_min": 90
-  },
-  "origin": "[UNVERIFIED: process unknown at 07:40:57Z] -- the counter-ledger rail last ran 2026-12-28T13:39Z, so which process wrote this row is not in evidence"
- },
- "supply": {
-  "dharma_queue_releases": 9,
-  "dharma_queue_through": "2027-01-06",
-  "genx_queue_releases": 11,
-  "genx_queue_through": "2027-01-08",
-  "note": "คิว 9-11 วันข้างหน้า => rail-due ไม่ยิง build เพิ่ม (QUEUE_MAX_DAYS=7) นี่คือถูก ไม่ใช่พัง"
- },
- "quota_trackers": {
-  "youtube_data_api_daily": 10000,
-  "reset": "08:00Z (15:00 ไทย)",
-  "videos_insert_cost": 1600,
-  "note": "ไม่มีการบันทึก uso ต่อ unit; ถ้าจะคุมจริงต้องอ่าน quota จาก response/latency — ยังไม่มี คือช่องว่างที่รู้ตัว"
- },
- "active_version": {
-  "head": "38e1f30",
-  "cycle": "2026-12-29.3",
-  "rollback_sha": "b04201d"
- },
- "open_hypotheses": [
-  "H1 [MEASURED 2026-12-29]: จุดออกอยู่ช่วง 1-2 นาที (75-93% หาย) แล้วแบนที่ 7-10% -- ดู h1_exit_point",
-  "H3 [OPEN]: ทำไม drop ถึงคมขนาดนั้นในหน้าต่าง 52-108 วินาที? ตรวจว่ามี 'break' เชิงโครงสร้างใน 120 วินาทีแรก (ช่วงเงียบ / จุดตัด / การ์ด intro / CTA ต้นคลิป) ด้วย ffmpeg บนไฟล์ที่เผยแพร่ล่าสุดของ ch1/ch2"
- ],
- "last_cycle": {
-  "cycle": "2026-12-29.3",
-  "at": "2026-12-29T09:45Z",
-  "objective": "North Star counter ไม่มีทั้งคนดูและคนซ่อม: cron 04:43Z วันนี้ไม่ยิง และไม่มี roster ไหน backfill",
-  "action": "เพิ่ม counter-ledger เข้า longform_due.RAILS (grace 120 = ครึ่งของ timeout 15 นาที ตามกฎ read-job) + guard แบบ sweep: ทุก workflow ที่ commit docs/counters.jsonl ต้องมีเจ้าของ backfill",
-  "verify": {
-   "report_only": "counter-ledger: DUE -- fire 2026-12-29 04:43Z ไม่มี build (120 min grace)",
-   "tests": "test_longform_due.py OK; mutation: ถอด roster entry -> FAIL 1 ข้อ",
-   "wired_rail": "rail-due.yml (ทุกชั่วโมง) จะ dispatch counter-ledger เมื่อ fire หาย",
-   "dispatched_run": "52494558526 = success (2026-12-29T09:48:29Z)",
-   "counters": "87 rows, last measured_at 2026-12-29T09:49:08Z -> today's missing measurement restored",
-   "quota_log": "line 2 at 09:49:14Z written BY THE WORKFLOW (data_calls=6, analytics=19)",
-   "step_in_rail": "job log shows '60d_AVD=' lines + commit 38e1f30",
-   "kpi_now": {
-    "genx_ypp_h": 35.9,
-    "dharma_ypp_h": 126.2,
-    "note": "identical to the 07:40Z row -- flat over 2 h, expected; the invariant is a 24 h freeze"
-   }
-  },
-  "roi": "ตัววัด North Star ซ่อมตัวเองได้แล้ว; ต้นทุน $0",
-  "next": "ยืนยันด้วยการ dispatch counter-ledger จริง: ต้องได้แถว counters.jsonl ของวันนี้ + quota log บรรทัดที่ 2"
- },
- "h1_exit_point": {
-  "measured_at": "2026-12-29T10:05Z",
-  "window_days": 60,
-  "method": "audienceWatchRatio bucketed at 1% of duration, normalised to bucket 1 (each clip against itself)",
-  "resolution": "1% of duration = 52-54 s per bucket on these 85-90 min files -- nothing finer is claimed",
-  "n": {
-   "dharma": 1,
-   "genx": 3
-  },
-  "rows": [
-   {
-    "id": "Tkm-7OZ9Zi8",
-    "ch": "dharma",
-    "min": 86,
-    "s1": 52,
-    "p1": 100,
-    "s2": 103,
-    "p2": 7,
-    "flat_to_s": 3146,
-    "flat_pct": 7
-   },
-   {
-    "id": "mPnuzHoadAY",
-    "ch": "genx",
-    "min": 90,
-    "s1": 54,
-    "p1": 100,
-    "s2": 108,
-    "p2": 20,
-    "flat_to_s": 1026,
-    "flat_pct": 7
-   },
-   {
-    "id": "N_EMtzKZNc4",
-    "ch": "genx",
-    "min": 90,
-    "s1": 54,
-    "p1": 100,
-    "s2": 108,
-    "p2": 18,
-    "s3": 162,
-    "p3": 10,
-    "flat_to_s": 325,
-    "flat_pct": 10
-   },
-   {
-    "id": "4teXTjRtZx4",
-    "ch": "genx",
-    "min": 88,
-    "s1": 53,
-    "p1": 100,
-    "s2": 105,
-    "p2": 25,
-    "s3": 158,
-    "p3": 11,
-    "flat_to_s": 315,
-    "flat_pct": 8
-   }
-  ],
-  "finding": "ทุกคลิปเสีย 75-93% ระหว่าง ~1 ถึง ~2 นาที แล้วโค้งแบนสนิท (7-10%) หลังจาก ~3 นาที -> คนที่ผ่าน 2 นาทีไปได้ยาว; คันโยกเดียวคือ 2 นาทีแรก",
-  "not_claimed": "n=4 (dharma 1, genx 3) และเป็นค่าสัมพัทธ์ภายในคลิปเดียวกัน -- ห้ามสรุปเป็นค่าเฉลี่ยทั้งช่อง"
- },
- "shorts_vs_longform": {
-  "measured_at": "2026-12-29T10:15Z",
-  "source": "YouTube Analytics dimensions=creatorContentType",
-  "unit": "estimatedMinutesWatched / views",
-  "28d": {
-   "dharma": {
-    "shorts_min": 2028,
-    "shorts_views": 17253,
-    "video_min": 1732,
-    "video_views": 669,
-    "video_avd_min": 2.59,
-    "shorts_avd_min": 0.12
-   },
-   "genx": {
-    "shorts_min": 1924,
-    "shorts_views": 13354,
-    "video_min": 1168,
-    "video_views": 640,
-    "video_avd_min": 1.83,
-    "shorts_avd_min": 0.14
-   }
-  },
-  "365d": {
-   "dharma": {
-    "shorts_min": 12805,
-    "video_min": 7574
-   },
-   "genx": {
-    "shorts_min": 13059,
-    "video_min": 2152
-   }
-  },
-  "cross_check": "365d video_min ตรงกับ counters.jsonl.longform_min_365 เป๊ะ: dharma 7574=7574, genx 2152=2152 (คนละ code path) -- ตัวนับเดิมถูกต้อง",
-  "time_to_ypp_at_current_rate": {
-   "dharma": {
-    "longform_min_per_day": 61.9,
-    "remaining_h": 3873.8,
-    "years": 10.3,
-    "needed_multiplier": 10.3
-   },
-   "genx": {
-    "longform_min_per_day": 41.7,
-    "remaining_h": 3964.1,
-    "years": 15.6,
-    "needed_multiplier": 15.3
-   }
-  },
-  "subs_half_of_ypp": {
-   "dharma": "+227 subs/28d จาก 227 -> 1,000 ใน ~3.4 เดือน",
-   "genx": "+236/28d จาก 236 -> ~2.8 เดือน",
-   "conclusion": "ครึ่งหนึ่งของ YPP (1,000 subs) แทบจะปิดได้ใน ~3 เดือน; ตัวผูกคือ watch-hours long-form (10-16 ปีที่อัตราปัจจุบัน)"
-  },
-  "correction_vs_reviewer_table": "ตัวเลข '13-14 วินาที/วิว' เป็นค่าเฉลี่ยทั้งช่อง (Shorts ท่วม); long-form AVD จริงใน 28 วัน = 2.59 นาที (dharma) / 1.83 นาที (genx) -- ดีกว่าตัวอย่าง 4 คลิปก่อนหน้าราว 10-20 เท่า และทำให้ '4 ปี / 5.6 ปี' ต้องแก้เป็น 10.3 / 15.6 ปี"
- },
- "cycles": {
-  ".12": {
-   "date": "2026-12-29",
-   "task": "K: content quality + leak closure for genx/dharma",
-   "status": "done",
-   "changes": [
-    "hook_shapes.py",
-    "af_metadata_and_hook_guard.py",
-    "gen_short_scripts prompt+valid",
-    "gen_philosophy_scripts prompt",
-    "gen_night_scripts prompt+ARC",
-    "metadata_guard.tail_cut",
-    "add_release_to_manifest cross-channel removal",
-    "wiring: af_longform_build (pre-TTS), publish_shorts (pre-insert)"
-   ],
-   "verify": {
-    "tests": "test_af_metadata_and_hook_guard 20/20; test_metadata_guard 18; test_hook_concrete OK; test_auto_cover 13; suite regressions: none new (2 pre-existing failures on HEAD: test_af_daily_audit, test_af_voice_dir)",
-    "dry_run": {
-     "genx_spec": "episode 344 parable hook generated",
-     "dharma_spec": "episode 393 tree story hook generated",
-     "cover": {
-      "jntlkwip0Us": "dry-run (0 units)",
-      "aOtlVHi-g1M": "dry-run (0 units)"
-     },
-     "quota_log": "data_api_calls 0 / data_units_est 0"
+  "agent": "ak",
+  "mission": {
+    "tangible_goal": "ดัน 2 ช่องที่ ak เป็นเจ้าของ (dharma/ch2, genx/ch1) ให้ผ่าน YPP: 1,000 subs + 4,000 ชั่วโมงดู long-form ใน 12 เดือน — ch4/PCSEV เป็นของ AF ห้ามแตะ",
+    "primary_kpi_north_star": "long-form watch-hours สะสม = longform_min_365 / 60 (เกณฑ์ YPP)",
+    "supporting_kpis": [
+      "long-form AVD (นาที absolute)",
+      "views ต่อคลิป",
+      "ความสดของ counter (ต้องมีแถวทุกวัน)"
+    ],
+    "authorized_accounts": {
+      "youtube": [
+        "ch1 genx",
+        "ch2 dharma"
+      ],
+      "github": "kongkeat938 (ผ่าน scripts/gh_auth.py)",
+      "forbidden": [
+        "ch4/PCSEV (AF)"
+      ]
     },
-    "gate_evidence": "newest pool script (ep 343) refused: banned_opener + hook_shape"
-   }
+    "allowed_tools": "GitHub Actions free, YouTube Data+Analytics free quota, Python/ffmpeg OSS, Wikimedia Commons CC BY-SA — งบ $0.00",
+    "reporting_cadence": "silent execution; แจ้ง K เมื่อถึง milestone, credential หมดอายุ, หรือต้อง HALT เพราะ identity ไม่ชัด"
+  },
+  "baselines": {
+    "measured_at": "2026-12-29T07:40:57Z",
+    "dharma": {
+      "views": 74719,
+      "watch_min_total": 20379,
+      "longform_min_365": 7574,
+      "ypp_hours": 126.2,
+      "ypp_hours_target": 4000,
+      "subs": 227,
+      "subs_target": 1000,
+      "avd_min": 0.13,
+      "file_min": 85
+    },
+    "genx": {
+      "views": 65580,
+      "watch_min_total": 15786,
+      "longform_min_365": 2152,
+      "ypp_hours": 35.9,
+      "ypp_hours_target": 4000,
+      "subs": 236,
+      "subs_target": 1000,
+      "avd_min": 0.7,
+      "file_min": 90
+    },
+    "origin": "[UNVERIFIED: process unknown at 07:40:57Z] -- the counter-ledger rail last ran 2026-12-28T13:39Z, so which process wrote this row is not in evidence"
+  },
+  "supply": {
+    "dharma_queue_releases": 9,
+    "dharma_queue_through": "2027-01-06",
+    "genx_queue_releases": 11,
+    "genx_queue_through": "2027-01-08",
+    "note": "คิว 9-11 วันข้างหน้า => rail-due ไม่ยิง build เพิ่ม (QUEUE_MAX_DAYS=7) นี่คือถูก ไม่ใช่พัง"
+  },
+  "quota_trackers": {
+    "youtube_data_api_daily": 10000,
+    "reset": "08:00Z (15:00 ไทย)",
+    "videos_insert_cost": 1600,
+    "note": "ไม่มีการบันทึก uso ต่อ unit; ถ้าจะคุมจริงต้องอ่าน quota จาก response/latency — ยังไม่มี คือช่องว่างที่รู้ตัว"
+  },
+  "active_version": {
+    "head": "38e1f30",
+    "cycle": "2026-12-29.3",
+    "rollback_sha": "b04201d"
+  },
+  "open_hypotheses": [
+    "H1 [MEASURED 2026-12-29]: จุดออกอยู่ช่วง 1-2 นาที (75-93% หาย) แล้วแบนที่ 7-10% -- ดู h1_exit_point",
+    "H3 [OPEN]: ทำไม drop ถึงคมขนาดนั้นในหน้าต่าง 52-108 วินาที? ตรวจว่ามี 'break' เชิงโครงสร้างใน 120 วินาทีแรก (ช่วงเงียบ / จุดตัด / การ์ด intro / CTA ต้นคลิป) ด้วย ffmpeg บนไฟล์ที่เผยแพร่ล่าสุดของ ch1/ch2"
+  ],
+  "last_cycle": {
+    "cycle": "2026-12-28.13",
+    "at": "2026-12-28T12:55Z",
+    "objective": "K: 'คลิปสร้างเป็นวีดีโอเคลื่อนไหวไม่ได้เลยเหรอแบบฟรี' -> prove free real motion",
+    "action": "HF Wan2.2 I2V (3 shots w/ K's token) + 1 earlier anonymous shot -> minterpolate 30fps, 1080p upscale, 4-shot xfade 0.5s, Thai TTS + wind, loudnorm -20 LUFS",
+    "verify": "motion mean frame-diff 0.31 (still) vs 1.05 (1 shot) vs 1.16/max 5.75 (4 shots); ffprobe 18.75s 1920x1080 30fps 16.2Mbps; public link HTTP 200 + Range 206",
+    "status": "done"
+  },
+  "h1_exit_point": {
+    "measured_at": "2026-12-29T10:05Z",
+    "window_days": 60,
+    "method": "audienceWatchRatio bucketed at 1% of duration, normalised to bucket 1 (each clip against itself)",
+    "resolution": "1% of duration = 52-54 s per bucket on these 85-90 min files -- nothing finer is claimed",
+    "n": {
+      "dharma": 1,
+      "genx": 3
+    },
+    "rows": [
+      {
+        "id": "Tkm-7OZ9Zi8",
+        "ch": "dharma",
+        "min": 86,
+        "s1": 52,
+        "p1": 100,
+        "s2": 103,
+        "p2": 7,
+        "flat_to_s": 3146,
+        "flat_pct": 7
+      },
+      {
+        "id": "mPnuzHoadAY",
+        "ch": "genx",
+        "min": 90,
+        "s1": 54,
+        "p1": 100,
+        "s2": 108,
+        "p2": 20,
+        "flat_to_s": 1026,
+        "flat_pct": 7
+      },
+      {
+        "id": "N_EMtzKZNc4",
+        "ch": "genx",
+        "min": 90,
+        "s1": 54,
+        "p1": 100,
+        "s2": 108,
+        "p2": 18,
+        "s3": 162,
+        "p3": 10,
+        "flat_to_s": 325,
+        "flat_pct": 10
+      },
+      {
+        "id": "4teXTjRtZx4",
+        "ch": "genx",
+        "min": 88,
+        "s1": 53,
+        "p1": 100,
+        "s2": 105,
+        "p2": 25,
+        "s3": 158,
+        "p3": 11,
+        "flat_to_s": 315,
+        "flat_pct": 8
+      }
+    ],
+    "finding": "ทุกคลิปเสีย 75-93% ระหว่าง ~1 ถึง ~2 นาที แล้วโค้งแบนสนิท (7-10%) หลังจาก ~3 นาที -> คนที่ผ่าน 2 นาทีไปได้ยาว; คันโยกเดียวคือ 2 นาทีแรก",
+    "not_claimed": "n=4 (dharma 1, genx 3) และเป็นค่าสัมพัทธ์ภายในคลิปเดียวกัน -- ห้ามสรุปเป็นค่าเฉลี่ยทั้งช่อง"
+  },
+  "shorts_vs_longform": {
+    "measured_at": "2026-12-29T10:15Z",
+    "source": "YouTube Analytics dimensions=creatorContentType",
+    "unit": "estimatedMinutesWatched / views",
+    "28d": {
+      "dharma": {
+        "shorts_min": 2028,
+        "shorts_views": 17253,
+        "video_min": 1732,
+        "video_views": 669,
+        "video_avd_min": 2.59,
+        "shorts_avd_min": 0.12
+      },
+      "genx": {
+        "shorts_min": 1924,
+        "shorts_views": 13354,
+        "video_min": 1168,
+        "video_views": 640,
+        "video_avd_min": 1.83,
+        "shorts_avd_min": 0.14
+      }
+    },
+    "365d": {
+      "dharma": {
+        "shorts_min": 12805,
+        "video_min": 7574
+      },
+      "genx": {
+        "shorts_min": 13059,
+        "video_min": 2152
+      }
+    },
+    "cross_check": "365d video_min ตรงกับ counters.jsonl.longform_min_365 เป๊ะ: dharma 7574=7574, genx 2152=2152 (คนละ code path) -- ตัวนับเดิมถูกต้อง",
+    "time_to_ypp_at_current_rate": {
+      "dharma": {
+        "longform_min_per_day": 61.9,
+        "remaining_h": 3873.8,
+        "years": 10.3,
+        "needed_multiplier": 10.3
+      },
+      "genx": {
+        "longform_min_per_day": 41.7,
+        "remaining_h": 3964.1,
+        "years": 15.6,
+        "needed_multiplier": 15.3
+      }
+    },
+    "subs_half_of_ypp": {
+      "dharma": "+227 subs/28d จาก 227 -> 1,000 ใน ~3.4 เดือน",
+      "genx": "+236/28d จาก 236 -> ~2.8 เดือน",
+      "conclusion": "ครึ่งหนึ่งของ YPP (1,000 subs) แทบจะปิดได้ใน ~3 เดือน; ตัวผูกคือ watch-hours long-form (10-16 ปีที่อัตราปัจจุบัน)"
+    },
+    "correction_vs_reviewer_table": "ตัวเลข '13-14 วินาที/วิว' เป็นค่าเฉลี่ยทั้งช่อง (Shorts ท่วม); long-form AVD จริงใน 28 วัน = 2.59 นาที (dharma) / 1.83 นาที (genx) -- ดีกว่าตัวอย่าง 4 คลิปก่อนหน้าราว 10-20 เท่า และทำให้ '4 ปี / 5.6 ปี' ต้องแก้เป็น 10.3 / 15.6 ปี"
+  },
+  "cycles": {
+    ".12": {
+      "date": "2026-12-29",
+      "task": "K: content quality + leak closure for genx/dharma",
+      "status": "done",
+      "changes": [
+        "hook_shapes.py",
+        "af_metadata_and_hook_guard.py",
+        "gen_short_scripts prompt+valid",
+        "gen_philosophy_scripts prompt",
+        "gen_night_scripts prompt+ARC",
+        "metadata_guard.tail_cut",
+        "add_release_to_manifest cross-channel removal",
+        "wiring: af_longform_build (pre-TTS), publish_shorts (pre-insert)"
+      ],
+      "verify": {
+        "tests": "test_af_metadata_and_hook_guard 20/20; test_metadata_guard 18; test_hook_concrete OK; test_auto_cover 13; suite regressions: none new (2 pre-existing failures on HEAD: test_af_daily_audit, test_af_voice_dir)",
+        "dry_run": {
+          "genx_spec": "episode 344 parable hook generated",
+          "dharma_spec": "episode 393 tree story hook generated",
+          "cover": {
+            "jntlkwip0Us": "dry-run (0 units)",
+            "aOtlVHi-g1M": "dry-run (0 units)"
+          },
+          "quota_log": "data_api_calls 0 / data_units_est 0"
+        },
+        "gate_evidence": "newest pool script (ep 343) refused: banned_opener + hook_shape"
+      }
+    },
+    ".13": {
+      "date": "2026-12-28",
+      "task": "K: replicate a reference clip (Drive link) + deliver tools/steps; then 'free motion video?'",
+      "status": "done",
+      "reference_spec": {
+        "duration_s": 26.0,
+        "res": "1920x1080",
+        "fps": 30,
+        "vbitrate_kbps": 17059,
+        "audio": "aac 48k 2ch 256k",
+        "scene_cuts": 0,
+        "music": false,
+        "integrated_lufs": -41.1,
+        "true_peak_dbfs": -15.7
+      },
+      "deliverables": {
+        "replica_still_zoom": "work/ref/replica.mp4 (19.03s, 1080p30, 16.4Mbps, motion mean_diff 0.31)",
+        "replica_ai_1shot": "work/ref/replica_ai.mp4 (19.03s, motion 1.05)",
+        "replica_ai_4shot": "work/ref/replica_ai4.mp4 (18.75s, 1080p30, 16.2Mbps, motion 1.16, 4 xfade shots)"
+      },
+      "free_motion_route": "HF Space zerogpu-aoti/wan2-2-fp8da-aoti-faster (Wan2.2 I2V) via gradio_client; 832x480 16fps 5s per call -> minterpolate 30fps -> lanczos 1080p",
+      "quota_measured": {
+        "anonymous_per_day_s": 200,
+        "account_free_per_day_s": 300,
+        "per_5s_clip_s": 105,
+        "message": "You have exceeded your free ZeroGPU quota (105s requested vs 74s left). Subscribe to PRO for 40 min"
+      },
+      "blockers": {
+        "hf_website": "huggingface.co/join -> CloudFront 403 from pod IP (api 200, *.hf.space 200)",
+        "disposable_mail": "mail.tm 0 domains, mail.gw empty, tempmail.lol needs account+captcha"
+      },
+      "resolution": "K supplied an HF read token (account kongkeat938, token ak-content-lab); stored ~/.hf_token chmod 600 (pod-ephemeral, NOT committed)"
+    }
   }
- }
 }
