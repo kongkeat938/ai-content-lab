@@ -1,7 +1,10 @@
 {
-  "active": ["dharma", "genx"],
+  "active": [
+    "dharma",
+    "kongkeat"
+  ],
   "retired": {
-    "kongkeat": "K, 2027-01-02: 'ทำช่องแค่ 2 ช่อง อย่าไปเกี่ยวช่องอื่น'. Measured 28 days to 2026-12-08: 0.57 long-form watch-hours and 97 views against dharma's 63.8 and genx's 19.8."
+    "genx": "Retired by measurement, 2027-01-02: genx is a Shorts channel -- 99% of its watch time was Shorts (measured 2026-11-09), and Shorts hours do not count toward YPP's 4,000. Its 28-day long-form numbers are 595 views / 12.6 h / AVD 2.5 min (docs/longform_split_2027-01-02.json) and its long-form pool is stale. Nothing here says the channel is bad; it says Shorts cannot buy the goal."
   },
-  "note": "One source of truth for which channels ak runs. publish_shorts publishes only `active`; anything else is skipped with a reason (exit 0, no alert storm). Changing this file is the one place a channel is added or retired."
+  "note": "One source of truth for which channels ak runs (K: two channels only, 2027-01-02). The pair is dharma (largest 90-day long-form base -- 128.6 h in the 90 days to 2026-12-15 -- and the audio-flow fix just landed there) and kongkeat/ch4 (the best current long-form numbers: 1,006 views / 18.6 h in 28 days, plus 30 finished audio scripts waiting for art). publish_shorts publishes only `active`; anything else is skipped with a reason. Swapping the pair is one line in this file."
 }

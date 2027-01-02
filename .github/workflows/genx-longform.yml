@@ -20,8 +20,7 @@ name: genx-longform
 # on 2026-12-02 (69.8 min of video, verified, queued in content/ch1_publish.json),
 # which is what this schedule was waiting for.
 on:
-  schedule:
-    - cron: "17 3 * * *"
+  # genx retired 2027-01-02 (content/CHANNELS_ACTIVE.json): schedule off, manual only.
   workflow_dispatch:
     inputs:
       minutes:

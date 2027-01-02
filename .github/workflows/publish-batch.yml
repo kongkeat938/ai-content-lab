@@ -56,8 +56,8 @@ jobs:
         include:
           - channel: dharma
             manifest: content/ch2_publish.json
-          - channel: genx
-            manifest: content/ch1_publish.json
+          # genx retired 2027-01-02 (K: two channels only -- content/CHANNELS_ACTIVE.json):
+          # Shorts cannot earn the 4,000 long-form hours, so this leg is off.
     # One queue per channel: the two matrix jobs upload different files and must
     # not wait behind each other (a 70-minute upload would hold the other channel).
     concurrency:

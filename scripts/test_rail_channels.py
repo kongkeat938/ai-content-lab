@@ -61,6 +61,8 @@ def matrix_names(workflow: str, key: str) -> set:
 def main() -> int:
     import importlib
 
+    import channel_scope
+
     for wf, (key, mod_name, attr) in RAILS.items():
         mod = importlib.import_module(mod_name)
         registry = set(getattr(mod, attr))
@@ -71,7 +73,17 @@ def main() -> int:
         # non-paused one must be produced for. Both spellings live in PAUSED, so
         # compare against the registry names plus the ch4 long-form slug.
         paused_here = {c for c in registry if c in p or f"{c}-story" in p}
-        expected = registry - paused_here
+        # K, 2027-01-02: ak runs two channels, and the list lives in
+        # content/CHANNELS_ACTIVE.json. A retired channel keeps its manifest but must not be
+        # produced for, exactly like a paused one -- otherwise this test would demand a rail for
+        # a channel the scope has switched off. The scope, not the registry, is the authority.
+        try:
+            active = set(channel_scope.active())
+        except Exception as e:
+            print(f"BLIND: content/CHANNELS_ACTIVE.json: {e}")
+            return 2
+        retired_here = {c for c in registry if c not in active}
+        expected = registry - paused_here - retired_here
         print(f"{wf} (matrix key '{key}', registry {mod_name}.{attr})")
         missing = expected - present
         extra = present - expected

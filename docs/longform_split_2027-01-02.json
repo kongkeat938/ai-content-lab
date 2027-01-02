@@ -1,0 +1,11 @@
+{
+  "measured_at": "2027-01-02",
+  "window": {"start": "2026-12-06", "end": "2027-01-02", "days": 28},
+  "source": "YouTube Analytics API, filters=creatorContentType==videoOnDemand, metrics=views,estimatedMinutesWatched,averageViewDuration",
+  "channels": {
+    "genx":     {"longform_views": 595,  "longform_hours": 12.6, "avd_seconds": 150},
+    "dharma":   {"longform_views": 400,  "longform_hours": 6.9,  "avd_seconds": 93},
+    "kongkeat": {"longform_views": 1006, "longform_hours": 18.6, "avd_seconds": 102}
+  },
+  "why_this_file_exists": "docs/watch_hours.json records TOTAL views, which include Shorts. Dividing long-form hours by total views made ch4 look 7.4x more efficient than dharma when the real per-view figures are 1.11 / 1.27 / 1.03 minutes -- gm reasoned from the contaminated ratio on 2027-01-02. Any per-view comparison must use these numbers, never total views."
+}

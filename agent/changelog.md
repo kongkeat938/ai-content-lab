@@ -349,3 +349,21 @@
   retired channel is skipped without uploading, no scheduled workflow publishes one, and every
   retired channel carries its reason. `test_workflow_yaml`, `test_workflow_deps`,
   `test_upload_autonomy`, `test_no_repeat_paths` still pass.
+
+## Cycle .20 — 2027-01-02 (K: gm assists every job)
+- `scripts/gm.py`: standing Gemini advisor. `ask` / `review` / `facts`; every question carries a
+  **measured facts pack** built from the repo; answers logged to `agent/gm_notes/<date>.jsonl`.
+  `test_gm.py` (8 checks, green) proves the pack is measured, an empty pack or missing key is
+  **BLIND**, `thinkingBudget: 0` survives in the request, and **no publish path imports gm**.
+- Free-tier facts measured today: `gemini-2.5-flash` = 404 for new keys, `gemini-3.1-pro` = 0-token
+  free quota (429), `gemini-3.5-flash` + `thinkingBudget 0` = works.
+- gm's first live job: choose the two channels. It argued ch4 is 7.4x more efficient than dharma —
+  an artifact of dividing long-form hours by **total** views (Shorts included). Real long-form split
+  measured and stored in `docs/longform_split_2027-01-02.json`: ch4 1,006 views / 18.6 h,
+  genx 595 / 12.6 h, dharma 400 / 6.9 h. Its *conclusion* (ch4 belongs in the pair) held, so the
+  active pair is now **dharma + kongkeat(ch4)** and **genx is retired** — a Shorts channel cannot buy
+  the 4,000 long-form hours. The facts pack now forbids the contaminated ratio in writing.
+- ch1/genx legs switched off: `publish-shorts.yml` and `publish-batch.yml` matrices lose the genx
+  entry, `grow-shorts-pool.yml` loses its genx leg, `genx-longform.yml` runs on dispatch only.
+  `test_rail_channels.py` now takes the scope file as the authority (`BLIND` if unreadable) instead of
+  demanding a rail for every registry channel. `test_channel_scope.py` 5/5, all workflow tests pass.

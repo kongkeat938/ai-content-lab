@@ -31,6 +31,12 @@ If a step cannot be completed yet (e.g. it needs a human at a machine), **say so
 an incomplete PCSEV stated honestly beats a finished-looking claim.
 
 ## Durable rules
+**gm is in every job** (K, 2027-01-02: "ต่อไปให้ gemini(gm) ช่วยวางแผน แก้ไข และพัฒนา ให้ทุกงานด้วยนะ").
+`scripts/gm.py` (`ask` / `review` / `facts`) asks Gemini with a **measured facts pack**, and every
+answer is checked against live numbers before it is acted on. gm proposes; a gate that can FAIL
+decides — no publish path imports gm (`test_gm.py`). Loop and settings:
+`docs/GM-PROTOCOL-2027-01-02.md`; answers are kept in `agent/gm_notes/<date>.jsonl`.
+
 **ak runs exactly two channels** (K, 2027-01-02: "ทำช่องแค่ 2 ช่อง อย่าไปเกี่ยวช่องอื่น"). The list is
 `content/CHANNELS_ACTIVE.json` — `dharma` and `genx`; `kongkeat` (the PCSEV/ch4 Ramakien rail) is
 retired (measured 0.57 long-form watch-hours in 28 days against dharma 63.8 / genx 19.8). Both
