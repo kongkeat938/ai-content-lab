@@ -135,9 +135,56 @@ def test_cli_expect_fail_on_the_old_spec() -> int:
     return 0 if ok else 1
 
 
+def test_keyword_window_and_sleep_rule() -> int:
+    """The two rules the 2026-12-28 retention curve put in code must be able to refuse.
+
+    On channel 4 the loss sits inside the first thirty seconds (18-48 points between 0.2 and
+    0.5 min), so a Ramakien video that never says its subject inside 20 s has nothing to hold
+    the viewer it was recommended to. And the sleep channel's routine phrases do not belong in a
+    story, which is a different failure from "bedtime words in a sentence".
+    """
+    fails = 0
+
+    s = good_spec()
+    s["keyword"] = "รามเกียรติ์"                     # never spoken anywhere
+    why = " ".join(G.check(s))
+    ok = "never spoken" in why
+    print(("ok   " if ok else "FAIL ") + f"keyword never spoken refused: {why[:70]}")
+    fails += 0 if ok else 1
+
+    s = good_spec()
+    s["keyword"] = "รามเกียรติ์"
+    late = s["acts"][2]["segments"][0]               # act 3 starts minutes in
+    late["narration"] = "รามเกียรติ์" + late["narration"][len("รามเกียรติ์"):]
+    why = " ".join(G.check(s))
+    ok = "is first spoken at" in why
+    print(("ok   " if ok else "FAIL ") + f"keyword past 20 s refused: {why[:70]}")
+    fails += 0 if ok else 1
+
+    s = good_spec()
+    seg = s["acts"][0]["segments"][0]
+    seg["narration"] = "วางมือบนหน้าท้องแล้วนับลมหายใจ" + narration(len(seg["narration"]) - 2)
+    why = " ".join(G.check(s))
+    ok = "sleep routine" in why
+    print(("ok   " if ok else "FAIL ") + f"sleep instruction refused: {why[:70]}")
+    fails += 0 if ok else 1
+
+    s = good_spec()
+    s["keyword"] = "รามเกียรติ์"
+    s["acts"][0]["segments"][0]["narration"] = ("รามเกียรติ์" + s["acts"][0]["segments"][0]
+                                                ["narration"])[:len(s["acts"][0]["segments"][0]
+                                                                    ["narration"])]
+    why = " ".join(G.check(s))
+    ok = "keyword" not in why and "sleep routine" not in why
+    print(("ok   " if ok else "FAIL ") + f"keyword at 0 s accepted: {why[:70] or 'clean'}")
+    fails += 0 if ok else 1
+    return fails
+
+
 if __name__ == "__main__":
     bad = 0
     bad += test_positive_three_act_passes()
+    bad += test_keyword_window_and_sleep_rule()
     bad += test_negative_old_spec_is_refused()
     bad += test_measured_rate_matches_the_episode()
     bad += test_mutations_are_refused()

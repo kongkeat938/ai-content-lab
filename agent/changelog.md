@@ -296,3 +296,20 @@
   `verify_night.py` now fails a build below 78% speech or with a >2 s hole inside the first 5 min.
 - Guard: `scripts/test_audio_flow_guard.py` refuses a real metronome file (50% speech) and passes a
   flowing one (95%); 6/6 night tests green.
+
+## Cycle .17 — 2026-12-28 (Ramakien hook: the gate now enforces the first 30 seconds)
+- Measured channel 4 (`retention_curve.py`, 8 long-forms): holds **12-44% at two minutes** and loses
+  **18-48 points between 0.2 and 0.5 minutes** -- on this channel the viewer decides in the first
+  thirty seconds (dharma loses at 1-2 min instead). The 20-second hook structure is aimed at the
+  measured cliff.
+- Scanned the 30 `content/af_longform/ramakien_*` specs: **0 open a sleep routine**; 5 contain one
+  bedtime-looking word and all five are legitimate ("ลมหายใจก็ปลิวได้" = gold leaf, "การวางมือให้อยู่
+  ในระดับต่ำ" = posture in the mural). The body-scan arc lives in the night pipeline (dharma), a
+  different channel -- the fix is the first 30 s, not a vocabulary purge.
+- `af_pcsev_spec_gate.py`: new rules that can FAIL -- the spec's keyword must be spoken within 20 s
+  (or the spec is refused as "never spoken"), and no sleep-routine instruction may appear in a story.
+  Four new cases in `test_pcsev_spec_gate.py` (keyword never spoken / at 343.6 s / sleep phrase /
+  keyword at 0 s accepted); 8/8 green.
+- Asset check: `content/af_longform/ramakien_*` holds spec + audio and **no images**; the repo's only
+  Ramakien visuals are two 1280x720 thumbnails (below the native-4K rule). Wikimedia
+  `Category:Ramakien murals` offers 5 files, 3 at >=4000 px (`ทศกัณฑ์สั่งเมือง.jpg` 5184x3456).

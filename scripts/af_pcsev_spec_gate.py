@@ -37,6 +37,19 @@ SLEEP_OPENERS = ("เอนลง", "ปล่อยไหล่", "หายใ
                  "ปล่อยให้หลับ", "ไม่ต้องตั้งใจฟัง", "ถ้าจะหลับ", "สังเกตตัวเอง",
                  "ปล่อยลมออก", "ค่อยๆคลาย")
 GREETINGS = ("สวัสดี", "ยินดีต้อนรับ", "ชาวช่อง", "วันนี้เราจะมาเล่า", "สวัสดีครับ")
+
+# Measured 2026-12-28 (`retention_curve.py`, channel 4): the 8 long-forms hold 12-44% at two
+# minutes and lose 18-48 points between 0.2 and 0.5 minutes. The loss on THIS channel is inside
+# the first thirty seconds, so the promise has to be spoken there: the keyword by 20 s.
+KEYWORD_BY_SEC = 20.0
+DEFAULT_KEYWORD = "รามเกียรติ์"
+
+# The sleep channel's script shape is not this channel's. These are imperative phrases from a
+# bedtime routine, not words that merely occur in a story ("ลมหายใจก็ปลิวได้" is gold leaf,
+# "การวางมือให้อยู่ในระดับต่ำ" is posture in the mural) -- measured across the 30 Ramakien specs:
+# none of them opens a sleep routine, so the rule refuses the shape, not the vocabulary.
+SLEEP_INSTRUCTIONS = ("วางมือบน", "วางฝ่ามือ", "สูดลมหายใจ", "หายใจเข้าลึก", "ผ่อนคลายร่างกาย",
+                      "หลับตาลงนอน", "เข้านอนได้แล้ว", "คืนนี้ขอให้หลับ", "เอนหลังลง")
 ACTS_REQUIRED = 3
 PAUSE = re.compile(r"\[pause[^\]]*\]", re.IGNORECASE)
 
@@ -200,6 +213,41 @@ def check(spec: dict, images: list[str] | None = None) -> list[str]:
     bad.extend(opening_problems(str(spec.get("title") or ""), all_narration))
     if not str(spec.get("open_loop_question") or "").strip():
         bad.append("no open_loop_question: the hook has nothing to hold the viewer for")
+
+    # Only enforce when the video's own subject is known: `keyword` in the spec, or a title that
+    # names the epic. Otherwise this rule would refuse a spec for a different work, which is a
+    # false alarm -- and a guard that cries wolf gets switched off.
+    keyword = str(spec.get("keyword") or "").strip()
+    if not keyword and DEFAULT_KEYWORD in str(spec.get("title") or ""):
+        keyword = DEFAULT_KEYWORD
+    elapsed = 0.0
+    for act in acts if keyword else []:
+        for seg in (act.get("segments") or []) if isinstance(act, dict) else []:
+            text = str(seg.get("narration") or "")
+            hit = spoken(text).find(spoken(keyword))
+            if hit >= 0:
+                if elapsed + hit / CHARS_PER_SEC > KEYWORD_BY_SEC:
+                    bad.append(f"the keyword {keyword!r} is first spoken at "
+                               f"{elapsed + hit / CHARS_PER_SEC:.1f} s, past the "
+                               f"{KEYWORD_BY_SEC:.0f} s the retention curve allows")
+                break
+            elapsed += chars(text) / CHARS_PER_SEC
+        else:
+            continue
+        break
+    else:
+        if keyword:
+            bad.append(f"the keyword {keyword!r} is never spoken -- a viewer who searched for it "
+                       f"cannot tell this is the video they wanted")
+
+    for act in acts:
+        for si, seg in enumerate((act.get("segments") or []) if isinstance(act, dict) else []):
+            text = str(seg.get("narration") or "")
+            for phrase in SLEEP_INSTRUCTIONS:
+                if phrase in text:
+                    bad.append(f"segment {seg.get('segment_id') or si}: opens a sleep routine "
+                               f"({phrase!r}) -- this channel tells a story, it does not put "
+                               f"anyone to bed")
 
     shorts = spec.get("shorts_hook_cut") or {}
     for sid in shorts.get("source_segment_ids") or []:
