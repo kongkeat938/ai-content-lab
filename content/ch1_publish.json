@@ -2020,6 +2020,50 @@
       "url": "https://youtu.be/WvZkwkRhcGo",
       "thumbnail_set": true,
       "playlist_added": true
+    },
+    {
+      "key": "ch1_auto_202653_g184",
+      "state": "ready",
+      "content": "content/ch1_auto_202653_g184",
+      "video_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-19b06b2403e1-a74f6e/video.mp4",
+      "audio_url": "https://github.com/kongkeat938/ai-content-lab/releases/download/genx-19b06b2403e1-a74f6e/compilation.mp3",
+      "thumbnail": "assets/branding/genx/thumbs/ch1_auto_202653_g184.jpg",
+      "duration_sec": 599.0,
+      "title": "ข้อคิดชีวิต 9 นาที · เสียงถอนหายใจยาว ๆ ของใครบางคน · ใจเบาลง",
+      "description": "รวมข้อคิดและปรัชญาชีวิตสำหรับคนวัยทำงาน 10 นาที ฟังเพลิน ๆ ช่วยให้ใจสงบ ได้มุมมองใหม่กับเรื่องที่แบกมาทั้งวัน\n\nเปิดฟังได้ทุกเวลา ทั้งตอนพัก ตอนขับรถ หรือก่อนนอน ไม่ต้องเพ่ง ไม่ต้องตั้งใจ แค่ฟังเสียงนุ่ม ๆ ไปเรื่อย ๆ\n\nฟังต่อเป็นชุด ข้อคิดดี ๆ ทั้งวัน: https://www.youtube.com/playlist?list=PLXEV3B3DcgsU\n\nตอนในคลิปนี้: เสียงถอนหายใจยาว ๆ ของใครบางคน · ชายคนหนึ่งแบกความแค้นไว้เต็มอกในยามค่ำคืน · มีชายผู้หนึ่งเดินทางแบกถุงใส่ก้อนหินหนักอึ้งไว้บนบ่าตลอดทาง · ค่อย ๆ วางกระเป๋าความคาดหวังลงข้างเตียง · ก่อนนอนคืนนี้ลองทบทวนวิธีเคลียร์ความคิดในหัวให้หลับสบายตลอดค · ก่อนนอนคืนนี้ลองทิ้งความวุ่นวายทั้งหมดลง\n\nฝากกดติดตามช่อง ตาต้า GenX — ปรัชญาชีวิต เพื่อรับข้อคิดใหม่ ๆ ที่ช่วยให้ใจเบาลง",
+      "tags": [
+        "ปรัชญาชีวิต",
+        "ข้อคิดชีวิต",
+        "แง่คิด",
+        "กำลังใจ",
+        "คนวัยทำงาน",
+        "ปล่อยวาง",
+        "ความสุข",
+        "รักตัวเอง",
+        "คิดมาก",
+        "จิตสงบ",
+        "ฟังเพลิน",
+        "GenX",
+        "ให้กำลังใจตัวเอง"
+      ],
+      "category_id": 22,
+      "privacy": "public",
+      "playlist": "PLXEV3B3DcgsU",
+      "qa": {
+        "grade": "B",
+        "blocked": false,
+        "reasons": [],
+        "warnings": [
+          "length 10.0 min is outside the 10-40 min or 85-100 min or 110-130 min bands where a listener stays"
+        ],
+        "metrics": {
+          "duration_min": 10.0,
+          "chapters": 7,
+          "longest_card_min": 2.0,
+          "hook_sec": 20.5,
+          "true_peak_dbfs": -3.2
+        }
+      }
     }
   ]
 }
