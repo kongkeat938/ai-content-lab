@@ -1,0 +1,59 @@
+{
+ "channel": "kongkeat",
+ "title": "รามเกียรติ์ เต็มเรื่อง ใครผิดในสงครามนี้",
+ "description": "สี่ภาพจากจิตรกรรมฝาผนังวัดพระแก้ว ไล่ตั้งแต่เบญจกายในกองไฟ ถึงวันที่กรุงลงกาเหลือแต่ไฟ",
+ "sections": [
+  {
+   "text": "ในกองไฟ มีคนที่ไม่ใช่ตัวจริง",
+   "caption": "เบญจกายในกองไฟ",
+   "images": [
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Siam%2C_storie_del_ramakien%2C_xix_secolo%2C_hanuman_smaschera_benyagi_02.jpg",
+     "title": "Siam, storie del ramakien, xix secolo, hanuman smaschera benyagi 02.jpg",
+     "license": "CC BY 3.0",
+     "artist": "<a href=\"//commons.wikimedia.org/wiki/Us",
+     "page": "https://commons.wikimedia.org/wiki/File:Siam,_storie_del_ramakien,_xix_secolo,_hanuman_smaschera_benyagi_02.jpg"
+    }
+   ]
+  },
+  {
+   "text": "และสุดท้าย คนที่ตัดสินว่าสงครามนี้ใครผิด คือปู่ของทศกัณฐ์เอง",
+   "caption": "ท้าวมาลีวราชว่าความ",
+   "images": [
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/%E0%B8%97%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%A1%E0%B8%B2%E0%B8%A5%E0%B8%B5%E0%B8%A7%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%A7%E0%B9%88%E0%B8%B2%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1.jpg",
+     "title": "ท้าวมาลีวราชว่าความ.jpg",
+     "license": "CC BY-SA 4.0",
+     "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:D.Do",
+     "page": "https://commons.wikimedia.org/wiki/File:ท้าวมาลีวราชว่าความ.jpg"
+    }
+   ]
+  },
+  {
+   "text": "รามเกียรติ์ เต็มเรื่อง ทุกกลศึกบนกำแพงวัดพระแก้ว",
+   "caption": "กำแพงเมืองลงกา",
+   "images": [
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Ramakien_07.jpg",
+     "title": "Ramakien 07.jpg",
+     "license": "CC0",
+     "artist": "<a href=\"//commons.wikimedia.org/wiki/Us",
+     "page": "https://commons.wikimedia.org/wiki/File:Ramakien_07.jpg"
+    }
+   ]
+  },
+  {
+   "text": "ตั้งแต่ลักพาตัวนางสีดา จนถึงวันที่กรุงลงกาเหลือแต่ไฟ",
+   "caption": "กรุงลงกาเหลือแต่ไฟ",
+   "images": [
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Ramakien_03.jpg",
+     "title": "Ramakien 03.jpg",
+     "license": "CC0",
+     "artist": "<a href=\"//commons.wikimedia.org/wiki/Us",
+     "page": "https://commons.wikimedia.org/wiki/File:Ramakien_03.jpg"
+    }
+   ]
+  }
+ ]
+}
