@@ -32,6 +32,10 @@ TITLE_MAX = 45  # measured 2027-01-02 (artifacts/channel/rss_stats.json): 20-35 
 DEMAND_WORDS = ("รามเกียรติ์", "วัดพระแก้ว", "จิตรกรรม", "หนุมาน", "พระราม", "สีดา",
                 "ทศกัณฐ์", "เบญจกาย", "มัจฉานุ", "นารายณ์")
 QUESTION_OPENERS = ("ทำไม", "ทําไม", "เพราะอะไร", "อย่างไร")
+OPENING_SEC = 20.0  # the window the retention data is about: keep2m is decided here
+SLEEP_OPENERS = ("เอนลง", "ปล่อยไหล่", "หายใจเข้า", "หายใจออก", "ผ่อนคลาย", "หลับตา",
+                 "ปล่อยให้หลับ", "ไม่ต้องตั้งใจฟัง", "ถ้าจะหลับ", "สังเกตตัวเอง",
+                 "ปล่อยลมออก", "ค่อยๆคลาย")
 GREETINGS = ("สวัสดี", "ยินดีต้อนรับ", "ชาวช่อง", "วันนี้เราจะมาเล่า", "สวัสดีครับ")
 ACTS_REQUIRED = 3
 PAUSE = re.compile(r"\[pause[^\]]*\]", re.IGNORECASE)
@@ -82,6 +86,32 @@ def title_problems(title: str) -> list[str]:
     if len(title) > 30 and not any(w in title for w in DEMAND_WORDS):
         bad.append("a title over 30 chars must carry a phrase the audience searches "
                    f"({', '.join(DEMAND_WORDS)})")
+    return bad
+
+
+def opening_problems(title: str, narration: str) -> list[str]:
+    """The first 20 seconds decide keep2m, and ch4's opening is a body scan.
+
+    Measured on the 2027-01-01 episode (episodes/ep02_manthana_phatha/timing.json): 0.0-25 s told the
+    viewer to lie down, soften their shoulders and breathe, 25-76 s was a full body scan, and the story
+    was first named at 1:16. keep2m on ch4 runs 11-44% against a 40% target, so most viewers leave
+    before the video says what it is about. A title promises one thing and the opening delivers another.
+
+    Two rules, both measurable from the text:
+      - within the first 20 s, the narration must name the subject the title names;
+      - within those 20 s it must not open with sleep/relaxation language.
+    """
+    bad = []
+    spoken_head = spoken(narration)
+    window = spoken_head[:int(OPENING_SEC * CHARS_PER_SEC)]
+    subject = [w for w in DEMAND_WORDS if w in (title or "")]
+    if subject and not any(w in window for w in subject):
+        bad.append(f"the first {int(OPENING_SEC)} s never says {subject[0]!r}, which the title promises")
+    for g in SLEEP_OPENERS:
+        if window.startswith(g) or (g in window[:60]):
+            bad.append(f"the first {int(OPENING_SEC)} s opens with relaxation/sleep language ({g!r}); "
+                       f"name the subject and the stake first")
+            break
     return bad
 
 
@@ -164,6 +194,10 @@ def check(spec: dict, images: list[str] | None = None) -> list[str]:
         if head.startswith(g):
             bad.append(f"the first 15 s opens with a greeting ({g!r}); open on the puzzle instead")
             break
+    all_narration = " ".join(str(seg.get("narration") or "")
+                             for act in acts if isinstance(act, dict)
+                             for seg in (act.get("segments") or []))
+    bad.extend(opening_problems(str(spec.get("title") or ""), all_narration))
     if not str(spec.get("open_loop_question") or "").strip():
         bad.append("no open_loop_question: the hook has nothing to hold the viewer for")
 
