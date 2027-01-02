@@ -1,0 +1,51 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/ch2_shorts/396/short_396.mp4",
+ "md5": "395200ed5d865074861cbe159e62ba19",
+ "duration": 45.333333,
+ "has_audio": true,
+ "width": 2160,
+ "height": 3840,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -14.7,
+ "motion": {
+  "frames": 45,
+  "mean_diff": 26.94,
+  "median_diff": 23.5,
+  "max_diff": 97.1,
+  "cuts": 21,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 2.2337476046511626,
+  "blur": 5.9541142026578076,
+  "cambi": null,
+  "sharpness": 1044.832489065581,
+  "contrast": 238.0,
+  "lufs": -14.1,
+  "lra": 3.2,
+  "true_peak": -3.0,
+  "silence_ratio": 0.2749945167279008,
+  "verdict": "PASS"
+ },
+ "model_text": "```json\n{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true,\n \"audio_audible\": true, \"audio_kind\": \"speech\",\n \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพสวยงาม สอดคล้องกับเรื่องความกังวลเรื่องอายุ\", \"ข้อความภาษาไทยชัดเจน ้อ่านง่าย ไม่ล้นเฟรม\", \"มีการเคลื่อนไหวของภาพอย่างต่อเนื่อง\", \"เสียงพูดชัดเจน เข้ากับบรรยากาศของเรื่อง\"], \"verdict\": \"PASS\"}\n```",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพสวยงาม สอดคล้องกับเรื่องความกังวลเรื่องอายุ",
+   "ข้อความภาษาไทยชัดเจน ้อ่านง่าย ไม่ล้นเฟรม",
+   "มีการเคลื่อนไหวของภาพอย่างต่อเนื่อง",
+   "เสียงพูดชัดเจน เข้ากับบรรยากาศของเรื่อง"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2027-01-02T13:46:20+00:00"
+}
