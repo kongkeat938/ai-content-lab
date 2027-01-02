@@ -5,12 +5,11 @@
 
 ## 🎯 Business (`docs/DECISION-2026-11-09.md`, `PLAN-YPP-2026-11-29.md`)
 - **YPP = long-form ONLY** (Shorts don't count). dharma = most long-form hours → concentrate there.
-- **Pace 2026-12-15:** long-form 76.5 h/28 d = 2.7 h/day; 4,000 h needs **11 h/day = 4.0x**.
-  Views/clip ≈ 3.5/day × ~6 min (dharma) ⇒ **~30 live long-forms = target**; supply, not length, is the lever.
-- **Distribution collapsed 12-05→12-14** (dharma views/day 6,137→329→492; Shorts ~1,000→0).
-  YouTube tests ~1,000 impressions then stops; near-duplicate TTS volume correlates with **0 views**.
-  **Do not scale repetitive volume**; raise variety, keep cadence 1 long-form/day/channel.
-- **2 นาทีแรกผูกผล** (dharma 25%@2 min, เป้า ≥40%); fade-in 4s→1s = +12 dB. Shorts >48 s อ่อน → 30–45 s.
+- **Pace 12-28:** 128.6 h/90 d = 85.7 นาที/วัน; 4,000 h = **660 นาที/วัน (7.7x)**. คนหลุดที่ **นาที 1–2**
+  (retention −61..83 pts ทุกคลิป) ⇒ ไม่ใช่จำนวนคลิปหรือความยาว — แก้ที่สองนาทีแรก (`topics/13`).
+- **Distribution collapsed 12-05→12-14** (dharma 6,137→329 views/day): YouTube tests ~1,000
+  impressions then stops; near-duplicate TTS volume = **0 views**. ไม่สเกลปริมาณซ้ำ; cadence 1/วัน/ช่อง.
+- fade-in 4s→1s = +12 dB; Shorts >48 s อ่อน → 30–45 s.
 - **Cadence: step up, don't jump** ("repetitious"). **`content/PAUSED`** / `content/STOP` = switch.
 
 ## 🔑 Principles (K)
@@ -42,6 +41,8 @@
   due 10:17Z, audit read 10:16Z ⇒ blind morning); read jobs (timeout ≤15) capped at 120.
 - **Alerts must close themselves:** `alert_issue.py --close` on success, `brain_wake.close_issues()`
   on a clean check, or 30 issues sit open and the alarm goes unreadable.
+- **2 นาทีแรกตัดสิน AVD:** retention หลุด 61–83 pts @1–2 นาที; ต้นเหตุ = วลี/บรรทัด +
+  edge-tts 1.1 วิ/newline ⇒ 66% เสียง; แก้ `flow_lines()` + `PART_TAIL` 0.5 (`topics/13`).
 - **TTS:** `PremwadeeNeural` refuses some texts → `speak()` uses VOICE; edge-tts คำขอถี่ = NoAudioReceived.
 - **ไทยบนจอ:** `drawtext` ไม่จัดสระ → `.ass` + `subtitles`; `alimiter level=0`; it limits SAMPLE peak.
 - **Look:** long 3840x2160, Shorts 2160x3840, tv/bt709, −14 LUFS (`video_grade.py`, `av_quality.py`).
@@ -76,5 +77,5 @@ ak รับผิดชอบแค่ **genx (ch1)** และ **dharma (ch2)*
 **Every tool uses its OWN mailbox, never K's** (`test_agent_own_email.py`); `ak_mail.py`.
 **ak decides alone** (2026-11-28): council/advise/team/panel deleted; no second opinion.
 
-## 🗂️ Second copy moved out (2026-12-28)
-Old full map (PIL, CTA dedupe, thumb match, wake layers, money, topics) → `topics/11-memory-index-2026-12-28.md`.
+## 🗂️ Second copy moved out
+Old full map (PIL, CTA dedupe, thumb, wake, money) → `topics/11-memory-index-2026-12-28.md`.
