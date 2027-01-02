@@ -21,6 +21,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+PLAYER_CLIENTS = ("tv", "android_vr", "web_safari", "web")
 LEDGERS = {"genx": ("ch1", "content/ch1_shorts.json"),
            "dharma": ("ch2", "content/ch2_shorts.json"),
            "pcsev": ("ch4", "content/ch4_shorts.json")}
@@ -72,10 +73,20 @@ def main() -> int:
         if os.path.exists(dest):
             got += 1
             continue
-        proc = subprocess.run([ytdlp, "-q", "--no-warnings", "-f", "bv*[height<=1920]+ba/b",
-                               "-o", dest, r["url"]], capture_output=True, text=True)
-        if proc.returncode != 0 or not os.path.exists(dest):
-            print(f"SKIP {r['video_id']}: {proc.stderr.strip().splitlines()[-1:]}", file=sys.stderr)
+        # A datacentre IP gets "Sign in to confirm you're not a bot" on the default client
+        # (measured on a GitHub runner 2026-12-28); the TV/Android clients are served without
+        # that challenge, so they are tried in order before giving up on the Short.
+        err = "no attempt"
+        for client in PLAYER_CLIENTS:
+            proc = subprocess.run([ytdlp, "-q", "--no-warnings",
+                                   "--extractor-args", f"youtube:player_client={client}",
+                                   "-f", "bv*[height<=1920]+ba/b", "-o", dest, r["url"]],
+                                  capture_output=True, text=True)
+            if proc.returncode == 0 and os.path.exists(dest):
+                break
+            err = (proc.stderr.strip().splitlines() or ["?"])[-1]
+        if not os.path.exists(dest):
+            print(f"SKIP {r['video_id']}: {err}", file=sys.stderr)
     got = sum(1 for r in rows if os.path.exists(os.path.join(a.out, f"{r['video_id']}.mp4")))
     print(f"fetched {got}/{len(rows)} Short(s) into {a.out}")
     return 0 if got else 2
