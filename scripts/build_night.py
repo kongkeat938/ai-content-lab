@@ -458,7 +458,12 @@ def main() -> int:
         return 2
 
     print("== verify ==", flush=True)
-    rc, log = run([sys.executable, os.path.join(HERE, "verify_night.py"), mp4])
+    # The flow check reads the narration before the bed covers it: a -16 dB bed turned a 66%
+    # metronome into 81% on the mix (measured 2026-12-28), so the voice file is the only honest
+    # input. `make_compilation` leaves it as voice.wav in the work directory.
+    voice_track = os.path.join(a.work, "voice.wav")
+    rc, log = run([sys.executable, os.path.join(HERE, "verify_night.py"), mp4,
+                   *(["--voice", voice_track] if os.path.exists(voice_track) else [])])
     sys.stdout.write(log)
     verdict = "pass" if rc == 0 else "fail"
 

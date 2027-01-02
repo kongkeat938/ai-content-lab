@@ -90,6 +90,13 @@ def bed_headroom(video: str) -> float:
 
 def main() -> int:
     path = sys.argv[1] if len(sys.argv) > 1 else "work/night_full/night.mp4"
+    voice = ""
+    if "--voice" in sys.argv:
+        i = sys.argv.index("--voice")
+        voice = sys.argv[i + 1] if len(sys.argv) > i + 1 else ""
+        if voice and not os.path.exists(voice):
+            print(f"BLIND: no voice track at {voice}", file=sys.stderr)
+            return 2
     fails = []
     meta = probe(path)
     streams = {s["codec_type"]: s for s in meta["streams"]}
@@ -166,15 +173,22 @@ def main() -> int:
         fails.append(f"color_space is {streams['video'].get('color_space')}, expected bt709")
 
     # A bedtime track whose air is half silence has no listener to keep: measured 2026-12-28,
-    # a clause-per-line script gave 66% speech with a one-second hole every two seconds, and
-    # the channel's retention falls 61-83 points between minute 1 and minute 2. The duty cycle
-    # is part of the standard now, so a metronome build fails here instead of on the channel.
+    # a clause-per-line script gave 66% speech with a one-second hole every two seconds.
+    # The measurement must be the VOICE track, never the finished mix: the music bed fills every
+    # hole, and the same 66% metronome read 81% once a -16 dB bed was mixed in (measured the same
+    # day) -- a check on the mix would pass the very file this rule exists to refuse.
     import audio_flow_guard as FLOW
-    flow = FLOW.measure(path)
-    print(f"speech ratio  {flow['speech_ratio'] * 100:.0f}%  "
-          f"({len(flow['gaps'])} gap(s), longest "
-          f"{max((b - a for a, b in flow['gaps']), default=0):.1f}s)")
-    fails.extend(FLOW.check(flow))
+    if not voice:
+        fails.append("the flow check has no voice track to measure (pass --voice "
+                     "<work>/voice.wav): the music bed hides every hole, so the mix cannot "
+                     "answer whether the narration breathes")
+        print("speech ratio  BLIND -- no voice track given")
+    else:
+        flow = FLOW.measure(voice)
+        print(f"speech ratio  {flow['speech_ratio'] * 100:.0f}%  "
+              f"({len(flow['gaps'])} gap(s), longest "
+              f"{max((b - a for a, b in flow['gaps']), default=0):.1f}s)  [voice track]")
+        fails.extend(FLOW.check(flow))
 
     head = bed_headroom(path)
     print(f"bed headroom  {head:.1f} dB under the voice")
