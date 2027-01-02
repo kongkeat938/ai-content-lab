@@ -1,10 +1,10 @@
 {
-  "active": [
-    "dharma",
-    "kongkeat"
-  ],
-  "retired": {
-    "genx": "Retired by measurement, 2027-01-02: genx is a Shorts channel -- 99% of its watch time was Shorts (measured 2026-11-09), and Shorts hours do not count toward YPP's 4,000. Its 28-day long-form numbers are 595 views / 12.6 h / AVD 2.5 min (docs/longform_split_2027-01-02.json) and its long-form pool is stale. Nothing here says the channel is bad; it says Shorts cannot buy the goal."
-  },
-  "note": "One source of truth for which channels ak runs (K: two channels only, 2027-01-02). The pair is dharma (largest 90-day long-form base -- 128.6 h in the 90 days to 2026-12-15 -- and the audio-flow fix just landed there) and kongkeat/ch4 (the best current long-form numbers: 1,006 views / 18.6 h in 28 days, plus 30 finished audio scripts waiting for art). publish_shorts publishes only `active`; anything else is skipped with a reason. Swapping the pair is one line in this file."
+ "active": [
+  "kongkeat"
+ ],
+ "retired": {
+  "genx": "Retired by measurement, 2027-01-02: genx is a Shorts channel -- 99% of its watch time was Shorts (measured 2026-11-09), and Shorts hours do not count toward YPP's 4,000. Its 28-day long-form numbers are 595 views / 12.6 h / AVD 2.5 min (docs/longform_split_2027-01-02.json) and its long-form pool is stale. Nothing here says the channel is bad; it says Shorts cannot buy the goal.",
+  "dharma": "Retired by K's order, 2027-01-02: one channel only, PCSEV (kongkeat/ch4). dharma's rails were disabled the same day (night-compilation, publish-batch, publish-shorts, grow-shorts-pool, motion-rail, longform-standard, covers-daily, d10-read, ledger-lint, sync-upload-log, unlist-video, watch-hours, selftest). Its 28-day numbers were falling for 13 days straight (2.39 -> 0.96 h/day on ch1, 4.17 -> 0.61 on ch2) while the ambient rail ran daily, so this is also where the effort was being spent without a return."
+ },
+ "note": "One source of truth for which channels ak runs (K: ONE channel only, 2027-01-02 -- PCSEV / kongkeat / ch4). Everything else is retired here with the reason, not deleted. kongkeat/ch4 is the only channel with a rising curve: lifetime 25.8 -> 41.1 h in the 13 days to 2027-01-02 (+15.3 h, ~1.18 h/day by the lifetime delta) and h/day 0.18 -> 0.72 on the 28-day window."
 }
