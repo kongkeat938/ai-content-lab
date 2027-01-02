@@ -1244,6 +1244,7 @@ def main() -> int:
         return 0
 
     rc = 0
+    stale_hooks = 0
     for s in todo:
         sid = s["id"]
         title = _title_of(s)
@@ -1253,6 +1254,17 @@ def main() -> int:
             continue
         if published_on_origin(args.channel, sid):
             print(f"  {sid}: SKIPPED -- another runner already published it (origin/main)")
+            continue
+        # Measured 2026-12-28: genx holds 362 scripts and 356 were written before the
+        # hook-shape rule, so the metadata gate refused them -- but only after a full 4K
+        # render, and the refusal failed the rail, so the channel posted nothing that day.
+        # A script that cannot pass at this index is skipped here, before the render.
+        import af_metadata_and_hook_guard as HG
+        hook_bad = HG.hook_problems(args.channel, str(s.get("hook") or ""), len(scripts))
+        if hook_bad:
+            rule, detail = hook_bad[0]
+            print(f"  {sid}: SKIPPED [{rule}] {detail}")
+            stale_hooks += 1
             continue
         # Build if needed (CI has no prebuilt file). A stalled channel's clip is the
         # changed probe, so it is always rebuilt (new voice), never a cached file.

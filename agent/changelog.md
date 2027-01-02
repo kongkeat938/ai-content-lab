@@ -272,3 +272,14 @@
   copies `af_short_build.py`'s proven sys.path guard.
 - Pod note: two sandbox recycles killed the in-pod render (the mp4 came out without a moov atom);
   memory was never the cause (16 GB, 11.8 GB free). Heavy render belongs on the runner.
+
+## Cycle .15 — 2026-12-28 (K: "หาวิธีพัฒนาคลิป โพสต์ช่องให้ได้เงิน")
+- `docs/MONEY-PLAN-2026-12-28.md` (new): official YPP rules read from YouTube Help, including the
+  **1 Feb 2027 change to 8,000 watch hours / 20M Shorts views**, and the measured per-video numbers
+  (`analytics.py --channel dharma --days 90 --videos`): 128.6 long-form hours in 90 days = 85.7
+  min/day, AVD 3–10.5 min (APV 3.3–13%). Decision: AVD is the lever — at AVD 30 min the 4,000-hour
+  target needs 22 long-form views/day, at today's 5 min it needs 132.
+- `scripts/publish_shorts.py`: a script that cannot pass `af_metadata_and_hook_guard.hook_problems`
+  at the publish index is now skipped **before** the 4K render. Measured cause: genx holds 362
+  scripts, 356 predate the hook-shape rule; a run rendered one and then refused it, and the third
+  refusal failed the rail, so genx posted nothing that day.
