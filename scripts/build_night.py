@@ -196,6 +196,8 @@ def main() -> int:
                     help="build even if the script repeats a published one (it will be refused at "
                          "upload: dharma's collapse 12-05 -> 12-14 correlates with repeats)")
     ap.add_argument("--title", default="หลับถึงเช้า", help="poster title")
+    ap.add_argument("--allow-weak-opening", action="store_true",
+                    help="skip the first-120 s gate (a repair run of an already-approved piece only)")
     ap.add_argument("--subtitle", default="ธรรมะก่อนนอน เปิดทิ้งไว้ทั้งคืน",
                     help="poster subtitle")
     ap.add_argument("--voice", default=None, help="edge-tts voice (default: dharma's)")
@@ -337,6 +339,22 @@ def main() -> int:
         if rc == 2:
             print("NOTE: the duplicate guard was BLIND; the build continues, but nothing here has "
                   "established that this text is new", file=sys.stderr)
+
+    # gm, 2027-01-02: every dharma long-form loses 61-83 points of retention between minute 1 and
+    # minute 2 and then flattens, so the opening is judged on its own -- first as text (does it say
+    # what the title promises, without a greeting), then as voice (is the opening emptier than the
+    # body of the same file). Both are cheap; the render is not.
+    if not a.allow_weak_opening:
+        rc, log = run([sys.executable, os.path.join(HERE, "first_2min_gate.py"),
+                       "--title", a.title, "--script", a.content, "--json"])
+        sys.stdout.write(log)
+        if rc == 1:
+            print(f"FAIL: the first 120 s of {a.content} does not keep the title's promise; "
+                  f"refusing before the render", file=sys.stderr)
+            return 2
+        if rc == 2:
+            print("NOTE: the first-2-minute gate was BLIND; nothing here has established that the "
+                  "opening keeps its promise", file=sys.stderr)
 
     steps = [
         ("audio", [sys.executable, os.path.join(HERE, "make_compilation.py"),
@@ -483,6 +501,13 @@ def main() -> int:
     voice_track = os.path.join(a.work, "voice.wav")
     rc, log = run([sys.executable, os.path.join(HERE, "verify_night.py"), mp4,
                    *(["--voice", voice_track] if os.path.exists(voice_track) else [])])
+    if not a.allow_weak_opening and os.path.exists(voice_track):
+        rc2, log2 = run([sys.executable, os.path.join(HERE, "first_2min_gate.py"),
+                         "--title", a.title, "--voice", voice_track, "--json"])
+        sys.stdout.write(log2)
+        log += "\n" + log2.strip()
+        if rc2 == 1:
+            rc = 1          # a refused opening is a refusal, even if the file itself verified
     sys.stdout.write(log)
     verdict = "pass" if rc == 0 else "fail"
 

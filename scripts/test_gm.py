@@ -93,6 +93,29 @@ def main() -> int:
           "facts ที่วัดแล้ว" in sent["body"]["contents"][0]["parts"][0]["text"])
     check("the answer comes back whole", text == "คำตอบ" and model == gm.MODEL, f"{model}/{text}")
 
+    # Every job leaves a record that can be checked (K: "ทุกงาน เล็กหรือใหญ่").
+    import tempfile
+    td = tempfile.mkdtemp(prefix="gm_tasks_")
+    gm.TASKS = td
+    tpath = gm.write_task("ทดสอบงานเล็ก", "plan จาก gm", gm.MODEL)
+    problems = gm.task_problems(tpath)
+    check("a fresh task record is refused until the decision and the result are written",
+          "no result line" in problems or "the result carries no measured number" in problems,
+          str(problems))
+    body = open(tpath, encoding="utf-8").read().replace("- result:", "- result: 0.043 similarity", 1)
+    open(tpath, "w", encoding="utf-8").write(body)
+    check("a task record with a measured result passes", not gm.task_problems(tpath),
+          str(gm.task_problems(tpath)))
+
+    # The free tier is a daily quota; past the cap gm must refuse instead of burning 429s.
+    saved_notes = gm.NOTES
+    gm.NOTES = td
+    os.makedirs(td, exist_ok=True)
+    with open(os.path.join(td, gm.time.strftime("%Y-%m-%d") + ".jsonl"), "w", encoding="utf-8") as f:
+        f.write("{}\n" * gm.DAILY_CAP)
+    check("past the daily cap gm refuses with BLIND", gm.main(["ask", "x"]) == 2, "main returned")
+    gm.NOTES = saved_notes
+
     offenders = [p for p in PUBLISH_PATHS
                  if re.search(r"^\s*(import gm|from gm import|import gm\b)",
                               open(os.path.join(HERE, p), encoding="utf-8").read(), re.M)]

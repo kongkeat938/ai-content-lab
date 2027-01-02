@@ -395,3 +395,20 @@
   channel is measured *and* no retired one is; `test_verify_claims` compares against what the module
   holds and refuses a ch4 row; `test_progress_honesty` computes the expected sum over the rows it shows
   and fails if the retired channel is still a row.
+
+## Cycle .23 — 2027-01-02 (K: gm on every job, big or small)
+- `gm.py` grew the two halves that make "gm helped" checkable instead of claimed: `task` (writes
+  `agent/tasks/<date>-<slug>.md` with a plan) and `task_problems()` (a record is refused until the
+  decision and a **numbered** result are written). `DAILY_CAP 24` turns the free tier into a decision:
+  past the cap gm returns **BLIND** instead of 429-ing. `test_gm` = 11/11.
+- First job under the loop: dharma's 2-minute cliff. gm's plan: (1) content lock in the opening,
+  (2) opening must not be emptier than the body, (3) cut compilations to 30-45 min. Accepted 1 and 2,
+  rejected 3 (AVD 93 s — length is not what binds; supply is not the limit either), and it rejected my
+  own framing that dead air alone explains the cliff.
+- Built `scripts/first_2min_gate.py`: text side (subject inside 120 s, no greeting opener) and voice side
+  (opening ≥ the file's own body −10 points, no hole >1.2 s in the first 120 s). Wired into
+  `build_night.py` before the render and again at verify; `--allow-weak-opening` exists only for a repair
+  run. `test_first_2min_gate` = 10/10 and it refuses each failure mode separately; the real set
+  `content/night_auto_202653_r234` passes.
+- Honest state: the gate is proven, the **effect is not** — 2-min retention is still 25% until the next
+  three dharma uploads are measured with `analytics.retention_at`.

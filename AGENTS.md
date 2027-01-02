@@ -32,8 +32,13 @@ an incomplete PCSEV stated honestly beats a finished-looking claim.
 
 ## Durable rules
 **gm is in every job** (K, 2027-01-02: "ต่อไปให้ gemini(gm) ช่วยวางแผน แก้ไข และพัฒนา ให้ทุกงานด้วยนะ").
-`scripts/gm.py` (`ask` / `review` / `facts`) asks Gemini with a **measured facts pack**, and every
-answer is checked against live numbers before it is acted on. gm proposes; a gate that can FAIL
+`scripts/gm.py` (`ask` / `review` / `facts` / `task`) asks Gemini with a **measured facts pack**, and every
+answer is checked against live numbers before it is acted on. **Every job, small or large, opens with
+`gm.py task "<the job>"`** — that writes `agent/tasks/<date>-<slug>.md` with a plan, and the file is not
+finished until section 2 (what ak accepted/rejected, and the number that decided) and section 3 (the
+measured result) are filled. `gm.py task_problems()` refuses a record with an empty or numberless result;
+`test_gm.py` proves that refusal. Past `DAILY_CAP` (24/day) gm answers **BLIND** instead of burning the
+free quota. gm proposes; a gate that can FAIL
 decides — no publish path imports gm (`test_gm.py`). Loop and settings:
 `docs/GM-PROTOCOL-2027-01-02.md`; answers are kept in `agent/gm_notes/<date>.jsonl`.
 
