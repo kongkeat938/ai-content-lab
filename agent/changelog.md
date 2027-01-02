@@ -252,3 +252,23 @@
   and disposable-mail providers were dead (mail.tm 0 domains). K supplied a read token instead;
   kept at `~/.hf_token` (600, pod-ephemeral, never committed).
 - Delivery: `work/serve/` static page + Range-capable server (`serve.py`, 206 verified) on port 12000.
+
+## Cycle .14 — 2026-12-28 (K's loop: Short daily -> compile -> long-form -> repeat, ห้ามภาพซ้ำ)
+- `scripts/compile_shorts_to_long.py` (new): a compilation is a **re-edit** -- 2.5 s blurred intro
+  card with the title burned through libass, 0.7 s crossfade, 9:16 centred on 16:9, one bed, one
+  -14 LUFS master. Refuses (all reasons at once, exit 1): fewer than `--min-shorts` distinct, the
+  same `video_id` twice, byte-identical segments, two mid-frames within dHash 6, a Short an earlier
+  compilation already spent (`content/<ch>_compilations.json`).
+- `scripts/fetch_published_shorts.py` (new): the media is not in the repo (a runner builds and
+  uploads, then dies), so the loop pulls our own published Shorts back with yt-dlp, newest first,
+  never a spent one. `--dry-run` verified against the live genx ledger (5 newest, unspent).
+- `.github/workflows/shorts-compile.yml` (new, **workflow_dispatch only**): guard -> fetch -> dry run
+  -> build -> ffprobe verify (refuses < 60 s) -> artifact. Never uploads; publishing stays with
+  `upload_gate`/`publish_*`.
+- `docs/SHORTS-LOOP-2026-12-28.md` (new) + a line in `docs/PROJECT-MAP.md` §3.
+- Guard `scripts/test_compile_shorts_to_long.py`: 5 checks, real ffmpeg build, **0 failures**.
+- Trap re-hit and now documented in the new file: `scripts/progress.py` shadows the `progress`
+  wheel, so `import static_ffmpeg` dies when `scripts/` is first on sys.path; `_add_static_ffmpeg()`
+  copies `af_short_build.py`'s proven sys.path guard.
+- Pod note: two sandbox recycles killed the in-pod render (the mp4 came out without a moov atom);
+  memory was never the cause (16 GB, 11.8 GB free). Heavy render belongs on the runner.

@@ -55,22 +55,36 @@ jobs:
       - name: Guard the compiler (every refusal must fire)
         run: python3 scripts/test_compile_shorts_to_long.py
 
-      - name: Dry run -- what would it use?
+      - name: Install yt-dlp (a Short's mp4 does not live in the repo, only its ledger entry)
+        run: pip install --quiet yt-dlp
+
+      - name: Fetch the published Shorts, or use a local directory
         env:
           CH: ${{ inputs.channel }}
+          GIVEN: ${{ inputs.shorts_dir }}
         run: |
-          DIR="${{ inputs.shorts_dir }}"
-          if [ -z "$DIR" ]; then
+          if [ -n "$GIVEN" ]; then
+            DIR="$GIVEN"
+          else
             case "$CH" in
               genx) DIR=work/ch1_shorts ;;
               dharma) DIR=work/ch2_shorts ;;
               *) DIR="work/${CH}_shorts" ;;
             esac
+            if [ ! -d "$DIR" ]; then
+              DIR="work/fetched_${CH}"
+              python3 scripts/fetch_published_shorts.py --channel "$CH" \
+                --limit "${{ inputs.min_shorts }}" --out "$DIR"
+            fi
           fi
           echo "SHORTS_DIR=$DIR" >> "$GITHUB_ENV"
-          python3 scripts/compile_shorts_to_long.py --channel "$CH" --shorts-dir "$DIR" \
-            --out "work/long/${CH}_compile.mp4" --min-shorts "${{ inputs.min_shorts }}" \
-            --allow-few --title "${{ inputs.title }}" --dry-run
+
+      - name: Dry run -- what would it use?
+        run: |
+          python3 scripts/compile_shorts_to_long.py --channel "${{ inputs.channel }}" \
+            --shorts-dir "$SHORTS_DIR" --out "work/long/${{ inputs.channel }}_compile.mp4" \
+            --min-shorts "${{ inputs.min_shorts }}" --allow-few \
+            --title "${{ inputs.title }}" --dry-run
 
       - name: Build the compilation
         run: |
