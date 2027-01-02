@@ -28,6 +28,7 @@ import urllib.request
 W, H = 3840, 2160
 FPS = 24
 PAN_W = int(W * 1.35)             # the frame pans across this, so the crop always has room
+PAN_H = PAN_W * H // W            # 2916: the pan canvas must be 16:9 or the scale stretches
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT_BOLD = os.path.join(ROOT, "assets", "fonts", "Kanit-Bold.ttf")
 FONT_REG = os.path.join(ROOT, "assets", "fonts", "Kanit-Regular.ttf")
@@ -155,13 +156,24 @@ def fetch(url: str, path: str, tries: int = 5) -> None:
 
 
 def base_image(src: str, dst: str) -> None:
-    """Cover-fit to the pan width, so the crop never shows a black edge."""
+    """Cover-fit to the pan canvas and centre-crop to it: a 16:9 canvas, never a stretched one.
+
+    Measured 2027-01-02: the cover-fit used to target PAN_W x H (5184x2160, 2.4:1) and the ffmpeg
+    filter then scaled the whole canvas to 3840x2160, so any image that was not already 2.4:1 was
+    stretched. A test circle came out 1.65x wider than tall on a square mural panel and 1.33x on a
+    4:3 one; only 16:9 sources survived. On an art channel that is the one defect nobody forgives,
+    and the centre crop is also where the mural's subject sits (the Benyaki panel's fire and figures
+    land exactly here).
+    """
     from PIL import Image
 
     im = Image.open(src).convert("RGB")
-    scale = max(PAN_W / im.width, H / im.height)
-    im = im.resize((max(PAN_W, int(im.width * scale) + 1), max(H, int(im.height * scale) + 1)),
+    scale = max(PAN_W / im.width, PAN_H / im.height)
+    im = im.resize((max(PAN_W, int(im.width * scale) + 1), max(PAN_H, int(im.height * scale) + 1)),
                    Image.LANCZOS)
+    left = (im.width - PAN_W) // 2
+    top = (im.height - PAN_H) // 2
+    im = im.crop((left, top, left + PAN_W, top + PAN_H))
     im.save(dst, "JPEG", quality=92)
 
 
