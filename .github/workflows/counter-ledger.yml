@@ -44,8 +44,10 @@ jobs:
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-          YT_CH1_REFRESH_TOKEN: ${{ secrets.YT_CH1_REFRESH_TOKEN }}
-          YT_CH2_REFRESH_TOKEN: ${{ secrets.YT_CH2_REFRESH_TOKEN }}
+          # The channel comes from content/CHANNELS_ACTIVE.json (PCSEV = ch4 since 2027-01-02),
+          # so this step carries ch4's token: without it every channel errored and the ledger
+          # went unchanged while the run reported success (measured 2027-01-02, run 53340314240).
+          YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
         run: python3 scripts/counter_ledger.py
 
       # The report existed but nothing ran it (audited 2026-12-29: `grep -rn retention_check`
