@@ -1,10 +1,9 @@
 {
- "active": [
-  "kongkeat"
- ],
- "retired": {
-  "genx": "Retired by measurement, 2027-01-02: genx is a Shorts channel -- 99% of its watch time was Shorts (measured 2026-11-09), and Shorts hours do not count toward YPP's 4,000. Its 28-day long-form numbers are 595 views / 12.6 h / AVD 2.5 min (docs/longform_split_2027-01-02.json) and its long-form pool is stale. Nothing here says the channel is bad; it says Shorts cannot buy the goal.",
-  "dharma": "Retired by K's order, 2027-01-02: one channel only, PCSEV (kongkeat/ch4). dharma's rails were disabled the same day (night-compilation, publish-batch, publish-shorts, grow-shorts-pool, motion-rail, longform-standard, covers-daily, d10-read, ledger-lint, sync-upload-log, unlist-video, watch-hours, selftest). Its 28-day numbers were falling for 13 days straight (2.39 -> 0.96 h/day on ch1, 4.17 -> 0.61 on ch2) while the ambient rail ran daily, so this is also where the effort was being spent without a return."
- },
- "note": "One source of truth for which channels ak runs (K: ONE channel only, 2027-01-02 -- PCSEV / kongkeat / ch4). Everything else is retired here with the reason, not deleted. kongkeat/ch4 is the only channel with a rising curve: lifetime 25.8 -> 41.1 h in the 13 days to 2027-01-02 (+15.3 h, ~1.18 h/day by the lifetime delta) and h/day 0.18 -> 0.72 on the 28-day window."
+  "active": ["dharma", "genx"],
+  "retired": {
+    "kongkeat": "K in this session, 2027-01-02: 'Ch4 ตัดออกเลยอย่ายุ่ง' -- ch4 (the PCSEV/Ramakien 4K channel, key `kongkeat`, id UC7gCIu4G_7QCEJ8hJ-34zoQ) is out and is not to be touched. A decision, not a measurement: no number here revives it."
+  },
+  "conflict": "UNRESOLVED -- two sessions recorded opposite orders from K on 2027-01-02. This file follows the instruction given to this session ('Ch4 cut, do not touch') and keeps dharma + genx. Commit 32d6dc4 ('one channel only, PCSEV', 2027-01-03 01:12 +07) recorded the opposite: kongkeat/ch4 alone, dharma and genx retired. K's one word decides; whichever wins is a one-line edit here, and the loser's rail state must be checked the same day.",
+  "evidence_for_ch4": "commit 32d6dc4 measured ch4 as the only channel with a rising curve: lifetime 25.8 -> 41.1 h in the 13 days to 2027-01-02, h/day 0.18 -> 0.72. Kept here so a future decision has the number, not just the verdict.",
+  "note": "One source of truth for which channels ak runs. publish_shorts and publish_youtube read this; anything else is skipped with a reason. Changing the pair is one line in this file."
 }

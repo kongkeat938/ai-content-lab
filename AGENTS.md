@@ -38,8 +38,9 @@ decides — no publish path imports gm (`test_gm.py`). Loop and settings:
 `docs/GM-PROTOCOL-2027-01-02.md`; answers are kept in `agent/gm_notes/<date>.jsonl`.
 
 **ak runs exactly two channels** (K, 2027-01-02: "ทำช่องแค่ 2 ช่อง อย่าไปเกี่ยวช่องอื่น"). The list is
-`content/CHANNELS_ACTIVE.json` — `dharma` and `genx`; `kongkeat` (the PCSEV/ch4 Ramakien rail) is
-retired (measured 0.57 long-form watch-hours in 28 days against dharma 63.8 / genx 19.8). Both
+`content/CHANNELS_ACTIVE.json` — `dharma` and `genx`; **ch4 (`kongkeat`, the PCSEV/Ramakien 4K rail) is
+out by K's word, 2027-01-02 "Ch4 ตัดออกเลยอย่ายุ่ง"** — that is a decision, not a measurement, so no
+number here revives it. Both
 publish paths read the file, the pcsev schedules are off, and `scripts/test_channel_scope.py`
 fails if a third channel comes back through a workflow default. Add or retire a channel **there**,
 never in a script.

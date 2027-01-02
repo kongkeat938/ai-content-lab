@@ -367,3 +367,13 @@
   entry, `grow-shorts-pool.yml` loses its genx leg, `genx-longform.yml` runs on dispatch only.
   `test_rail_channels.py` now takes the scope file as the authority (`BLIND` if unreadable) instead of
   demanding a rail for every registry channel. `test_channel_scope.py` 5/5, all workflow tests pass.
+
+## Cycle .21 — 2027-01-02 (K: "Ch4 ตัดออกเลยอย่ายุ่ง")
+- Active pair reverted to **dharma + genx**; ch4 (`kongkeat`) is out **by K's decision**, and the scope
+  file now says so explicitly so no future measurement "revives" it by looking efficient.
+- The genx legs I had switched off are restored verbatim from `9b0e25f` (`publish-shorts.yml`,
+  `publish-batch.yml`, `grow-shorts-pool.yml`, `genx-longform.yml`) — retiring the wrong channel was my
+  call and it was wrong on K's intent, not on the numbers.
+- ch4 automation stays off: `grep -c cron:` over all seven `pcsev-*.yml` = 0, no ch4 job in flight.
+- Verified: `test_channel_scope` 5/5, `test_rail_channels` OK, `test_workflow_yaml`, `test_workflow_deps`,
+  `test_gm` all pass, every workflow YAML parses.

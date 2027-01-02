@@ -83,8 +83,8 @@ jobs:
         include:
           - channel: dharma
             manifest: content/ch2_shorts.json
-          # genx retired 2027-01-02 (K: two channels only -- content/CHANNELS_ACTIVE.json):
-          # Shorts cannot earn the 4,000 long-form hours, so this leg is off.
+          - channel: genx
+            manifest: content/ch1_shorts.json
           # kongkeat PAUSED 2026-11-27 (K approved): 6 of the last 8 Shorts had 0
           # views, 11 subs after 118 uploads. Restore this entry together with the
           # content/PAUSED line, or test_rail_channels.py fails the build.
