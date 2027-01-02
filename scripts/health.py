@@ -77,19 +77,25 @@ def longform_expected(per_week: int, workflow: str) -> int:
 EXPECTED = {
     # Only rails that still exist and drive themselves. Measured 2026-11-29: 30
     # rails had been retired and this table still watched four of them, so a
-    # deleted rail threw FileNotFoundError instead of a report.
-    "publish-shorts": 420,
-    "publish-batch": 400,
-    "grow-shorts-pool": 1700,
+    # deleted rail threw FileNotFoundError instead of a report. Measured again
+    # 2027-01-02: the dharma/genx rails lost their crons and were disabled, and
+    # watching them would have reported a fault every day for a rail K retired.
     "progress": 1700,
     "watch-hours": 2880,  # daily cron (2026-11-30); 2 days tolerates one missed fire
-    "night-compilation": longform_expected(BUILDS_PER_WEEK["night-compilation"],
-                                           "night-compilation"),
-    "selftest": 2880,
     "counter-ledger": 2880,
     # Every 6 h; it is the only thing that notices a dropped long-form build now
     # that the watchdog/foreman pair is gone (2026-11-29).
     "rail-due": 720,
+    # PCSEV is the only channel (K, 2027-01-02), so these are the rails whose
+    # silence means the lane stopped: the daily build (02:17Z + 08:23Z), the drain
+    # that publishes a deferred artifact (8 fires), the hourly view counter and the
+    # daily Short. Each threshold is two of its own cron periods.
+    "pcsev-af": 2880,
+    "pcsev-drain": 480,
+    "pcsev-hourly": 240,
+    "pcsev-short-af": 2880,
+    "analytics": 2880,
+    "ai-label": 2880,
 }
 
 # A paused channel (content/PAUSED) stops its own rails on purpose, so those rails

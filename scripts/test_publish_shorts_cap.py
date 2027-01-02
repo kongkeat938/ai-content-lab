@@ -266,18 +266,30 @@ def check_no_push_trigger() -> None:
     Measured 2026-11-28 04:46 UTC: a pool-grow push and a merge touching
     publish_shorts.py both fired the rail while a manual run was in flight, and
     script 163 went up twice, three seconds apart. The rail now runs on its schedule
-    and an explicit dispatch only."""
-    text = open(WORKFLOW, encoding="utf-8").read()
-    on_block = text.split("\non:", 1)[1].split("\npermissions:", 1)[0]
-    if re.search(r"^\s{2}push:\s*$", on_block, re.M):
-        fail("publish-shorts.yml still has a push trigger; a commit can publish a video "
-             "while another runner is building the same clip")
-    for need in ("schedule:", "workflow_dispatch:"):
-        if need not in on_block:
-            fail(f"publish-shorts.yml lost its {need} trigger; nothing would publish")
-    if not re.search(r"^\s{2}schedule:", on_block, re.M):
-        fail("publish-shorts.yml schedule trigger is not at the top level")
-    print("ok   publish-shorts runs on schedule + dispatch only (no push)")
+    and an explicit dispatch only.
+
+    K, 2027-01-02: PCSEV is the only channel, so publish-shorts is retired (its cron is
+    gone, workflow_dispatch stays for inspection) and the live Shorts rail is
+    pcsev-short-af. The property is checked on the rail that publishes now, and the
+    retired one must stay dispatch-only -- a push trigger there would still publish a
+    Short for a channel nobody runs.
+    """
+    for name, must_schedule in (("publish-shorts.yml", False), ("pcsev-short-af.yml", True)):
+        text = open(os.path.join(ROOT, ".github", "workflows", name), encoding="utf-8").read()
+        on_block = text.split("\non:", 1)[1].split("\npermissions:", 1)[0]
+        if re.search(r"^\s{2}push:\s*$", on_block, re.M):
+            fail(f"{name} still has a push trigger; a commit can publish a video "
+                 f"while another runner is building the same clip")
+        if "workflow_dispatch:" not in on_block:
+            fail(f"{name} lost its workflow_dispatch trigger")
+        if must_schedule:
+            if not re.search(r"^\s{2}schedule:", on_block, re.M):
+                fail(f"{name} has no schedule; nothing publishes a Short for PCSEV")
+        elif re.search(r"^\s{2}schedule:", on_block, re.M):
+            fail(f"{name} is retired but still scheduled; a clock on a retired rail is how "
+                 f"the old channel scope came back")
+    print("ok   the live Shorts rail runs on schedule + dispatch only, and the retired one "
+          "has no clock and no push")
 
 
 def check_remote_manifest_before_build() -> None:

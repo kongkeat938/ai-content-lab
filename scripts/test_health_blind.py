@@ -70,7 +70,7 @@ def main() -> int:
 
     print("a transient empty read is a gap, not a dead rail (no false 'never succeeded')")
     gap = dict(fresh)
-    gap["publish-shorts"] = {"unreadable": True}
+    gap["pcsev-af"] = {"unreadable": True}
     rc3, out3 = run_main(gap)
     check("exit code stays zero", rc3 == 0, f"rc={rc3}")
     check("does NOT say 'never succeeded'", "never succeeded" not in out3, out3[-300:])
@@ -82,7 +82,7 @@ def main() -> int:
     old = (datetime.now(timezone.utc) - timedelta(hours=218)).isoformat(
         timespec="seconds").replace("+00:00", "Z")
     dead_cron = {name: dict(rec) for name, rec in fresh.items()}
-    dead_cron["night-compilation"]["last_scheduled"] = old
+    dead_cron["pcsev-af"]["last_scheduled"] = old
     rc4, out4 = run_main(dead_cron)
     check("a dead cron is not fresh", rc4 != 0, f"rc={rc4}")
     check("names the clock, not the manual run", "clock last fired" in out4, out4[-300:])

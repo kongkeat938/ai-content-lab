@@ -7,8 +7,15 @@ nothing left and went BLIND, and the 01:30 slot (17.5 h into the quota day) neve
 succeeded. The rails are read from their own cron lines, so moving a slot cannot leave
 this guard checking yesterday's schedule.
 
-A guard must be able to FAIL: `--selftest` feeds it a schedule where the upkeep runs
-first and expects a failure.
+K, 2027-01-02: the publisher is now pcsev-drain + pcsev-af's drain slot (publish-shorts is
+retired with dharma/genx), so the guard asks the question that still has a wrong answer:
+at every publish fire, what has upkeep already spent today, and is there 1,600 units left
+for the upload? The old form ("upkeep must come after the last publish") cannot hold with
+a publisher that fires eight times a day, and covers-daily -- the rail that actually ate
+the quota -- carries no cron any more.
+
+A guard must be able to FAIL: `--selftest` feeds it a day where upkeep spends 9,000 units
+before the first publish and expects a failure.
 """
 import os
 import sys
@@ -21,8 +28,9 @@ sys.path.insert(0, HERE)
 import longform_due as LD  # noqa: E402 -- one cron reader
 import ai_label as AL  # noqa: E402 -- the account-wide budget it enforces
 
-RESET_HOUR = 8          # the Data API quota day starts 08:00 UTC
-WINDOW_H = 18           # a slot this late is past the fresh half of the day
+RESET_HOUR = 8           # the Data API quota day starts 08:00 UTC
+DAILY_CAP = 10000        # the project's own Data API budget, per day
+UPLOAD_UNITS = 1600      # one video insert
 UPKEEP_MAX_UNITS = 3000  # per channel per day, at 50 units a write
 
 
@@ -52,19 +60,16 @@ def upkeep_units(workflow: str) -> int:
 
 def check(pub: list[int], upkeep: dict[str, list[int]],
           budgets: dict[str, int]) -> list[str]:
+    """At every publish fire, the day's upkeep must have left room for the upload."""
     bad = []
     if not pub:
-        return ["publish-shorts has no schedule -- the drip stops silently"]
-    last = max(pub)
-    for name, fires in upkeep.items():
-        for f in fires:
-            if f <= last:
-                bad.append(f"{name} fires {f // 60:02d}:{f % 60:02d} after the reset, "
-                           f"before the last publish slot ({last // 60:02d}:{last % 60:02d})")
+        return ["the publisher has no schedule -- a deferred build never drains"]
     for f in pub:
-        if f >= WINDOW_H * 60:
-            bad.append(f"publish slot {f // 60:02d}:{f % 60:02d} after the reset is "
-                       f"{f / 60:.1f} h in -- past the fresh quota window")
+        spent = sum(units for name, units in budgets.items()
+                    for u in upkeep.get(name, []) if u < f)
+        if spent + UPLOAD_UNITS > DAILY_CAP:
+            bad.append(f"by {f // 60:02d}:{f % 60:02d} upkeep has spent {spent} units of "
+                       f"{DAILY_CAP}; an upload needs {UPLOAD_UNITS} and would go BLIND")
     for name, units in budgets.items():
         if units > UPKEEP_MAX_UNITS:
             bad.append(f"{name} spends {units} units a run (cap {UPKEEP_MAX_UNITS})")
@@ -94,10 +99,11 @@ def account_checks() -> list[str]:
 
 def main() -> int:
     if "--selftest" in sys.argv:
-        bad = check([300, 540], {"ai-label.yml": [20]}, {"ai-label.yml": 4000})
+        # Upkeep spending 9,000 units before the first publish must fail the guard.
+        bad = check([600], {"ai-label.yml": [60]}, {"ai-label.yml": 9000})
         print("selftest:", "FAILS AS EXPECTED" if bad else "DID NOT FAIL")
         return 0 if bad else 1
-    pub = slots("publish-shorts.yml")
+    pub = sorted(set(slots("pcsev-drain.yml") + slots("pcsev-af.yml")))
     upkeep = {w: slots(w) for w in ("ai-label.yml", "covers-daily.yml")}
     budgets = {w: upkeep_units(w) for w in upkeep}
     bad = check(pub, upkeep, budgets) + account_checks()

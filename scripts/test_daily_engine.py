@@ -3,14 +3,16 @@
 
 Measured 2026-12-02: every hole found that day was a missing LINK, not a broken step
 -- a builder whose output nothing published, a watcher nothing poked, a publisher
-with one channel in its matrix. So this checks the whole chain in one place:
+with one channel in its matrix. So this checks the whole chain in one place.
 
-  night-compilation (dharma, daily)  \
-                                      > publish-batch (both channels) > rail-due
-  genx-longform (genx, daily)        /
-  publish-shorts (3 fires a day, both channels, capped)
+K, 2027-01-02: PCSEV is the only channel, so the chain is now
 
-and that every builder's default length is one the runner finishes (<= 90 min).
+  pcsev-af 02:17Z (build, uploads inline)  \
+  pcsev-af 08:23Z + pcsev-drain (ready)     > rail-due watches all four
+  pcsev-short-af 05:15Z (one Short)        /
+
+and the dharma/genx builders must have NO cron: they are retired, and a retired rail
+with a clock is how the previous scope came back four times in one day.
 """
 from __future__ import annotations
 
@@ -21,6 +23,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 WF = os.path.join(ROOT, ".github", "workflows")
+
+RETIRED = ("night-compilation.yml", "genx-longform.yml", "publish-shorts.yml",
+           "publish-batch.yml", "grow-shorts-pool.yml", "motion-rail.yml", "covers-daily.yml")
 
 
 def read(name: str) -> str:
@@ -34,47 +39,53 @@ def crons(text: str) -> list[str]:
 
 def main() -> int:
     bad: list[str] = []
-    night = read("night-compilation.yml")
-    genx = read("genx-longform.yml")
-    pub = read("publish-batch.yml")
-    shorts = read("publish-shorts.yml")
+    build = read("pcsev-af.yml")
+    drain = read("pcsev-drain.yml")
+    short = read("pcsev-short-af.yml")
+    watcher = read("rail-due.yml")
 
-    for name, body in (("night-compilation", night), ("genx-longform", genx)):
-        table = crons(body)
-        if not table:
-            bad.append(f"{name} has no cron: it only runs when a human dispatches it")
-        elif not any(c.split()[2] == "*" for c in table):
-            bad.append(f"{name} is not daily ({table}): the cadence target is one a day")
-        if "gh workflow run publish-batch.yml" not in body:
-            bad.append(f"{name} never dispatches publish-batch: its build cannot go up")
-        m = re.search(r'minutes:\s*\n\s*description:[^\n]*\n\s*default:\s*"(\d+)"', body)
-        if m and int(m.group(1)) > 90:
-            bad.append(f"{name} defaults to {m.group(1)} min: longer than the 330-min runner finishes")
+    table = crons(build)
+    if not table:
+        bad.append("pcsev-af has no cron: the only channel would build only when a human dispatches it")
+    elif not any(c.split()[0] == "17" and c.split()[1] == "2" for c in table):
+        bad.append(f"pcsev-af lost its 02:17Z daily build ({table})")
+    elif not any(c.split()[1] == "8" for c in table):
+        bad.append(f"pcsev-af lost its 08:23Z drain slot ({table}): a build a spent quota "
+                   f"deferred would sit at state=ready for a day")
+    if "Upload to PCSEV" not in build:
+        bad.append("pcsev-af has no upload step: its build cannot go up")
+    # The two gates that keep a green run from being a run that built nothing.
+    if "Refuse to repeat a content set" not in build:
+        bad.append("pcsev-af no longer refuses a set it already published")
+    if "Refuse a length the runner cannot finish" not in build:
+        bad.append("pcsev-af no longer refuses a length the runner cannot finish")
 
-    # A blank content dir must never resolve to the fixed set: measured 2026-12-03,
-    # that fallback made a manual run "succeed" in 2 minutes without building anything.
-    if 'CONTENT="content/night_dharma_01"' in night:
-        bad.append("night-compilation still falls back to the fixed set on blank input "
-                   "(a green run that builds nothing)")
-    if "night_auto_$(date -u +%G%V)_r${GITHUB_RUN_NUMBER" not in night:
-        bad.append("night-compilation no longer generates one fresh set per run")
+    if not crons(drain):
+        bad.append("pcsev-drain has no cron: a deferred publish would never drain")
+    if "Publish what an earlier run left ready" not in drain:
+        bad.append("pcsev-drain no longer publishes a ready artifact")
 
-    for chan, manifest in (("dharma", "content/ch2_publish.json"), ("genx", "content/ch1_publish.json")):
-        if f"channel: {chan}" not in pub or manifest not in pub:
-            bad.append(f"publish-batch does not publish {chan} ({manifest})")
-    if "YT_CH1_REFRESH_TOKEN" not in pub or "YT_CH2_REFRESH_TOKEN" not in pub:
-        bad.append("publish-batch is missing a channel's refresh token")
+    fires = crons(short)
+    if len(fires) != 1:
+        bad.append(f"pcsev-short-af does not fire once a day ({fires})")
+    if "Upload to PCSEV" not in short:
+        bad.append("pcsev-short-af has no upload step")
 
-    fires = crons(shorts)
-    if len(fires) != 1 or len(fires[0].split()[1].split(",")) < 3:
-        bad.append(f"publish-shorts does not fire three times a day ({fires})")
+    for rail in ("pcsev-af", "pcsev-drain", "pcsev-short-af"):
+        if f"- {rail}\n" not in watcher:
+            bad.append(f"rail-due does not watch {rail}: a lost fire would go unnoticed")
+
+    for name in RETIRED:
+        if crons(read(name)):
+            bad.append(f"{name} still has a cron: it produces for a channel K retired, and a "
+                       f"scheduled rail is how the retired scope came back")
 
     if bad:
         for b in bad:
             print("FAIL:", b)
         return 1
-    print("OK: two builders (daily, <=90 min) -> publish-batch (both channels) -> rail-due;"
-          " Shorts fire three times a day")
+    print("OK: PCSEV builds daily and drains twice, the Shorts rail fires once, rail-due watches "
+          "all three, and no retired rail carries a cron")
     return 0
 
 
