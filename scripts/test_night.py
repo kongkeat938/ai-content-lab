@@ -75,11 +75,11 @@ def make_card(path: str, spec: str = "testsrc2=s=3840x2160:d=1") -> None:
          "-i", spec, "-frames:v", "1", path], check=True)
 
 
-def run_verify(path: str) -> tuple:
+def run_verify(path: str, voice: str = "") -> tuple:
     argv = sys.argv
     buf = io.StringIO()
     try:
-        sys.argv = ["verify_night.py", path]
+        sys.argv = ["verify_night.py", path] + (["--voice", voice] if voice else [])
         with redirect_stdout(buf):
             rc = verify_night.main()
     finally:
@@ -132,6 +132,9 @@ def main() -> int:
         good = os.path.join(tmp, "good.mp4")
         info = make_night_video.build(mastered, card, good, "", 3.0, cover=card)
         rc, out = run_verify(good)
+        check("a build without its voice track is refused, not quietly passed",
+              rc != 0 and "no voice track" in out, f"exit={rc}")
+        rc, out = run_verify(good, voice)
         check("verifier accepts a good file", rc == 0, f"exit={rc}\n{out}")
 
         print("a flat card upscaled to 4K is refused before the render")

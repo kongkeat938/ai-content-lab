@@ -306,10 +306,16 @@
   bedtime-looking word and all five are legitimate ("ลมหายใจก็ปลิวได้" = gold leaf, "การวางมือให้อยู่
   ในระดับต่ำ" = posture in the mural). The body-scan arc lives in the night pipeline (dharma), a
   different channel -- the fix is the first 30 s, not a vocabulary purge.
-- `af_pcsev_spec_gate.py`: new rules that can FAIL -- the spec's keyword must be spoken within 20 s
-  (or the spec is refused as "never spoken"), and no sleep-routine instruction may appear in a story.
-  Four new cases in `test_pcsev_spec_gate.py` (keyword never spoken / at 343.6 s / sleep phrase /
-  keyword at 0 s accepted); 8/8 green.
+- The opening rule ALREADY existed (`opening_problems`, commit f5f7cb0: the first 20 s must name the
+  subject the title promises and must not open with sleep language; `test_af_pcsev_spec_gate_title.py`
+  proves it refuses the real body-scan opener at `episodes/ep02_manthana_phatha`). My duplicate
+  version was removed the same day -- one implementation, no second copy. The gate's good fixture was
+  the thing that was wrong: it now says "วัดพระแก้ว", the subject its own title promises.
+- `verify_night.py` asked for the flow check on the finished mp4 -- and the music bed hides every
+  hole: the same 66% metronome read **81%** once a -16 dB bed was mixed in (measured). The check now
+  requires `--voice` (the narration before the bed) and fails BLIND without it; `build_night.py`
+  passes `<work>/voice.wav`. `test_night.py` proves both directions: no voice -> refused, with voice
+  -> accepted.
 - Asset check: `content/af_longform/ramakien_*` holds spec + audio and **no images**; the repo's only
   Ramakien visuals are two 1280x720 thumbnails (below the native-4K rule). Wikimedia
   `Category:Ramakien murals` offers 5 files, 3 at >=4000 px (`ทศกัณฑ์สั่งเมือง.jpg` 5184x3456).

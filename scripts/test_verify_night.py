@@ -41,8 +41,8 @@ def build(path: str, *, w: int, h: int, pix_fmt: str, color_range: str) -> None:
                     "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-ac", "2", "-shortest", path], check=True)
 
 
-def verify(path: str) -> str:
-    r = subprocess.run([sys.executable, os.path.join(HERE, "verify_night.py"), path],
+def verify(path: str, *extra: str) -> str:
+    r = subprocess.run([sys.executable, os.path.join(HERE, "verify_night.py"), path, *extra],
                        capture_output=True, text=True)
     return r.stdout + r.stderr
 
@@ -65,6 +65,7 @@ def main() -> int:
 
     fails = 0
 
+
     def want(label: str, text: str, needle: str, present: bool) -> None:
         nonlocal fails
         has = needle in text
@@ -74,6 +75,18 @@ def main() -> int:
                   f"{needle!r} in verify_night output")
         else:
             print(f"  ok: {label}")
+
+    # The flow check reads the voice track, never the mix: a music bed fills every hole, so a
+    # metronome measured on the mix reads high (measured 2026-12-28: 66% voice -> 81% mix).
+    # A verifier that quietly falls back to the mix would pass the file this rule exists for.
+    blended = verify(good)
+    want("no voice track -> BLIND", blended, "no voice track", True)
+    voice = os.path.join(d, "voice.wav")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi",
+                    "-i", "sine=frequency=220:duration=2", "-ac", "1", "-ar", "16000", voice],
+                   check=True)
+    with_voice = verify(good, "--voice", voice)
+    want("with voice track -> measured", with_voice, "[voice track]", True)
 
     out_good = verify(good)
     want(f"good {W}x{H} does not fail on size", out_good, want_size, False)
