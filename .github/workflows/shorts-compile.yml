@@ -1,0 +1,102 @@
+name: shorts-compile
+
+# Cuts the Shorts a channel already published into ONE long-form compilation, with the
+# "ห้ามภาพซ้ำ" guard in front of it (K, 2026-12-28 -- the daily-Short -> compile -> repeat loop;
+# design in docs/SHORTS-LOOP-2026-12-28.md).
+#
+# workflow_dispatch only. It is deliberately NOT scheduled: a compilation is allowed only when
+# `--min-shorts` distinct, unspent Shorts exist, and a timer cannot know that. The pod cannot
+# render this either -- the sandbox is recycled mid-encode (measured 2026-12-28: the file came
+# out without a moov atom), so the render belongs on a runner.
+#
+# It never uploads. The artifact is the deliverable; publishing stays with upload_gate/publish.
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "genx | dharma | pcsev"
+        default: "genx"
+      shorts_dir:
+        description: "Directory of built Short mp4s (blank = work/<ch>_shorts)"
+        default: ""
+      title:
+        description: "Compilation title burned on the intro card (blank = no card text)"
+        default: ""
+      min_shorts:
+        description: "Refuse below this many distinct, unspent Shorts"
+        default: "5"
+      allow_few:
+        description: "true = rehearsal build with fewer than min_shorts"
+        default: "false"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shorts-compile
+  cancel-in-progress: false
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg + Thai fonts + Python deps
+        run: |
+          bash scripts/apt_ready.sh ffmpeg fonts-tlwg-garuda fonts-tlwg-kinnari fonts-tlwg-norasi
+          pip install --quiet -r requirements.txt
+
+      - name: Guard the compiler (every refusal must fire)
+        run: python3 scripts/test_compile_shorts_to_long.py
+
+      - name: Dry run -- what would it use?
+        env:
+          CH: ${{ inputs.channel }}
+        run: |
+          DIR="${{ inputs.shorts_dir }}"
+          if [ -z "$DIR" ]; then
+            case "$CH" in
+              genx) DIR=work/ch1_shorts ;;
+              dharma) DIR=work/ch2_shorts ;;
+              *) DIR="work/${CH}_shorts" ;;
+            esac
+          fi
+          echo "SHORTS_DIR=$DIR" >> "$GITHUB_ENV"
+          python3 scripts/compile_shorts_to_long.py --channel "$CH" --shorts-dir "$DIR" \
+            --out "work/long/${CH}_compile.mp4" --min-shorts "${{ inputs.min_shorts }}" \
+            --allow-few --title "${{ inputs.title }}" --dry-run
+
+      - name: Build the compilation
+        run: |
+          EXTRA=""
+          if [ "${{ inputs.allow_few }}" = "true" ]; then EXTRA="--allow-few"; fi
+          python3 scripts/compile_shorts_to_long.py --channel "${{ inputs.channel }}" \
+            --shorts-dir "$SHORTS_DIR" --out "work/long/${{ inputs.channel }}_compile.mp4" \
+            --min-shorts "${{ inputs.min_shorts }}" $EXTRA --title "${{ inputs.title }}"
+
+      - name: Verify the file
+        run: |
+          OUT="work/long/${{ inputs.channel }}_compile.mp4"
+          ffprobe -v error -show_entries format=duration,size \
+            -show_entries stream=codec_name,width,height,r_frame_rate -of default=nw=1 "$OUT"
+          python3 - "$OUT" <<'PY'
+          import subprocess, sys
+          out = sys.argv[1]
+          dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                      "-of", "csv=p=0", out], capture_output=True, text=True).stdout)
+          if dur < 60:
+              raise SystemExit(f"REFUSE: {dur:.1f}s is a Short, not a long-form compilation")
+          print(f"{dur/60:.1f} min")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compilation-${{ github.run_id }}
+          path: work/long/*_compile.mp4
+          retention-days: 14

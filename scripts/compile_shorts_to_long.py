@@ -43,17 +43,32 @@ INTRO_S = 2.5
 BED_UNDER_VOICE_DB = 16.0
 
 
-def _bin(name: str) -> str:
-    """ffmpeg/ffprobe from PATH, else from the static_ffmpeg wheel (pod recipe)."""
-    found = shutil.which(name)
-    if found:
-        return found
+def _add_static_ffmpeg() -> None:
+    """Put the wheel's binaries on PATH from a sys.path that cannot shadow it.
+
+    Same trap af_short_build.py already documents: `scripts/progress.py` is imported as
+    `progress`, so static_ffmpeg's `from progress.bar import Bar` dies while `scripts/`
+    is first on sys.path.
+    """
+    saved = list(sys.path)
+    here = os.path.dirname(os.path.abspath(__file__))
+    sys.path[:] = [x for x in sys.path
+                   if x not in ("", here) and os.path.abspath(x) != here]
     try:
         import static_ffmpeg
         static_ffmpeg.add_paths()
-        return shutil.which(name) or name
-    except Exception:  # noqa: BLE001 - a missing wheel is not this script's problem
-        return name
+    except Exception:  # noqa: BLE001 - a system ffmpeg on PATH is enough
+        pass
+    finally:
+        sys.path[:] = saved
+
+
+def _bin(name: str) -> str:
+    found = shutil.which(name)
+    if found:
+        return found
+    _add_static_ffmpeg()
+    return shutil.which(name) or name
 
 
 FFMPEG, FFPROBE = _bin("ffmpeg"), _bin("ffprobe")
@@ -254,6 +269,11 @@ def main() -> int:
     ap.add_argument("--allow-few", action="store_true", help="rehearsal only: build with fewer than --min-shorts")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
+    for tool in (FFMPEG, FFPROBE):
+        if not (os.path.isabs(tool) and os.path.exists(tool)) and not shutil.which(tool):
+            print(f"BLIND: {tool} not found (install static-ffmpeg or put ffmpeg on PATH)",
+                  file=sys.stderr)
+            return 2
 
     ledger = load_short_ids(a.channel)
     rows = collect(a.shorts_dir, ledger)
