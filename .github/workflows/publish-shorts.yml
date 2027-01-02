@@ -166,6 +166,30 @@ jobs:
           git pull --rebase --autostash origin main
           bash scripts/git_push_retry.sh
 
+      # K's compilation loop (2026-12-28) needs the mp4 after the upload, and a runner
+      # dies with its files. YouTube refuses an anonymous download from a runner IP
+      # ("Sign in to confirm you're not a bot", measured 2026-12-28), so the rendered
+      # Short is kept here as the artifact the compile rail reads back.
+      - name: Locate the rendered Shorts
+        if: always()
+        id: shortsdir
+        run: |
+          case "${{ matrix.channel }}" in
+            genx) D=work/ch1_shorts ;;
+            dharma) D=work/ch2_shorts ;;
+            *) D=work/ch4_shorts ;;
+          esac
+          echo "dir=$D" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the rendered Short for the compilation rail
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shorts-${{ matrix.channel }}-${{ github.run_number }}
+          path: ${{ steps.shortsdir.outputs.dir }}/**/short_*.mp4
+          if-no-files-found: ignore
+          retention-days: 30
+
       # The watch must not depend on GitHub's cron: measured 2026-12-03, rail-due's
       # own `7 * * * *` produced no run for 8 hours and the night's Shorts were lost.
       # Every rail pokes it when it ends, so any run at all restarts the loop.

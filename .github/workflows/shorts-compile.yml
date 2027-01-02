@@ -31,6 +31,7 @@ on:
 
 permissions:
   contents: read
+  actions: read   # download the artifacts publish-shorts.yml keeps
 
 concurrency:
   group: shorts-compile
@@ -55,27 +56,30 @@ jobs:
       - name: Guard the compiler (every refusal must fire)
         run: python3 scripts/test_compile_shorts_to_long.py
 
-      - name: Install yt-dlp (a Short's mp4 does not live in the repo, only its ledger entry)
-        run: pip install --quiet yt-dlp
-
-      - name: Fetch the published Shorts, or use a local directory
+      - name: Fetch the rendered Shorts from recent publish runs
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CH: ${{ inputs.channel }}
           GIVEN: ${{ inputs.shorts_dir }}
         run: |
           if [ -n "$GIVEN" ]; then
-            DIR="$GIVEN"
-          else
-            case "$CH" in
-              genx) DIR=work/ch1_shorts ;;
-              dharma) DIR=work/ch2_shorts ;;
-              *) DIR="work/${CH}_shorts" ;;
-            esac
-            if [ ! -d "$DIR" ]; then
-              DIR="work/fetched_${CH}"
-              python3 scripts/fetch_published_shorts.py --channel "$CH" \
-                --limit "${{ inputs.min_shorts }}" --out "$DIR"
-            fi
+            echo "SHORTS_DIR=$GIVEN" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          DIR="work/fetched_${CH}"
+          mkdir -p "$DIR"
+          # An anonymous YouTube download is refused from a runner IP (measured
+          # 2026-12-28: "Sign in to confirm you're not a bot" on every player client),
+          # so the mp4 comes back from the artifact publish-shorts.yml keeps.
+          for id in $(gh run list --workflow publish-shorts.yml --limit 15 \
+                        --json databaseId -q '.[].databaseId'); do
+            gh run download "$id" --dir "$DIR" --pattern "shorts-${CH}-*" 2>/dev/null || true
+          done
+          n=$(find "$DIR" -name 'short_*.mp4' | wc -l)
+          echo "found $n rendered Short(s) in $DIR"
+          if [ "$n" -eq 0 ]; then
+            echo "::error::no rendered Short is available -- let publish-shorts.yml run first"
+            exit 1
           fi
           echo "SHORTS_DIR=$DIR" >> "$GITHUB_ENV"
 

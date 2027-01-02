@@ -141,8 +141,13 @@ def collect(shorts_dir: str, ledger: dict[str, dict]) -> list[tuple[str, str, st
                 key = part
                 break
         stem = os.path.splitext(os.path.basename(path))[0]
-        if key is None and stem in ledger:
-            key = stem
+        # make_short writes work/<ch>_shorts/<sid>/short_<sid>.mp4; the ledger key is <sid>.
+        candidates = (stem, stem.split("short_")[-1])
+        if key is None:
+            for cand in candidates:
+                if cand in ledger:
+                    key = cand
+                    break
         rows.append((key or stem, (ledger.get(key or "", {}) or {}).get("video_id", ""), path))
     return rows
 
