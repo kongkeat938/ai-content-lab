@@ -283,3 +283,16 @@
   at the publish index is now skipped **before** the 4K render. Measured cause: genx holds 362
   scripts, 356 predate the hook-shape rule; a run rendered one and then refused it, and the third
   refusal failed the rail, so genx posted nothing that day.
+
+## Cycle .16 — 2026-12-28 (K: "ลงมือทำเองทุกอย่าง ปีใหม่แล้วไม่ต้องรอ")
+- `scripts/retention_curve.py` (new): reads `audienceWatchRatio` per long-form. Measured on dharma's
+  8 long-forms: **every one drops 61-83 points between minute 1 and minute 2**, then the curve is
+  gentle. The cliff is the product, not the length.
+- Cause, measured with the new `scripts/audio_flow_guard.py`: night scripts are written one clause
+  per line and edge-tts pauses ~1.1 s per newline, so the track was a metronome (66% speech, a 1 s
+  hole every 2 s) and piece joins held 4.5-4.7 s of silence.
+- Fix: `make_compilation.flow_lines()` merges short lines before synthesis (66% -> 84% speech on the
+  same three pieces) and `PART_TAIL` drops the per-piece pad 3.5 -> 0.5 s (joins 4.7 -> <=2.0 s).
+  `verify_night.py` now fails a build below 78% speech or with a >2 s hole inside the first 5 min.
+- Guard: `scripts/test_audio_flow_guard.py` refuses a real metronome file (50% speech) and passes a
+  flowing one (95%); 6/6 night tests green.

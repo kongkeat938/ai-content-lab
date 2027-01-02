@@ -58,7 +58,33 @@ def is_music(path: str) -> bool:
 BED_UNDER_VOICE_DB = 16.0
 VOICE = "th-TH-NiwatNeural"
 RATE, PITCH = "-12%", "-10Hz"
-PAUSE_BETWEEN = 3.5  # seconds of silence between pieces
+PAUSE_BETWEEN = 3.5  # seconds of silence inside a piece, between its lines
+# Every piece also ends with its pad, so the join between two pieces was 4.5-4.7 s of silence
+# (measured 2026-12-28 with `audio_flow_guard.py`). In a quiet bedtime track that hole sounds
+# like the file has ended, and it landed exactly where the retention curve falls. One breath,
+# not a gap: the join keeps a short tail and the music bed carries across it.
+PART_TAIL = 0.5
+# edge-tts pauses ~1.1 s per newline, and the night scripts are written one clause per line,
+# so a piece became a metronome: a second of speech, a second of dead air, for ninety minutes.
+# Measured 2026-12-28: 25-line piece = 66% speech with a 1 s hole every 2 s, and the channel's
+# retention curve falls 61-83 points between minute 1 and minute 2 on every long-form. Merging
+# the short lines took the same piece to 81% speech and halved the holes.
+MERGE_CHARS = 110
+
+
+def flow_lines(text: str, min_chars: int = MERGE_CHARS) -> str:
+    """Join a clause-per-line script into paragraphs, so the voice breathes instead of ticking."""
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    out, buf = [], ""
+    for ln in lines:
+        buf = f"{buf} {ln}".strip() if buf else ln
+        if len(buf) >= min_chars:
+            out.append(buf)
+            buf = ""
+    if buf:
+        out.append(buf)
+    return "\n".join(out) + "\n"
+
 
 
 def run(cmd: list, **kw) -> None:
@@ -87,7 +113,7 @@ def narrator_for(base: str) -> str | None:
 
 
 def build_part(script: str, work: str, voice: str = VOICE,
-               want_timing: bool = False) -> dict:
+               want_timing: bool = False, merge: bool = True) -> dict:
     """Synthesise and master one piece. Resumable: an existing part is reused."""
     base = os.path.splitext(os.path.basename(script))[0]
     out = os.path.join(work, f"part_{base}.mp3")
@@ -99,14 +125,20 @@ def build_part(script: str, work: str, voice: str = VOICE,
             print(f"  {base}: cached ({info['duration_sec']:.0f}s)")
             return info
     narrator = narrator_for(base)
+    if merge:
+        text = open(script, encoding="utf-8").read()
+        flowed = flow_lines(text)
+        if flowed != text:
+            script = os.path.join(work, f"flow_{base}.txt")
+            open(script, "w", encoding="utf-8").write(flowed)
     if want_timing:
         # build_with_timing speaks through edge-tts directly to capture boundary
         # events, so it cannot honour a non-edge narrator; the kinetic caption
         # track is only correct when the piece is edge-voiced (the default).
         info = make_audio.build_with_timing(script, out, voice, RATE, PITCH,
-                                            PAUSE_BETWEEN, timing)
+                                            PART_TAIL, timing)
     else:
-        info = make_audio.build(script, out, voice, RATE, PITCH, PAUSE_BETWEEN,
+        info = make_audio.build(script, out, voice, RATE, PITCH, PART_TAIL,
                                 narrator=narrator)
     info["name"] = base
     info["narrator"] = narrator or os.environ.get("NARRATOR", "auto")

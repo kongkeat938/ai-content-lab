@@ -165,6 +165,17 @@ def main() -> int:
     if streams["video"].get("color_space") not in ("bt709", None, "unknown"):
         fails.append(f"color_space is {streams['video'].get('color_space')}, expected bt709")
 
+    # A bedtime track whose air is half silence has no listener to keep: measured 2026-12-28,
+    # a clause-per-line script gave 66% speech with a one-second hole every two seconds, and
+    # the channel's retention falls 61-83 points between minute 1 and minute 2. The duty cycle
+    # is part of the standard now, so a metronome build fails here instead of on the channel.
+    import audio_flow_guard as FLOW
+    flow = FLOW.measure(path)
+    print(f"speech ratio  {flow['speech_ratio'] * 100:.0f}%  "
+          f"({len(flow['gaps'])} gap(s), longest "
+          f"{max((b - a for a, b in flow['gaps']), default=0):.1f}s)")
+    fails.extend(FLOW.check(flow))
+
     head = bed_headroom(path)
     print(f"bed headroom  {head:.1f} dB under the voice")
     if not (BED_MIN_HEADROOM_DB <= head <= BED_MAX_HEADROOM_DB):
