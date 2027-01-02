@@ -208,6 +208,21 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import af_mural_motion as motion  # noqa: E402
 
 
+def require_images(sections: list[dict]) -> None:
+    """A section with no licensed image stops the build; it is never padded with stock art.
+
+    Measured 2027-01-02: the ch4 art library still holds the ten Flickr photos of the bedtime era
+    ("old photo frame table", "cozy home kitchen"). A section that quietly borrowed one of them
+    would put a kitchen photo under a Ramakien narration and read as a spam upload, so a missing
+    image is a failure, not a gap to fill.
+    """
+    for si, sec in enumerate(sections):
+        if not sec.get("images"):
+            cap = str(sec.get("caption") or sec.get("text") or "")[:50]
+            raise SystemExit(f"section {si} ({cap!r}) has no image; a section without a licensed "
+                             f"image is not built (no stock fallback)")
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--spec", required=True)
@@ -235,6 +250,7 @@ def main(argv: list[str]) -> int:
                 print(f"REFUSED [{_rule}] {_detail}", file=sys.stderr)
             return 1
     sections = spec["sections"]
+    require_images(sections)
     tmp = tempfile.mkdtemp(prefix="af_long_")
     credits: list[dict] = []
     try:
