@@ -1,40 +1,45 @@
 # Retention by clip (generated -- do not edit)
 
-Window 2026-12-04 .. 2027-01-01. Target: keep_2min >= 40%.
+Window 2026-12-05 .. 2027-01-02. Target: keep_2min >= 40%.
 keep60 = viewers still watching at 60 s, keep2m at 120 s, half/end at 50%/99% of the file.
 
 | video | channel | length | views | keep60 | keep2m | half | end | verdict |
 |---|---|---|---|---|---|---|---|---|
-| lZ3HJ9aZwJs | dharma | 94m | 101 | 101.4% | 25.0% | 4.2% | 2.8% | weak |
-| r7Z5GERGfFk | genx | 93m | 56 | 102.4% | 43.9% | 4.9% | 4.9% | ok |
-| 1VMGA2sIGPw | kongkeat | 16m | 56 | 50.0% | 44.2% | 21.1% | 9.6% | ok |
-| DPQmtBTmCQQ | dharma | 92m | 9 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
-| yg0DPUPNkaw | genx | 96m | 37 | 100.0% | 27.8% | 5.6% | 5.6% | weak |
+| lZ3HJ9aZwJs | dharma | 94m | 77 | 102.0% | 28.0% | 6.0% | 4.0% | weak |
+| 1VMGA2sIGPw | kongkeat | 16m | 58 | 50.0% | 44.4% | 22.2% | 11.1% | ok |
+| DPQmtBTmCQQ | dharma | 92m | 8 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
+| qMutvKgAqEc | kongkeat | 11m | 158 | 29.1% | 20.0% | 9.1% | 7.3% | bad |
 | a1JLXA2_u2k | genx | 98m | 81 | 100.0% | 22.2% | 2.2% | 4.4% | bad |
-| qMutvKgAqEc | kongkeat | 11m | 156 | 27.8% | 18.5% | 7.4% | 5.6% | bad |
-| 5aTtnpMJRKA | kongkeat | 11m | 110 | 42.0% | 24.0% | 10.0% | 6.0% | bad |
+| r7Z5GERGfFk | genx | 93m | 18 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
+| yg0DPUPNkaw | genx | 96m | 22 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
+| KMehKsHOJpY | kongkeat | 13m | 73 | 34.7% | 16.3% | 10.2% | 6.1% | bad |
+| 5aTtnpMJRKA | kongkeat | 11m | 108 | 42.0% | 24.0% | 10.0% | 6.0% | bad |
 | Jz-fyeIST5U | kongkeat | 16m | 36 | 50.0% | 34.6% | 15.4% | 7.7% | weak |
 | 4teXTjRtZx4 | genx | 87m | 55 | 102.9% | 25.7% | 2.9% | 2.9% | weak |
 | N_EMtzKZNc4 | genx | 90m | 122 | 102.6% | 18.4% | 2.6% | 2.6% | bad |
-| KMehKsHOJpY | kongkeat | 13m | 70 | 31.9% | 14.9% | 8.5% | 4.3% | bad |
-| Avm79lLKIMQ | genx | 69m | 12 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
-| jntlkwip0Us | dharma | 98m | 45 | 95.5% | 31.8% | 4.5% | 4.5% | weak |
-| 5iHMTrY9o-c | kongkeat | 20m | 46 | 22.5% | 15.0% | 5.0% | 5.0% | bad |
-| Zmk7iJQqUng | kongkeat | 16m | 32 | 33.3% | 37.0% | 7.4% | 7.4% | weak |
+| 4LFYgErTesE | kongkeat | 16m | 220 | 26.0% | 11.7% | 3.9% | 2.6% | bad |
+| Avm79lLKIMQ | genx | 69m | 9 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
+| 5iHMTrY9o-c | kongkeat | 20m | 47 | 21.9% | 14.6% | 4.9% | 4.9% | bad |
+| Zmk7iJQqUng | kongkeat | 16m | 35 | 31.0% | 34.5% | 6.9% | 6.9% | weak |
+| 4vwslUtSY34 | kongkeat | 12m | 62 | 38.2% | 26.5% | 11.8% | 8.8% | weak |
 | 3ktmh37ofsE | dharma | 94m | 94 | 100.0% | 22.9% | 2.9% | 2.9% | bad |
 | HBc7RlTCals | genx | 93m | 35 | 102.9% | 20.6% | 2.9% | 2.9% | bad |
-| 4LFYgErTesE | kongkeat | 16m | 100 | 36.1% | 16.7% | 2.8% | 2.8% | bad |
-| 4vwslUtSY34 | kongkeat | 12m | 38 | 33.3% | 23.8% | 14.3% | 9.5% | bad |
+| Ihbf8h71o8U | dharma | 26m | 19 | 30.8% | 30.8% | 7.7% | 7.7% | weak |
 | clAIgD_8tp0 | kongkeat | 10m | 55 | 18.9% | 10.8% | 8.1% | 2.7% | bad |
 | 9xHC4w-iL_Y | dharma | 124m | 13 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
-| ZuNKq_8vvg8 | kongkeat | 13m | 20 | 43.8% | 37.5% | 6.2% | 6.2% | weak |
-| w0RI9wiyfKM | dharma | 95m | 33 | 104.5% | 22.7% | 4.5% | 4.5% | bad |
+| ZuNKq_8vvg8 | kongkeat | 13m | 24 | 36.8% | 31.6% | 5.3% | 5.3% | weak |
+| jntlkwip0Us | dharma | 98m | 26 | 93.8% | 37.5% | 6.2% | 6.2% | weak |
+| zp65yvHlz2U | dharma | 13m | 18 | 26.7% | 13.3% | 13.3% | 13.3% | bad |
 | 0IPB7lJ3VEI | genx | 9m | 61 | 26.7% | 13.3% | 13.3% | 6.7% | bad |
-| BTGkp6rN-LQ | genx | 9m | 48 | 33.3% | 9.5% | 9.5% | 4.8% | bad |
+| BTGkp6rN-LQ | genx | 9m | 63 | 30.4% | 8.7% | 8.7% | 4.3% | bad |
 | sj-miKydE1A | kongkeat | 8m | 22 | 41.2% | 23.5% | 17.6% | 5.9% | bad |
+| 1nnc9bNvH6A | kongkeat | 13m | 10 | 30.0% | 20.0% | 10.0% | 10.0% | bad |
+| 46gRmnKawxg | dharma | 11m | 29 | 23.1% | 11.5% | 3.9% | 3.9% | bad |
+| RwAfhm3Bw10 | genx | 8m | 26 | 40.0% | 20.0% | 13.3% | 6.7% | bad |
 | vAHzh_6Cs5I | genx | 9m | 9 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
-| cu7ktxHbq28 | dharma | 13m | 10 | 20.0% | 10.0% | 10.0% | 10.0% | bad |
-| 50zjuWsEZKg | genx | 9m | 9 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
+| gnaYoEV6088 | kongkeat | 14m | 15 | 28.6% | 14.3% | 7.1% | 7.1% | bad |
+| cu7ktxHbq28 | dharma | 13m | 12 | 20.0% | 10.0% | 10.0% | 10.0% | bad |
+| 50zjuWsEZKg | genx | 9m | 10 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
 | bQJci5eLSoQ | kongkeat | 10m | 32 | 19.2% | 15.4% | 3.9% | 3.9% | bad |
 | XXOKBjkARD0 | dharma | 12m | 9 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
 | Q5Nbw1sLrCk | genx | 38m | 1 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
@@ -43,27 +48,24 @@ keep60 = viewers still watching at 60 s, keep2m at 120 s, half/end at 50%/99% of
 | AVsRmy-v0oE | genx | 10m | 19 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
 | 3RQXK5i_TbY | kongkeat | 36m | 7 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
 | ppFL5GdafFE | kongkeat | 8m | 17 | 25.0% | 8.3% | 25.0% | 8.3% | bad |
+| aZMQ02MUtz4 | dharma | 14m | 6 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
 | QegW0fcEWeI | dharma | 13m | 16 | 54.5% | 18.2% | 9.1% | 9.1% | bad |
-| 7mpJYzXqqng | genx | 8m | 37 | 23.1% | 7.7% | 7.7% | 7.7% | bad |
+| 7mpJYzXqqng | genx | 8m | 39 | 23.1% | 7.7% | 7.7% | 7.7% | bad |
 | ewHjW8hozlo | genx | 11m | 15 | 16.7% | 8.3% | 8.3% | 8.3% | bad |
 | D2ZPVZvOxlc | dharma | 12m | 8 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
+| w0RI9wiyfKM | dharma | 95m | 23 | 107.7% | 15.4% | 7.7% | 7.7% | bad |
 | t871zXRti4o | dharma | 12m | 16 | 25.0% | 18.8% | 6.2% | 6.2% | bad |
 | kKaS5Ygh6B4 | dharma | 11m | 12 | 16.7% | 16.7% | 8.3% | 8.3% | bad |
 | DBNwBPBV2rc | genx | 10m | 5 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
-| zp65yvHlz2U | dharma | 13m | 16 | 15.4% | 7.7% | 7.7% | 7.7% | bad |
 | yzMHKq9o0I8 | kongkeat | 36m | 11 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
-| 46gRmnKawxg | dharma | 11m | 11 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
 | mPnuzHoadAY | genx | 90m | 14 | 107.1% | 21.4% | 7.1% | 7.1% | bad |
 | YsA-Ha2yPWg | genx | 60m | 14 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
-| 1nnc9bNvH6A | kongkeat | 13m | 7 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
 | Tkm-7OZ9Zi8 | dharma | 85m | 24 | 100.0% | 7.1% | 7.1% | 7.1% | bad |
 | DBYTydmFdI0 | dharma | 30m | 2 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
 | mVAyEh9p0NA | kongkeat | 42m | 2 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
 | slV9LDgruRQ | kongkeat | 13m | 4 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
-| gnaYoEV6088 | kongkeat | 14m | 3 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
 | OEQdKdtfFSQ | kongkeat | 12m | 3 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
 | 06K03p5Wpsc | kongkeat | 14m | 1 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
-| lLEfXqEXtvQ | kongkeat | 2m | 4 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
 | 18czSGFZVPY | kongkeat | 14m | 3 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
+| lLEfXqEXtvQ | kongkeat | 2m | 3 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
 | cZnCQ-p1nqE | kongkeat | 11m | 2 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
-| KN26gslKweM | kongkeat | 62m | 1 | 0.0% | 0.0% | 0.0% | 0.0% | bad |
