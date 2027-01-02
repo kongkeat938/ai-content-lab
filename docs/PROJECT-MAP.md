@@ -117,6 +117,11 @@ All rails are GitHub Actions only (the pod is recycled when idle). Kill switch =
 
 ## 3) Where the truth lives (do not duplicate these)
 
+- The Shorts→longform loop (K, 2026-12-28): `docs/SHORTS-LOOP-2026-12-28.md` -- the step table,
+  the three places "ห้ามภาพซ้ำ" is enforced, and the cadence. The re-edit itself is
+  `scripts/compile_shorts_to_long.py`; which Shorts are already spent lives in
+  `content/<ch>_compilations.json`; guard `scripts/test_compile_shorts_to_long.py` (5 checks,
+  real ffmpeg build, refuses too-few / byte-identical / same-picture / spent Short).
 - Goal + rules: `docs/GOAL.md`, `AGENTS.md` (root only), `docs/DECISION-*.md`.
 - The hourly wake: `scripts/brain_wake.py` (snapshot: rails_asleep / orphaned_clips / heartbeat_error)
   over `scripts/heartbeat.py` (per-rail cadence). Blind is not green: a heartbeat that exits 2
