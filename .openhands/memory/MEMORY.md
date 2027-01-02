@@ -33,12 +33,9 @@
 - **Quota:** `videos.insert`, reset 08:00 UTC; **one live title = one video**; ชื่อซ้ำ = refuse.
 - **Gate floor ต้องไม่ขัด platform cap** (1.8 GB/90 min ⇒ ≤2837 kbps): 2900 refused every long build.
   **Upscale ปฏิเสธที่ต้นทาง** (`make_poster(require_native=True)`, `gen_cover_image --min-width`).
-- **Long-form rails** (`topics/05`): `skip` ≠ `skip_pub`; xfade ≤6/pass; one encode pass then `-c copy`;
-  4K medium 0.44x. Size: CRF ladder 20–30, one projection for the whole timeline.
-- **cron ขาดได้จริง** → `rail-due`/`longform_due` backfill from each workflow's own cron (**รวม `counter-ledger` 12-29**); a failed fire
-  retries after its grace, so a *gate that cannot pass* is what starves a rail (2026-12-05).
-  **Repair grace must expire BEFORE the morning read** (measured 12-28: watch-hours grace 240 ⇒ repair
-  due 10:17Z, audit read 10:16Z ⇒ blind morning); read jobs (timeout ≤15) capped at 120.
+- **Long-form rails** (`topics/05`): `skip` ≠ `skip_pub`; xfade ≤6/pass; one encode pass then `-c copy`.
+- **cron ขาดได้จริง** → backfill from each workflow's own cron; **a gate that cannot pass** starves a rail.
+  **Repair grace must expire BEFORE the morning read** (12-28: 10:17Z vs read 10:16Z).
 - **Alerts must close themselves:** `alert_issue.py --close` on success, `brain_wake.close_issues()`
   on a clean check, or 30 issues sit open and the alarm goes unreadable.
 - **2 นาทีแรกตัดสิน AVD:** retention หลุด 61–83 pts @1–2 นาที; ต้นเหตุ = วลี/บรรทัด +
@@ -51,8 +48,7 @@
 - **ขอบเขตงาน = 2 ช่องเท่านั้น: dharma + genx** (K 2026-12-29 อีกครั้ง: "ทำแค่ 2 ช่อง ไม่ต้องไปยุ่ง pcsev").
   PCSEV/ch4 = AF (`content/OWNERS.json`) — ห้าม build/อัพ/ตัด Short/แก้ rail ของ ch4 แม้จะเห็นมันแดง.
 - **`SystemExit("3: msg")` = exit 1** (ไม่ใช่ 3) — บทเรียน 2026-12-29; ใช้ `REFUSED_EXIT_CODE` เมื่อต้องส่งรหัสจริง.
-- **PIL 2 กับดักเงียบ:** stale `ImageDraw` after `blend/composite`; use `Image.blend`, not `composite`.
-- **รูปซ้ำ 3 ชั้น:** 1 รูป/1 ประโยค (`SCENE_ART`); AI art ตาย → procedural scene, `backdrop` TARGET 88; pan สลับทิศ.
+- **PIL:** stale `ImageDraw` after `blend` → use `Image.blend`. **รูปซ้ำ:** 1 รูป/1 ประโยค (`SCENE_ART`).
 - **CTA ซ้ำ:** dedupe `spoken_sequence` (`test_short_no_repeat_line.py`).
 - **Hook/เมตา 1 ด่าน (2026-12-29):** `af_metadata_and_hook_guard.py` ก่อน TTS + ก่อน upload; hook genx
   หมุน 5 แบบตาม `episode_index % 5` (`hook_shapes.py`), แบน "คุณมีสิทธิ์/ไม่ต้อง/อนุญาต"; dharma ห้าม
