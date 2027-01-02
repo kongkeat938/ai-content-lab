@@ -68,6 +68,12 @@ def main() -> int:
         registry = set(getattr(mod, attr))
         path = os.path.join(ROOT, ".github", "workflows", wf)
         present = matrix_names(path, key)
+        # K, 2027-01-02: a retired rail keeps its matrix for the record, but it must not be
+        # scheduled -- a matrix is only a claim about production while a cron exists. Without
+        # one the rail cannot fire, and demanding it be emptied would erase what it produced.
+        if not re.search(r"^  schedule:", open(path, encoding="utf-8").read(), re.M):
+            print(f"{wf}: skip -- no cron, so this matrix cannot produce anything")
+            continue
         p = paused(ROOT)
         # A paused channel keeps its manifest but must not be produced for; a
         # non-paused one must be produced for. Both spellings live in PAUSED, so

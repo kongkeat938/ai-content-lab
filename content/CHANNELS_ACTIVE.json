@@ -1,9 +1,28 @@
 {
-  "active": ["dharma", "genx"],
-  "retired": {
-    "kongkeat": "K in this session, 2027-01-02: 'Ch4 ตัดออกเลยอย่ายุ่ง' -- ch4 (the PCSEV/Ramakien 4K channel, key `kongkeat`, id UC7gCIu4G_7QCEJ8hJ-34zoQ) is out and is not to be touched. A decision, not a measurement: no number here revives it."
+  "active": [
+    "kongkeat"
+  ],
+  "labels": {
+    "kongkeat": "PCSEV (ch4) — @PCSEV, UC7gCIu4G_7QCEJ8hJ-34zoQ"
   },
-  "conflict": "UNRESOLVED -- two sessions recorded opposite orders from K on 2027-01-02. This file follows the instruction given to this session ('Ch4 cut, do not touch') and keeps dharma + genx. Commit 32d6dc4 ('one channel only, PCSEV', 2027-01-03 01:12 +07) recorded the opposite: kongkeat/ch4 alone, dharma and genx retired. K's one word decides; whichever wins is a one-line edit here, and the loser's rail state must be checked the same day.",
-  "evidence_for_ch4": "commit 32d6dc4 measured ch4 as the only channel with a rising curve: lifetime 25.8 -> 41.1 h in the 13 days to 2027-01-02, h/day 0.18 -> 0.72. Kept here so a future decision has the number, not just the verdict.",
-  "note": "One source of truth for which channels ak runs. publish_shorts and publish_youtube read this; anything else is skipped with a reason. Changing the pair is one line in this file."
+  "retired": {
+    "dharma": "K, 2027-01-02 18:18Z: one channel only -- PCSEV. Farmmer (ch2, UCM3QO5L_pmj34n1JVlbhh-w) is out of every rail. Its 14.02 long-form watch-hours in the 28-day sample (docs/watch_hours.json) stay in the history; they are not a reason to run it.",
+    "genx": "K, 2027-01-02 18:18Z: one channel only -- PCSEV. ตาต้า GenX Shop (ch1, UCI6EfsgM1HNjrYarvigxyrQ) is out of every rail.",
+    "aeris-music": "CANCELLED 2026-10-30 — the owner handed the channel to another AI"
+  },
+  "order": {
+    "by": "K",
+    "at": "2027-01-02T18:18:00Z",
+    "quote": "ทำช่อง pcsev ช่องเดียวเท่านั้น",
+    "scope": "one channel, PCSEV (ch4), is produced, published and measured",
+    "supersedes": [
+      "9f4eecd (dharma+genx)",
+      "32d6dc4 (PCSEV only, 16 minutes earlier)",
+      "2572985 (dharma+ch4)",
+      "9b0e25f (dharma+genx)"
+    ],
+    "why_this_kept_flipping": "Four commits between 18:01Z and 18:16Z on 2027-01-02 recorded four different pairs, because each session obeyed the chat that was open in front of it and this file carried a free-text 'conflict' field instead of one order with a timestamp. The order above is the latest word; it is what tools/af_channel_scope_check.py in AX_MASTER_BRAIN compares this file against on every bootstrap."
+  },
+  "evidence_for_pcsev": "Measured 2027-01-02 from docs/watch_hours.json: PCSEV long-form watch time is the only series still rising (lifetime 25.8 -> 41.1 h in the 13 days to 2027-01-02, 0.18 -> 0.72 h/day), and it is the only channel whose lane is open (AF-TWO-LANES-1).",
+  "note": "One source of truth for which channels ak runs. publish_shorts, publish_youtube and counter_ledger read this; anything else is skipped with a reason. Changing the pair is one line here -- and only after K says so and AX_MASTER_BRAIN records it."
 }

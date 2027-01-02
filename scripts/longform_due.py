@@ -40,14 +40,6 @@ WORKFLOWS = os.path.join(ROOT, ".github", "workflows")
 # 2027-01-06 (10 days), each build costing ~5 h of runner for a video that waits.
 QUEUE_MAX_DAYS = 7
 RAILS = {
-    "night-compilation": {"grace": 240, "inputs": {}, "manifest": "content/ch2_publish.json"},
-    "genx-longform": {"grace": 240, "inputs": {}, "manifest": "content/ch1_publish.json"},
-    "publish-shorts": {"grace": 120, "inputs": {"per_run": "1"}},
-    # The only rail that can put a finished long-form on a channel. Measured
-    # 2026-12-02: it was dharma-only for weeks and nothing noticed; a lost fire
-    # here leaves a "ready" entry sitting forever, so it gets the same calendar
-    # check as the builders. `slot` keeps the cadence when it backfills.
-    "publish-batch": {"grace": 240, "inputs": {"publish_at": "slot"}},
     # AF's own Shorts rail. PCSEV is AF's channel (content/OWNERS.json), so the agent's
     # publish-shorts matrix may not carry it -- this is the only rail that puts a Short there.
     # It was dispatch-only until 2026-12-24 and a finished clip waited nine days for a human to
@@ -101,20 +93,19 @@ RAILS = {
     # cron self-heals after one lost fire, so the grace covers two before it re-dispatches;
     # the job is a read plus a commit, ~1 min, and it refuses to upload anything.
     "pcsev-hourly": {"grace": 90, "inputs": {}},
-    # The cover re-cut budget (`thumbnails.set` = 50 quota units each, ledger
-    # `content/short_covers_recut.json`). A lost night is a lost slice of the 331-cover debt,
-    # so it gets backfilled -- but at half the nightly budget, because a backfill can land
-    # outside the 21:20Z slot and a 100-cover run at 08:20Z once spent the day's quota before
-    # the channel posted anything (measured 2026-12-23).
-    "covers-daily": {"grace": 120, "inputs": {"budget": "5"}},
     # The North Star measurement itself was in NO roster: measured 2026-12-29, its 04:43Z
     # fire produced no run (last run 2026-12-28 13:39Z) and nothing went red, so the
     # 4,000-hour number could stand still for a day unnoticed. The job is a read plus a
     # commit (~2 min, Analytics quota), it never renders or uploads, and its own append is
     # idempotent -- so a backfill is always safe.
     "counter-ledger": {"grace": 120, "inputs": {}},
+    # The dharma/genx builders, their publish rails and the cover recut were retired on
+    # 2027-01-02 (K: "ทำช่อง pcsev ช่องเดียวเท่านั้น"): their crons are gone, so there is no
+    # fire to backfill and listing them here would only dispatch into a disabled workflow.
 }
-TARGET = "night-compilation"
+# The rail the CLI reads when no --rail is given. K, 2027-01-02: the dharma builder this
+# used to name is retired; PCSEV's daily build is the rail that matters now.
+TARGET = "pcsev-af"
 WORKFLOW = os.path.join(WORKFLOWS, f"{TARGET}.yml")
 # Fallback only: used when the workflow's cron cannot be read. The real rule is
 # the calendar -- a build is due when a scheduled fire came and went without one.
@@ -385,6 +376,13 @@ def check(target: str, dispatch: bool) -> int:
         print(f"{target}: skip -- no cron in the workflow")
         return 0
     wid = _workflow_id(target)
+    state = _gh(f"/repos/{REPO}/actions/workflows/{wid}").get("state")
+    if state and state != "active":
+        # Measured 2027-01-02: rail-due dispatched night-compilation at 17:38Z while the
+        # workflow was disabled_manually, so a retired channel rendered a video for five
+        # hours. A disabled rail is not a missed fire; it is switched off on purpose.
+        print(f"{target}: skip -- the workflow is {state} in Actions")
+        return 0
     last, running = _state(wid)
     active = _cadence_runs([r for r in _gh(f"/repos/{REPO}/actions/workflows/{wid}/runs?per_page=20")
                             .get("workflow_runs", []) if r.get("status") != "completed"])

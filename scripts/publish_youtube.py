@@ -210,7 +210,7 @@ def main() -> int:
     ep = resolve(args.base, args.episode)
     slug = args.channel or ep.get("channel") or "default"
 
-    # K, 2027-01-02: two channels only (content/CHANNELS_ACTIVE.json). This path is run by hand and
+    # K, 2027-01-02: one channel only, PCSEV (content/CHANNELS_ACTIVE.json). This path is run by hand and
     # by the episode rail, so it refuses rather than skips: a person typed the channel, and they
     # should hear that the channel is retired before an upload happens.
     import channel_scope

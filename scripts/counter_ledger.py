@@ -123,19 +123,20 @@ def ypp_one(token: str, end: str) -> dict:
 
 
 def owned_channels() -> dict:
-    """Only the channels this agent produces for, read from content/OWNERS.json.
+    """The channels we run, read from content/CHANNELS_ACTIVE.json -- the one scope file.
 
-    K, 2026-12-03: PCSEV (ch4) is another agent's work now, so this agent keeps two
-    channels. The token stays in the dict above for the historical ledger, but a counter
-    that keeps climbing for a channel we do not run is quota and attention spent on
-    someone else's job.
+    K, 2027-01-02: "ทำช่อง pcsev ช่องเดียวเท่านั้น". Reading the scope file instead of
+    content/OWNERS.json keeps one source of truth, and closes a real hole: the ledger
+    measured the two channels the agent owned, so PCSEV -- the only channel being
+    produced -- had no counter series at all. A channel retired in the scope file keeps
+    the rows it already has; nothing is deleted from the history.
     """
     try:
-        with open(os.path.join(ROOT, "content", "OWNERS.json"), encoding="utf-8") as fh:
-            agent = json.load(fh).get("agent", {})
-    except (OSError, ValueError):
+        import channel_scope
+        names = channel_scope.active()
+    except Exception:  # noqa: BLE001 - a broken scope file must not stop the ledger
         return dict(CHANNELS)
-    return {k: v for k, v in CHANNELS.items() if k in agent} or dict(CHANNELS)
+    return {k: v for k, v in CHANNELS.items() if k in names} or dict(CHANNELS)
 
 
 def measure(end: str | None = None) -> dict:

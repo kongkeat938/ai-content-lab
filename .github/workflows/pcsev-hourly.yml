@@ -2,9 +2,11 @@ name: pcsev-hourly
 
 # One line per video per hour. The RSS lags and Analytics needs a key, so the watch page is the
 # source. A flat line inside a few hours is the signal; a week of guessing is not.
-on:  # K, 2027-01-02: "ทำช่องแค่ 2 ช่อง อย่าไปเกี่ยวช่องอื่น" -- ak runs dharma and genx only
-  # (content/CHANNELS_ACTIVE.json). The schedule is off; this file stays for reference and
-  # for a deliberate one-off run, so nothing here fires on its own.
+on:  # K, 2027-01-02 18:18Z: "ทำช่อง pcsev ช่องเดียวเท่านั้น" -- PCSEV is the only channel
+  # (content/CHANNELS_ACTIVE.json active=["kongkeat"]). The hourly line is the series the
+  # 07:00 audit reads; a day without it is a blind day.
+  schedule:
+    - cron: "7 * * * *"
   workflow_dispatch:
 
 permissions:

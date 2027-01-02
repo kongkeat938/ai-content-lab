@@ -18,10 +18,10 @@ on:
       dry_run:
         description: "true to only list what would be posted"
         default: "false"
-  schedule:
-    # Two slots a day, six hours off the publish-shorts slots (01:30/09:30/17:30)
-    # so a channel never sees two rails post at once.
-    - cron: "30 3,15 * * *"
+  # RETIRED 2027-01-02 (K: "ทำช่อง pcsev ช่องเดียวเท่านั้น"): this rail
+  # produced for a channel content/CHANNELS_ACTIVE.json retires, so its cron is gone and
+  # the workflow is disabled in Actions. workflow_dispatch stays for inspection; rail-due
+  # skips a rail with no cron, so nothing dispatches it either.
 
 permissions:
   contents: write

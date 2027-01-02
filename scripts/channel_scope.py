@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Which channels ak runs, in one place.
 
-K, 2027-01-02: "ทำช่องแค่ 2 ช่อง อย่าไปเกี่ยวช่องอื่น". The publish paths read this instead of
-carrying their own list, so a third channel cannot creep back in through a workflow default:
-`content/CHANNELS_ACTIVE.json` is the only place a channel is added or retired.
+K, 2027-01-02 18:18Z: "ทำช่อง pcsev ช่องเดียวเท่านั้น". The publish paths read this instead
+of carrying their own list, so a second channel cannot creep back in through a workflow
+default: `content/CHANNELS_ACTIVE.json` is the only place a channel is added or retired.
 
-    python3 scripts/channel_scope.py dharma     -> 0 active
-    python3 scripts/channel_scope.py kongkeat   -> 1 retired (prints why)
+    python3 scripts/channel_scope.py kongkeat   -> 0 active
+    python3 scripts/channel_scope.py dharma     -> 1 retired (prints why)
     exit 2 BLIND when the file cannot be read
 """
 import json

@@ -1092,7 +1092,7 @@ def main() -> int:
     ap.add_argument("--work", help="override the build dir (default: per channel)")
     args = ap.parse_args()
 
-    # K, 2027-01-02: ak runs two channels. The scope lives in content/CHANNELS_ACTIVE.json so a
+    # K, 2027-01-02: ak runs one channel, PCSEV. The scope lives in content/CHANNELS_ACTIVE.json so a
     # retired channel cannot come back through a workflow default. Skipping is exit 0 on purpose:
     # a nightly rail that fails on a retired channel is an alarm nobody can act on.
     import channel_scope

@@ -51,7 +51,7 @@ jobs:
           YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
         run: |
           set +e
-          { for c in genx dharma; do   # K, 2027-01-02: two channels (content/CHANNELS_ACTIVE.json)
+          { for c in kongkeat; do   # K, 2027-01-02 18:18Z: PCSEV is the only channel (content/CHANNELS_ACTIVE.json)
               python3 scripts/measure_changes.py --channel "$c" --control
               echo
             done; } > docs/change_measurement.txt 2>&1
@@ -75,7 +75,7 @@ jobs:
           python3 scripts/analytics.py --days 28 --stats --stats-file docs/video_stats.json
           git add docs/video_stats.json
 
-      - name: Per-clip retention, the channels ak runs (dharma, genx)
+      - name: Per-clip retention, every channel including ch4
         # Which clip opened badly is a per-clip question (K, 2026-12-09). This tool listed only
         # dharma and genx until 2026-12-24, so the PCSEV lane's own clips were never analysed.
         continue-on-error: true

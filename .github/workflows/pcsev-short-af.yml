@@ -5,9 +5,14 @@ name: pcsev-short-af
 # to PCSEV, because the upload token lives here and nowhere else.
 #
 # The file must already be in the repo: a build on the runner would hide which file was published.
-on:  # K, 2027-01-02: "ทำช่องแค่ 2 ช่อง อย่าไปเกี่ยวช่องอื่น" -- ak runs dharma and genx only
-  # (content/CHANNELS_ACTIVE.json). The schedule is off; this file stays for reference and
-  # for a deliberate one-off run, so nothing here fires on its own.
+on:  # K, 2027-01-02 18:18Z: "ทำช่อง pcsev ช่องเดียวเท่านั้น" -- PCSEV is the only channel
+  # (content/CHANNELS_ACTIVE.json active=["kongkeat"]).
+  #
+  # Daily, because a dispatch-only rail needs a human and nobody dispatched it for nine days.
+  # rail-due (longform_due.py) catches the misses: GitHub drops most cron fires, so the cron
+  # is the intent and the catch-up is the mechanism.
+  schedule:
+    - cron: "15 5 * * *"
   workflow_dispatch:
     inputs:
       file:

@@ -17,9 +17,8 @@ run-name: "${{ inputs.covers == 'true' && 'aux: covers' || 'build: pcsev' }}"
 # the principle, gives a home experiment, names its limits, and applies it. Long-form is the
 # vehicle (YPP counts watch hours); the purpose is not views. A set is never rebuilt: each
 # manifest entry records its content dir and the rail refuses one already published.
-on:  # K, 2027-01-02: "ทำช่องแค่ 2 ช่อง อย่าไปเกี่ยวช่องอื่น" -- ak runs dharma and genx only
-  # (content/CHANNELS_ACTIVE.json). The schedule is off; this file stays for reference and
-  # for a deliberate one-off run, so nothing here fires on its own.
+on:  # K, 2027-01-02 18:18Z: "ทำช่อง pcsev ช่องเดียวเท่านั้น" -- PCSEV is the only channel
+  # (content/CHANNELS_ACTIVE.json active=["kongkeat"]).
   workflow_dispatch:
     inputs:
       minutes:
@@ -58,6 +57,18 @@ on:  # K, 2027-01-02: "ทำช่องแค่ 2 ช่อง อย่า�
       covers:
         description: "true = rebuild every story cover from its own mural and push it to the channel (no build, no upload)"
         default: "false"
+  schedule:
+    # Every day 09:17 Thai (02:17 UTC). K, 2026-12-08: at least one video a day, and
+    # never the same twelve questions twice -- so the schedule writes a fresh set from
+    # the model first (with a used-question ledger), then builds it. One file at a time
+    # on purpose: the 2026-11-10 stall came from volume, not from too few uploads.
+    - cron: "17 2 * * *"
+    # A drain slot after the YouTube quota resets (midnight Pacific = 08:00Z). The 02:17Z
+    # build renders, then publish_batch can still be deferred by a quota another channel
+    # spent -- measured 2026-12-22: a finished 822.9 s build sat in state=ready. This slot
+    # publishes what is already rendered; the build and covers jobs are gated off for it.
+    - cron: "23 8 * * *"
+
 permissions:
   contents: write
 

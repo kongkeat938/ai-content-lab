@@ -12,9 +12,11 @@ name: pcsev-drain  # publishes what a build left ready; see the header below
 # hour is not a rail, so this workflow gives the same single owner eight attempts a day;
 # the first one inside the fresh window publishes, the rest find nothing waiting.
 
-on:  # K, 2027-01-02: "ทำช่องแค่ 2 ช่อง อย่าไปเกี่ยวช่องอื่น" -- ak runs dharma and genx only
-  # (content/CHANNELS_ACTIVE.json). The schedule is off; this file stays for reference and
-  # for a deliberate one-off run, so nothing here fires on its own.
+on:  # K, 2027-01-02 18:18Z: "ทำช่อง pcsev ช่องเดียวเท่านั้น" -- PCSEV is the only channel
+  # (content/CHANNELS_ACTIVE.json active=["kongkeat"]). The drain is the only rail that turns a
+  # finished 4K render into a watch-hour, so a dropped fire costs a day of the YPP bar.
+  schedule:
+    - cron: "45 2,5,8,11,14,17,20,23 * * *"
   workflow_dispatch:
 
 permissions:

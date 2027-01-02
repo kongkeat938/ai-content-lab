@@ -56,12 +56,13 @@ jobs:
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-          YT_CH1_REFRESH_TOKEN: ${{ secrets.YT_CH1_REFRESH_TOKEN }}
-          YT_CH2_REFRESH_TOKEN: ${{ secrets.YT_CH2_REFRESH_TOKEN }}
+          YT_CH4_REFRESH_TOKEN: ${{ secrets.YT_CH4_REFRESH_TOKEN }}
         run: |
           # `| tee` alone would swallow a failing exit code: bash -e sees only tee's status.
           set -o pipefail
-          python3 scripts/retention_check.py --slug genx --slug dharma --days 60 \
+          # `ch4` is retention_check's token key for PCSEV (TOKENS in scripts/retention_check.py).
+          # K, 2027-01-02: PCSEV is the only channel, so it is the only curve worth a read.
+          python3 scripts/retention_check.py --slug ch4 --days 60 \
             --quota-log docs/quota_log.jsonl | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Commit the appended measurement

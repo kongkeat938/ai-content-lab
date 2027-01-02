@@ -1,5 +1,5 @@
 {
- "_comment": "Who may produce for which channel. K, 2026-12-01: the agent keeps two channels, AF takes PCSEV and runs it on its own rail. The agent's rails read this file and content/PAUSED; scripts/test_channel_ownership.py fails the build if the two disagree, so a channel cannot drift back to the agent by accident.",
+ "_comment": "Who may produce for which channel. K, 2027-01-02 18:18Z: one channel only -- PCSEV, AF's rail. The agent's entries below are the historical split from 2026-12-01; their rails are disabled and content/CHANNELS_ACTIVE.json retires both channels, so nothing produces for them. scripts/test_channel_ownership.py still enforces the AF/agent split for the rails that remain.",
  "agent": {
   "dharma": "ch2 — agent owns production, publishing and Shorts",
   "genx": "ch1 — agent owns production, publishing and Shorts"

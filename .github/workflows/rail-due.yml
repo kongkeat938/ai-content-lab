@@ -25,12 +25,14 @@ on:
   # finished dispatched it immediately.
   workflow_run:
     workflows:
-      - publish-shorts
-      - publish-batch
-      - grow-shorts-pool
-      - night-compilation
-      - genx-longform
+      # K, 2027-01-02: PCSEV is the only channel, so the pokes come from its rails and the
+      # measurement rails. The dharma/genx builders are retired and cannot complete anything.
       - pcsev-af
+      - pcsev-drain
+      - pcsev-short-af
+      - watch-hours
+      - counter-ledger
+      - analytics
     types: [completed]
   workflow_dispatch:
 

@@ -107,7 +107,7 @@ def workflow_problems() -> list[str]:
         out.append("rail-due triggers on push; it must run on its own clock")
     # Every rail it watches must actually be in the script's table, or the rail
     # is silently unwatched.
-    for rail in ("night-compilation", "publish-shorts"):
+    for rail in ("pcsev-af", "pcsev-drain"):
         if rail not in src and rail not in open(os.path.join(HERE, "longform_due.py"),
                                                 encoding="utf-8").read():
             out.append(f"{rail} is not in the due table")
@@ -137,8 +137,9 @@ def check_cron_fields() -> list[str]:
             continue
         if got != want:
             bad.append(f"{spec!r} parsed as {sorted(got)}, expected {sorted(want)}")
-    for name in ("publish-batch.yml", "publish-shorts.yml", "night-compilation.yml",
-                 "genx-longform.yml"):
+    # The rails that still carry a cron (K, 2027-01-02: one channel, so the dharma/genx rails
+    # lost theirs and cannot exercise this parser any more).
+    for name in ("pcsev-af.yml", "pcsev-drain.yml", "pcsev-hourly.yml", "watch-hours.yml"):
         try:
             table = D.crons(os.path.join(D.WORKFLOWS, name))
         except Exception as exc:  # noqa: BLE001 - the point is that it must not raise

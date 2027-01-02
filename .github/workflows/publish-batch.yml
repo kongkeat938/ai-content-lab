@@ -31,8 +31,10 @@ on:
       publish_at:
         description: "ISO8601 UTC, or 'slot' for the next free 19:30 Bangkok (= 12:30 UTC); blank = upload public now"
         default: "slot"
-  schedule:
-    - cron: "17 */3 * * *"   # every 3 hours; a no-op tick is cheap
+  # RETIRED 2027-01-02 (K: "ทำช่อง pcsev ช่องเดียวเท่านั้น"): this rail
+  # produced for a channel content/CHANNELS_ACTIVE.json retires, so its cron is gone and
+  # the workflow is disabled in Actions. workflow_dispatch stays for inspection; rail-due
+  # skips a rail with no cron, so nothing dispatches it either.
   push:
     branches: [main]   # a tag push (release) must not run this rail
     paths:

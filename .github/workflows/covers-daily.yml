@@ -15,11 +15,8 @@ on:
       channel:
         description: "genx or dharma (blank = both)"
         default: ""
-  schedule:
-    # 21:20 UTC = 04:20 Thai: last in the day, after both publish slots and the label
-    # pass. Measured 2026-12-23: a 100-cover run (5,000 units) at 08:20 took half the
-    # channel's quota before it had posted anything, and the evening publish went BLIND.
-    - cron: "20 21 * * *"
+  # RETIRED 2027-01-02 (K: "ทำช่อง pcsev ช่องเดียวเท่านั้น"): this rail recut covers for
+  # dharma and genx only, so its cron is gone and the workflow is disabled in Actions.
 
 permissions:
   contents: write

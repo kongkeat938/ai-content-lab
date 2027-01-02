@@ -10,8 +10,10 @@ on:
       count:
         description: "how many new scripts to ask for"
         default: "6"
-  schedule:
-    - cron: "0 22 * * *"   # 05:00 Thai, ready before the day's publishes
+  # RETIRED 2027-01-02 (K: "ทำช่อง pcsev ช่องเดียวเท่านั้น"): this rail
+  # produced for a channel content/CHANNELS_ACTIVE.json retires, so its cron is gone and
+  # the workflow is disabled in Actions. workflow_dispatch stays for inspection; rail-due
+  # skips a rail with no cron, so nothing dispatches it either.
 
 permissions:
   contents: write
