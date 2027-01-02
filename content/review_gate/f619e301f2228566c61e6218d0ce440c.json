@@ -1,0 +1,50 @@
+{
+ "video": "/home/runner/work/ai-content-lab/ai-content-lab/work/publish_cache/ch1_auto_202653_g184.mp4",
+ "md5": "f619e301f2228566c61e6218d0ce440c",
+ "duration": 599.04,
+ "has_audio": true,
+ "width": 3840,
+ "height": 2160,
+ "refusals": [],
+ "model": "gemini-3.5-flash-lite",
+ "mean_volume_db": -17.8,
+ "motion": {
+  "frames": 120,
+  "mean_diff": 3.46,
+  "median_diff": 3.4,
+  "max_diff": 8.0,
+  "cuts": 0,
+  "still_seconds": 0
+ },
+ "longest_black_seconds": 0.0,
+ "objective": {
+  "blockiness": 1.0646670039840638,
+  "blur": 5.840772239043825,
+  "cambi": null,
+  "sharpness": 553.3779807211275,
+  "contrast": 143.0,
+  "lufs": -14.5,
+  "lra": 3.0,
+  "true_peak": -3.2,
+  "silence_ratio": 0.04516135483440171,
+  "verdict": "PASS"
+ },
+ "model_text": "{\"picture_matches_topic\": true, \"text_readable\": true, \"motion_visible\": true, \"audio_audible\": true, \"audio_kind\": \"speech\", \"mos\": 5, \"score\": 10, \"reasons\": [\"ภาพแอนิมเมชันเคลื่อนไหวเข้ากับเรื่องธรรมะก่อนนอน คล้ายบรรยากาศยามค่ำคืน\", \"ข้อความภาษาไทยชัดเจน อ่านง่าย ไม่ล้นเฟรม และตรงกับเสียงบรรยาย\", \"เสียงพูดนุ่มนวลชัดเจน ไม่มีเสียงรบกวน เข้ากันได้ดีกับภาพและบรรยากาศ\"], \"verdict\": \"PASS\"}",
+ "seen": {
+  "picture_matches_topic": true,
+  "text_readable": true,
+  "motion_visible": true,
+  "audio_audible": true,
+  "audio_kind": "speech",
+  "mos": 5,
+  "score": 10,
+  "reasons": [
+   "ภาพแอนิมเมชันเคลื่อนไหวเข้ากับเรื่องธรรมะก่อนนอน คล้ายบรรยากาศยามค่ำคืน",
+   "ข้อความภาษาไทยชัดเจน อ่านง่าย ไม่ล้นเฟรม และตรงกับเสียงบรรยาย",
+   "เสียงพูดนุ่มนวลชัดเจน ไม่มีเสียงรบกวน เข้ากันได้ดีกับภาพและบรรยากาศ"
+  ],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS",
+ "recorded_at": "2027-01-02T11:20:59+00:00"
+}
