@@ -36,8 +36,7 @@
 - **Long-form rails** (`topics/05`): `skip` ≠ `skip_pub`; xfade ≤6/pass; one encode pass then `-c copy`.
 - **cron ขาดได้จริง** → backfill from each workflow's own cron; **a gate that cannot pass** starves a rail.
   **Repair grace must expire BEFORE the morning read** (12-28: 10:17Z vs read 10:16Z).
-- **Alerts must close themselves:** `alert_issue.py --close` on success, `brain_wake.close_issues()`
-  on a clean check, or 30 issues sit open and the alarm goes unreadable.
+- **Alerts must close themselves:** `alert_issue.py --close` / `brain_wake.close_issues()`, or the alarm is unreadable.
 - **2 นาทีแรกตัดสิน AVD:** retention หลุด 61–83 pts @1–2 นาที; ต้นเหตุ = วลี/บรรทัด +
   edge-tts 1.1 วิ/newline ⇒ 66% เสียง; แก้ `flow_lines()` + `PART_TAIL` 0.5 (`topics/13`).
 - **TTS:** `PremwadeeNeural` refuses some texts → `speak()` uses VOICE; edge-tts คำขอถี่ = NoAudioReceived.
@@ -55,7 +54,7 @@
   คำสั่งกายภาพใน 60 วิแรก (ผ่อนคลายท้ายคลิป); นาทีในชื่อ = ffprobe เท่านั้น; ลิงก์ข้ามช่อง = refuse.
 - **`scripts/progress.py` บัง `progress` ของ static_ffmpeg** → หา ffmpeg/ffprobe ด้วย glob
   `site-packages/static_ffmpeg/bin/*/`; **"ลงท้ายด้วยวรรณยุกต์" ไม่ใช่คำตัด** ("อยู่","ได้" ผ่าน).
-- **ตรวจคลิปที่อัพแล้ว:** yt-dlp = 403 จาก pod → `i.ytimg.com/vi/<id>/maxresdefault.jpg`.
+- **ตรวจคลิปที่อัพแล้ว:** yt-dlp 403 จาก pod → `i.ytimg.com/vi/<id>/maxresdefault.jpg`.
 - **Wake 2 ชั้น:** rails = มือ, OpenHands automation `AK brain-wake (hourly)` = สมอง (`brain_wake.py`).
   **เทสต์ที่ไม่เรียก main() = พิสูจน์ไม่ได้ว่าโปรแกรมรันได้.**
 
