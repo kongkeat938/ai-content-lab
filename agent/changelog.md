@@ -319,3 +319,19 @@
 - Asset check: `content/af_longform/ramakien_*` holds spec + audio and **no images**; the repo's only
   Ramakien visuals are two 1280x720 thumbnails (below the native-4K rule). Wikimedia
   `Category:Ramakien murals` offers 5 files, 3 at >=4000 px (`ทศกัณฑ์สั่งเมือง.jpg` 5184x3456).
+
+## Cycle .18 — 2026-12-28 (K: "ใช้ gemini วางแผน" — Gemini proposes, measurement decides)
+- Gemini (`gemini-3.5-flash`, `thinkingBudget: 0`, free tier; `gemini-3.1-pro` has a 0-token free
+  quota) was given only measured facts and asked for a ranked plan with a falsification test per
+  action. Result kept in `agent/gemini_plan_2026-12-28.md`.
+- Accepted from the plan: (a) the audio-flow fix -- already done today, a useful independent
+  convergence; (b) 4K visuals for the 30 idle ch4 Ramakien audio scripts -- the biggest idle asset
+  (no images exist); (c) a near-duplicate text filter before the render.
+- Rejected, with the measurement that rejects it: shortening dharma compilations 90-120 -> 30-45 min
+  to raise APV. Watch-hours = views x AVD; AVD is 3-10.5 min on a 90 min file, so a shorter file caps
+  the ceiling rather than raising the floor. Gemini also listed the same ch4-visuals action twice.
+- Built `scripts/script_dup_guard.py` + `test_script_dup_guard.py` (6 checks), wired into
+  `build_night.py` before the audio step (`--allow-similar` overrides, BLIND never passes silently).
+  Threshold 0.35 calibrated by sweeping this repository: 60 samples over 2,009 scripts, worst-case
+  similarity min 0.053 / median 0.182 / p90 0.222 / max 0.254, verbatim 1.000. Today's night set
+  scores 0.043.

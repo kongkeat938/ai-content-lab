@@ -192,6 +192,9 @@ def main() -> int:
                     help="house style for the generated cover")
     ap.add_argument("--loop-seconds", type=float, default=24.0)
     ap.add_argument("--skip-video", action="store_true")
+    ap.add_argument("--allow-similar", action="store_true",
+                    help="build even if the script repeats a published one (it will be refused at "
+                         "upload: dharma's collapse 12-05 -> 12-14 correlates with repeats)")
     ap.add_argument("--title", default="หลับถึงเช้า", help="poster title")
     ap.add_argument("--subtitle", default="ธรรมะก่อนนอน เปิดทิ้งไว้ทั้งคืน",
                     help="poster subtitle")
@@ -318,6 +321,22 @@ def main() -> int:
             if os.path.exists(first):
                 import shutil as _sh
                 _sh.copyfile(first, os.path.join(images_dir, "00_hook.jpg"))
+
+    # A four-hour render of text the channel already published is the cheapest way to lose a
+    # distribution window (measured 2026-12-28: repeats correlate with 0 views), so the text is
+    # judged before the voice is synthesised. The threshold is calibrated in
+    # docs/SCRIPT-DUP-GUARD-2026-12-28.md from this repository's own scripts.
+    if not a.allow_similar:
+        rc, log = run([sys.executable, os.path.join(HERE, "script_dup_guard.py"),
+                       "--candidate", a.content, "--corpus", "content"])
+        sys.stdout.write(log)
+        if rc == 1:
+            print(f"FAIL: {a.content} repeats a published script; refusing before the render",
+                  file=sys.stderr)
+            return 2
+        if rc == 2:
+            print("NOTE: the duplicate guard was BLIND; the build continues, but nothing here has "
+                  "established that this text is new", file=sys.stderr)
 
     steps = [
         ("audio", [sys.executable, os.path.join(HERE, "make_compilation.py"),
