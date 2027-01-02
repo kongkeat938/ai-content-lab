@@ -39,7 +39,7 @@
 - **Alerts must close themselves:** `alert_issue.py --close` / `brain_wake.close_issues()`, or the alarm is unreadable.
 - **2 นาทีแรกตัดสิน AVD:** retention หลุด 61–83 pts @1–2 นาที; ต้นเหตุ = วลี/บรรทัด +
   edge-tts 1.1 วิ/newline ⇒ 66% เสียง; แก้ `flow_lines()` + `PART_TAIL` 0.5 (`topics/13`).
-- **TTS:** `PremwadeeNeural` refuses some texts → `speak()` uses VOICE; edge-tts คำขอถี่ = NoAudioReceived.
+- **TTS:** `PremwadeeNeural` refuses some texts → `speak()` uses VOICE; ถี่เกิน = NoAudioReceived.
 - **ไทยบนจอ:** `drawtext` ไม่จัดสระ → `.ass` + `subtitles`; `alimiter level=0`; it limits SAMPLE peak.
 - **Look:** long 3840x2160, Shorts 2160x3840, tv/bt709, −14 LUFS (`video_grade.py`, `av_quality.py`).
 - **4K เท่านั้นถึงอัพ · ห้ามซ้ำ** → `upload_gate.py` (md5, bed id, n-gram ≥45%); no ffprobe = exit 2 BLIND.
@@ -55,8 +55,7 @@
 - **`scripts/progress.py` บัง `progress` ของ static_ffmpeg** → หา ffmpeg/ffprobe ด้วย glob
   `site-packages/static_ffmpeg/bin/*/`; **"ลงท้ายด้วยวรรณยุกต์" ไม่ใช่คำตัด** ("อยู่","ได้" ผ่าน).
 - **ตรวจคลิปที่อัพแล้ว:** yt-dlp 403 จาก pod → `i.ytimg.com/vi/<id>/maxresdefault.jpg`.
-- **Wake 2 ชั้น:** rails = มือ, OpenHands automation `AK brain-wake (hourly)` = สมอง (`brain_wake.py`).
-  **เทสต์ที่ไม่เรียก main() = พิสูจน์ไม่ได้ว่าโปรแกรมรันได้.**
+- **Wake 2 ชั้น:** rails = มือ, `AK brain-wake (hourly)` = สมอง. **เทสต์ที่ไม่เรียก main() = พิสูจน์ไม่ได้.**
 
 ## 🗺️ Map
 - `topics/*.md` · `docs/DECISION-*` · `docs/HEALTH.md` · `docs/watch_hours.json` (the YPP counter).
